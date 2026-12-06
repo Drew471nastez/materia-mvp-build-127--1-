@@ -101,7 +101,7 @@ console.log("\nTHE PAGE STAYS WHERE THE PERSON TOOK IT")
   check("the canvas notes when the person last moved it (wheel, finger, key)", /var personScrolls = function \(\) \{ personScrolledAt = Date\.now\(\); \};/.test(CANVAS_BRIDGE) && /addEventListener\("wheel", personScrolls, \{ passive: true, capture: true \}\)/.test(CANVAS_BRIDGE))
   check("  and a reveal since then is not taken", /if \(typeof m\.since === "number" && personScrolledAt >= m\.since\) return;/.test(CANVAS_BRIDGE))
   const editor = read("app/(storelib)/website-builder/editor/[installId]/page.tsx")
-  check("a run's end asks with the time it started", /revealSection\(onPage\[0\], true, undefined, aiRunStartedAt\.current\)/.test(editor) && /aiRunStartedAt\.current = Date\.now\(\)/.test(editor))
+  check("a run's end asks with the time it started", /* Changed on purpose (round 84): one more argument, so the end of a run does not glide to a section already in view */ /revealSection\(onPage\[0\], true, undefined, aiRunStartedAt\.current, true\)/.test(editor) && /aiRunStartedAt\.current = Date\.now\(\)/.test(editor))
   const canvas = read("components/website-builder/compat/compat-canvas.tsx")
   check("  passed on to the frame", /type: "reveal", id, \.\.\.\(typeof detail\?\.since === "number" \? \{ since: detail\.since \} : \{\}\)/.test(canvas))
 }

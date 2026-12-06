@@ -22,6 +22,7 @@ import { readPictureNote } from "@/lib/website-builder/ask-attach"
 import { isMissingTable } from "./db-errors"
 
 import type { ThemeOp } from "./operations"
+import { splitRunMark, withRunMark, type RunRecord } from "@/lib/website-builder/run-record"
 
 export interface ThemeMessage {
   id: string
@@ -35,6 +36,8 @@ export interface ThemeMessage {
   images: { id: string; name: string; mediaType: string; url: string }[]
   /** The changes this exchange made, so the transcript shows them. */
   ops: ThemeOp[]
+  /** Round 84: the steps the run took and how it ended, when its answer kept them (lib/website-builder/run-record.ts). */
+  run?: RunRecord
   error: string | null
   createdAt: string
 }
@@ -329,15 +332,20 @@ export async function readThemeChat(
   const pictures = await attachmentsFor(installId, asked)
 
   return {
-    messages: rows.map((row) => ({
-      id: row.id,
-      role: row.role,
-      content: row.content,
-      images: pictures.byMessage.get(row.id) ?? [],
-      ops: Array.isArray(row.ops) ? row.ops : [],
-      error: row.error,
-      createdAt: row.created_at,
-    })),
+    messages: rows.map((row) => {
+      /* The steps kept at the end of the changes are handed over on their own; `ops` is the changes, as it always was. */
+      const kept = splitRunMark(row.ops)
+      return {
+        id: row.id,
+        role: row.role,
+        content: row.content,
+        images: pictures.byMessage.get(row.id) ?? [],
+        ops: kept.ops,
+        ...(kept.run ? { run: kept.run } : {}),
+        error: row.error,
+        createdAt: row.created_at,
+      }
+    }),
     pictures: pictures.problem ?? "ready",
   }
 }
@@ -387,6 +395,41 @@ export async function startThemeExchange(input: {
   }
 }
 
+/**
+ * ROUND 84: TRY AGAIN ON A QUESTION NOBODY ANSWERED. A run cut short leaves
+ * its question in the transcript with nothing after it; sending it again used
+ * to write the same question a second time. `sameQuestion` decides whether
+ * the row named is that question: this install's, a creator's message, the
+ * same words, the same conversation, and the newest row there (so nothing
+ * was said after it). Pure.
+ */
+export function sameQuestion(
+  row: { id: string; role: string; content: string | null; conversation_id?: string | null } | null | undefined,
+  newest: { id: string } | null | undefined,
+  want: { messageId: string; prompt: string; conversationId?: string | null },
+): boolean {
+  if (!row || !newest) return false
+  if (row.id !== want.messageId || newest.id !== row.id) return false
+  if (row.role !== "user" || (row.content ?? "") !== want.prompt) return false
+  return (row.conversation_id ?? null) === (want.conversationId ?? null)
+}
+
+/** The id of the unanswered question to answer in place, or null to record the question as usual. The caller has proved the install is the creator's. */
+export async function reuseThemeQuestion(input: { installId: string; messageId: string; prompt: string; conversationId?: string | null }): Promise<string | null> {
+  try {
+    const admin = createAdminClient()
+    const { data: row } = await admin.from("theme_chat_messages").select("*").eq("id", input.messageId).eq("install_id", input.installId).maybeSingle()
+    if (!row) return null
+    let latest = admin.from("theme_chat_messages").select("id").eq("install_id", input.installId)
+    if (input.conversationId) latest = latest.eq("conversation_id", input.conversationId)
+    const { data: newest } = await latest.order("created_at", { ascending: false }).limit(1).maybeSingle()
+    return sameQuestion(row as never, newest as never, input) ? input.messageId : null
+  } catch {
+    /* Not found out: the question is recorded again, as it always was. */
+    return null
+  }
+}
+
 /** The reply and what it changed, recorded when the run is over. */
 export async function completeThemeExchange(input: {
   installId: string
@@ -395,6 +438,8 @@ export async function completeThemeExchange(input: {
   ops: ThemeOp[]
   error: string | null
   conversationId?: string | null
+  /** Round 84: what is kept of the run's steps, as one more entry at the end of `ops` (lib/website-builder/run-record.ts). */
+  run?: RunRecord | null
 }): Promise<void> {
   try {
     const admin = createAdminClient()
@@ -403,7 +448,7 @@ export async function completeThemeExchange(input: {
       page_key: input.pageKey,
       role: "assistant",
       content: input.reply,
-      ops: input.ops,
+      ops: withRunMark(input.ops, input.run),
       error: input.error,
       ...(input.conversationId ? { conversation_id: input.conversationId } : {}),
     })

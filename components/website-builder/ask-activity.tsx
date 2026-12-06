@@ -414,6 +414,8 @@ export function AnswerMeta({
           {copied === "copied" ? tt("Copied") : tt("Could not copy. Select the text instead.")}
         </span>
       )}
+      {/* Round 84: Copy and the flag wrap as one. On a narrow phone the flag used to drop to a line of its own under the row. */}
+      <span data-ask-tools="" className="flex shrink-0 items-center gap-x-2">
       {copyText && (
         <button
           type="button"
@@ -440,6 +442,7 @@ export function AnswerMeta({
           <Flag className="h-3.5 w-3.5" strokeWidth={1.9} />
         </button>
       )}
+      </span>
       {report.stage === "sent" && (
         <span data-ask-reported="" role="status" className="text-[#1a1a2e]">
           {tt("Reported. Thank you.")}

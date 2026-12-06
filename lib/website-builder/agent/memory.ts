@@ -57,7 +57,8 @@ function changedBy(ops: unknown): string[] {
   if (!Array.isArray(ops)) return []
   const kinds = ops
     .map((op) => (op && typeof op === "object" ? String((op as { kind?: unknown }).kind ?? "") : ""))
-    .filter(Boolean)
+    /* A kind that starts with "~" is a note kept beside the changes (the run's steps, lib/website-builder/run-record.ts), not a change. */
+    .filter((k) => !!k && !k.startsWith("~"))
   const counts = new Map<string, number>()
   for (const k of kinds) counts.set(k, (counts.get(k) ?? 0) + 1)
   return [...counts].map(([k, n]) => `${k.replace(/_/g, " ")}${n > 1 ? ` x${n}` : ""}`)

@@ -233,18 +233,35 @@ export function RunSteps({
  * Footer": a name the page still has is pressed to bring that section into
  * view; one it no longer has is only its name. More than five are counted.
  */
-export function ChangedSections({ names, find, onShow, extra }: { names: string[]; find: (name: string) => string | null; onShow: (id: string) => void; extra?: string | null }) {
+export function ChangedSections({
+  names,
+  targets,
+  also,
+  find,
+  onShow,
+  extra,
+}: {
+  names: string[]
+  /** Round 84: the changed sections with their ids, as the run read them off the draft. With them, a link is by id and a name is only what is shown. */
+  targets?: { id: string; name: string }[]
+  /** One more thing changed that is not a section (the site's settings), said after the targets. */
+  also?: string
+  find: (name: string) => string | null
+  onShow: (id: string) => void
+  extra?: string | null
+}) {
   const NAMED = 5
-  const shown = names.slice(0, NAMED)
-  const more = names.length - shown.length
+  const byId = targets?.length ? [...targets.map((t) => ({ name: t.name, id: find(t.id) ?? find(t.name) })), ...(also ? [{ name: also, id: null }] : [])] : null
+  const all = byId ?? names.map((name) => ({ name, id: find(name) }))
+  const shown = all.slice(0, NAMED)
+  const more = all.length - shown.length
   return (
     <span data-run-changed="">
       {tt("Changed")}{" "}
-      {shown.map((name, i) => {
-        const id = find(name)
+      {shown.map(({ name, id }, i) => {
         const sep = i === 0 ? "" : i === shown.length - 1 && more === 0 ? ` ${tt("and")} ` : ", "
         return (
-          <React.Fragment key={name}>
+          <React.Fragment key={id ?? name}>
             {sep}
             {id ? (
               <button type="button" data-run-section={id} onClick={() => onShow(id)} className="run-section">

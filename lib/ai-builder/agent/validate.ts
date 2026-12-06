@@ -122,7 +122,7 @@ export function validateFile(path: string, text: string, ctx: FileCheckContext =
   for (const p of sourceProblems(text)) if (p.code === "secret" || p.code === "endless_motion") issues.push({ severity: "error", code: `gate.${p.code}`, message: p.message, path })
   const type = typeOfPath(path)
   if (path.startsWith("sections/")) {
-    const checked = checkSectionSource({ path, type, source: text, instances: ctx.instances, theme: ctx.theme, sources: ctx.sources, before: ctx.before ?? null, strict: true, lenient: ctx.lenient, ...(ctx.brief !== undefined ? { brief: ctx.brief } : {}), ...(ctx.slop === false ? { slop: false } : {}) })
+    const checked = checkSectionSource({ path, type, source: text, instances: ctx.instances, theme: ctx.theme, sources: ctx.sources, before: ctx.before ?? null, strict: true, preset: "note", lenient: ctx.lenient, ...(ctx.brief !== undefined ? { brief: ctx.brief } : {}), ...(ctx.slop === false ? { slop: false } : {}) })
     if (checked.ok === false) {
       issues.push({ severity: "error", code: `compile.${checked.reason}`, message: checked.feedback.slice(0, 2000), path, line: checked.errors?.[0]?.line })
       return issues

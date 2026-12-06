@@ -32,6 +32,8 @@ import { TYPE_STYLE_KEYS, FONT_ROLES } from "@/lib/storelib-theme/typography"
 /* Round 83: the storefront hooks and the motion islands, read from their registries for storelibKnowledge below. */
 import { HEADLESS_HOOK_GUIDE, STORELIB_HOOKS } from "@/lib/ai-builder/runtime-contract"
 import { MAX_GL_ISLANDS, MOTION_ISLANDS, MOTION_ISLAND_KINDS, type ParamSpec } from "@/lib/storelib-theme/motion-islands"
+/* Round 84: the schema written out from the registries, and one whole file for where each part goes. */
+import { formatExampleText, sectionSchemaSpec } from "./section-format"
 
 export interface Topic {
   id: string
@@ -442,6 +444,8 @@ export function storelibKnowledge(opts: StorelibKnowledgeOptions = {}): string {
   if (opts.hooks !== false) parts.push(hooksText())
   if (opts.format !== false) {
     parts.push(`THE SECTION FILE FORMAT\n${CORE_FORMAT}`)
+    /* Round 84: every schema key, every setting type with what the template reads from it, and what a finished section has. The whole example file is looked up (search_knowledge "section example"). */
+    parts.push(`${sectionSchemaSpec()}\n  search_knowledge "section example" gives one whole file that passes every check, for where each part goes.`)
     const topics = topicsById([...(opts.topics ?? SITE_TOPICS)])
     if (topics) parts.push(topics)
   }
@@ -456,8 +460,12 @@ export function storelibKnowledgeSearch(query: string, limit = 4): { id: string;
   const title = (text: string) => text.split(/[.:\n]/)[0].slice(0, 90)
   const named = TOPICS.filter((t) => q.toLowerCase().includes(t.id) || q.toLowerCase().includes(t.id.replace(/-/g, " ")))
   const matched = TOPICS.filter((t) => !named.includes(t) && t.triggers.test(q))
-  const out = [...named, ...matched].map((t) => ({ id: t.id, title: title(t.text), body: t.text }))
+  const topics = [...named, ...matched].map((t) => ({ id: t.id, title: title(t.text), body: t.text }))
+  const out: { id: string; title: string; body: string }[] = []
   const extra: { id: string; title: string; body: string; when: RegExp }[] = [
+    /* Round 84: first, so a question about the format is answered with the format itself. */
+    { id: "section-example", title: "One whole section file, for where each part goes", body: formatExampleText(), when: /example|sample|whole file|complete (?:section|file)|format example|skeleton|boilerplate|starter/i },
+    { id: "section-schema", title: "The section schema: keys, setting types, what a finished section has", body: sectionSchemaSpec(), when: /schema|setting types?|control|preset|block types?|range|select|picker|richtext|what (?:does|can) a setting|complete section/i },
     { id: "store-data", title: "Store data and bindings", body: storeDataText(), when: /data|bind|product|collection|price|variant|review|customer|account|market|language|currency|cart|checkout/i },
     { id: "page-templates", title: "Page templates", body: pageTemplatesText(), when: /template|product page|collection page|search|404|cart page|blog/i },
     { id: "template-site", title: "A site on a Storelib template", body: ON_A_TEMPLATE, when: /template|materia|theme|section|block|demo|sample/i },
@@ -466,6 +474,9 @@ export function storelibKnowledgeSearch(query: string, limit = 4): { id: string;
     { id: "hooks", title: "Storefront hooks", body: hooksText(), when: /hook|drawer|data-storelib|switch|locale|currency|sticky|icon|wishlist/i },
     { id: "storelib", title: "What Storelib is", body: `${WHAT_STORELIB_IS}\n\n${HOW_A_SITE_IS_STORED}`, when: /storelib|store|site|page|menu|creator|what is/i },
   ]
-  for (const e of extra) if (e.when.test(q)) out.push({ id: e.id, title: e.title, body: e.body })
+  /* The two format entries answer first when the question is about the format; the topics, then the rest, as before. */
+  for (const e of extra.slice(0, 2)) if (e.when.test(q)) out.push({ id: e.id, title: e.title, body: e.body })
+  out.push(...topics)
+  for (const e of extra.slice(2)) if (e.when.test(q)) out.push({ id: e.id, title: e.title, body: e.body })
   return out.slice(0, Math.max(1, limit))
 }

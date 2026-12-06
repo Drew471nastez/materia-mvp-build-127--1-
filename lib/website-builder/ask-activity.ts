@@ -42,6 +42,7 @@
 
 import type { ImageTarget } from "@/lib/sites/agent/questions"
 import { EMPTY_RUN, askRunEvents, openRun, reduceRun, reduceRunAll, type RunList } from "./run-steps"
+import { readTargets, runFromRecord, type RunRecord, type RunTarget } from "./run-record"
 
 /** The row a run opens with, before the server has said anything: what it does first. */
 export const OPENING_LABEL = "Reading the page"
@@ -84,6 +85,8 @@ export interface ActivityDone {
   detail?: string
   /** The sections it changed, by the names the sidebar uses. */
   sections: string[]
+  /** Round 84: the ones still on the page, each with its id, when the run said (lib/website-builder/agent/act.ts diffTargets). */
+  targets?: RunTarget[]
 }
 
 export interface Activity {
@@ -285,7 +288,7 @@ function reduceFacts(activity: Activity, event: Record<string, unknown>): Activi
       return {
         ...activity,
         steps: settleSteps(activity.steps),
-        done: { label: label || "Done", ...(detail ? { detail } : {}), sections: texts(event.sections) },
+        done: { label: label || "Done", ...(detail ? { detail } : {}), sections: texts(event.sections), ...(readTargets(event.changed).length ? { targets: readTargets(event.changed) } : {}) },
         last: "done",
       }
     }
@@ -398,11 +401,18 @@ function endRunOf(activity: Activity, failed: boolean, how: { stopped?: boolean;
   return reduceRun(activity.run.steps.length ? activity.run : openRun(OPENING_LABEL), { type: "end", status, ...(how.reason ? { reason: how.reason } : {}) })
 }
 
-/** A run read back from the history: its changes, counted the same way as a live one. */
-export function activityFromOps(ops: unknown[]): Activity {
+/**
+ * A run read back from the history: its changes, counted the same way as a
+ * live one. Round 84: with what its answer kept of its steps (`record`,
+ * ./run-record.ts), it has its list, how it ended and its summary again.
+ */
+export function activityFromOps(ops: unknown[], record?: RunRecord | null): Activity {
   let activity = EMPTY_ACTIVITY
   for (const op of ops) activity = reduceActivity(activity, { type: "op", op })
-  return activity
+  if (!record) return activity
+  const sum = record.summary
+  const done: ActivityDone | undefined = sum && (sum.sections?.length || sum.changed?.length || sum.text) ? { label: "Done", ...(sum.text ? { detail: sum.text } : {}), sections: sum.sections ?? [], ...(sum.changed?.length ? { targets: sum.changed } : {}) } : undefined
+  return { ...activity, run: runFromRecord(record), ...(done ? { done } : {}) }
 }
 
 /* ── the list the chat draws ──────────────────────────────────────────── */

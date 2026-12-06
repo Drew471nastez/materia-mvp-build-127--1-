@@ -13859,6 +13859,8 @@ const words: Record<string, string> = {
  "It ended without saying how. What it made is saved as a draft.": "Terminó sin decir cómo. Lo que hizo está guardado como borrador.",
  "This run ended without saying how. Check the page before you go on.": "Esta tarea terminó sin decir cómo. Revisa la página antes de seguir.",
  "{count, plural, one {# section file rewritten} other {# section files rewritten}}": "{count, plural, one {# archivo de sección reescrito} other {# archivos de sección reescritos}}",
+ "Checking how this run ended": "Comprobando cómo terminó esta ejecución",
+ "This run did not finish: the editor was closed or reloaded while it worked. Anything it had saved is still on the page.": "Esta ejecución no terminó: el editor se cerró o se recargó mientras trabajaba. Todo lo que había guardado sigue en la página.",
  "You decide": "Decide tú"
 }
 

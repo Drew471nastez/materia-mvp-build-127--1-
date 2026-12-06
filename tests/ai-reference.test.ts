@@ -28,6 +28,7 @@ import {
   writerReference,
 } from "@/lib/storelib-ai/reference"
 import { CORE_FORMAT, INTEGRATION_CONTRACT, validateSection } from "@/lib/storelib-ai"
+import { FORMAT_EXAMPLE, sectionSchemaSpec } from "@/lib/storelib-ai/section-format"
 import { SCHEME_COLOR_KEYS } from "@/lib/storelib-theme/color-schemes"
 import { compileSection } from "@/lib/storelib-theme"
 import { themeAgent } from "@/lib/website-builder/agent/loop"
@@ -94,7 +95,8 @@ async function main() {
 
     const writer = writeSectionSystem()
     check("Code section's system prompt carries the framework reference and the checklist", writer.includes(FRAMEWORK_REFERENCE) && writer.includes(QUALITY_CHECKLIST))
-    check("and all three sections, the product one included", examples.every((e) => writer.includes(e.compact)) && /sections\/product_featured\.storelib, for/.test(writer))
+    /* Changed on purpose (round 84): the writer carries the schema written out from the registries and one whole example file for where each part goes (lib/storelib-ai/section-format.ts), and of the built-ins only the one that reads real products. */
+    check("and the schema reference, the whole example file, and the built-in that reads real products", writer.includes(sectionSchemaSpec()) && writer.includes(FORMAT_EXAMPLE) && writer.includes(examples[2].compact) && /sections\/product_featured\.storelib, for/.test(writer) && !writer.includes(examples[0].compact))
     check("and still ends on how to answer: the file only, or REPLY:", /* Changed on purpose (round 31): an open request is built, not answered with a question, so the prompt now ends on that rule. */ writer.trimEnd().endsWith("complete. Your plan's NAME says what you chose.") && writer.includes("Answer with `REPLY:`") && writer.lastIndexOf("Answer with the file ONLY") > writer.indexOf(FRAMEWORK_REFERENCE))
   }
 
@@ -130,11 +132,11 @@ async function main() {
   section("The checklist names what a good section is")
   // ═══════════════════════════════════════════════════════════════════════
   {
+    /* Changed on purpose (round 84): hierarchy, spacing rhythm and one clear action were taste and are gone, by the owner's decision; what is left can be checked. */
+    check("it names no taste line", !/Hierarchy:|Spacing rhythm:|One clear action:/.test(QUALITY_CHECKLIST))
     for (const [point, words] of [
-      ["hierarchy", /Hierarchy:/],
-      ["spacing rhythm", /Spacing rhythm:/],
-      ["one clear action", /One clear action:/],
-      ["mobile first", /Mobile first:/],
+      ["a phone", /Phone: it reads top to bottom at 390px/],
+      ["a native section", /Native: every word, link and picture a setting or a block/],
       ["colours that may follow the scheme", /Colours may follow the scheme/],
       ["real content from the creator's products", /Real content: the creator's products/],
     ] as const) {
@@ -179,7 +181,8 @@ async function main() {
     /* 34,000 until the same round 25 change to the built-in sections it quotes: about 150 tokens. */
     /* 34,700 until the product cards it quotes (product_featured) drew Storelib Reviews' stars, as the shop grid's do: about 480 tokens. */
     /* 36,400 until the product cards it quotes (product_featured) left a mark for each product's offers, with its Show bundles and upsells toggle (components/offers/featured-offers.tsx): about 330 tokens. */
-    check(`Code section's reference stays under ~9.45k tokens (${Math.round(writer / 4)})`, writer <= 37_800, `${writer} chars`)
+    /* 37,800 until round 84: the schema reference (7,400) and the example file (6,400) came in and two built-in sections (13,300) went out, about 150 tokens more. */
+    check(`Code section's reference stays under ~9.6k tokens (${Math.round(writer / 4)})`, writer <= 38_500, `${writer} chars`)
     check("the framework itself stays short", FRAMEWORK_REFERENCE.length <= 6_600 && QUALITY_CHECKLIST.length <= 1_400, `${FRAMEWORK_REFERENCE.length} / ${QUALITY_CHECKLIST.length}`)
   }
 

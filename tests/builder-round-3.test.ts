@@ -166,7 +166,8 @@ async function main() {
      * section is on screen (revealWithin); a section any part of which is
      * showing stays where it is. Measured by scripts/check-canvas-click-scroll.mjs.
      */
-    const reveal = editor.slice(editor.indexOf("const revealSection = useCallback"), editor.indexOf("const revealSection = useCallback") + 500)
+    /* Changed on purpose (round 84): the function gained a line (`unlessSeen`, no glide to a section already in view), so the slice read here is longer. */
+    const reveal = editor.slice(editor.indexOf("const revealSection = useCallback"), editor.indexOf("const revealSection = useCallback") + 1300)
     check("the one way a section is brought in only moves a canvas that shows none of it", /revealWithin\(scroller, el\)/.test(reveal) && !/scrollWithin/.test(reveal))
     check("and revealWithin leaves a section with any part on screen alone", /if \(seen\) return null/.test(read("lib/website-builder/canvas-scroll.ts")))
     check("adding a section still brings it into view", /* Changed on purpose (round AI, the owner: a section added arrives with no jump): a Storelib canvas plays the arrival from arrivalRef and brings it on screen; an imported theme's frame is told it is arriving through one reveal event. */ /arrivalRef\.current = scroller/.test(editor) && /dispatchEvent\(new CustomEvent\(REVEAL_EVENT, \{ detail: \{ id: newSection\.id, arrival: true \} \}\)\)/.test(editor))

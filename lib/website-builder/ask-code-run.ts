@@ -31,6 +31,8 @@ export interface WriterAnswer {
   errors?: { line?: number; message: string }[]
   imageSlots?: { setting: string; label: string }[]
   reviewed?: string
+  /** Round 84: what the measured check left after its one repair round (lib/website-builder/agent/section-self-check.ts). */
+  selfCheck?: { measured?: boolean; remaining?: string[]; note?: string }
 }
 
 /**
@@ -133,8 +135,10 @@ export async function finishWrite(
   if (placedId) deps.finished([placedId])
   const onPage = placed !== false
   const slot = answer.imageSlots?.[0]
+  /* Round 84: what was measured and is still wrong is said, never left behind a plain "Added". */
+  const left = answer.selfCheck?.remaining?.length && answer.selfCheck.note ? ` ${answer.selfCheck.note}` : ""
   return {
-    reply: onPage ? `Added ${answer.name} to the page.` : `${answer.name} is written. Add it from Add Section, under Created.`,
+    reply: `${onPage ? `Added ${answer.name} to the page.` : `${answer.name} is written. Add it from Add Section, under Created.`}${left}`,
     written: { ...section, placedId },
     ...(placedId && slot
       ? {

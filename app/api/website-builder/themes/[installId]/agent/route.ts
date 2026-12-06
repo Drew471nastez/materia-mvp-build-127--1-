@@ -56,7 +56,7 @@ import { AUTO_STRONG_MODEL, EFFORT, autoModel } from "@/lib/website-builder/ask-
 import { canAnswer, isConfigured, resolveForCreator, substitutionNotice } from "@/lib/sites/agent/provider"
 import { classifyRequest } from "@/lib/website-builder/agent/ambition"
 import { reviewImages } from "@/lib/sites/agent/attachments"
-import { completeThemeExchange, openThemeConversation, startThemeExchange } from "@/lib/website-builder/agent/chat"
+import { completeThemeExchange, openThemeConversation, reuseThemeQuestion, startThemeExchange } from "@/lib/website-builder/agent/chat"
 import { keepImages } from "@/lib/website-builder/agent/attachment-store"
 import { withPictureNote } from "@/lib/website-builder/ask-attach"
 import { recentMessages } from "@/lib/website-builder/agent/memory"
@@ -86,6 +86,8 @@ import { SLOW_SAVE_MESSAGE, saveWithRetry } from "@/lib/website-builder/agent/co
 import { dataUnavailableResponse, transientReadError } from "@/lib/website-builder/agent/route-guard"
 import { ledgerStatus } from "@/lib/website-builder/agent/run-ledger-status"
 import { fileCols, resolveRefs } from "@/lib/website-builder/theme-file-refs"
+import { EMPTY_RUN, type RunList } from "@/lib/website-builder/run-steps"
+import { endRunList, foldRunLine, readTargets, recordRun as keepRunSteps, type RunTarget } from "@/lib/website-builder/run-record"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -133,7 +135,8 @@ type RecordedEvent =
   /** What it kept in AI Memory, for the chat's "Remembered: ..." line with Undo, and what it forgot. */
   | { type: "remembered"; items: KeptNote[]; forgot: string[] }
   /* Partly done (checks still failing), or stopped by the creator: said as that, never as plain success or an error. */
-  | { type: "outcome"; outcome: "partial" | "stopped"; unresolved?: string[] }
+  /* Round 84: and "no_change", said outright before the error that explains it, so the chat does not have to read it out of the words. */
+  | { type: "outcome"; outcome: "partial" | "stopped" | "no_change"; unresolved?: string[] }
 
 /* The whole tree, blocks inside blocks included: lib/website-builder/block-tree.ts. */
 const BlockSchema = BlockInstanceSchema
@@ -208,6 +211,12 @@ const BodySchema = z.object({
   conversationId: z.string().uuid().nullable().optional(),
   /** Continuing the messages from before conversations were kept apart. */
   continueEarlier: z.boolean().optional(),
+  /**
+   * Round 84: Try again on a question the history holds with no answer after it (the run was cut short). When that row
+   * is this install's, says the same words and is still unanswered, it is answered in place and no second row is
+   * written (lib/website-builder/agent/chat.ts reuseThemeQuestion). Anything else is ignored, and the question is recorded as usual.
+   */
+  retryOf: z.string().uuid().optional(),
   /**
    * THE PART BEFORE THIS ONE RAN OUT OF TIME HAVING KEPT NOTHING, and this is
    * where it got to (lib/website-builder/agent/run-clock.ts), sent back by the
@@ -348,7 +357,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
   const memory = await memoriesForSite(memoryDb, creatorId, installId)
   const accountMemory = memory.ready ? memory.account.map((m) => m.content) : undefined
   const memoryText = memory.ready ? describeMemory(memory, { ids: true }) : undefined
-  const recorded = await startThemeExchange({ installId, pageKey: body.page, prompt: noted, conversationId })
+  const again = body.retryOf ? await reuseThemeQuestion({ installId, messageId: body.retryOf, prompt: noted, conversationId }) : null
+  const recorded = again ? { id: again, problem: null } : await startThemeExchange({ installId, pageKey: body.page, prompt: noted, conversationId })
   const messageId = recorded.id
   /**
    * Ownership was proved above against the USER'S client before a single
@@ -367,7 +377,20 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
        * we stop talking rather than letting that throw end the run.
        */
       let listening = true
+      /*
+        ROUND 84: THE RUN'S STEPS, KEPT WITH ITS ANSWER (lib/website-builder/run-record.ts). Every line sent is folded
+        through the reducer the chat itself draws from, whether or not anybody is still listening, so the answer's row
+        holds the same list the creator watched: a reload, or the chat on another device, shows what the run did.
+      */
+      let runList: RunList = EMPTY_RUN
+      let runChanged: RunTarget[] = []
       const send = (event: ThemeAgentEvent | RecordedEvent) => {
+        try {
+          runList = foldRunLine(runList, event)
+          if (event.type === "progress" && event.phase === "done") runChanged = readTargets(event.changed)
+        } catch {
+          /* the list is a record: it never stops a run */
+        }
         if (!listening) return
         try {
           controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"))
@@ -1064,6 +1087,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
           send({ type: "continue", reason: "time" })
           send({ type: "message", text: result.message })
         } else if (result.status === "failed") {
+          /* Asked for a change and the draft is as it was: said as that first (round 84), then why. An older chat reads the error alone, as before. */
+          if (result.noChange) send({ type: "outcome", outcome: "no_change" })
           send({ type: "error", message: result.error ?? "The edit failed." })
         } else {
           /*
@@ -1115,6 +1140,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
           ops: result.ops,
           error: result.status === "failed" ? result.error : null,
           conversationId,
+          /* How the list ended is how the run did: nothing changed, stopped by the creator, partly done, failed, or done. */
+          run: keepRunSteps(
+            endRunList(runList, result.noChange ? "no_change" : result.status === "failed" ? "failed" : result.stopped === "cancelled" ? "stopped" : result.partial ? "partial" : "done", result.status === "failed" && !result.noChange ? result.error : null),
+            runChanged,
+          ),
         })
       } catch (thrown) {
         /* Plain words on the stream; the provider's own, JSON and all, go to the log (lib/sites/agent/plain-errors). */

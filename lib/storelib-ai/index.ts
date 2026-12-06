@@ -21,7 +21,7 @@
  * request, so: rules here, facts about THIS site there.
  */
 
-import { DESIGN_RULES, DESIGN_RULES_BRIEF } from "./design"
+import { DESIGN_RULES, SECTION_FACT_RULES, TRUTH } from "./design"
 import { FOLLOW_UP_RULES, INTENT_RULES } from "./intent"
 import { AUTHORING_ESSENTIALS, CORE_FORMAT } from "./knowledge"
 import { MINIMAL_EDIT_RULES, SOURCE_EDITING_RULES } from "./source-editing"
@@ -58,7 +58,8 @@ export const SECTION_CONTRACT = `BEFORE YOU CALL A SECTION FINISHED, it must: co
  * is paid for on every request and read as two rules.
  */
 export function pageAgentRules(): string {
-  return [INTENT_RULES, FOLLOW_UP_RULES, SOURCE_EDITING_RULES, DESIGN_RULES_BRIEF].join("\n\n")
+  /* Changed on purpose (round 84): the brief design rules are gone, by the owner's decision; that content is true stays, as one line. */
+  return [INTENT_RULES, FOLLOW_UP_RULES, SOURCE_EDITING_RULES, TRUTH].join("\n\n")
 }
 
 /**
@@ -73,6 +74,15 @@ export function writeSectionRules(): string {
   return [CORE_FORMAT, AUTHORING_ESSENTIALS, DESIGN_RULES, SECTION_CONTRACT].join("\n\n")
 }
 
+/**
+ * Round 84: what Storelib's own section writer carries (lib/website-builder/agent/write-section.ts). The format, the
+ * contract and the facts; no design rules. writeSectionRules above is unchanged: it is also the brief the developer
+ * pages print for a developer's own assistant.
+ */
+export function sectionWriterRules(): string {
+  return [CORE_FORMAT, AUTHORING_ESSENTIALS, SECTION_FACT_RULES, SECTION_CONTRACT].join("\n\n")
+}
+
 /** Changing a section file that already exists, including a repair. */
 export function editSectionRules(): string {
   return [CORE_FORMAT, INTENT_RULES, MINIMAL_EDIT_RULES, SECTION_CONTRACT, INTEGRATION_CONTRACT].join("\n\n")
@@ -85,5 +95,6 @@ export function editSectionRules(): string {
  * about a format it cannot produce.
  */
 export function sitesAgentRules(): string {
-  return [DESIGN_RULES_BRIEF, INTENT_RULES, FOLLOW_UP_RULES].join("\n\n")
+  /* Changed on purpose (round 84): the Sites agent builds a creator's website too, and carries no design rules; that content is true stays. */
+  return [TRUTH, INTENT_RULES, FOLLOW_UP_RULES].join("\n\n")
 }

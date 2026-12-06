@@ -142,7 +142,7 @@ import { fillResponsive } from "@/lib/storelib-theme/resolve"
 import { toCard, type ProductCard } from "@/lib/website-builder/shop-products"
 import { createUndoRun } from "@/lib/website-builder/undo-run"
 import { sectionDisplayName } from "@/lib/website-builder/section-name"
-import { PIN_AFTER_SELECT_MS, PIN_WHILE_OPENING_MS, REVEAL_EVENT, glideWithin, pinScroll, releaseStrayDrawerHold, resetClippedAncestors, revealWithin, reviveScroller } from "@/lib/website-builder/canvas-scroll"
+import { PIN_AFTER_SELECT_MS, PIN_WHILE_OPENING_MS, REVEAL_EVENT, glideWithin, pinScroll, releaseStrayDrawerHold, resetClippedAncestors, revealWithin, reviveScroller, clearOf, settledInView } from "@/lib/website-builder/canvas-scroll"
 import { scrollToHash, themeRootOf } from "@/lib/website-builder/section-motion"
 import { SITE_DRAWER_OPEN_ATTRIBUTE, lockHolders } from "@/components/website-builder/drawer-frame"
 import { NAVIGATE_CEILING_MS, navigateWithCeiling } from "@/lib/website-builder/navigate-ceiling"
@@ -4654,11 +4654,15 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
   /* `afterMs`: how long to wait first, for something still moving over the canvas (the Ask sheet going down). */
   /* `since` (Date.now()): only if the person has not moved the canvas themselves since then (the end of an AI run they scrolled away during). */
   const canvasScrolledAt = useRef(0)
-  const revealSection = useCallback((sectionId: string, glide = false, afterMs?: number, since?: number) => {
+  /* `unlessSeen` (round 84): not when most of it is already showing (the end of an AI run on the section being looked at). It is still marked. */
+  const revealSection = useCallback((sectionId: string, glide = false, afterMs?: number, since?: number, unlessSeen = false) => {
     setTimeout(() => {
       const el = document.getElementById(`wb-section-${sectionId}`)
       const scroller = document.getElementById("wb-preview-root")
-      if (el && scroller && !(since !== undefined && canvasScrolledAt.current >= since)) {
+      /* What is over the canvas (the open Ask card on a computer; the dock itself is a layer the size of the canvas), measured here once: "in view" means clear of it. */
+      const cover = unlessSeen ? document.querySelector('[data-ask-dock][data-state="open"] [data-ask-card]')?.getBoundingClientRect() : null
+      const seen = unlessSeen && !!el && !!scroller && settledInView(clearOf(scroller.getBoundingClientRect(), cover && cover.height > 0 ? cover : null), el.getBoundingClientRect())
+      if (el && scroller && !seen && !(since !== undefined && canvasScrolledAt.current >= since)) {
         if (glide) glideWithin(scroller, el)
         else revealWithin(scroller, el)
       }
@@ -11904,6 +11908,17 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     setAiWorkingIds((was) => (was.length === ids.length && was.every((id, i) => id === ids[i]) ? was : ids))
     setAiWorkingLabel(ids.length ? label : undefined)
   }, [])
+  /*
+    ROUND 84: THE SECTION BEING CHANGED IS WHERE IT CAN BE WATCHED. When a run first marks a section, and that section
+    is off screen or behind the Ask card, the canvas glides once so it sits at the top, clear of the card. Once a run,
+    never after the person has scrolled the canvas themselves, and not at all for a section already there.
+  */
+  const revealedForRun = useRef(0)
+  useEffect(() => {
+    if (aiWorkingIds.length === 0 || revealedForRun.current === aiRunStartedAt.current) return
+    revealedForRun.current = aiRunStartedAt.current
+    revealSection(aiWorkingIds[0], true, undefined, aiRunStartedAt.current, true)
+  }, [aiWorkingIds, revealSection])
   const aiRunFinished = useCallback(
     (ids: string[]) => {
       /* Whatever it streamed that is still waiting is taken in now, before its one undo step closes. */
@@ -11920,7 +11935,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
         }
         setAiSettledIds(onPage)
         /* Not if the person scrolled the canvas while it worked: the page stays where they took it. */
-        revealSection(onPage[0], true, undefined, aiRunStartedAt.current)
+        revealSection(onPage[0], true, undefined, aiRunStartedAt.current, true)
       }
       settle(true)
     },
@@ -11977,6 +11992,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
   const agentRefresh = useRef<{ timer: ReturnType<typeof setTimeout> | null; firstAt: number; lastAt: number; events: AgentEvent[]; running: boolean; again: boolean; finished: boolean }>({ timer: null, firstAt: 0, lastAt: 0, events: [], running: false, again: false, finished: false })
   /* What was on the page before a read of the agent's drafts: the sections after it that are new arrive (the effect below). */
   const agentArrival = useRef<{ before: string[]; reveal: boolean; at: number } | null>(null)
+  /* Round 84: the build has ended and its last read (which opens Home) has not landed yet. The footer keeps its room until it has. */
+  const [buildSettling, setBuildSettling] = useState(false)
   const agentDraftsChanged = useCallback((finished: boolean, events: AgentEvent[] = []) => {
     const box = agentRefresh.current
     const read = async () => {
@@ -11989,10 +12006,18 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       const taken = box.events
       box.events = []
       box.firstAt = 0
+      /*
+        ROUND 84: THE BUILD ENDS ON THE HOME PAGE. The canvas follows the agent from page to page, so a build used to
+        end wherever the agent wrote last (About, Contact) and "Your website is ready" sat over a page that is not the
+        website's front. While it is still following (the person has not picked a page themselves), the last read
+        opens Home.
+      */
+      const ended = box.finished
+      box.finished = false
       try {
         forgetPage()
         await reloadAiSources()
-        const target = followAgent.current ? followPage(taken) : null
+        const target = followAgent.current ? (ended ? "home" : followPage(taken)) : null
         const calm = !isDirtyRef.current && !savingRef.current
         if (target && target !== currentPageRef.current && calm) {
           agentArrival.current = { before: [], reveal: false, at: Date.now() }
@@ -12008,6 +12033,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
         }
       } finally {
         box.running = false
+        /* Let go a moment after Home is asked for: the page is put in one frame once it is drawn (canvas-still), which is after this read returns. */
+        if (ended) window.setTimeout(() => setBuildSettling(false), 1_500)
         if (box.again) {
           box.again = false
           void read()
@@ -12020,6 +12047,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     box.lastAt = now
     if (box.timer) clearTimeout(box.timer)
     if (finished) {
+      box.finished = true
+      setBuildSettling(true)
       void read()
       return
     }
@@ -13174,6 +13203,16 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
               onStartOver={generation.agent.startOver}
               onClose={closeGeneration}
               onUndo={() => void undoAiJob()}
+              onAsk={() => {
+                closeGeneration()
+                setStartAsk(null)
+                setStartOpen(true)
+              }}
+              onPublish={() => {
+                closeGeneration()
+                setPublishOpen(true)
+                if (isMobileView) { setMobileSidebarOpen(false); setAiOpen(false) }
+              }}
               startCollapsed={isMobileView}
             />
           </div>
@@ -13187,6 +13226,11 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
               onContinue={generation.resume}
               onAskFix={askAiToFix}
               onClose={closeGeneration}
+              onPublish={() => {
+                closeGeneration()
+                setPublishOpen(true)
+                if (isMobileView) { setMobileSidebarOpen(false); setAiOpen(false) }
+              }}
             />
           </div>
         )}
@@ -13868,6 +13912,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
                 sections={drawnWithAdded}
                 storefrontData={canvasData}
                 arrivedId={arrivedId}
+                buildReserve={buildLive || buildSettling}
                 arrival={arrivalRef}
                 inspectorEnabled={canvasInspecting && !fullSettled}
                 selectedSectionId={added.last ?? shownSectionId}
@@ -14808,6 +14853,7 @@ const EditorCanvasPage = memo(function EditorCanvasPage({
   theme: committedTheme,
   sections,
   arrivedId,
+  buildReserve,
   arrival,
   sources,
   pageTemplate,
@@ -14837,6 +14883,13 @@ const EditorCanvasPage = memo(function EditorCanvasPage({
   sections: SectionInstance[]
   /** A section Ask AI has just put on the page, which arrives rather than appears. */
   arrivedId?: string | null
+  /**
+   * Round 84: a build is filling this page. The footer is held a screen below the last section (`.wb-build-reserve`,
+   * app/globals.css), so a section arriving lands in empty room and never shoves the footer through what is being
+   * watched. Measured: layout shift in the canvas over a build 0.62 at 1280 and 0.69 at 390 before, every entry of it
+   * the footer moving.
+   */
+  buildReserve?: boolean
   /**
    * A section just added from the library, with where the page's sections
    * were before it went in. Played by the canvas in the commit that draws it
@@ -15147,7 +15200,7 @@ const EditorCanvasPage = memo(function EditorCanvasPage({
             key={section.id}
             {...shared}
             wrapperId={`wb-section-${section.id}`}
-            boxClassName={section.id === arrivedId ? "wb-section-arrive" : undefined}
+            boxClassName={cn(section.id === arrivedId && "wb-section-arrive", buildReserve && role === "footer" && "wb-build-reserve") || undefined}
             canvasRoundedBottomPx={
               role === "footer" && device !== "desktop" ? 16 : undefined
             }
