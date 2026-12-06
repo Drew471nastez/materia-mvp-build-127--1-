@@ -154,6 +154,21 @@ export const DESIGN_RUBRIC = `SCORE IT BEFORE YOU ANSWER, each line pass or fix:
 7. Native: colour scheme, theme fonts and buttons where they fit; live menus, products and checkout.
 8. Not generic: no decoration without a reason, no filler copy, no three cards because three is usual.`
 
+/**
+ * Round 84: what the section writer checks its file against before it is kept. Facts a reader of the file can
+ * settle, the same ones the gates and the browser measure (lib/storelib-ai/first-class.ts, ./section-measure.ts).
+ * Nothing about how it looks: that is the writer's own judgement, by the owner's decision.
+ */
+export const SECTION_FACT_CHECK = `CHECK THESE FACTS, each line pass or fix:
+1. Asked for: every element the creator named is there, none left out or swapped for another.
+2. Settings: every visible word, picture, link and colour has a setting of the right type, and every setting is read by the template.
+3. Blocks: anything that repeats is a block type with its own settings and a limit, and the preset arrives filled.
+4. Data: products, prices, menus and forms come from the store and its pickers, never typed in.
+5. True: no invented review, statistic, logo, customer count or price, and no stand-in text.
+6. Phone: at 390px nothing is wider than the screen and nothing is cut off; tap targets are 44px.
+7. Access: pictures have alt text, width and height; text is readable against what is behind it; what is clicked is a link or a button with a visible focus; motion stops under prefers-reduced-motion.
+8. Twice: nothing breaks with the section on the page twice (no fixed id, no selector that reaches outside it).`
+
 /** The rules for reading a picture closely, for both surfaces. */
 export const IMAGE_FIDELITY_RULES = `WHEN A PICTURE IS ATTACHED, IT IS THE SPECIFICATION. Look at it before anything else and build it closely: the same layout and column widths, the same order, the same spacing rhythm, the same weight and size relationships in the type, the same colours (as colour settings defaulting to what you see when no scheme of this site is close), the same corner radii, borders and shadows, the same imagery in the same places, and the words you can read in it as the starting copy. Swap another business's name, logo and prices for this creator's own; keep everything else as you see it. Before you write, describe what you see; after you write, compare your section with the picture part by part and fix what differs. Complete: same counts, every icon (inline SVG) and line of text, a clean phone stack, no placeholders.`
 
@@ -258,13 +273,14 @@ export function reviewRequest(plan: SectionPlan | null, hasImages: boolean, note
     list,
     hasImages ? "- the layout, spacing, colours, type and imagery of the picture" : "",
     "",
-    DESIGN_RUBRIC,
+    /* Changed on purpose (round 84): the look rubric is gone from this turn; it is read against facts. */
+    SECTION_FACT_CHECK,
     notes.length ? `\nTHE CHECKS ALSO FOUND, in the section as drawn:\n${notes.slice(0, 8).map((n) => `- ${n}`).join("\n")}` : "",
     /* Round 84: what the browser measured (./section-self-check.ts). A measurement is fixed, so OK is not an answer while one stands. */
     facts ? `\nYOUR FILE, ${facts}\nEach of these must be fixed in the file you send back: answer with the whole corrected file, not OK.` : "",
     "",
     "Answer in one of two ways:",
-    "  OK, then one line per element saying where it is in the file. Only when every element is there, nothing differs and every rubric line passes.",
+    "  OK, then one line per element saying where it is in the file. Only when every element is there, nothing differs and every line above passes.",
     "  Otherwise the whole corrected file and nothing else, starting with `<template>`. Change only what is missing or wrong; keep the setting ids and everything that already works.",
   ]
     .filter((l) => l !== "")

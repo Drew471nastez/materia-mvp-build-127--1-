@@ -69,6 +69,16 @@ const SETTINGS = `SETTINGS ARE MERCHANT CHOICES, NOT CSS PROPERTIES. Good: colou
 
 const RESPONSIVE = `MOBILE IS DESIGNED, NOT SHRUNK. Write the phone layout first and let the wider ones be the addition. Decide, per section: what stacks and in what order, how wide text runs, what spacing changes, whether a grid becomes a slider, how images crop, and that nothing scrolls sideways. Touch targets stay comfortable. A desktop layout with smaller text is not a mobile design.`
 
+/** What is true or absent. A fact about the content, not a look. */
+const TRUTH = `TRUE OR ABSENT. No invented testimonial, statistic, logo of a non-customer, rating, customer count or price, and no lorem ipsum or stand-in copy. Use the creator's real ones, from the store or from what they wrote, or leave the element out.`
+
+/**
+ * Round 84, by the owner's decision ("it does not use any filter rules of design, it uses its own judgement, no
+ * references"): what the Ask AI section writer is told. How the format takes colour, type and buttons, what a
+ * setting is, what a phone needs, and that content is true. No priority list, no avoid list, no "what good looks like".
+ */
+export const SECTION_FACT_RULES = [SYSTEM, SETTINGS, RESPONSIVE, TRUTH].join("\n\n")
+
 /** Everything, for the surfaces that write whole sections. */
 export const DESIGN_RULES = [PRIORITY, AVOID, INSTEAD, SYSTEM, SETTINGS, RESPONSIVE].join("\n\n")
 

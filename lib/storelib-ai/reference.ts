@@ -78,14 +78,12 @@ RESPONSIVE: the builder measures the section, not the window, so container-type:
 
 EDITOR ONLY: a line asking the creator to add something sits behind {% if page.in_editor %} and never reaches a visitor.`
 
-export const QUALITY_CHECKLIST = `A GOOD SECTION, CHECKED BEFORE YOU CALL ONE FINISHED:
-1. Hierarchy: one heading that says what the section is about, one supporting line, then the content, sized from the type tokens and never larger to look important.
-2. Spacing rhythm: the page's own padding values on padding_top and padding_bottom, gaps on the 4px scale, the same gap between the same kind of thing.
-3. One clear action: at most one primary button, its words naming what happens (Buy the preset pack, See the course); anything else is a secondary button or a link.
-4. Mobile first: one column that reads top to bottom on a phone, 44px taps, no sideways scroll; wider layouts added with @container.
-5. Colours may follow the scheme (var(--s-*)) or be color settings the creator overwrites. A fixed colour is allowed.
-6. Real content: the creator's products (products, or the store you are shown), their names, prices and words; no lorem ipsum, no invented review, statistic, logo or customer count.
-7. Native: every word, link and picture a setting or a block, a preset that arrives filled, and nothing that breaks when the section is on the page twice.`
+/* Changed on purpose (round 84): the lines about hierarchy, spacing rhythm and one action were taste, and are gone by the owner's decision. What is left can be checked. */
+export const QUALITY_CHECKLIST = `A COMPLETE SECTION, CHECKED BEFORE YOU CALL ONE FINISHED:
+1. Phone: it reads top to bottom at 390px, 44px taps, no sideways scroll; wider layouts added with @container.
+2. Colours may follow the scheme (var(--s-*)) or be color settings the creator overwrites. A fixed colour is allowed.
+3. Real content: the creator's products (products, or the store you are shown), their names, prices and words; no lorem ipsum, no invented review, statistic, logo or customer count.
+4. Native: every word, link and picture a setting or a block, a preset that arrives filled, and nothing that breaks when the section is on the page twice.`
 
 /** The built-in sections shown whole, and what each is there to teach. */
 export const REFERENCE_SECTION_TYPES: readonly { type: string; teaches: string }[] = [

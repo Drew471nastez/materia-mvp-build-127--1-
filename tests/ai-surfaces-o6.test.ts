@@ -101,7 +101,10 @@ const surfaces: Record<string, { prompt: string; rules: string }> = {}
 {
   /* Changed on purpose (round 83): the website agent, the classic planner and the classic copy filler carry no design rules any more; the design is the model's own. The surfaces below still do. */
   const freed: Record<string, string> = { "website agent (system)": AGENT_SYSTEM, "classic planner (system)": sitePlannerSystem({}), "classic planner with a coder (system)": sitePlannerSystem({ free: true }) }
-  surfaces["section writer (system)"] = { prompt: writeSectionSystem(), rules: designRulesFor("section_writer") }
+  /* Changed on purpose (round 84): the Ask AI section writer joins them; the owner's round 83 decision covers it. It keeps the format, the contract and the facts. */
+  freed["section writer (system)"] = writeSectionSystem()
+  check("section writer (system) carries no anti-slop list, craft numbers or look rubric", !writeSectionSystem().includes(designRulesFor("section_writer")) && !/CRAFT, IN NUMBERS|AVOID THE THINGS THAT MAKE A PAGE READ AS MACHINE-MADE|WHAT GOOD LOOKS LIKE HERE|SCORE IT BEFORE YOU ANSWER/.test(writeSectionSystem()))
+  check("and still carries how a phone is laid out, what a setting is and that content is true", /MOBILE IS DESIGNED, NOT SHRUNK/.test(writeSectionSystem()) && /SETTINGS ARE MERCHANT CHOICES/.test(writeSectionSystem()) && /TRUE OR ABSENT/.test(writeSectionSystem()))
   surfaces["Ask for a change: creative planner (system)"] = { prompt: PLANNER_SYSTEM, rules: designRulesFor("site_agent") }
   const site = { brand: { name: "Iron and Chalk", tagline: "" }, voice: { tone: "direct", use: [], avoid: [] }, audience: "busy people", conversion: "book a consultation", imagery: "real sessions", pages: [{ key: "home", title: "Home", purpose: "the offer" }] }
   freed["classic copy filler (system)"] = fillSystem({ site: site as never, caps: {} as never, capsText: "", prompt: "A trainer", links: [], defaultLink: "/contact" })

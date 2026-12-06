@@ -21,7 +21,7 @@
  * request, so: rules here, facts about THIS site there.
  */
 
-import { DESIGN_RULES, DESIGN_RULES_BRIEF } from "./design"
+import { DESIGN_RULES, DESIGN_RULES_BRIEF, SECTION_FACT_RULES } from "./design"
 import { FOLLOW_UP_RULES, INTENT_RULES } from "./intent"
 import { AUTHORING_ESSENTIALS, CORE_FORMAT } from "./knowledge"
 import { MINIMAL_EDIT_RULES, SOURCE_EDITING_RULES } from "./source-editing"
@@ -71,6 +71,15 @@ export function pageAgentRules(): string {
  */
 export function writeSectionRules(): string {
   return [CORE_FORMAT, AUTHORING_ESSENTIALS, DESIGN_RULES, SECTION_CONTRACT].join("\n\n")
+}
+
+/**
+ * Round 84: what Storelib's own section writer carries (lib/website-builder/agent/write-section.ts). The format, the
+ * contract and the facts; no design rules. writeSectionRules above is unchanged: it is also the brief the developer
+ * pages print for a developer's own assistant.
+ */
+export function sectionWriterRules(): string {
+  return [CORE_FORMAT, AUTHORING_ESSENTIALS, SECTION_FACT_RULES, SECTION_CONTRACT].join("\n\n")
 }
 
 /** Changing a section file that already exists, including a repair. */
