@@ -678,6 +678,7 @@ const SUITES = [
   "tests/billing-w19-core.test.ts",
   /* Wave 19 entitlements: websites per plan on every door (two at once included), pages unlimited, storage quota with the grandfather rule and the real size after a signed upload, Storelib AI counted atomically with a cost cap, custom domains kept but not served after a downgrade, branding and the paid membership badge at render time, and a downgrade that deletes nothing. */
   "tests/entitlements-w19.test.ts",
+  "tests/billing-w19-flows.test.ts",
   "tests/stripe-connect-production.test.ts",
   "tests/payouts-and-disputes.test.ts",
   "tests/payout-weekly.test.ts",

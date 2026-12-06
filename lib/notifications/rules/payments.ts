@@ -345,11 +345,12 @@ const onPaidPlan = (plan: string | null | undefined) => !!plan && plan.toLowerCa
 const UNPAID_STATUSES = new Set(["past_due", "unpaid"])
 
 /**
- * The Pro plan's card was declined (invoice.payment_failed sets
- * subscription_status "past_due"). lib/billing/fee-calculator only honours a
- * paid plan while it is active or trialing, so from that moment every sale
- * pays Free plan fees: money the creator does not get. Resolved when the
- * status is active again, or the plan goes back to Free.
+ * The plan's card was declined (invoice.payment_failed sets
+ * subscription_status "past_due"). Wave 19: past_due is the grace
+ * (lib/billing/subscription-state): the plan and its fee rate stay while
+ * Stripe retries the card, and once Stripe gives up (canceled or unpaid)
+ * the plan is Free. Resolved when the status is active again, or the plan
+ * goes back to Free.
  */
 export const proPaymentFailed: Rule = {
   kind: "pro_payment_failed",
@@ -369,7 +370,7 @@ export const proPaymentFailed: Rule = {
       {
         subject: "subscription",
         title: "Your plan payment did not go through",
-        message: "Update your card in Billing. Until it is paid, your sales are charged Free plan fees.",
+        message: "Update your card in Billing. Your plan stays on while Stripe tries again; if every try fails it goes back to Free.",
         href: "/app/settings/billing",
         area: "Billing",
       },

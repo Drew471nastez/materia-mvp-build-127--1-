@@ -104,9 +104,7 @@ export async function creatorStorageEntitlement(admin: Db, creatorId: string): P
   const planId = entitledPlanId(row?.subscription_plan_id, row?.subscription_status)
   if (planId === "free") return { planId, limits: getPlanLimits("free"), grandfathered: false }
   const g = await storageGrandfatherInput(admin, creatorId)
-  /* The grandfather rule reads "keeps features" the same way: past_due keeps the bigger quota while Stripe retries. */
-  const status = (row?.subscription_status || "active").toLowerCase() === "past_due" ? "active" : row?.subscription_status
-  const limits = getPlanLimits(planId, { status, stripeSubscriptionId: g.stripeSubscriptionId, grandfather: g.grandfather })
+  const limits = getPlanLimits(planId, { status: row?.subscription_status, stripeSubscriptionId: g.stripeSubscriptionId, grandfather: g.grandfather })
   return { planId, limits, grandfathered: limits.storageQuotaBytes !== PLAN_CONFIG[planId].storageBytes }
 }
 

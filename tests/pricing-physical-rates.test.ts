@@ -197,7 +197,8 @@ console.log("\n5. Grow is $19.90, and every Grow price is Grow")
   check("a subscriber who joined Grow at $14 is shown the $14 they pay, not $19.90", withSubscribedPrice({ id: "growth", price_cents: 1990 }, { planId: "growth", price: usd(1400) }).price_cents === 1400)
   check("  and someone on $19.90 is shown $19.90; no price changes nothing", withSubscribedPrice({ id: "growth", price_cents: 1990 }, { planId: "growth", price: usd(1990) }).price_cents === 1990 && withSubscribedPrice({ id: "growth", price_cents: 1990 }, { planId: "growth", price: null }).price_cents === 1990)
   const overview = read("lib/billing/overview.ts")
-  check("  the billing overview reads it from the subscription Stripe answered with", /withSubscribedPrice\(currentPlan, \{ planId: view\.planId, price \}\)/.test(overview) && /view\.source === "stripe"/.test(overview))
+  /* Changed on purpose (wave 19): the overview also passes the subscription's own currency, so a euro or pound subscriber sees their own amount. */
+  check("  the billing overview reads it from the subscription Stripe answered with", /withSubscribedPrice\(currentPlan, \{ planId: view\.planId, price, currency: billedIn \}\)/.test(overview) && /view\.source === "stripe"/.test(overview))
 
   const env = { STRIPE_GROW_PRICE_ID: "price_NEW1990", PRICE_GROWTH_MONTHLY: "price_OLD19", PRICE_GROWTH_MONTHLY_LEGACY: "price_OLD14, price_OLD29b" }
   check("the new price is the checkout's", growthPriceId(env) === "price_NEW1990")

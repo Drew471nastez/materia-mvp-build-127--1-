@@ -27,6 +27,8 @@ import { ComparePlans, CompareLink } from "@/app/(storelib)/(marketing)/pricing/
 import { FaqSection } from "@/components/marketing/faq-section"
 import { formatPlanPrice, offeredPlan, PRO_PRICE_CENTS, type OfferedPlanId } from "@/lib/billing/plans"
 import { tt } from "@/lib/i18n/text"
+import { PLAN_CURRENCIES, planPricing, type PlanCurrency } from "@/lib/billing/currency"
+import { getStripePromise } from "@/components/checkout/parts/stripe-loader"
 
 /** Where Back goes: the Billing tab this page was opened from. */
 const BILLING_HREF = "/app/settings?tab=billing"
@@ -37,6 +39,15 @@ interface UpgradePageClientProps {
   hasActiveSubscription: boolean
   pendingPlanId?: string | null
   cancelAtPeriodEnd?: boolean
+  /**
+   * Wave 19: the currency a checkout here is sold in (lib/billing/currency: the visitor's choice, country or
+   * language, else USD; a subscriber's own, which never changes, when they already pay), the plan the visitor
+   * came for (?plan=grow from a pricing page, through login), and whether they just backed out of Checkout.
+   */
+  currency?: PlanCurrency
+  currencyFixed?: boolean
+  intendedPlanId?: "growth" | "pro" | null
+  checkoutCanceled?: boolean
 }
 
 export function UpgradePageClient({
@@ -45,10 +56,23 @@ export function UpgradePageClient({
   hasActiveSubscription,
   pendingPlanId,
   cancelAtPeriodEnd = false,
+  currency: initialCurrency = "usd",
+  currencyFixed = false,
+  intendedPlanId = null,
+  checkoutCanceled = false,
 }: UpgradePageClientProps) {
   const router = useRouter()
   const [loading, setLoading] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [currency, setCurrency] = useState<PlanCurrency>(initialCurrency)
+  const pricing = planPricing(currency)
+
+  /* A visitor's choice of currency is remembered on the server (app/api/billing/currency), only one of USD, EUR, GBP. */
+  const chooseCurrency = (next: PlanCurrency) => {
+    if (currencyFixed || next === currency) return
+    setCurrency(next)
+    void fetch("/api/billing/currency", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currency: next }) }).catch(() => {})
+  }
 
   // Listen for in-app browser tab closing (native Capacitor)
   // When user finishes Stripe checkout and the tab closes,
@@ -62,7 +86,7 @@ export function UpgradePageClient({
           // Tab closed — user either completed payment or cancelled
           // Navigate to billing to show latest status
           setLoading(null)
-          router.push("/app/settings/billing?success=1")
+          router.push("/app/settings?tab=billing")
         })
         cleanup = () => { listener.then(h => h.remove()) }
       })
@@ -83,7 +107,7 @@ export function UpgradePageClient({
           const err = await response.json()
           throw new Error(err.error || tt("Failed to cancel subscription"))
         }
-        router.push("/app/settings/billing?success=1")
+        router.push("/app/settings?tab=billing&success=1")
         return
       }
 
@@ -94,21 +118,38 @@ export function UpgradePageClient({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ newPlanId: planId }),
         })
+        let result = await response.json().catch(() => ({}))
         if (!response.ok) {
-          const err = await response.json()
-          throw new Error(err.error || tt("Failed to change plan"))
+          throw new Error(result.error || tt("Failed to change plan"))
         }
-        router.push("/app/settings/billing?success=1")
+        /*
+          The bank wants to confirm the upgrade's payment (3-D Secure). Until it does, Stripe holds the change
+          (pending_if_incomplete) and the plan has not changed: Stripe's own window, then the server finishes the
+          upgrade only once Stripe shows it paid (lib/billing/plan-upgrade). It used to report success here.
+        */
+        if (result.needsAction?.clientSecret) {
+          const stripe = await getStripePromise()
+          const confirmed = stripe ? await stripe.confirmCardPayment(result.needsAction.clientSecret) : null
+          if (!confirmed || confirmed.error) {
+            throw new Error(`${confirmed?.error?.message ?? tt("Your bank did not approve the payment.")} ${tt("Your plan did not change.")}`)
+          }
+          const finished = await fetch("/api/billing/subscription/change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ newPlanId: planId, finish: true }) })
+          result = await finished.json().catch(() => ({}))
+          if (!finished.ok) throw new Error(result.error || tt("Failed to change plan"))
+        }
+        router.push("/app/settings?tab=billing&success=1")
       } else {
         // Create new subscription - redirect to Stripe Checkout
         const origin = window.location.origin
+        /* The plan and the currency only; the server picks the price and the customer, and comes back with Stripe's session id (lib/billing/checkout-session). */
         const response = await fetch("/api/billing/subscription/create", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             planId,
-            successUrl: `${origin}/app/settings/billing?success=1`,
-            cancelUrl: `${origin}/app/settings/billing/upgrade`,
+            currency,
+            successUrl: `${origin}/app/settings?tab=billing&checkout=success`,
+            cancelUrl: `${origin}/app/settings/billing/upgrade?checkout=canceled`,
           }),
         })
         const data = await response.json()
@@ -213,12 +254,65 @@ export function UpgradePageClient({
           </div>
         )}
 
+        {checkoutCanceled && !error ? (
+          <p role="status" data-upgrade-checkout-canceled="" className="mx-4 mt-6 rounded-xl border border-[#e5e7eb] bg-[#fafafa] p-4 text-[13px] text-[#374151] sm:mx-auto sm:max-w-xl">
+            {tt("Checkout was canceled. Nothing was charged.")}
+          </p>
+        ) : null}
+
+        {/* The plan the visitor came here for (?plan=grow from a pricing page, kept through login): one press away, never started on its own. */}
+        {intendedPlanId && intendedPlanId !== currentPlanId && !hasActiveSubscription ? (
+          <div data-upgrade-intended="" className="mx-4 mt-6 flex flex-col items-start gap-3 rounded-xl border border-[#ede9fe] bg-[#f5f3ff] p-4 text-[13px] text-[#374151] sm:mx-auto sm:max-w-xl sm:flex-row sm:items-center sm:justify-between">
+            <span>
+              {tt("Continue with {name} at {amount} a month.", {
+                name: offeredPlan(intendedPlanId).name,
+                amount: pricing.plans.find((p) => p.storedId === intendedPlanId)?.formatted ?? "",
+              })}
+            </span>
+            <button
+              type="button"
+              onClick={() => void handleUpgrade(intendedPlanId)}
+              disabled={loading !== null}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#1a1a2e] px-3.5 text-[13px] font-semibold text-white disabled:opacity-60"
+            >
+              {loading === intendedPlanId ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
+              {tt("Continue to checkout")}
+            </button>
+          </div>
+        ) : null}
+
+        {/* The currency a checkout here is sold in: the same figures in USD, EUR and GBP. A subscriber's is fixed (Stripe never changes it). */}
+        <div data-upgrade-currency="" className="mx-4 mt-6 flex flex-wrap items-center justify-center gap-2 text-[13px] text-[#6b7280] sm:mx-auto sm:max-w-xl">
+          {currencyFixed ? (
+            <span>{tt("Your plan is billed in {code}.", { code: pricing.currencyCode })}</span>
+          ) : (
+            <>
+              <span>{tt("Prices in")}</span>
+              <div role="radiogroup" aria-label={tt("Currency")} className="inline-flex rounded-lg border border-[#e5e7eb] p-0.5">
+                {PLAN_CURRENCIES.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    role="radio"
+                    aria-checked={c === currency}
+                    onClick={() => chooseCurrency(c)}
+                    className={`h-7 rounded-md px-2.5 text-[12px] font-semibold ${c === currency ? "bg-[#1a1a2e] text-white" : "text-[#374151] hover:bg-[#f3f4f6]"}`}
+                  >
+                    {c.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+              <span>{tt("Grow {grow}, Pro {pro} a month.", { grow: pricing.plans.find((p) => p.id === "grow")?.formatted ?? "", pro: pricing.plans.find((p) => p.id === "pro")?.formatted ?? "" })}</span>
+            </>
+          )}
+        </div>
+
         {/* /pricing's plans section, with this page's actions and /pricing?source=upgrade's own heading and line. */}
         <PricingSection
           headingLevel={1}
           hideDetailsLink
           headingOverride={tt("Choose a plan")}
-          subtitleOverride={tt("Grow is {price} a month. Cancel at any time from Billing.", { price: formatPlanPrice(PRO_PRICE_CENTS) })}
+          subtitleOverride={tt("Grow is {price} a month. Cancel at any time from Billing.", { price: formatPlanPrice(PRO_PRICE_CENTS, currency) })}
           actions={{ free: actionFor("free"), growth: actionFor("growth"), pro: actionFor("pro") }}
           lead={currentPlanId === "free" ? "growth" : undefined}
           /* Round 60: where /pricing's three across would cut "Downgrade to Free" (768px), the sideways row at /pricing's card width (components/billing/plan-cards FIT). */

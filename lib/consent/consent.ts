@@ -156,6 +156,8 @@ export const STORED: StoredItem[] = [
   { name: "sl_team_invite", category: "necessary", kind: "cookie", purpose: "Keeps a team invitation while you sign in to accept it", lasts: "30 minutes" },
   { name: "sl_handoff_claim", category: "necessary", kind: "cookie", purpose: "Keeps a store handover link while you sign in to accept it", lasts: "30 minutes" },
   { name: "storelib_auth_carry", category: "necessary", kind: "cookie", purpose: "Carries where you were going through signing in", lasts: "15 minutes" },
+  /* Wave 19 (billing): the currency Storelib's plans are shown and sold in when you pick one (lib/billing/currency PLAN_CURRENCY_COOKIE). */
+  { name: "storelib_plan_currency", category: "necessary", kind: "cookie", purpose: "The currency you chose for Storelib's plan prices (USD, EUR or GBP)", lasts: "1 year" },
   { name: "sl_arrival", category: "necessary", kind: "cookie", purpose: "Shows the welcome note once, right after you sign up", lasts: "10 minutes" },
   { name: "storelib_switching", category: "necessary", kind: "cookie", purpose: "Shows the store you are switching to while it opens", lasts: "30 seconds" },
   { name: "slb_gcal_nonce, slb_discord_nonce", category: "necessary", kind: "cookie", purpose: "Protects connecting Google Calendar or Discord against forged requests", lasts: "10 minutes" },

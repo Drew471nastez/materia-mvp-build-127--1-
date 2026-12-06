@@ -107,7 +107,18 @@ export async function resolveCreatorForSubscription(db: Db, sub: StripeSubLike):
   const meta = sub.metadata?.creator_id
   if (typeof meta === "string" && /^[0-9a-f-]{36}$/i.test(meta)) {
     const c = await loadCreator(db, meta)
-    if (c) return c
+    /*
+      THE CUSTOMER MUST BE THE CREATOR'S (wave 19). The metadata is what this
+      server wrote at checkout, but a subscription whose customer is not the
+      one the creator holds (or the one their row holds) is not read as
+      theirs: a creator's plan is only ever paid for on their own customer.
+      A creator with no customer stored yet is matched by the metadata alone.
+    */
+    if (c && customerMatchesCreator(c, customerIdOf(sub))) return c
+    if (c) {
+      console.warn("[Subscription sync] metadata names a creator whose customer is another one; not synced", { subscription: sub.id, creatorId: c.id })
+      return null
+    }
   }
 
   const customer = customerIdOf(sub)
@@ -118,6 +129,13 @@ export async function resolveCreatorForSubscription(db: Db, sub: StripeSubLike):
     if (Array.isArray(data) && data.length === 1) return loadCreator(db, data[0].id)
   }
   return null
+}
+
+/** Whether a subscription's customer is the creator's: their stored one, their row's, or (with neither stored) any. An unknown customer (an invoice with none) does not decide. */
+export function customerMatchesCreator(creator: Pick<CreatorBilling, "stripe_customer_id" | "row">, customer: string | null | undefined): boolean {
+  if (!customer) return true
+  const own = [creator.stripe_customer_id, creator.row?.stripe_customer_id].filter((c): c is string => typeof c === "string" && c.startsWith("cus_"))
+  return own.length === 0 || own.includes(customer)
 }
 
 async function listAll(deps: SyncDeps, customers: string[]): Promise<StripeSubLike[]> {
@@ -148,6 +166,14 @@ export async function planCreatorSync(deps: SyncDeps, creator: CreatorBilling, e
     return !!c && customers.includes(c)
   })
   const preferred = preferredSubscription(subs)
+  /* Two paying subscriptions at once should never happen (checkout refuses a second, lib/billing/checkout-session); if it does, it is the owner's to refund, never guessed at here. */
+  const paying = subs.filter((s) => ENTITLED_STATUSES.has(s.status))
+  if (paying.length > 1) {
+    deps.log?.("[Subscription sync] more than one paying subscription; the newest active one is the plan, the others need a refund", {
+      creatorId: creator.id,
+      subscriptions: paying.map((s) => s.id),
+    })
+  }
 
   if (preferred && ENTITLED_STATUSES.has(preferred.status)) {
     const plan = paidPlanFromSubscription(preferred)
@@ -201,8 +227,27 @@ export async function planCreatorSync(deps: SyncDeps, creator: CreatorBilling, e
   }
 }
 
+/**
+ * Columns run-now part 479 adds to subscriptions (wave 19): the
+ * subscription's own currency and the Stripe price it is on. Written when
+ * the part has run; before it has, the write is made again without them
+ * (applyCreatorSync), so nothing waits for the part.
+ */
+export const SUBSCRIPTION_OPTIONAL_COLUMNS = ["currency", "stripe_price_id"] as const
+
+/** A PostgREST or Postgres answer that a column does not exist (yet). */
+export function isMissingColumnError(error: { code?: string | null; message?: string | null } | null | undefined): boolean {
+  if (!error) return false
+  if (error.code === "PGRST204" || error.code === "42703") return true
+  return /column .* does not exist|could not find the .* column/i.test(String(error.message ?? ""))
+}
+
 function rowFor(creatorId: string, sub: StripeSubLike, customer: string, plan: string, period: { start: string; end: string }, pending: string | null): Record<string, unknown> {
+  const currency = typeof sub.currency === "string" && sub.currency ? sub.currency.toLowerCase() : null
+  const priceId = sub.items?.data?.[0]?.price?.id ?? null
   return {
+    currency,
+    stripe_price_id: priceId,
     creator_id: creatorId,
     stripe_subscription_id: sub.id,
     stripe_customer_id: customer,
@@ -220,9 +265,14 @@ function rowFor(creatorId: string, sub: StripeSubLike, customer: string, plan: s
 export async function applyCreatorSync(deps: SyncDeps, plan: SyncPlan): Promise<void> {
   const db = deps.db
   if (plan.subscriptionUpsert) {
-    const { error } = await db
-      .from("subscriptions")
-      .upsert({ ...plan.subscriptionUpsert, updated_at: new Date().toISOString() }, { onConflict: "creator_id" })
+    const values = { ...plan.subscriptionUpsert, updated_at: new Date().toISOString() }
+    let { error } = await db.from("subscriptions").upsert(values, { onConflict: "creator_id" })
+    if (error && isMissingColumnError(error)) {
+      /* Part 479 has not run: the same row without its currency and price columns. */
+      const without = { ...values } as Record<string, unknown>
+      for (const c of SUBSCRIPTION_OPTIONAL_COLUMNS) delete without[c]
+      ;({ error } = await db.from("subscriptions").upsert(without, { onConflict: "creator_id" }))
+    }
     if (error) throw new Error(`subscriptions not written: ${error.message}`)
   }
   if (plan.creatorUpdate) {

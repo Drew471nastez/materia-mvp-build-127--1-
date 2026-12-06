@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server"
+import { NextResponse, after } from "next/server"
 
 import { loadBillingOverview } from "@/lib/billing/overview"
 import { moneyCaller } from "@/lib/team/money"
 import { withBillingRequest } from "@/lib/billing/request-reads"
 import { isServiceUnavailable } from "@/lib/net/service-error"
 import { storeUnavailableResponse } from "@/lib/team/server"
+import { reconcileDriftedCreator } from "@/lib/billing/subscription-sync-server"
 
 /**
  * GET /api/billing/overview
@@ -34,6 +35,12 @@ export async function GET() {
   })
   if (overview === "unavailable") return storeUnavailableResponse()
   if (!overview) return NextResponse.json({ error: "Creator not found" }, { status: 404 })
+  /*
+    A MISSED WEBHOOK IS CAUGHT HERE (wave 19). When Stripe answered and its plan differs from the stored one, the
+    stored plan is synced from Stripe after this answer is sent, at most once every ten minutes per store
+    (lib/billing/subscription-sync-server reconcileDriftedCreator). The read itself still writes nothing.
+  */
+  if (overview.drift) after(() => reconcileDriftedCreator(who.creatorId))
   /* canManage: whether the tab shows the buttons that change the plan; the change routes ask again. */
   return NextResponse.json({ ...overview, canManage }, {
     /* Private and never cached: this is one person's invoices. */

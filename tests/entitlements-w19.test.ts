@@ -162,7 +162,7 @@ async function main() {
   check("past_due keeps the paid plan's features (Stripe is retrying)", entitledPlanId("growth", "past_due") === "growth" && entitledPlanId("pro", "past_due") === "pro")
   check("canceled, unpaid, incomplete_expired read as Free", ["canceled", "unpaid", "incomplete_expired", "incomplete"].every((s) => entitledPlanId("pro", s) === "free"))
   check("an empty status is active (an admin's plan, an old row)", entitledPlanId("grow", null) === "growth" && entitledPlanId("pro", "") === "pro")
-  check("creatorSitePlan reads that rule, never a plan from the browser", /entitledPlanId\(normalise\(row\.subscription_plan_id\), row\.subscription_status\)/.test(read("lib/sites/plan-server.ts")))
+  check("creatorSitePlan reads that rule, never a plan from the browser", /ENTITLING_STATUSES as readonly string\[\]\)\.includes\(status\)/.test(read("lib/sites/plan-server.ts")))
 
   /* ─────────────────────────────────────────────────────────────── */
   console.log("\nWebsites: Free 2, Grow 5, Pro 10")

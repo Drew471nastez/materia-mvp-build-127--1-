@@ -132,3 +132,46 @@ export function clearPlanPriceChecks() {
 
 /** What a refused checkout says. Nothing was charged. */
 export const PLAN_PRICE_NOT_READY = "This plan can't be bought for a moment while its price is updated. Nothing was charged. Try again later."
+
+// ---------------------------------------------------------------------------
+// The admin's read-only price health (wave 19, /admin/payments/plans)
+// ---------------------------------------------------------------------------
+
+export interface PriceHealthCheck {
+  name: string
+  ok: boolean
+  detail?: string
+}
+
+/**
+ * One line per thing the guard checks, pass or fail, from a PriceCheck: what
+ * /admin/payments/plans shows. No secret and no amount Stripe did not send.
+ * A price that could not be read at all is one failing line.
+ */
+export function priceHealthLines(check: PriceCheck, opts: { requireLivemode: boolean }): PriceHealthCheck[] {
+  const has = (problem: PriceProblem, currency?: string) => check.problems.find((p) => p.problem === problem && (currency === undefined || p.currency === currency))
+  if (has("unknown_plan")) return [{ name: "Plan", ok: false, detail: "Not a paid plan" }]
+  if (has("missing") && check.problems.length === 1) return [{ name: "Price readable", ok: false, detail: "No price id configured, or Stripe could not return it" }]
+  const lines: PriceHealthCheck[] = [
+    { name: "Price readable", ok: true },
+    { name: "Active", ok: !has("inactive") },
+    { name: "Live mode", ok: !opts.requireLivemode || !has("not_livemode"), detail: opts.requireLivemode ? undefined : "Test key: not required" },
+    { name: "Monthly, every 1 month, licensed", ok: !has("not_monthly") },
+    { name: "Flat per-unit price", ok: !has("not_per_unit") },
+  ]
+  for (const currency of PLAN_CURRENCIES) {
+    const missing = has("missing_currency", currency)
+    const wrong = has("wrong_amount", currency)
+    lines.push({
+      name: `${currency.toUpperCase()} amount`,
+      ok: !missing && !wrong,
+      detail: missing ? `No ${currency.toUpperCase()} option (expected ${missing.expected})` : wrong ? `Found ${wrong.found}, expected ${wrong.expected}` : undefined,
+    })
+  }
+  return lines
+}
+
+/** Whether the configured secret key is a live key (the admin page says which mode it checked in). */
+export function stripeKeyIsLive(env: Record<string, string | undefined> = process.env): boolean {
+  return keyIsLive(env)
+}

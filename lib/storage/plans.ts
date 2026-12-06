@@ -17,7 +17,7 @@ export const DIGITAL_BUCKETS = [STORAGE_BUCKET, "product-files", "digital-assets
 /** Global hard ceiling — effectively unlimited; actual limits are plan-based. */
 export const MAX_FILE_SIZE_BYTES = Number.MAX_SAFE_INTEGER
 
-import { normalizePlanId, PLAN_CONFIG, type StoredPlanId } from "@/lib/billing/plan-config"
+import { ENTITLING_STATUSES, normalizePlanId, PLAN_CONFIG, type StoredPlanId } from "@/lib/billing/plan-config"
 
 export type PlanId = StoredPlanId
 
@@ -97,8 +97,9 @@ export function storageGrandfathered(input: {
 }): boolean {
   const plan = normalizePlanId(input.planId)
   if (plan === "free" || PLAN_CONFIG[plan].grandfatheredStorageBytes == null) return false
+  /* The one status rule (lib/billing/plan-config ENTITLING_STATUSES): past_due keeps a grandfathered quota while Stripe retries. */
   const status = (input.status || "active").toLowerCase()
-  if (status !== "active" && status !== "trialing") return false
+  if (!(ENTITLING_STATUSES as readonly string[]).includes(status)) return false
   if (input.grandfather === undefined) return true
   if (input.grandfather === null) return false
   if (normalizePlanId(input.grandfather.planId) !== plan) return false
