@@ -108,7 +108,7 @@
             "new_tab": false,
             "button_gap": 20,
             "button_link": "/pages/newsletter",
-            "button_text": "Get Hill Notes",
+            "button_text": "Mailing list",
             "custom_text": "#111111",
             "mobile_size": "small",
             "button_style": "primary",

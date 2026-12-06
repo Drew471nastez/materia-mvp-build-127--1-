@@ -25,43 +25,43 @@
         "faq_item_1": {
           "type": "faq_item",
           "settings": {
-            "question": "How do the digital things arrive?",
-            "answer": "<p>By email, straight after payment, with a download link that keeps working. Presets come with a one page install note for a computer and for a phone.</p>"
+            "question": "How do downloads arrive?",
+            "answer": "<p>By email, straight after payment, with a link that keeps working. Kits are WAV, 24 bit, and come with the folder names I use.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Which camera do I need for the course?",
-            "answer": "<p>The one you own. About a third of the examples were made on a phone.</p>"
+            "question": "Can I use the sounds in released music?",
+            "answer": "<p>Yes, royalty free, in your own tracks, released anywhere. You cannot sell the sounds on their own or in another pack.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "Where do prints ship from, and how long do they take?",
-            "answer": "<p>Each print is made to order and posted flat within seven working days. Delivery times and prices are shown at checkout.</p>"
+            "question": "When does the record ship?",
+            "answer": "<p>Pre-orders are posted in the second week of March, in a stiff mailer. Postage is shown at checkout.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
             "question": "Can I get a refund?",
-            "answer": "<p>Digital products within 14 days if they are not for you: write and say so. Prints if they arrive damaged, with a photograph of the parcel.</p>"
+            "answer": "<p>On the record, yes, until it ships. Downloads cannot be returned once opened, so listen to the demos first.</p>"
           }
         },
         "faq_item_5": {
           "type": "faq_item",
           "settings": {
-            "question": "What is The Hut?",
-            "answer": "<p>A members' group: a photo assignment each month, a live review of members' pictures on the first Sunday and the full archive of zines. It runs for a year from the day you join.</p>"
+            "question": "How does mixing work?",
+            "answer": "<p>You send stems and a reference track. I send a mix and a master back within 7 days, with two rounds of changes. <a href=\"/pages/work-with-me\">Details here</a>.</p>"
           }
         },
         "faq_item_6": {
           "type": "faq_item",
           "settings": {
-            "question": "Do you take sponsorships?",
-            "answer": "<p>A few each year, with outdoor and camera brands I already use. <a href=\"/pages/work-with-me\">Here is how I work with brands</a>.</p>"
+            "question": "Do you play out of the UK?",
+            "answer": "<p>Sometimes. Write to the booking email with the date, the city and the venue.</p>"
           }
         }
       },
@@ -81,7 +81,7 @@
       "settings": {
         "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
         "heading": "The shop",
-        "text": "<p>Presets, a course, a zine, a print and the route notes. Digital things arrive by email straight after payment.</p>",
+        "text": "<p>Drum kits, MIDI, the downloads and the record. Digital things arrive by email straight after payment.</p>",
         "items_to_show": 4,
         "items_per_row": 4,
         "show_add_to_cart": false,
@@ -94,27 +94,27 @@
       "type": "newsletter-split",
       "settings": {
         "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
-        "image": "shopify://shop_images/linkbio-field.webp",
-        "image_alt": "A grassy hillside under a white sky",
+        "image": "shopify://shop_images/linkbio-kirkgate.webp",
+        "image_alt": "The Kirkgate sleeve: street lights going away down a road at night",
         "image_position": "left",
         "image_ratio": "square",
         "form_layout": "horizontal",
-        "btn_text": "Join free",
+        "btn_text": "Join",
         "email_placeholder": "Your email",
-        "note": "Every other Sunday. Leave whenever you like.",
-        "success_text": "You are in. The next letter arrives on Sunday."
+        "note": "About once a month. Leave whenever you like.",
+        "success_text": "You are on the list. The next email comes when something does."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Hill Notes, the letter"
+            "text": "The mailing list"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>One walk, three photographs and how each was made: where I stood, what the light was doing and what I got wrong. Every other Sunday, free.</p>"
+            "text": "<p>One email when something comes out: a record, a drum kit, a show near you. First to the pre-orders, and a free pack of one shots when you join.</p>"
           }
         }
       },

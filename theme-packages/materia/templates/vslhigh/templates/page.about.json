@@ -1,12 +1,12 @@
-/* Templates round 31: about Renee Carter and Offhours. */
+/* Wave 20: about Dana Whitlock and Shelf Ready. */
 {
   "sections": {
     "story": {
       "type": "Image-and-video-text",
       "settings": {
         "color_scheme": "default",
-        "image": "shopify://shop_images/vslhigh-founder-wide.webp",
-        "image_alt": "Renee Carter reading a wall of sticky notes, a colleague behind the glass",
+        "image": "shopify://shop_images/vslhigh-board.webp",
+        "image_alt": "The twelve week plan on one printed page",
         "image_position": "left",
         "aspect_w": 4,
         "aspect_h": 5,
@@ -17,27 +17,27 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "About Offhours"
+            "text": "About Shelf Ready"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Renee Carter",
+            "text": "Dana Whitlock",
             "tag": "h1"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Renee ran operations for a group of dental clinics for six years. The clinics were good at dentistry and slow at everything between appointments: enquiries waited, quotes were retyped, reminders depended on whoever remembered.</p><p>She fixed those handoffs one at a time, and other owners started asking how. Offhours is that work, done for one business at a time. This is sample text; replace it with your own.</p>"
+            "text": "<p>For nine years I ran wholesale at Lark &amp; Loom, a homeware brand that started at a kitchen table. When I joined we were in 12 shops. When I left we were in 412, in four countries, and almost all of them came from an email and a line sheet.</p><p>I started Shelf Ready in 2023 because small brands kept asking me the same three questions: what to charge a shop, what to send, and who to send it to. The program is those three answers, in order, over 12 weeks.</p>"
           }
         },
         "button_4": {
           "type": "button",
           "settings": {
-            "label": "Reserve a build slot",
-            "link": "/#offer"
+            "label": "Apply for the spring intake",
+            "link": "/pages/apply"
           }
         }
       },
@@ -52,8 +52,8 @@
       "type": "Image-and-video-text",
       "settings": {
         "color_scheme": "default",
-        "image": "shopify://shop_images/vslhigh-hands.webp",
-        "image_alt": "Two people drawing a process on a whiteboard with markers",
+        "image": "shopify://shop_images/vslhigh-map.webp",
+        "image_alt": "A two page line sheet: six candles with wholesale and retail prices, and a page of terms",
         "image_position": "right",
         "aspect_w": 1,
         "aspect_h": 1,
@@ -63,19 +63,19 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Why we start with a map"
+            "text": "Why prices come first"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Most automation projects fail at the first step, not the last"
+            "text": "Most wholesale fails on the spreadsheet, not in the inbox"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>The tools are rarely the problem. A step gets automated before anyone has agreed how it should work, and the team goes back to doing it by hand.</p><p>So the first two weeks are a drawing. The people who do the work describe it, we write down what happens and how long it takes, and only then do we choose what to build.</p>"
+            "text": "<p>A shop pays you about half of what it charges. If your retail price was set for your own website, that half often does not cover what the product costs you to make, pack and post.</p><p>So the first two weeks are prices. Some brands raise retail by a few dollars. Some drop a product. A few find that wholesale is not for them yet, and I would rather they found out in week two than in week ten.</p>"
           }
         }
       },
@@ -96,31 +96,31 @@
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Three rules we build by"
+            "text": "How I run it"
           }
         },
         "column_2": {
           "type": "column",
           "settings": {
             "label": "01",
-            "heading": "Your tools, your accounts",
-            "text": "<p>Everything is built inside what you already pay for, with access you grant and can remove.</p>"
+            "heading": "Small intakes",
+            "text": "<p>12 brands at a time, so every line sheet gets read properly, twice.</p>"
           }
         },
         "column_3": {
           "type": "column",
           "settings": {
             "label": "02",
-            "heading": "The owner of the step signs it off",
-            "text": "<p>Nothing goes live until the person who does that job today has tested it and said yes.</p>"
+            "heading": "Your emails, your name",
+            "text": "<p>I never write to a buyer for you. The relationship is yours from the first email.</p>"
           }
         },
         "column_4": {
           "type": "column",
           "settings": {
             "label": "03",
-            "heading": "Nothing depends on us",
-            "text": "<p>Training, a runbook and recordings mean your team can change any automation without calling us.</p>"
+            "heading": "Numbers on every call",
+            "text": "<p>Emails sent, replies, samples out and orders in, tracked from week 5 so we can see what is working.</p>"
           }
         }
       },
@@ -144,72 +144,72 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Owners"
+            "text": "Results"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "What owners said after the handover"
+            "text": "Where the last intake ended up"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Sample notes to show the layout. Replace them with your own clients' words.</p>"
+            "text": "<p>Sample notes to show the layout. Replace them with your own clients' words and numbers.</p>"
           }
         },
         "note_1": {
           "type": "testimonial",
           "settings": {
-            "body": "Enquiries used to sit in a shared inbox until someone had a quiet hour. Now the customer has a reply and a booking link before any of us has read the message.",
-            "name": "Priya N.",
-            "role": "Physiotherapy clinic, 14 people",
+            "body": "I had a Faire shop for two years with four orders on it. The line sheet and the follow up on day 11 were the difference. 19 shops by week 12.",
+            "name": "Maya R.",
+            "role": "Hand painted ceramics, Bristol. 19 stockists",
             "rating": 0
           }
         },
         "note_2": {
           "type": "testimonial",
           "settings": {
-            "body": "The map alone was worth the first two weeks. We found the same job being typed into three places, and two of them are gone.",
-            "name": "Marcus D.",
-            "role": "Accounting practice, 9 people",
+            "body": "Dana made me drop my two worst sellers before we sent anything. The range looked like a brand after that, and the first buyer said so.",
+            "name": "Tom H.",
+            "role": "Hot sauce, Glasgow. 24 stockists",
             "rating": 0
           }
         },
         "note_3": {
           "type": "testimonial",
           "settings": {
-            "body": "Our office manager signed off every step herself. When something changes she edits it, and the runbook tells her how.",
-            "name": "Hannah W.",
-            "role": "Roofing company, 22 people",
+            "body": "The pricing week hurt. My retail price went up by $6. Nobody on my site noticed, and wholesale finally made money.",
+            "name": "Priya S.",
+            "role": "Skincare, Leicester. 27 stockists",
             "rating": 0
           }
         },
         "note_4": {
           "type": "testimonial",
           "settings": {
-            "body": "They told us one of our three ideas was not worth automating yet and built something more useful in its place.",
-            "name": "Tomasz K.",
-            "role": "Design agency, 11 people",
+            "body": "Three hours a week was honest. I did my outreach on Tuesday mornings before the call and that was it.",
+            "name": "Joel A.",
+            "role": "Greetings cards, Manchester. 33 stockists",
             "rating": 0
           }
         },
         "note_5": {
           "type": "testimonial",
           "settings": {
-            "body": "The Monday report replaced a meeting. I read it with a coffee and know who is waiting on a quote and what is owed.",
-            "name": "Alice R.",
-            "role": "Veterinary practice, 18 people",
+            "body": "A buyer I had wanted for years replied to round three. Rounds one and two got nothing from her. Keep going is the actual advice.",
+            "name": "Hannah L.",
+            "role": "Linen homeware, Norwich. 21 stockists",
             "rating": 0
           }
         },
         "note_6": {
           "type": "testimonial",
           "settings": {
-            "body": "Two hours a week was honest. It was never more, and the training session was recorded for the two people we hired since.",
-            "name": "Daniel O.",
-            "role": "Electrical contractor, 31 people",
+            "body": "I asked about a trade show. Dana told me to wait a season and spend the $3,000 on sample boxes instead. Right call.",
+            "name": "Sam O.",
+            "role": "Coffee roaster, Cardiff. 26 stockists",
             "rating": 0
           }
         }
@@ -231,27 +231,27 @@
       "settings": {
         "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
         "image": "shopify://shop_images/vslhigh-notes.webp",
-        "image_alt": "Hands writing notes on paper during a mapping session",
+        "image_alt": "The wholesale pricing worksheet open in a spreadsheet, with a note on the margin rule",
         "image_position": "left",
         "image_ratio": "landscape",
         "image_width": 50,
         "form_layout": "horizontal",
-        "btn_text": "Send me the checklist",
+        "btn_text": "Send me the worksheet",
         "email_placeholder": "Your email",
-        "note": "One email a month at most. Leave whenever you like.",
-        "success_text": "Done. The handoff checklist is on its way to your inbox."
+        "note": "One email with the sheet, then a short letter every other Thursday. Leave whenever you like.",
+        "success_text": "Done. The worksheet is on its way to your inbox."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Get the handoff checklist free"
+            "text": "Get the wholesale pricing worksheet"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>One page to walk through your own business: every point where work passes from one person or tool to another, and what it costs when it slips.</p>"
+            "text": "<p>The spreadsheet from week one: unit cost, wholesale price, retail price and margin for every product, with the rule for each column.</p>"
           }
         }
       },

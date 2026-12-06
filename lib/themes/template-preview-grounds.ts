@@ -44,7 +44,7 @@ export const TEMPLATE_PREVIEW_GROUNDS: Readonly<Record<string, { desktop: string
   "lut-shop": { desktop: "#0c0e10", phone: "#0e1012" },
   "challenge-funnel": { desktop: "#f4f1e9", phone: "#f2efe7" },
   "cohort-course": { desktop: "#0b0d11", phone: "#0b0b0b" },
-  "self-paced-course": { desktop: "#f4f1e9", phone: "#f2eee7" },
-  "high-ticket-vsl": { desktop: "#151b2b", phone: "#131a29" },
-  "link-in-bio": { desktop: "#f3f4ef", phone: "#f3f4ef" },
+  "self-paced-course": { desktop: "#f2f2ec", phone: "#f3f2ec" },
+  "high-ticket-vsl": { desktop: "#1d2a23", phone: "#1d2923" },
+  "link-in-bio": { desktop: "#151312", phone: "#171614" },
 }

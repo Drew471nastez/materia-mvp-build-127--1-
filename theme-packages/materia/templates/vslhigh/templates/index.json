@@ -1,33 +1,33 @@
-/* Templates round 31: Offhours, a high ticket VSL for an eight week automation build sold to service businesses by Renee Carter (a sample founder). The walkthrough in a player with chapters (vslhigh-player), the three handoffs that get automated, the eight weeks, who it is for and not for, the map as proof, owners' notes, the offer as a statement of work (vslhigh-stack), the refund, the founder, questions, a last call and one button that stays at the bottom of a phone (vslhigh-sticky). The rest is the theme's own sections. */
+/* Wave 20: Shelf Ready, a high ticket application funnel for a 12 week wholesale program run by Dana Whitlock (a sample founder) for small product brands. The talk in a player with chapters (vslhigh-player), what you have by week 12, the twelve weeks, who should and should not apply, a case study with numbers, results from the last intake, the program as one sheet (vslhigh-stack), the stockist promise, the founder, questions on price, time and refunds, and one button to the application that stays at the bottom of a phone (vslhigh-sticky). The pictures are drawn: a slide from the talk, the plan, a line sheet and the pricing worksheet. */
 {
   "sections": {
     "hero": {
       "type": "vslhigh-player",
       "settings": {
         "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
-        "kicker": "A 14 minute walkthrough for owners of service businesses",
-        "heading": "We build the three automations your service business keeps putting off, in eight weeks",
+        "kicker": "For product brands selling $5k to $60k a month online",
+        "heading": "Get your products into 25 independent shops in 12 weeks",
         "heading_size": 50,
         "heading_size_mobile": 29,
-        "text": "<p>For clinics, agencies, trades and practices with 5 to 50 people. We map how work moves through your business, automate the three handoffs that eat the most hours and train your team to run them, in the tools you already pay for.</p>",
+        "text": "<p>A small group program for makers of candles, ceramics, skincare, stationery, food and homeware. You set wholesale prices that pay, make a line sheet buyers can order from, and email 150 shops that suit you in three rounds, with me on a call every Tuesday.</p>",
         "show_video": true,
         "poster": "shopify://shop_images/vslhigh-poster.webp",
-        "poster_alt": "Renee Carter sorting sticky notes on a glass wall",
+        "poster_alt": "Slide four of the talk: replies per 100 emails to independent shops",
         "shade": 6,
         "show_bar": true,
-        "video_title": "How an Offhours build works",
-        "length_label": "14:10",
-        "play_label": "Play the walkthrough",
-        "empty_text": "The walkthrough plays here once the video is added in the editor.",
+        "video_title": "How small brands get into shops",
+        "length_label": "18:40",
+        "play_label": "Play the talk",
+        "empty_text": "The talk plays here once the video is added in the editor.",
         "show_chapters": true,
         "chapters_label": "In this video",
         "chapters_width": 300,
         "max_width": 1160,
         "radius": 14,
         "video_gap": 44,
-        "button_label": "Reserve a build slot",
-        "button_link": "/#offer",
-        "note": "Fixed price, Four businesses a month, 30 day refund",
+        "button_label": "Apply for the spring intake",
+        "button_link": "/pages/apply",
+        "note": "12 brands per intake, Starts 2 March, Applications close 13 February",
         "padding_top": 64,
         "padding_bottom": 76,
         "padding_top_mobile": 28,
@@ -38,35 +38,35 @@
           "type": "chapter",
           "settings": {
             "time": "0:00",
-            "title": "Where the hours go in a service business"
+            "title": "Why most wholesale emails get no reply"
           }
         },
         "chapter_2": {
           "type": "chapter",
           "settings": {
-            "time": "2:05",
-            "title": "The three handoffs we automate first"
+            "time": "3:10",
+            "title": "The line sheet buyers actually read"
           }
         },
         "chapter_3": {
           "type": "chapter",
           "settings": {
-            "time": "5:40",
-            "title": "A build, week by week"
+            "time": "7:25",
+            "title": "Prices that still pay you at wholesale"
           }
         },
         "chapter_4": {
           "type": "chapter",
           "settings": {
-            "time": "9:15",
-            "title": "What it costs and what is included"
+            "time": "11:40",
+            "title": "Fern & Ash: 3 shops to 31 in 14 weeks"
           }
         },
         "chapter_5": {
           "type": "chapter",
           "settings": {
-            "time": "12:30",
-            "title": "Who should not buy this"
+            "time": "15:30",
+            "title": "What it costs, and who should not apply"
           }
         }
       },
@@ -101,7 +101,7 @@
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "The three handoffs we automate first",
+            "text": "What you have by week 12",
             "size_enable": true,
             "size_desktop": 38,
             "size_mobile": 27
@@ -110,25 +110,25 @@
         "column_1": {
           "type": "column",
           "settings": {
-            "label": "01 Intake",
-            "heading": "New enquiries answered in minutes",
-            "text": "<p>A form, a call or an email becomes a record in your CRM, a reply to the customer and a task for the right person. Nobody retypes anything.</p>"
+            "label": "01 Line sheet",
+            "heading": "A line sheet buyers can order from",
+            "text": "<p>Two pages: products, wholesale and retail prices, case packs, minimums and terms. I review it twice before a buyer sees it.</p>"
           }
         },
         "column_2": {
           "type": "column",
           "settings": {
-            "label": "02 Quoting",
-            "heading": "Quotes and bookings out the same day",
-            "text": "<p>Your price list and your calendar feed a quote or a booking link that goes out while the customer is still interested.</p>"
+            "label": "02 Shop list",
+            "heading": "150 shops that suit you, by name",
+            "text": "<p>Found on Faire, Instagram and the high streets your customers live near. Each with the buyer's name, what they stock and one line on why you fit.</p>"
           }
         },
         "column_3": {
           "type": "column",
           "settings": {
-            "label": "03 Follow up",
-            "heading": "Reminders, invoices and reviews on time",
-            "text": "<p>A reminder before the appointment, an invoice after the job and a review request a week later, sent without anyone having to remember.</p>"
+            "label": "03 Outreach",
+            "heading": "Outreach you can repeat every season",
+            "text": "<p>Three rounds of emails with follow ups on day 4 and day 11, and a sample box for your 20 best fits. You keep the system for next season.</p>"
           }
         }
       },
@@ -150,7 +150,7 @@
         "gap_desktop": 72,
         "text_gap": 18,
         "image": "shopify://shop_images/vslhigh-board.webp",
-        "image_alt": "A consultant drawing a process on a whiteboard while a client watches",
+        "image_alt": "The twelve week plan on one printed page, with first orders landing from week 7",
         "image_aspect_desktop": "4 / 5",
         "image_radius": 12,
         "step_style": "numbered",
@@ -160,11 +160,11 @@
         "step_gap_inline": 18,
         "step_gap_below": 26,
         "custom_colors": true,
-        "marker_color": "#101726",
-        "marker_text_color": "#101726",
-        "line_color": "#d5dae6",
-        "step_title_color": "#101726",
-        "step_desc_color": "#414a57",
+        "marker_color": "#1c1b18",
+        "marker_text_color": "#1c1b18",
+        "line_color": "#d8cfbd",
+        "step_title_color": "#1c1b18",
+        "step_desc_color": "#47443d",
         "step_title_size": 19,
         "step_desc_size": 16,
         "use_theme_button": true,
@@ -181,13 +181,13 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "How the eight weeks go"
+            "text": "How the 12 weeks go"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Mapped, built, handed over",
+            "text": "Prices first, then the line sheet, then the shops",
             "tag": "h2",
             "weight": "700",
             "size_desktop": 38,
@@ -197,7 +197,7 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>About two hours a week from you and from one person on your team. We do the building.</p>",
+            "text": "<p>About three hours a week from you. One group call every Tuesday at 4pm UK time, recorded if you miss it.</p>",
             "max_width": 520,
             "size": 17
           }
@@ -205,29 +205,29 @@
         "step_4": {
           "type": "step",
           "settings": {
-            "title": "Weeks 1 and 2: the map",
-            "description": "<p>We sit with the people who do the work and draw every step from first enquiry to paid invoice. The map is yours whether or not you go further.</p>"
+            "title": "Weeks 1 to 3: prices and the line sheet",
+            "description": "<p>We work out a wholesale price for every product that leaves you at least half of it as margin, then build the line sheet. Products that cannot carry a wholesale price come off it.</p>"
           }
         },
         "step_5": {
           "type": "step",
           "settings": {
-            "title": "Weeks 3 to 6: the build",
-            "description": "<p>One automation at a time, tested on real enquiries with your team watching. Nothing goes live until the person who owns that step signs it off.</p>"
+            "title": "Weeks 4 to 9: the shops",
+            "description": "<p>You build a list of 150 shops and send three rounds of 50 emails, with follow ups on day 4 and day 11. Your 20 best fits get a sample box.</p>"
           }
         },
         "step_6": {
           "type": "step",
           "settings": {
-            "title": "Weeks 7 and 8: the handover",
-            "description": "<p>A training session, a written runbook and a recorded walkthrough of each automation, so nothing depends on us.</p>"
+            "title": "Weeks 10 to 12: orders and reorders",
+            "description": "<p>Invoices, payment terms and packing for first orders, then the six week check in that turns a first order into a second.</p>"
           }
         },
         "button_7": {
           "type": "button",
           "settings": {
-            "label": "Reserve a build slot",
-            "url": "/#offer"
+            "label": "Apply for the spring intake",
+            "url": "/pages/apply"
           }
         }
       },
@@ -279,54 +279,54 @@
         "subheading": {
           "type": "subheading",
           "settings": {
-            "text": "<p>A build is a lot of money to spend on the wrong problem. Read both columns before you book.</p>"
+            "text": "<p>I take 12 brands an intake and say no to about half of the applications. Read both columns before you apply.</p>"
           }
         },
         "us": {
           "type": "card_us",
           "settings": {
-            "title": "A good fit"
+            "title": "Apply if"
           }
         },
         "them": {
           "type": "card_them",
           "settings": {
-            "title": "Not a fit"
+            "title": "Do not apply if"
           }
         },
         "r1": {
           "type": "row",
           "settings": {
-            "label_us": "5 to 50 people, with work that repeats every week",
+            "label_us": "You sell your own products online and make $5k to $60k a month",
             "icon_us": "check",
-            "label_them": "A solo business with a handful of enquiries a month",
+            "label_them": "You have not launched yet, or are still testing what to make",
             "icon_them": "cross"
           }
         },
         "r2": {
           "type": "row",
           "settings": {
-            "label_us": "You already use a CRM, a calendar and an invoicing tool",
+            "label_us": "Your margins can take a wholesale price, or you are willing to change them",
             "icon_us": "check",
-            "label_them": "You want new software chosen and installed for you",
+            "label_them": "Making a product costs more than a third of its retail price, and that cannot change",
             "icon_them": "cross"
           }
         },
         "r3": {
           "type": "row",
           "settings": {
-            "label_us": "One person on your team can give two hours a week",
+            "label_us": "You could make three times your usual stock within six weeks",
             "icon_us": "check",
-            "label_them": "Nobody has time to explain how the work is really done",
+            "label_them": "One large order would sell you out for two months",
             "icon_them": "cross"
           }
         },
         "r4": {
           "type": "row",
           "settings": {
-            "label_us": "You want fewer dropped enquiries and less retyping",
+            "label_us": "You can give it three hours a week for 12 weeks",
             "icon_us": "check",
-            "label_them": "You want software to replace your staff",
+            "label_them": "You want someone to do the outreach for you",
             "icon_them": "cross"
           }
         }
@@ -348,14 +348,14 @@
         "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
         "section_width": "container",
         "image_position": "right",
-        "text_column_width": 50,
+        "text_column_width": 54,
         "content_align": "left",
         "content_gap": 18,
         "media_type": "image",
-        "image": "shopify://shop_images/vslhigh-map.webp",
-        "image_alt": "A process drawn as a flowchart on a whiteboard in red marker",
-        "aspect_w": 3,
-        "aspect_h": 2,
+        "image": "shopify://shop_images/vslhigh-client.webp",
+        "image_alt": "A maker packing orders at a workbench in her studio, paper bags on the shelves behind her",
+        "aspect_w": 4,
+        "aspect_h": 5,
         "image_fit": "cover",
         "image_radius": 12,
         "enable_overlay": false,
@@ -374,13 +374,13 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Proof before you pay for a build"
+            "text": "Case study. Fern & Ash, candles, Leeds"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "You see the map before anything is built",
+            "text": "From 3 shops to 31 in 14 weeks",
             "tag": "h2",
             "enable_custom_style": true,
             "size_desktop": 38,
@@ -390,7 +390,7 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>By the end of week two you hold a drawing of how work moves through your business, with the hours each handoff takes written beside it. We propose the three automations from that drawing, and you approve them.</p><p>If the map shows that automating is not worth it yet, we tell you, refund the rest and you keep the map.</p>",
+            "text": "<p>Esi poured candles in a spare room and sold them on Etsy and her own site, about $9k in a good month. Over a year she had emailed 60 shops and heard back from three.</p><p>In the autumn intake she raised her retail price from $24 to $28 so wholesale could work, cut her range from 14 scents to 6 and sent 150 emails in three rounds. By week 14 she had 31 stockists. Wholesale is now 38% of her sales, and 22 of the 31 shops have reordered.</p><p><em>A sample case study. Replace it with one of your own.</em></p>",
             "enable_custom_style": true,
             "size_desktop": 17,
             "size_mobile": 16
@@ -399,7 +399,7 @@
         "button_4": {
           "type": "button",
           "settings": {
-            "label": "Read how we work",
+            "label": "See her line sheet",
             "link": "/pages/about",
             "button_style": "secondary",
             "use_theme_button": true
@@ -426,72 +426,72 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Owners"
+            "text": "Results"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "What owners said after the handover"
+            "text": "Where the last intake ended up"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Sample notes to show the layout. Replace them with your own clients' words.</p>"
+            "text": "<p>Sample notes to show the layout. Replace them with your own clients' words and numbers.</p>"
           }
         },
         "note_1": {
           "type": "testimonial",
           "settings": {
-            "body": "Enquiries used to sit in a shared inbox until someone had a quiet hour. Now the customer has a reply and a booking link before any of us has read the message.",
-            "name": "Priya N.",
-            "role": "Physiotherapy clinic, 14 people",
+            "body": "I had a Faire shop for two years with four orders on it. The line sheet and the follow up on day 11 were the difference. 19 shops by week 12.",
+            "name": "Maya R.",
+            "role": "Hand painted ceramics, Bristol. 19 stockists",
             "rating": 0
           }
         },
         "note_2": {
           "type": "testimonial",
           "settings": {
-            "body": "The map alone was worth the first two weeks. We found the same job being typed into three places, and two of them are gone.",
-            "name": "Marcus D.",
-            "role": "Accounting practice, 9 people",
+            "body": "Dana made me drop my two worst sellers before we sent anything. The range looked like a brand after that, and the first buyer said so.",
+            "name": "Tom H.",
+            "role": "Hot sauce, Glasgow. 24 stockists",
             "rating": 0
           }
         },
         "note_3": {
           "type": "testimonial",
           "settings": {
-            "body": "Our office manager signed off every step herself. When something changes she edits it, and the runbook tells her how.",
-            "name": "Hannah W.",
-            "role": "Roofing company, 22 people",
+            "body": "The pricing week hurt. My retail price went up by $6. Nobody on my site noticed, and wholesale finally made money.",
+            "name": "Priya S.",
+            "role": "Skincare, Leicester. 27 stockists",
             "rating": 0
           }
         },
         "note_4": {
           "type": "testimonial",
           "settings": {
-            "body": "They told us one of our three ideas was not worth automating yet and built something more useful in its place.",
-            "name": "Tomasz K.",
-            "role": "Design agency, 11 people",
+            "body": "Three hours a week was honest. I did my outreach on Tuesday mornings before the call and that was it.",
+            "name": "Joel A.",
+            "role": "Greetings cards, Manchester. 33 stockists",
             "rating": 0
           }
         },
         "note_5": {
           "type": "testimonial",
           "settings": {
-            "body": "The Monday report replaced a meeting. I read it with a coffee and know who is waiting on a quote and what is owed.",
-            "name": "Alice R.",
-            "role": "Veterinary practice, 18 people",
+            "body": "A buyer I had wanted for years replied to round three. Rounds one and two got nothing from her. Keep going is the actual advice.",
+            "name": "Hannah L.",
+            "role": "Linen homeware, Norwich. 21 stockists",
             "rating": 0
           }
         },
         "note_6": {
           "type": "testimonial",
           "settings": {
-            "body": "Two hours a week was honest. It was never more, and the training session was recorded for the two people we hired since.",
-            "name": "Daniel O.",
-            "role": "Electrical contractor, 31 people",
+            "body": "I asked about a trade show. Dana told me to wait a season and spend the $3,000 on sample boxes instead. Right call.",
+            "name": "Sam O.",
+            "role": "Coffee roaster, Cardiff. 26 stockists",
             "rating": 0
           }
         }
@@ -513,24 +513,24 @@
       "settings": {
         "color_scheme": "default",
         "anchor": "offer",
-        "kicker": "The offer",
-        "heading": "Everything in the build, on one page",
+        "kicker": "The program",
+        "heading": "Everything in the 12 weeks",
         "heading_size": 40,
         "heading_size_mobile": 28,
-        "text": "<p>One fixed price for the whole job. No retainer, no licence fee to us and nothing sold on top of it later.</p><p>Four businesses start each month, so every build gets the same two people from the first session to the last.</p>",
-        "sheet_title": "Statement of work",
-        "sheet_ref": "Next start: first Monday of the month",
+        "text": "<p>One price for the whole program. Nothing sold on top at the end and no monthly fee after it.</p><p>12 brands per intake, so every line sheet gets my notes twice and every Tuesday call has time for your questions.</p>",
+        "sheet_title": "Spring intake 2027",
+        "sheet_ref": "2 March to 25 May",
         "sheet_color": "#ffffff",
-        "sheet_text": "#101726",
+        "sheet_text": "#1c1b18",
         "radius": 10,
-        "product": "the-offhours-build",
-        "price_label": "Fixed price",
-        "price": "$6,500",
-        "price_note": "Or three monthly payments of $2,250",
-        "button_label": "Reserve a build slot",
-        "button_link": "/collections/all",
-        "promise": "Full refund within 30 days of your start date. You keep the map.",
-        "fine_print": "Prices exclude tax. The automation platform's own subscription is paid by you, directly.",
+        "product": "shelf-ready-12-week-program",
+        "price_label": "Program fee",
+        "price": "$2,400",
+        "price_note": "Or three monthly payments of $850",
+        "button_label": "Apply for the spring intake",
+        "button_link": "/pages/apply",
+        "promise": "Send all three rounds. Fewer than 10 stockists by week 12 and you join the next intake free.",
+        "fine_print": "Prices exclude VAT and sales tax. Sample boxes and postage are paid by you, usually $300 to $500.",
         "padding_top": 96,
         "padding_bottom": 96,
         "padding_top_mobile": 52,
@@ -540,49 +540,49 @@
         "item_1": {
           "type": "item",
           "settings": {
-            "title": "The process map",
+            "title": "Wholesale prices",
             "tag": "Weeks 1 and 2",
-            "detail": "Two working sessions with your team and a drawing of every step from first enquiry to paid invoice, with the time each one takes."
+            "detail": "Unit cost, wholesale and retail price for every product, worked out on the worksheet with me."
           }
         },
         "item_2": {
           "type": "item",
           "settings": {
-            "title": "Three automations, built and tested",
-            "tag": "Weeks 3 to 6",
-            "detail": "Chosen from the map, built in your own accounts and run on real enquiries before they go live."
+            "title": "Your line sheet",
+            "tag": "Weeks 2 and 3",
+            "detail": "Two pages, made from my template and reviewed twice before a buyer sees it."
           }
         },
         "item_3": {
           "type": "item",
           "settings": {
-            "title": "A Monday report",
-            "tag": "Week 6",
-            "detail": "Enquiries, bookings, jobs done and money owed, pulled from your tools into one email a week."
+            "title": "150 target shops",
+            "tag": "Weeks 3 and 4",
+            "detail": "The buyer's name, what they stock and why you fit, for every shop on the list."
           }
         },
         "item_4": {
           "type": "item",
           "settings": {
-            "title": "Team training",
-            "tag": "Week 7",
-            "detail": "A 90 minute session for everyone who touches the automations, recorded for new starters."
+            "title": "Emails and follow ups",
+            "tag": "Weeks 5 to 9",
+            "detail": "The first email, the day 4 and day 11 follow ups and the note in the sample box, written with you."
           }
         },
         "item_5": {
           "type": "item",
           "settings": {
-            "title": "The runbook",
-            "tag": "Week 8",
-            "detail": "A written guide to each automation: what it does, how to change it and what to check if it stops."
+            "title": "12 group calls",
+            "tag": "Every Tuesday",
+            "detail": "One hour at 4pm UK time, recorded. Bring your replies and we answer them together."
           }
         },
         "item_6": {
           "type": "item",
           "settings": {
-            "title": "Sixty days of fixes",
-            "tag": "After handover",
-            "detail": "If something we built breaks or needs adjusting in the first sixty days, we fix it at no charge."
+            "title": "Order and reorder kit",
+            "tag": "Weeks 10 to 12",
+            "detail": "An invoice template, payment terms, a packing checklist and the six week reorder email."
           }
         }
       },
@@ -607,10 +607,10 @@
         "icon_size": 52,
         "point_style": "check",
         "enable_custom_style": true,
-        "icon_color": "#101726",
-        "border_color": "#e3e6ec",
-        "point_color": "#101726",
-        "marker_color": "#101726",
+        "icon_color": "#1c1b18",
+        "border_color": "#e4ddcf",
+        "point_color": "#1c1b18",
+        "marker_color": "#1c1b18",
         "padding_top_desktop": 0,
         "padding_bottom_desktop": 96,
         "padding_top_mobile": 8,
@@ -620,31 +620,31 @@
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Thirty days to change your mind"
+            "text": "If it does not work, you come back free"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>The first two weeks are the map. If you decide at any point in the first 30 days that the build is not for you, email us and we refund you in full.</p>"
+            "text": "<p>Send all three rounds of outreach and the sample boxes. If you have fewer than 10 stockists at week 12, you take a place in the next intake at no cost, and the one after that, until you do.</p>"
           }
         },
         "point_3": {
           "type": "point",
           "settings": {
-            "text": "One email, no form"
+            "text": "Full refund within the first 14 days"
           }
         },
         "point_4": {
           "type": "point",
           "settings": {
-            "text": "Refund within five working days"
+            "text": "One email to ask, no form"
           }
         },
         "point_5": {
           "type": "point",
           "settings": {
-            "text": "You keep the map"
+            "text": "You keep the line sheet and the shop list"
           }
         }
       },
@@ -666,10 +666,10 @@
         "content_align": "left",
         "content_gap": 18,
         "media_type": "image",
-        "image": "shopify://shop_images/vslhigh-founder.webp",
-        "image_alt": "Renee Carter placing a note on a glass wall during a mapping session",
-        "aspect_w": 4,
-        "aspect_h": 5,
+        "image": "shopify://shop_images/vslhigh-map.webp",
+        "image_alt": "A two page line sheet: six candles with wholesale and retail prices, and a page of terms",
+        "aspect_w": 3,
+        "aspect_h": 2,
         "image_fit": "cover",
         "image_radius": 12,
         "enable_overlay": false,
@@ -688,13 +688,13 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Who runs the build"
+            "text": "Who runs it"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Renee Carter",
+            "text": "Dana Whitlock",
             "tag": "h2",
             "enable_custom_style": true,
             "size_desktop": 40,
@@ -704,7 +704,7 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Renee ran operations for a group of dental clinics for six years. Most of what slowed them down was work passing between people and tools: a form nobody saw, a quote retyped, a reminder forgotten.</p><p>She started Offhours to fix those handoffs for other service businesses. She leads every map herself and works with one builder on each project. This is sample text; replace it with your own.</p>",
+            "text": "<p>I ran wholesale at a homeware brand for nine years. We went from 12 shops to 412, mostly by email, and I have read a few thousand line sheets from the other side of the desk since.</p><p>Since 2023, 61 small brands have been through this program. I still run every Tuesday call myself.</p>",
             "enable_custom_style": true,
             "size_desktop": 17,
             "size_mobile": 16
@@ -713,7 +713,7 @@
         "button_4": {
           "type": "button",
           "settings": {
-            "label": "About Renee and Offhours",
+            "label": "More about Dana",
             "link": "/pages/about",
             "button_style": "secondary",
             "use_theme_button": true
@@ -733,7 +733,7 @@
         "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
         "section_width": "container",
         "structured_data": true,
-        "heading": "Questions before you reserve",
+        "heading": "Questions before you apply",
         "subheading": "",
         "first_item_open": true,
         "allow_multiple_open": false,
@@ -748,7 +748,7 @@
         "show_dividers": false,
         "enable_custom_style": true,
         "card_bg": "#ffffff",
-        "card_border_color": "#e3e6ec",
+        "card_border_color": "#e4ddcf",
         "question_size_desktop": 18,
         "question_size_mobile": 16,
         "answer_size_desktop": 16,
@@ -760,70 +760,70 @@
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Questions before you reserve",
+            "text": "Questions before you apply",
             "tag": "h2"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Something else? <a href=\"/pages/contact\">Write to us</a> or <a href=\"/pages/fit-call\">book a fit call</a>.</p>"
+            "text": "<p>Something else? <a href=\"/pages/contact\">Write to me</a>, I reply within two working days.</p>"
           }
         },
         "faq_item_1": {
           "type": "faq_item",
           "settings": {
-            "question": "What exactly gets built?",
-            "answer": "<p>Three automations, chosen with you after the map: usually enquiry intake, quoting or booking, and follow up after the job. Each one connects tools you already use, so there is nothing new for your team to log in to.</p>"
+            "question": "How much does it cost?",
+            "answer": "<p>$2,400, or three monthly payments of $850. You also pay for your own sample boxes and postage, usually $300 to $500 over the 12 weeks.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Which tools do you work with?",
-            "answer": "<p>The common CRMs, calendars, form tools, phone systems and accounting packages, connected with an automation platform your team can edit afterwards. If a tool you depend on cannot be connected, we say so during the map and refund you.</p>"
+            "question": "How much time does it take?",
+            "answer": "<p>About three hours a week: the Tuesday call, plus an hour or two on your prices, your line sheet or your emails. Weeks 5 to 9 are the busiest.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "How much of our time does it take?",
-            "answer": "<p>About two hours a week from you and from one person who knows how the work is really done. We do the building.</p>"
+            "question": "Why is there an application?",
+            "answer": "<p>Wholesale does not suit every product. I read every application myself and reply within three working days. If it is not a fit, I say why, and nothing is charged.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
-            "question": "Do you use AI in the automations?",
-            "answer": "<p>Where it helps: sorting enquiries, drafting replies for a person to approve, pulling details out of documents. Nothing is sent to a customer unchecked unless you decide it can be.</p>"
+            "question": "What if I do not get 10 stockists?",
+            "answer": "<p>If you send all three rounds and the sample boxes and still have fewer than 10 stockists at week 12, you join the next intake free, until you do.</p>"
           }
         },
         "faq_item_5": {
           "type": "faq_item",
           "settings": {
-            "question": "What happens to our data?",
-            "answer": "<p>It stays in your own accounts. We work inside them with access you grant and remove, and we sign a confidentiality agreement before the first session.</p>"
+            "question": "Can I get a refund?",
+            "answer": "<p>Yes, in full within the first 14 days, for any reason. After that the stockist promise above applies instead.</p>"
           }
         },
         "faq_item_6": {
           "type": "faq_item",
           "settings": {
-            "question": "What does it cost to run afterwards?",
-            "answer": "<p>The automation platform is usually a modest monthly subscription paid by you, directly. We charge nothing after the build unless you ask for more work.</p>"
+            "question": "Do you send the emails for me?",
+            "answer": "<p>No. Buyers can tell, and the relationship has to be yours. We write them together and go through your replies on the calls.</p>"
           }
         },
         "faq_item_7": {
           "type": "faq_item",
           "settings": {
-            "question": "Can we pay in parts?",
-            "answer": "<p>Yes. Choose three monthly payments at checkout instead of one.</p>"
+            "question": "I only sell on Etsy. Can I apply?",
+            "answer": "<p>Yes, if you sell around $5k a month or more. You will need a way for shops to order, a Faire shop or a simple order email, and we set that up in week 3.</p>"
           }
         },
         "faq_item_8": {
           "type": "faq_item",
           "settings": {
-            "question": "What if it is not for us?",
-            "answer": "<p>Tell us within 30 days of your start date and we refund you in full. You keep the map.</p>"
+            "question": "Is it for the UK or the US?",
+            "answer": "<p>Both. The calls are at 4pm UK time, 11am in New York. About a third of each intake is in the US and Canada.</p>"
           }
         }
       },
@@ -854,14 +854,14 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Offhours",
+            "text": "Shelf Ready",
             "transform": "uppercase"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Get your evenings back from the admin",
+            "text": "Applications for spring close on 13 February",
             "transform": "none",
             "lineheight": "1.25"
           }
@@ -869,14 +869,14 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "Eight weeks, three automations, a fixed price and a 30 day refund."
+            "text": "12 brands. Starts 2 March. A reply from Dana within three working days."
           }
         },
         "button_4": {
           "type": "button",
           "settings": {
-            "label": "Reserve a build slot",
-            "link": "/#offer"
+            "label": "Apply for the spring intake",
+            "link": "/pages/apply"
           }
         }
       },
@@ -891,10 +891,10 @@
       "type": "vslhigh-sticky",
       "settings": {
         "color_scheme": "default",
-        "title": "$6,500, fixed price",
-        "subtitle": "30 day refund",
-        "button_label": "Reserve a build slot",
-        "button_link": "/#offer",
+        "title": "Spring intake, 12 places",
+        "subtitle": "Applications close 13 February",
+        "button_label": "Apply for the spring intake",
+        "button_link": "/pages/apply",
         "show_desktop": false,
         "show_after": 90,
         "hide_near": "offer"

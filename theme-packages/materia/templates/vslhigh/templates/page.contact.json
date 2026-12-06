@@ -1,4 +1,4 @@
-/* Templates round 31: contact. */
+/* Wave 20: contact Shelf Ready. */
 {
   "sections": {
     "heading": {
@@ -32,21 +32,21 @@
       "settings": {
         "color_scheme": "default",
         "btn_text": "Send message",
-        "ph_website": "A question about the build, the tools you use or the dates",
-        "label_website": "Subject",
-        "success_text": "Thank you. Renee reads every message and replies within two working days."
+        "ph_website": "Your brand and website",
+        "label_website": "Brand",
+        "success_text": "Thank you. Dana reads every message and replies within two working days."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Write to us"
+            "text": "Write to Dana"
           }
         },
         "description_2": {
           "type": "description",
           "settings": {
-            "text": "<p>Questions about the build, your tools, dates or a refund. Every message is read by a person.</p>"
+            "text": "<p>Questions about the program, dates, payments or whether wholesale suits your products. Every message is read by me.</p>"
           }
         },
         "info_3": {
@@ -61,8 +61,8 @@
           "type": "info",
           "settings": {
             "icon": "map",
-            "line1": "Rather talk it through?",
-            "line2": "Book a free 20 minute fit call"
+            "line1": "Ready to apply?",
+            "line2": "The application takes about 10 minutes"
           }
         }
       },
@@ -97,29 +97,29 @@
         "faq_item_1": {
           "type": "faq_item",
           "settings": {
-            "question": "What exactly gets built?",
-            "answer": "<p>Three automations, chosen with you after the map: usually enquiry intake, quoting or booking, and follow up after the job. Each one connects tools you already use, so there is nothing new for your team to log in to.</p>"
+            "question": "How much does it cost?",
+            "answer": "<p>$2,400, or three monthly payments of $850. You also pay for your own sample boxes and postage, usually $300 to $500 over the 12 weeks.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Which tools do you work with?",
-            "answer": "<p>The common CRMs, calendars, form tools, phone systems and accounting packages, connected with an automation platform your team can edit afterwards. If a tool you depend on cannot be connected, we say so during the map and refund you.</p>"
+            "question": "How much time does it take?",
+            "answer": "<p>About three hours a week: the Tuesday call, plus an hour or two on your prices, your line sheet or your emails. Weeks 5 to 9 are the busiest.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "How much of our time does it take?",
-            "answer": "<p>About two hours a week from you and from one person who knows how the work is really done. We do the building.</p>"
+            "question": "Why is there an application?",
+            "answer": "<p>Wholesale does not suit every product. I read every application myself and reply within three working days. If it is not a fit, I say why, and nothing is charged.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
-            "question": "Do you use AI in the automations?",
-            "answer": "<p>Where it helps: sorting enquiries, drafting replies for a person to approve, pulling details out of documents. Nothing is sent to a customer unchecked unless you decide it can be.</p>"
+            "question": "What if I do not get 10 stockists?",
+            "answer": "<p>If you send all three rounds and the sample boxes and still have fewer than 10 stockists at week 12, you join the next intake free, until you do.</p>"
           }
         }
       },

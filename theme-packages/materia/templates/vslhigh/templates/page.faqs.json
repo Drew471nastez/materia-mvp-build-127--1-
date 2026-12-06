@@ -1,4 +1,4 @@
-/* Templates round 31: every question about the build. */
+/* Wave 20: Shelf Ready questions on price, time, applications and refunds. */
 {
   "sections": {
     "faq": {
@@ -19,63 +19,63 @@
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Something else? <a href=\"/pages/contact\">Write to us</a>.</p>"
+            "text": "<p>Something else? <a href=\"/pages/contact\">Write to me</a>.</p>"
           }
         },
         "faq_item_1": {
           "type": "faq_item",
           "settings": {
-            "question": "What exactly gets built?",
-            "answer": "<p>Three automations, chosen with you after the map: usually enquiry intake, quoting or booking, and follow up after the job. Each one connects tools you already use, so there is nothing new for your team to log in to.</p>"
+            "question": "How much does it cost?",
+            "answer": "<p>$2,400, or three monthly payments of $850. You also pay for your own sample boxes and postage, usually $300 to $500 over the 12 weeks.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Which tools do you work with?",
-            "answer": "<p>The common CRMs, calendars, form tools, phone systems and accounting packages, connected with an automation platform your team can edit afterwards. If a tool you depend on cannot be connected, we say so during the map and refund you.</p>"
+            "question": "How much time does it take?",
+            "answer": "<p>About three hours a week: the Tuesday call, plus an hour or two on your prices, your line sheet or your emails. Weeks 5 to 9 are the busiest.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "How much of our time does it take?",
-            "answer": "<p>About two hours a week from you and from one person who knows how the work is really done. We do the building.</p>"
+            "question": "Why is there an application?",
+            "answer": "<p>Wholesale does not suit every product. I read every application myself and reply within three working days. If it is not a fit, I say why, and nothing is charged.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
-            "question": "Do you use AI in the automations?",
-            "answer": "<p>Where it helps: sorting enquiries, drafting replies for a person to approve, pulling details out of documents. Nothing is sent to a customer unchecked unless you decide it can be.</p>"
+            "question": "What if I do not get 10 stockists?",
+            "answer": "<p>If you send all three rounds and the sample boxes and still have fewer than 10 stockists at week 12, you join the next intake free, until you do.</p>"
           }
         },
         "faq_item_5": {
           "type": "faq_item",
           "settings": {
-            "question": "What happens to our data?",
-            "answer": "<p>It stays in your own accounts. We work inside them with access you grant and remove, and we sign a confidentiality agreement before the first session.</p>"
+            "question": "Can I get a refund?",
+            "answer": "<p>Yes, in full within the first 14 days, for any reason. After that the stockist promise above applies instead.</p>"
           }
         },
         "faq_item_6": {
           "type": "faq_item",
           "settings": {
-            "question": "What does it cost to run afterwards?",
-            "answer": "<p>The automation platform is usually a modest monthly subscription paid by you, directly. We charge nothing after the build unless you ask for more work.</p>"
+            "question": "Do you send the emails for me?",
+            "answer": "<p>No. Buyers can tell, and the relationship has to be yours. We write them together and go through your replies on the calls.</p>"
           }
         },
         "faq_item_7": {
           "type": "faq_item",
           "settings": {
-            "question": "Can we pay in parts?",
-            "answer": "<p>Yes. Choose three monthly payments at checkout instead of one.</p>"
+            "question": "I only sell on Etsy. Can I apply?",
+            "answer": "<p>Yes, if you sell around $5k a month or more. You will need a way for shops to order, a Faire shop or a simple order email, and we set that up in week 3.</p>"
           }
         },
         "faq_item_8": {
           "type": "faq_item",
           "settings": {
-            "question": "What if it is not for us?",
-            "answer": "<p>Tell us within 30 days of your start date and we refund you in full. You keep the map.</p>"
+            "question": "Is it for the UK or the US?",
+            "answer": "<p>Both. The calls are at 4pm UK time, 11am in New York. About a third of each intake is in the US and Canada.</p>"
           }
         }
       },
@@ -96,8 +96,8 @@
       "type": "products-grid",
       "settings": {
         "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
-        "heading": "The build and the smaller ways to start",
-        "text": "<p>The full build, a process audit on its own, and the handover kit to do it yourself.</p>",
+        "heading": "The program and two smaller ways to start",
+        "text": "<p>The 12 week program, a written review of your line sheet, and the pricing worksheet.</p>",
         "items_to_show": 4,
         "items_per_row": 4,
         "show_add_to_cart": true,
@@ -120,14 +120,14 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Offhours",
+            "text": "Shelf Ready",
             "transform": "uppercase"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Get your evenings back from the admin",
+            "text": "Applications for spring close on 13 February",
             "transform": "none",
             "lineheight": "1.25"
           }
@@ -135,14 +135,14 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "Eight weeks, three automations, a fixed price and a 30 day refund."
+            "text": "12 brands. Starts 2 March. A reply from Dana within three working days."
           }
         },
         "button_4": {
           "type": "button",
           "settings": {
-            "label": "Reserve a build slot",
-            "link": "/#offer"
+            "label": "Apply for the spring intake",
+            "link": "/pages/apply"
           }
         }
       },

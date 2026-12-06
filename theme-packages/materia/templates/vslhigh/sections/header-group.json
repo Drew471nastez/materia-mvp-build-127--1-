@@ -31,7 +31,7 @@
         "redirect_to_link": true,
         "logo_width_mobile": 118,
         "menu_link_spacing": 30,
-        "menu_mobile_color": "#101726",
+        "menu_mobile_color": "#1c1b18",
         "show_account_icon": false,
         "action_text_weight": "400",
         "logo_width_desktop": 150,
@@ -82,7 +82,7 @@
             "glass_opacity": 64,
             "header_radius": 50,
             "glass_contrast": 110,
-            "header_pill_bg": "#0e1424",
+            "header_pill_bg": "#17231d",
             "glass_brightness": 98,
             "glass_saturation": 135,
             "glass_text_color": "#bc9494",
@@ -99,7 +99,7 @@
             "header_pill_mobile_top": 8,
             "header_pill_blur_amount": 7,
             "header_pill_mobile_side": 12,
-            "header_pill_border_color": "#26304a",
+            "header_pill_border_color": "#2d3c34",
             "header_pill_border_width": 1,
             "header_pill_mobile_radius": 50
           }
@@ -109,18 +109,18 @@
           "settings": {
             "new_tab": false,
             "button_gap": 20,
-            "button_link": "/#offer",
-            "button_text": "Reserve a build slot",
+            "button_link": "/pages/apply",
+            "button_text": "Apply",
             "custom_text": "#ffffff",
             "mobile_size": "small",
             "button_style": "primary",
-            "custom_border": "#101726",
+            "custom_border": "#1c1b18",
             "custom_radius": 8,
             "show_on_mobile": false,
             "button_offset_x": 0,
             "button_offset_y": 0,
             "button_position": "after_icons",
-            "custom_hover_bg": "#101726",
+            "custom_hover_bg": "#1c1b18",
             "custom_font_size": 15,
             "custom_padding_x": 20,
             "custom_padding_y": 11,
@@ -131,7 +131,7 @@
             "mobile_hide_icons": "account_wishlist_search",
             "custom_font_weight": "600",
             "custom_border_width": 1,
-            "custom_hover_border": "#101726"
+            "custom_hover_border": "#1c1b18"
           }
         }
       },

@@ -1,0 +1,204 @@
+/* Wave 20: the application for Shelf Ready (round 31 called this page fit-call). */
+{
+  "sections": {
+    "heading": {
+      "type": "page-heading",
+      "settings": {
+        "height": "adapt",
+        "alignment": "center",
+        "padding_top": 72,
+        "padding_bottom": 8,
+        "color_scheme": "default",
+        "reset_spacing": true,
+        "section_width": "container",
+        "overlay_opacity": 0
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "page_title": "Apply for the spring intake",
+            "header_size": "medium",
+            "heading_font_size": 44
+          }
+        }
+      },
+      "block_order": [
+        "heading_1"
+      ]
+    },
+    "form": {
+      "type": "contactformsimple2",
+      "settings": {
+        "color_scheme": "default",
+        "btn_text": "Send my application",
+        "ph_website": "Website, Etsy or Instagram link",
+        "label_website": "Your shop",
+        "success_text": "Thank you. Dana reads every application and replies within three working days.",
+        "show_website": true,
+        "show_labels": true,
+        "label_name": "Your name",
+        "label_email": "Email",
+        "label_message": "About your brand",
+        "ph_message": "What you make, roughly what you sell in a month, your retail prices, and any shops that stock you now"
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Apply for the spring intake"
+          }
+        },
+        "description_2": {
+          "type": "description",
+          "settings": {
+            "text": "<p>12 places, starting 2 March. Applications close on 13 February. There is nothing to pay until you are offered a place.</p>"
+          }
+        },
+        "info_3": {
+          "type": "info",
+          "settings": {
+            "icon": "mail",
+            "line1": "A reply within three working days",
+            "line2": "Yes, no, or a question"
+          }
+        },
+        "info_4": {
+          "type": "info",
+          "settings": {
+            "icon": "map",
+            "line1": "Not a fit yet?",
+            "line2": "Dana says why and what to change first"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "description_2",
+        "info_3",
+        "info_4"
+      ]
+    },
+    "on-the-call": {
+      "type": "image-with-text-steps",
+      "settings": {
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "section_width": "container",
+        "image_position": "left",
+        "column_valign": "center",
+        "image_width_pct": 44,
+        "gap_desktop": 72,
+        "text_gap": 18,
+        "image": "shopify://shop_images/vslhigh-notes.webp",
+        "image_alt": "The wholesale pricing worksheet open in a spreadsheet",
+        "image_aspect_desktop": "1 / 1",
+        "image_radius": 12,
+        "step_style": "numbered",
+        "marker_size": 36,
+        "custom_colors": true,
+        "marker_color": "#1c1b18",
+        "marker_text_color": "#1c1b18",
+        "line_color": "#d8cfbd",
+        "step_title_color": "#1c1b18",
+        "step_desc_color": "#47443d",
+        "step_title_size": 19,
+        "step_desc_size": 16,
+        "padding_top": 88,
+        "padding_bottom": 88,
+        "image_aspect": "1 / 1",
+        "gap_mobile": 28
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "After you apply"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "What happens next",
+            "tag": "h2",
+            "weight": "700",
+            "size_desktop": 36,
+            "size_mobile": 28
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "title": "Dana reads it",
+            "description": "<p>Every application, herself, within three working days. She looks at your prices and your product photos first.</p>"
+          }
+        },
+        "step_4": {
+          "type": "step",
+          "settings": {
+            "title": "A 15 minute call",
+            "description": "<p>If it looks like a fit, you get a link to book a short call to check your margins and stock.</p>"
+          }
+        },
+        "step_5": {
+          "type": "step",
+          "settings": {
+            "title": "A place, or a straight answer",
+            "description": "<p>You are offered a place with a payment link, or told what to change first and invited to the next intake.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "step_3",
+        "step_4",
+        "step_5"
+      ]
+    },
+    "write": {
+      "type": "banner3",
+      "settings": {
+        "color_scheme": "default",
+        "banner_surface": "section",
+        "max_width": 640,
+        "pad_top_desktop": 80,
+        "pad_bottom_desktop": 88,
+        "reveal": false
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "A question first?",
+            "transform": "none",
+            "lineheight": "1.25"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "Questions reach the same inbox, and Dana replies within two working days."
+          }
+        },
+        "button_3": {
+          "type": "button",
+          "settings": {
+            "label": "Send a message",
+            "link": "/pages/contact"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "button_3"
+      ]
+    }
+  },
+  "order": [
+    "heading",
+    "form",
+    "on-the-call",
+    "write"
+  ]
+}

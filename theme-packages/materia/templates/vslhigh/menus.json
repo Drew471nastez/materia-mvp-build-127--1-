@@ -3,16 +3,16 @@
     "title": "Main menu",
     "links": [
       {
-        "title": "The offer",
+        "title": "The program",
         "url": "/#offer"
       },
       {
-        "title": "About",
-        "url": "/pages/about"
+        "title": "Results",
+        "url": "/#shopify-section-reviews"
       },
       {
-        "title": "Fit call",
-        "url": "/pages/fit-call"
+        "title": "About Dana",
+        "url": "/pages/about"
       },
       {
         "title": "Notes",
@@ -25,15 +25,15 @@
     ]
   },
   "footer-course": {
-    "title": "The build",
+    "title": "The program",
     "links": [
       {
-        "title": "Reserve a build slot",
-        "url": "/collections/all"
+        "title": "Apply",
+        "url": "/pages/apply"
       },
       {
-        "title": "Book a fit call",
-        "url": "/pages/fit-call"
+        "title": "The program and extras",
+        "url": "/collections/all"
       },
       {
         "title": "Questions",
@@ -42,10 +42,10 @@
     ]
   },
   "footer": {
-    "title": "Offhours",
+    "title": "Shelf Ready",
     "links": [
       {
-        "title": "About Renee",
+        "title": "About Dana",
         "url": "/pages/about"
       },
       {

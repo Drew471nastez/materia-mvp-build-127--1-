@@ -57,22 +57,22 @@
         "faq_1": {
           "type": "faq",
           "settings": {
-            "question": "When do we start?",
-            "answer": "<p>On the first Monday of next month. We write to you within one working day to book the first session.</p>"
+            "question": "When does it start?",
+            "answer": "<p>The spring intake starts on 2 March. You get the welcome email and the first worksheet the day you pay.</p>"
           }
         },
         "faq_2": {
           "type": "faq",
           "settings": {
-            "question": "Can we get a refund?",
-            "answer": "<p>Yes, within 30 days of your start date. Email us and you get your money back.</p>"
+            "question": "Can I get a refund?",
+            "answer": "<p>Yes, in full within the first 14 days, for any reason.</p>"
           }
         },
         "faq_3": {
           "type": "faq",
           "settings": {
-            "question": "Can we pay in parts?",
-            "answer": "<p>Yes. Choose three monthly payments on the product page before you check out.</p>"
+            "question": "Can I pay in parts?",
+            "answer": "<p>Yes. Choose three monthly payments on the program page before you check out.</p>"
           }
         },
         "payment_badges_67Mgyc": {

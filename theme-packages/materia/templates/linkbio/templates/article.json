@@ -101,27 +101,27 @@
       "type": "newsletter-split",
       "settings": {
         "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
-        "image": "shopify://shop_images/linkbio-field.webp",
-        "image_alt": "A grassy hillside under a white sky",
+        "image": "shopify://shop_images/linkbio-kirkgate.webp",
+        "image_alt": "The Kirkgate sleeve: street lights going away down a road at night",
         "image_position": "left",
         "image_ratio": "square",
         "form_layout": "horizontal",
-        "btn_text": "Join free",
+        "btn_text": "Join",
         "email_placeholder": "Your email",
-        "note": "Every other Sunday. Leave whenever you like.",
-        "success_text": "You are in. The next letter arrives on Sunday."
+        "note": "About once a month. Leave whenever you like.",
+        "success_text": "You are on the list. The next email comes when something does."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Hill Notes, the letter"
+            "text": "The mailing list"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>One walk, three photographs and how each was made: where I stood, what the light was doing and what I got wrong. Every other Sunday, free.</p>"
+            "text": "<p>One email when something comes out: a record, a drum kit, a show near you. First to the pre-orders, and a free pack of one shots when you join.</p>"
           }
         }
       },

@@ -9,7 +9,7 @@
         "reset_spacing": true,
         "heading": "Search",
         "sorting": true,
-        "empty_text": "Nothing matched. Try build, audit or kit.",
+        "empty_text": "Nothing matched. Try program, line sheet or worksheet.",
         "empty_link_label": "See everything",
         "empty_link_url": "/collections/all",
         "enable_filtering": false,
@@ -30,8 +30,8 @@
       "type": "products-grid",
       "settings": {
         "color_scheme": "default",
-        "heading": "The build and the smaller ways to start",
-        "text": "<p>The full build, a process audit on its own, and the handover kit to do it yourself.</p>",
+        "heading": "The program and two smaller ways to start",
+        "text": "<p>The 12 week program, a written review of your line sheet, and the pricing worksheet.</p>",
         "items_to_show": 4,
         "items_per_row": 4,
         "show_add_to_cart": true,
@@ -45,27 +45,27 @@
       "settings": {
         "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
         "image": "shopify://shop_images/vslhigh-notes.webp",
-        "image_alt": "Hands writing notes on paper during a mapping session",
+        "image_alt": "The wholesale pricing worksheet open in a spreadsheet, with a note on the margin rule",
         "image_position": "left",
         "image_ratio": "landscape",
         "image_width": 50,
         "form_layout": "horizontal",
-        "btn_text": "Send me the checklist",
+        "btn_text": "Send me the worksheet",
         "email_placeholder": "Your email",
-        "note": "One email a month at most. Leave whenever you like.",
-        "success_text": "Done. The handoff checklist is on its way to your inbox."
+        "note": "One email with the sheet, then a short letter every other Thursday. Leave whenever you like.",
+        "success_text": "Done. The worksheet is on its way to your inbox."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Get the handoff checklist free"
+            "text": "Get the wholesale pricing worksheet"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>One page to walk through your own business: every point where work passes from one person or tool to another, and what it costs when it slips.</p>"
+            "text": "<p>The spreadsheet from week one: unit cost, wholesale price, retail price and margin for every product, with the rule for each column.</p>"
           }
         }
       },

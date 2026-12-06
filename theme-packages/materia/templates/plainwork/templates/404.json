@@ -1,4 +1,4 @@
-/* Templates round 31: Plainwork, a self paced course on freelancing for designers and illustrators, taught by Naomi Arai (a made up teacher). */
+/* Wave 20 (Plainwork in round 31): Loop to Track, a self paced course on arranging in Ableton Live, taught by Callum Reid (a made up teacher). */
 {
   "sections": {
     "main": {
@@ -66,14 +66,14 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Plainwork",
+            "text": "Loop to Track",
             "transform": "uppercase"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Start with module one tonight",
+            "text": "Finish the loop you started last week",
             "transform": "none",
             "lineheight": "1.25"
           }
@@ -81,7 +81,7 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "38 short lessons for one payment, with a 30 day refund."
+            "text": "34 lessons and the project files, for one payment of $149. 30 day refund."
           }
         },
         "button_4": {

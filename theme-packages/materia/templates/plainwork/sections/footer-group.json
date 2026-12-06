@@ -1,4 +1,4 @@
-/* Templates round 31: Plainwork, a self paced course on freelancing for designers and illustrators, taught by Naomi Arai (a made up teacher). Footer: a line about the course, two menus, the free lesson signup and payment badges, on deep green. */
+/* Wave 20 (Plainwork in round 31): Loop to Track, a self paced course on arranging in Ableton Live, taught by Callum Reid (a made up teacher). Footer: a line about the course, two menus, the free lesson signup and payment badges, on deep green. */
 {
   "type": "footer",
   "name": "t:sections.footer.name",
@@ -11,7 +11,7 @@
         "padding_top": 64,
         "padding_bottom": 32,
         "reset_spacing": true,
-        "copyright_text": "© {{ 'now' | date: '%Y' }} Plainwork, Naomi Arai",
+        "copyright_text": "© {{ 'now' | date: '%Y' }} Loop to Track, Callum Reid",
         "show_social": true,
         "show_policy_links": true,
         "separator_line": "unset",
@@ -23,13 +23,13 @@
           "type": "store_info",
           "settings": {
             "show_logo": true,
-            "store_heading": "",
+            "store_heading": "Loop to Track",
             "image_width": 130,
             "store_email": true,
             "store_phone": false,
             "store_address": false,
             "content_width": "33%",
-            "store_description": "<p>Plainwork is a self paced course on freelancing for designers and illustrators, taught by Naomi Arai.</p>"
+            "store_description": "<p>Loop to Track is a self paced course on arranging in Ableton Live, taught by Callum Reid from his own projects.</p>"
           }
         },
         "link_list_2": {
@@ -44,7 +44,7 @@
           "type": "link_list",
           "settings": {
             "menu": "footer",
-            "heading": "Plainwork",
+            "heading": "Loop to Track",
             "content_width": "17%"
           }
         },
@@ -52,8 +52,8 @@
           "type": "newsletter",
           "settings": {
             "note": "",
-            "heading": "One lesson, free",
-            "description": "What a client reads first, by email.",
+            "heading": "The 128 bar map",
+            "description": "One page, six sections, free by email.",
             "button_label": "Send it",
             "content_width": "33%",
             "email_placeholder": "Your email"

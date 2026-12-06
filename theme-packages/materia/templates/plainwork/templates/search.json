@@ -1,4 +1,4 @@
-/* Templates round 31: Plainwork, a self paced course on freelancing for designers and illustrators, taught by Naomi Arai (a made up teacher). */
+/* Wave 20 (Plainwork in round 31): Loop to Track, a self paced course on arranging in Ableton Live, taught by Callum Reid (a made up teacher). */
 {
   "sections": {
     "main": {
@@ -9,7 +9,7 @@
         "reset_spacing": true,
         "heading": "Search",
         "sorting": true,
-        "empty_text": "Nothing matched. Try course, templates or review.",
+        "empty_text": "Nothing matched. Try course, project files or feedback.",
         "empty_link_label": "See everything",
         "empty_link_url": "/collections/all",
         "enable_filtering": false,
@@ -31,7 +31,7 @@
       "settings": {
         "color_scheme": "default",
         "heading": "The course and the extras",
-        "text": "<p>The course, the proposal and contract templates, the rate worksheet and a written portfolio review.</p>",
+        "text": "<p>The course, the lesson project files, the 128 bar map and track feedback.</p>",
         "items_to_show": 4,
         "items_per_row": 4,
         "show_add_to_cart": true,
@@ -44,28 +44,28 @@
       "type": "newsletter-split",
       "settings": {
         "color_scheme": "scheme-3f6b2d18-5c7e-4a90-b2d4-8e1f0a6c9b35",
-        "image": "shopify://shop_images/plainwork-frame.webp",
-        "image_alt": "Naomi Arai holding a framed print up to the light",
+        "image": "shopify://shop_images/plainwork-cafe.webp",
+        "image_alt": "The 128 bar map printed on one page",
         "image_position": "left",
         "image_ratio": "landscape",
         "image_width": 50,
         "form_layout": "horizontal",
-        "btn_text": "Send me the lesson",
+        "btn_text": "Send me the map",
         "email_placeholder": "Your email",
-        "note": "One email. Leave whenever you like.",
-        "success_text": "Done. The lesson is on its way to your inbox."
+        "note": "One email with the PDF. Leave whenever you like.",
+        "success_text": "Done. The map is on its way to your inbox."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Take one lesson by email"
+            "text": "Get the 128 bar map"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>What a client reads first, from the portfolio module. Eleven minutes, with its checklist. No other emails unless you ask.</p>"
+            "text": "<p>One page: the six sections of a club track, and what comes in and goes out in each. Free by email.</p>"
           }
         }
       },

@@ -22,20 +22,20 @@
           "type": "store_info",
           "settings": {
             "show_logo": false,
-            "store_heading": "Offhours",
+            "store_heading": "Shelf Ready",
             "image_width": 110,
             "store_email": true,
             "store_phone": false,
             "store_address": false,
             "content_width": "33%",
-            "store_description": "<p>Offhours builds automations inside service businesses: clinics, agencies, trades and practices with 5 to 50 people. Four builds start each month.</p>"
+            "store_description": "<p>A 12 week wholesale program for small product brands, run by Dana Whitlock. 12 brands per intake, three intakes a year.</p>"
           }
         },
         "link_list_2": {
           "type": "link_list",
           "settings": {
             "menu": "footer-course",
-            "heading": "The build",
+            "heading": "The program",
             "content_width": "17%"
           }
         },
@@ -51,8 +51,8 @@
           "type": "newsletter",
           "settings": {
             "note": "",
-            "heading": "The handoff checklist",
-            "description": "One page to find the three handoffs costing you the most hours. Free by email.",
+            "heading": "The pricing worksheet",
+            "description": "Unit cost, wholesale and retail price for every product. Free by email.",
             "button_label": "Send it",
             "content_width": "33%",
             "email_placeholder": "Your email"

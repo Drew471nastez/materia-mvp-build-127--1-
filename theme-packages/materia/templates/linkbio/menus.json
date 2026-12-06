@@ -7,11 +7,11 @@
         "url": "/collections/all"
       },
       {
-        "title": "Journal",
-        "url": "/blogs/news"
+        "title": "Mixing",
+        "url": "/pages/work-with-me"
       },
       {
-        "title": "Hill Notes",
+        "title": "Mailing list",
         "url": "/pages/newsletter"
       },
       {
@@ -19,20 +19,20 @@
         "url": "/pages/about"
       },
       {
-        "title": "Work with me",
-        "url": "/pages/work-with-me"
+        "title": "Journal",
+        "url": "/blogs/news"
       }
     ]
   },
   "footer-make": {
-    "title": "Make",
+    "title": "Music",
     "links": [
       {
         "title": "The shop",
         "url": "/collections/all"
       },
       {
-        "title": "Hill Notes, the letter",
+        "title": "Mailing list",
         "url": "/pages/newsletter"
       },
       {
@@ -45,11 +45,11 @@
     "title": "More",
     "links": [
       {
-        "title": "About Robin",
+        "title": "About Theo",
         "url": "/pages/about"
       },
       {
-        "title": "Work with me",
+        "title": "Mixing and mastering",
         "url": "/pages/work-with-me"
       },
       {

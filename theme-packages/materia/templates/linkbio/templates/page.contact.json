@@ -32,9 +32,9 @@
       "settings": {
         "color_scheme": "default",
         "btn_text": "Send message",
-        "ph_website": "An order, a print, the course or something else",
+        "ph_website": "An order, a booking, mixing or something else",
         "label_website": "Subject",
-        "success_text": "Thank you. I reply within three days, later if I am on a hill."
+        "success_text": "Thank you. I reply within three days, later if I have been playing out."
       },
       "blocks": {
         "heading_1": {
@@ -46,7 +46,7 @@
         "description_2": {
           "type": "description",
           "settings": {
-            "text": "<p>Questions about an order, a print or the course. For brand work, the <a href=\"/pages/work-with-me\">work with me</a> page has its own form.</p>"
+            "text": "<p>Questions about an order, a kit or the record. For mixing and mastering, the <a href=\"/pages/work-with-me\">mixing page</a> has a form of its own.</p>"
           }
         },
         "info_3": {
@@ -54,15 +54,15 @@
           "settings": {
             "icon": "mail",
             "line1": "hello@example.com",
-            "line2": "I reply within three days"
+            "line2": "Bookings and press too"
           }
         },
         "info_4": {
           "type": "info",
           "settings": {
             "icon": "map",
-            "line1": "Based in the UK",
-            "line2": "Prints are posted worldwide"
+            "line1": "Based in Leeds",
+            "line2": "Records are posted worldwide"
           }
         }
       },
@@ -97,29 +97,29 @@
         "faq_item_1": {
           "type": "faq_item",
           "settings": {
-            "question": "How do the digital things arrive?",
-            "answer": "<p>By email, straight after payment, with a download link that keeps working. Presets come with a one page install note for a computer and for a phone.</p>"
+            "question": "How do downloads arrive?",
+            "answer": "<p>By email, straight after payment, with a link that keeps working. Kits are WAV, 24 bit, and come with the folder names I use.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Which camera do I need for the course?",
-            "answer": "<p>The one you own. About a third of the examples were made on a phone.</p>"
+            "question": "Can I use the sounds in released music?",
+            "answer": "<p>Yes, royalty free, in your own tracks, released anywhere. You cannot sell the sounds on their own or in another pack.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "Where do prints ship from, and how long do they take?",
-            "answer": "<p>Each print is made to order and posted flat within seven working days. Delivery times and prices are shown at checkout.</p>"
+            "question": "When does the record ship?",
+            "answer": "<p>Pre-orders are posted in the second week of March, in a stiff mailer. Postage is shown at checkout.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
             "question": "Can I get a refund?",
-            "answer": "<p>Digital products within 14 days if they are not for you: write and say so. Prints if they arrive damaged, with a photograph of the parcel.</p>"
+            "answer": "<p>On the record, yes, until it ships. Downloads cannot be returned once opened, so listen to the demos first.</p>"
           }
         }
       },

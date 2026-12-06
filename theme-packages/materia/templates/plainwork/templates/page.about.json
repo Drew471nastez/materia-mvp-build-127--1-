@@ -1,4 +1,4 @@
-/* Templates round 31: Plainwork, a self paced course on freelancing for designers and illustrators, taught by Naomi Arai (a made up teacher). About: Naomi's story, how the course is made, the course at a glance and a last call. */
+/* Wave 20: about Callum Reid and Loop to Track. */
 {
   "sections": {
     "story": {
@@ -12,8 +12,8 @@
         "content_align": "left",
         "content_gap": 18,
         "media_type": "image",
-        "image": "shopify://shop_images/plainwork-naomi-sun.webp",
-        "image_alt": "Naomi Arai standing in afternoon light by a window",
+        "image": "shopify://shop_images/plainwork-studio.webp",
+        "image_alt": "Callum at his desk in a dark studio",
         "aspect_w": 4,
         "aspect_h": 5,
         "image_fit": "cover",
@@ -35,13 +35,13 @@
         "eyebrow": {
           "type": "eyebrow",
           "settings": {
-            "text": "About Naomi"
+            "text": "About Callum"
           }
         },
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "I left a studio job with two clients and no plan",
+            "text": "I made loops for two years before I finished a track",
             "tag": "h1",
             "size_desktop": 44,
             "size_mobile": 30
@@ -50,7 +50,7 @@
         "text": {
           "type": "subheading",
           "settings": {
-            "text": "<p>I am Naomi Arai, a brand designer and illustrator. In my first freelance year I undercharged, worked without contracts and said yes to everything.</p><p>It took about three years to get steady. Plainwork is those three years, in the order I wish I had learned them.</p>"
+            "text": "<p>I am Callum Reid. I make house and garage in Glasgow and have put out about 40 records since 2014, mostly on small labels and my own.</p><p>For my first two years I made loops, hundreds of them. What changed it was a friend who DJs sitting me down with one of his favourite records and a notepad, and writing down what happened every eight bars. That afternoon is module two of this course.</p>"
           }
         },
         "button": {
@@ -80,8 +80,8 @@
         "content_align": "left",
         "content_gap": 18,
         "media_type": "image",
-        "image": "shopify://shop_images/plainwork-coffee.webp",
-        "image_alt": "Naomi Arai with a cup of coffee at a small red table",
+        "image": "shopify://shop_images/plainwork-portfolio.webp",
+        "image_alt": "Before: an 8 bar loop. After: the same loop arranged into 128 bars",
         "aspect_w": 4,
         "aspect_h": 5,
         "image_fit": "cover",
@@ -109,7 +109,7 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "Short lessons, real documents",
+            "text": "Real projects, short lessons",
             "tag": "h2",
             "size_desktop": 38,
             "size_mobile": 28
@@ -118,7 +118,7 @@
         "text": {
           "type": "subheading",
           "settings": {
-            "text": "<p>No lesson is longer than sixteen minutes. Each module ends with a worksheet, so you finish with something written and not only watched.</p><p>The proposals, contracts and emails in the course are ones I have sent, with the client names taken out.</p>"
+            "text": "<p>Every lesson uses one of my own Live sets, and you get the set. No lesson is longer than 14 minutes, and each module ends with an exercise on your own loop, not mine.</p>"
           }
         },
         "button": {
@@ -172,16 +172,16 @@
           "type": "column",
           "settings": {
             "label": "",
-            "heading": "38 lessons",
-            "text": "<p>Seven modules, 6 hours 40 minutes of video.</p>"
+            "heading": "34 lessons",
+            "text": "<p>Seven modules, 5 hours 10 minutes of video.</p>"
           }
         },
         "c2": {
           "type": "column",
           "settings": {
             "label": "",
-            "heading": "Seven worksheets",
-            "text": "<p>One at the end of each module, to fill in as you go.</p>"
+            "heading": "Six Live sets",
+            "text": "<p>The projects from the lessons, with every sample and preset.</p>"
           }
         },
         "c3": {
@@ -189,7 +189,7 @@
           "settings": {
             "label": "",
             "heading": "One payment",
-            "text": "<p>$290, with a 30 day refund and the lessons to keep.</p>"
+            "text": "<p>$149, with a 30 day refund and the lessons to keep.</p>"
           }
         }
       },
@@ -223,7 +223,7 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "Start with module one tonight",
+            "text": "Finish the loop you started last week",
             "size_d": 44,
             "size_m": 30
           }
@@ -231,7 +231,7 @@
         "subheading": {
           "type": "subheading",
           "settings": {
-            "text": "38 short lessons, the worksheets and the templates, for one payment of $290. 30 day refund."
+            "text": "34 lessons and the project files, for one payment of $149. 30 day refund."
           }
         },
         "button": {

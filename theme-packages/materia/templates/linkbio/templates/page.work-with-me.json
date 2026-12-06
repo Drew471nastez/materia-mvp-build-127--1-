@@ -1,12 +1,12 @@
-/* Templates round 31: a page for brands: what a project can be, who Robin has worked with (sample wordmarks) and a brief form. */
+/* Wave 20: Theo Marsh's mixing and mastering page (the handle work-with-me is kept from round 31). */
 {
   "sections": {
     "intro": {
       "type": "Image-and-video-text",
       "settings": {
         "color_scheme": "default",
-        "image": "shopify://shop_images/linkbio-pony-close.webp",
-        "image_alt": "A wild pony on the hill, close to the camera",
+        "image": "shopify://shop_images/linkbio-portrait.webp",
+        "image_alt": "Theo at his desk, playing a pad controller",
         "image_position": "left",
         "aspect_w": 4,
         "aspect_h": 5,
@@ -16,20 +16,20 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Work with me"
+            "text": "Mixing and mastering"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Films and photographs for outdoor brands",
+            "text": "Your track, mixed and mastered in 7 days",
             "tag": "h1"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>I take on a few brand projects a year, for kit I already carry. Each one is a real walk with the product in use, filmed and photographed the way the channel is.</p><p>Everything is marked as paid work, in the film and in the description.</p>"
+            "text": "<p>I mix and master about six tracks a month for other producers, mostly garage, breaks, house and bass. You send stems and a reference, I send back a mix and a master, and you get two rounds of changes.</p>"
           }
         }
       },
@@ -50,31 +50,31 @@
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "What a project can be"
+            "text": "Prices"
           }
         },
         "column_2": {
           "type": "column",
           "settings": {
-            "label": "Film",
-            "heading": "A place in a film",
-            "text": "<p>Your product used on a walk, inside one of the Sunday films. One round of notes before it goes out.</p>"
+            "label": "£75",
+            "heading": "Master only",
+            "text": "<p>One stereo file in, a master for streaming and one for vinyl or clubs out.</p>"
           }
         },
         "column_3": {
           "type": "column",
           "settings": {
-            "label": "Stills",
-            "heading": "A set of photographs",
-            "text": "<p>Twenty to thirty finished pictures from two days out, licensed for your site and social for a year.</p>"
+            "label": "£150",
+            "heading": "Mix and master",
+            "text": "<p>Up to 32 stems, two rounds of changes, the master and an instrumental.</p>"
           }
         },
         "column_4": {
           "type": "column",
           "settings": {
-            "label": "Talks",
-            "heading": "A talk or a workshop",
-            "text": "<p>An evening in your shop or a morning on a hill with your customers, for up to twelve people.</p>"
+            "label": "£400",
+            "heading": "An EP of four",
+            "text": "<p>Four tracks mixed and mastered to sit together, two rounds each.</p>"
           }
         }
       },
@@ -85,128 +85,26 @@
         "column_4"
       ]
     },
-    "partners": {
-      "type": "logos-list",
-      "settings": {
-        "color_scheme": "default",
-        "header_alignment": "center",
-        "heading": "",
-        "show_view_all_button": false,
-        "image_width_desktop": 150,
-        "image_width_mobile": 104,
-        "image_ratio": "adapt",
-        "items_per_row": 5,
-        "items_per_row_mobile": 3,
-        "column_gap": 36,
-        "column_gap_mobile": 18,
-        "section_width": "container",
-        "padding_top": 72,
-        "padding_bottom": 72,
-        "reveal": true,
-        "enable_navigation_arrows": false,
-        "carousel_pagination": "disable",
-        "infinite": false,
-        "autoplay": false,
-        "wordmark_tone": "text"
-      },
-      "blocks": {
-        "eyebrow_1": {
-          "type": "eyebrow",
-          "settings": {
-            "text": "Partners",
-            "uppercase": true,
-            "size": 12
-          }
-        },
-        "heading_2": {
-          "type": "heading",
-          "settings": {
-            "text": "Who I have worked with",
-            "tag": "h2",
-            "size_desktop": 30,
-            "size_mobile": 24
-          }
-        },
-        "subheading_3": {
-          "type": "subheading",
-          "settings": {
-            "text": "<p>Sample names, drawn for this template. Put your own partners' logos here.</p>",
-            "size_desktop": 15,
-            "size_mobile": 14
-          }
-        },
-        "logo_1": {
-          "type": "collection",
-          "settings": {
-            "logo_image": "shopify://shop_images/linkbio-partner-tarn.webp",
-            "publication_mark": "auto",
-            "collection_url": "/pages/work-with-me"
-          }
-        },
-        "logo_2": {
-          "type": "collection",
-          "settings": {
-            "logo_image": "shopify://shop_images/linkbio-partner-northline.webp",
-            "publication_mark": "auto",
-            "collection_url": "/pages/work-with-me"
-          }
-        },
-        "logo_3": {
-          "type": "collection",
-          "settings": {
-            "logo_image": "shopify://shop_images/linkbio-partner-cairn.webp",
-            "publication_mark": "auto",
-            "collection_url": "/pages/work-with-me"
-          }
-        },
-        "logo_4": {
-          "type": "collection",
-          "settings": {
-            "logo_image": "shopify://shop_images/linkbio-partner-halide.webp",
-            "publication_mark": "auto",
-            "collection_url": "/pages/work-with-me"
-          }
-        },
-        "logo_5": {
-          "type": "collection",
-          "settings": {
-            "logo_image": "shopify://shop_images/linkbio-partner-fellside.webp",
-            "publication_mark": "auto",
-            "collection_url": "/pages/work-with-me"
-          }
-        }
-      },
-      "block_order": [
-        "eyebrow_1",
-        "heading_2",
-        "subheading_3",
-        "logo_1",
-        "logo_2",
-        "logo_3",
-        "logo_4",
-        "logo_5"
-      ]
-    },
     "form": {
       "type": "contactformsimple2",
       "settings": {
         "color_scheme": "default",
-        "btn_text": "Send the brief",
-        "ph_website": "Who you are and what you make",
-        "label_website": "Brand",
-        "success_text": "Thank you. I reply to every brief within a week."
+        "btn_text": "Send the details",
+        "ph_website": "Link to a rough bounce",
+        "label_website": "Your track",
+        "success_text": "Thank you. I reply within three days with a date."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Send a brief"
+            "text": "Book a slot"
           }
         },
         "description_2": {
           "type": "description",
           "settings": {
-            "text": "<p>Tell me what you make, when you need it and roughly what you have to spend. If it is not a fit I say so quickly.</p>"
+            "text": "<p>Tell me the genre, how many tracks and when you need them. A rough bounce helps more than a description.</p>"
           }
         },
         "info_3": {
@@ -214,15 +112,15 @@
           "settings": {
             "icon": "mail",
             "line1": "hello@example.com",
-            "line2": "A reply within a week"
+            "line2": "A reply within three days"
           }
         },
         "info_4": {
           "type": "info",
           "settings": {
             "icon": "map",
-            "line1": "Based in the UK",
-            "line2": "Travel in Europe by train where I can"
+            "line1": "Booking April and May",
+            "line2": "Six tracks a month at most"
           }
         }
       },
@@ -237,7 +135,6 @@
   "order": [
     "intro",
     "what",
-    "partners",
     "form"
   ]
 }

@@ -5,27 +5,27 @@
       "type": "newsletter-split",
       "settings": {
         "color_scheme": "default",
-        "image": "shopify://shop_images/linkbio-path.webp",
-        "image_alt": "A stony path running over a hill in mist",
+        "image": "shopify://shop_images/linkbio-kirkgate.webp",
+        "image_alt": "The Kirkgate sleeve: street lights going away down a road at night",
         "image_position": "left",
         "image_ratio": "square",
         "form_layout": "horizontal",
-        "btn_text": "Join free",
+        "btn_text": "Join",
         "email_placeholder": "Your email",
-        "note": "Every other Sunday. Leave whenever you like.",
-        "success_text": "You are in. The next letter arrives on Sunday."
+        "note": "About once a month. Leave whenever you like.",
+        "success_text": "You are on the list. The next email comes when something does."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Hill Notes, the letter"
+            "text": "The mailing list"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>One walk, three photographs and how each was made: where I stood, what the light was doing and what I got wrong. Every other Sunday, free.</p>"
+            "text": "<p>One email when something comes out: a record, a drum kit, a show near you. First to the pre-orders, and a free pack of one shots when you join.</p>"
           }
         }
       },
@@ -45,31 +45,31 @@
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "What a letter looks like"
+            "text": "What you get"
           }
         },
         "column_2": {
           "type": "column",
           "settings": {
-            "label": "Every other Sunday",
-            "heading": "One walk",
-            "text": "<p>Where I went, how far, and where the car was left.</p>"
+            "label": "About once a month",
+            "heading": "When something comes out",
+            "text": "<p>A record, a kit or a show. Nothing when there is nothing.</p>"
           }
         },
         "column_3": {
           "type": "column",
           "settings": {
-            "label": "Three photographs",
-            "heading": "How each was made",
-            "text": "<p>Lens, settings, where I stood and what I would do differently.</p>"
+            "label": "First",
+            "heading": "Pre-orders before anyone else",
+            "text": "<p>The list hears about vinyl two days before Instagram does.</p>"
           }
         },
         "column_4": {
           "type": "column",
           "settings": {
             "label": "Free",
-            "heading": "No selling most weeks",
-            "text": "<p>I mention the shop when something new is in it, a few times a year.</p>"
+            "heading": "30 one shots when you join",
+            "text": "<p>Kicks, rims and shakers from the Kirkgate sessions, WAV.</p>"
           }
         }
       },
@@ -92,7 +92,7 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "From the comments"
+            "text": "From people who bought things"
           }
         },
         "heading_2": {
@@ -104,16 +104,16 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Sample notes to show the layout. Replace them with words from your own audience.</p>"
+            "text": "<p>Sample notes to show the layout. Replace them with words from your own listeners and customers.</p>"
           }
         },
         "testimonial_4": {
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "I went out in drizzle because of the flat light video and came back with the best set I have made.",
+            "body": "Wet Concrete is the only kit I have not had to EQ. The rims and the shakers are on everything I made this year.",
             "name": "Sample viewer",
-            "role": "On YouTube",
+            "role": "Wet Concrete Drums Vol. 2",
             "avatar": ""
           }
         },
@@ -121,9 +121,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "The presets are quiet. They fix grey skies without turning the grass neon.",
+            "body": "He mixed my EP in a week and told me which track to drop. He was right.",
             "name": "Sample buyer",
-            "role": "Overcast presets",
+            "role": "Mixing and mastering",
             "avatar": ""
           }
         },
@@ -131,9 +131,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "Hill Notes is the only letter I read on the day it arrives.",
+            "body": "The Thursday show is the reason I own half my garage records.",
             "name": "Sample reader",
-            "role": "Hill Notes",
+            "role": "Kirkgate Radio",
             "avatar": ""
           }
         },
@@ -141,9 +141,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "The course is short and I finished it. That has never happened before.",
+            "body": "Bought the chords pack for one progression and used nine.",
             "name": "Sample student",
-            "role": "Photos Outside",
+            "role": "Garage chords",
             "avatar": ""
           }
         }

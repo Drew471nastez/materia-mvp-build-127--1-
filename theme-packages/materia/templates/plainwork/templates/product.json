@@ -1,4 +1,4 @@
-/* Templates round 31: Plainwork, a self paced course on freelancing for designers and illustrators, taught by Naomi Arai (a made up teacher). Product: the theme's product page (title, price, the product's own description, the edition picker, buy buttons, three promises, what it is, how you get it, refunds, payment badges), then the syllabus, the refund, questions and the other products. */
+/* Wave 20 (Plainwork in round 31): Loop to Track, a self paced course on arranging in Ableton Live, taught by Callum Reid (a made up teacher). Product: the theme's product page (title, price, the product's own description, the edition picker, buy buttons, three promises, what it is, how you get it, refunds, payment badges), then the syllabus, the refund, questions and the other products. */
 {
   "sections": {
     "main": {
@@ -101,7 +101,7 @@
           "type": "collapsible_row",
           "settings": {
             "heading": "How you get it",
-            "content": "<p>A link arrives by email as soon as you pay. Lessons play in the browser on a phone or a computer, and worksheets and templates download as editable files. Reviews are booked from the same email.</p>",
+            "content": "<p>A link arrives by email as soon as you pay. Lessons play in the browser on a phone or a computer, and the project files download as one zip.</p>",
             "open": false
           }
         },
@@ -109,7 +109,7 @@
           "type": "collapsible_row",
           "settings": {
             "heading": "Refunds",
-            "content": "<p>The course and downloads: 30 days, reply to your receipt. Reviews: any time before your notes are sent.</p>",
+            "content": "<p>The course and downloads: 30 days, reply to your receipt. Track feedback: any time before your notes are sent.</p>",
             "open": false
           }
         },
@@ -148,20 +148,20 @@
         "color_scheme": "scheme-3f6b2d18-5c7e-4a90-b2d4-8e1f0a6c9b35",
         "anchor": "syllabus",
         "label": "Syllabus",
-        "heading": "Seven modules, in the order you need them",
+        "heading": "Seven modules, in the order you arrange a track",
         "text": "<p>Open a module to see its lessons. Three lessons are free to watch before you buy.</p>",
         "total_1": "7",
         "total_1_label": "modules",
-        "total_2": "38",
+        "total_2": "34",
         "total_2_label": "lessons",
-        "total_3": "6 h 40",
+        "total_3": "5 h 10",
         "total_3_label": "of video",
-        "button_label": "",
+        "button_label": "Start the course, $149",
         "button_link": "/#shopify-section-offer",
         "first_open": true,
         "lessons_word": "lessons",
         "preview_word": "Free preview",
-        "preview_link": "/blogs/news",
+        "preview_link": "/#shopify-section-lesson",
         "heading_size": 42,
         "heading_size_mobile": 28,
         "padding_top": 104,
@@ -173,64 +173,64 @@
         "module_1": {
           "type": "module",
           "settings": {
-            "title": "Deciding what you sell",
-            "summary": "One service, one kind of client, written on a page.",
-            "length": "51 min",
-            "lessons": "What clients are buying | 9 min | preview\nOne service, written down | 12 min\nWho it is for | 10 min\nThree offers on a page | 14 min\nWorksheet: your offer | 6 min"
+            "title": "Why loops stay loops",
+            "summary": "What a finished track needs, and a template you will use.",
+            "length": "31 min",
+            "lessons": "The 8 bar trap | 7 min | preview\nWhat a finished track needs, and what it does not | 9 min\nA template you will actually use | 10 min\nPick one loop to finish | 5 min"
           }
         },
         "module_2": {
           "type": "module",
           "settings": {
-            "title": "A portfolio that gets replies",
-            "summary": "Six projects and a short case study for each.",
-            "length": "61 min",
-            "lessons": "What a client reads first | 11 min | preview\nSix projects, not sixteen | 13 min\nA case study in 200 words | 15 min\nShowing work nobody paid for | 9 min\nThe about page | 8 min\nPortfolio checklist | 5 min"
+            "title": "Borrow a structure",
+            "summary": "Map a track you love and lay your loop over it.",
+            "length": "47 min",
+            "lessons": "Why you start from a reference | 6 min\nMap a reference track, bar by bar | 12 min | preview\nLocators, colours and names | 8 min\nThree maps: house, garage, techno | 14 min\nLay your loop over the map | 7 min"
           }
         },
         "module_3": {
           "type": "module",
           "settings": {
-            "title": "Pricing",
-            "summary": "A day rate worked back from what your year costs.",
-            "length": "67 min",
-            "lessons": "The year your rate has to cover | 14 min | preview\nDay rate, project rate, retainer | 16 min\nSaying the number | 9 min\nWhen to go lower and when not to | 11 min\nDeposits and payment terms | 10 min\nWorksheet: your rate | 7 min"
+            "title": "Energy: adding and taking away",
+            "summary": "Change one thing every 8 bars, mostly by removing.",
+            "length": "56 min",
+            "lessons": "The rule of 8 bars | 9 min\nMutes before new parts | 10 min\nFilters and sends as arrangement | 11 min\nDrum fills that are not fills | 8 min\nThe kick out | 7 min | preview\nExercise: 64 bars from one loop | 11 min"
           }
         },
         "module_4": {
           "type": "module",
           "settings": {
-            "title": "Finding work",
-            "summary": "An hour a week of outreach you will keep doing.",
-            "length": "58 min",
-            "lessons": "Where your last ten clients came from | 10 min\nWriting to someone you do not know | 13 min\nFollowing up without nagging | 8 min\nReferrals | 9 min\nBeing findable | 11 min\nA weekly hour for outreach | 7 min"
+            "title": "Transitions",
+            "summary": "Risers, tails, the one bar drop and automation you reuse.",
+            "length": "44 min",
+            "lessons": "Risers, and why less works | 9 min\nReverse cymbals and tails | 8 min\nThe one bar drop | 7 min\nAutomation lanes you will reuse | 12 min\nExercise: three transitions | 8 min"
           }
         },
         "module_5": {
           "type": "module",
           "settings": {
-            "title": "Proposals and contracts",
-            "summary": "A two page proposal and a contract in plain language.",
-            "length": "62 min",
-            "lessons": "A two page proposal | 15 min\nScope, written plainly | 12 min\nThe contract in plain language | 16 min\nChanges and extra rounds | 10 min\nA walk through the templates | 9 min"
+            "title": "The break and the second drop",
+            "summary": "Something new in the break, and a drop 2 that is not a copy.",
+            "length": "48 min",
+            "lessons": "What a break is for | 9 min\nBringing in something new | 10 min\nDrop 2 is not a copy | 11 min\nVocal chops, call and response | 10 min\nExercise: a break and a second drop | 8 min"
           }
         },
         "module_6": {
           "type": "module",
           "settings": {
-            "title": "Running a project",
-            "summary": "From the first call to the final files.",
-            "length": "50 min",
-            "lessons": "The first call | 11 min\nFeedback rounds | 12 min\nWhen a project goes wrong | 13 min\nHanding over files | 8 min\nAsking for a testimonial | 6 min"
+            "title": "Intros and outros DJs can mix",
+            "summary": "16 bars of drums at each end, and an edit for radio.",
+            "length": "33 min",
+            "lessons": "16 bars of drums | 8 min\nMixing your intro into another track | 9 min\nThe outro mirror | 7 min\nRadio edit and extended mix | 9 min"
           }
         },
         "module_7": {
           "type": "module",
           "settings": {
-            "title": "Money and quiet months",
-            "summary": "Invoices, tax, a buffer and what to do when work is slow.",
-            "length": "50 min",
-            "lessons": "Invoices and chasing them | 10 min\nSetting tax aside | 9 min\nA buffer | 8 min\nWhat to do in a quiet month | 12 min\nYour next twelve months | 11 min"
+            "title": "Finishing",
+            "summary": "A rough mix that is good enough, bounced and sent.",
+            "length": "51 min",
+            "lessons": "The three day rule | 8 min\nA rough mix that is good enough | 12 min\nListening on three systems | 9 min\nBouncing, naming and stems | 10 min\nSending it to labels and DJs | 12 min"
           }
         }
       },
@@ -272,7 +272,7 @@
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Watch as much as you like. If it is not useful, reply to your receipt within 30 days and you are paid back in full.</p>"
+            "text": "<p>Watch as much as you like. If it does not help you finish a track, reply to your receipt within 30 days and you are paid back.</p>"
           }
         },
         "point_3": {
@@ -327,28 +327,28 @@
           "type": "faq_item",
           "settings": {
             "question": "How long does it take?",
-            "answer": "<p>There are 6 hours 40 minutes of video in 38 lessons. Most people take four to six weeks, doing a lesson or two a day, with the worksheets on top.</p>"
+            "answer": "<p>5 hours 10 minutes of video in 34 lessons. Most students take four to six weeks, doing the exercises on their own loops.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
             "question": "Do I keep access?",
-            "answer": "<p>Yes. One payment, and the lessons, worksheets and templates are yours to keep, with any updates.</p>"
+            "answer": "<p>Yes. One payment, and the lessons and files are yours to keep, with any updates.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
             "question": "Is there a refund?",
-            "answer": "<p>Yes, 30 days. Watch as much as you like. If it is not useful, reply to your receipt and you are paid back.</p>"
+            "answer": "<p>Yes, 30 days. If the course does not help you finish a track, reply to your receipt and you are paid back.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
-            "question": "Can I get an invoice for my business?",
-            "answer": "<p>Yes. The receipt is a full invoice, and you can add a company name and tax number at checkout.</p>"
+            "question": "Which version of Live do I need?",
+            "answer": "<p>Live 11 or 12, any edition. Intro has a track limit, so a few project files open with tracks frozen. Lessons are filmed on a Mac and work the same on Windows.</p>"
           }
         }
       },
@@ -365,7 +365,7 @@
         "color_scheme": "default",
         "section_width": "container",
         "reset_spacing": true,
-        "heading": "Also from Plainwork",
+        "heading": "Also from Loop to Track",
         "description": "",
         "header_size": "small",
         "header_alignment": "left",

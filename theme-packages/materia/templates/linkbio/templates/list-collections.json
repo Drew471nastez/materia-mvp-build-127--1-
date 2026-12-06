@@ -28,7 +28,7 @@
         "description_tLPCVn": {
           "type": "description",
           "settings": {
-            "description": "<p>Presets, the course, zines, prints and route notes.</p>",
+            "description": "<p>Drum kits, MIDI, downloads and the record.</p>",
             "description_color": "#57575e",
             "enable_custom_style": true,
             "description_font_size": 15

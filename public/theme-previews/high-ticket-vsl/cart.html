@@ -1,7 +1,7 @@
 
 <!doctype html>
 <html data-sl-wishlist="off" class="no-js" lang="en" dir="ltr">
-<head><script data-template-preview>(function(){var W=window,D=document;W.__slTemplatePreview=true;var CART_DATA="/theme-previews/high-ticket-vsl/a/cart.d63c8af51112.json",WISH_DATA="",QV_DATA="/theme-previews/high-ticket-vsl/a/quickview.a35b3c5e7905.json",RV_DATA="/theme-previews/high-ticket-vsl/a/recent.7f8e29a51187.json";
+<head><script data-template-preview>(function(){var W=window,D=document;W.__slTemplatePreview=true;var CART_DATA="/theme-previews/high-ticket-vsl/a/cart.58da22051bab.json",WISH_DATA="",QV_DATA="/theme-previews/high-ticket-vsl/a/quickview.3f37cd611d08.json",RV_DATA="/theme-previews/high-ticket-vsl/a/recent.0ab36ddc3231.json";
 /* What this script's own build (tsx) leaves in the functions the engine writes into a page. */
 W.__name=W.__name||function(f){return f};
 /* A phone's scrollbar floats over the page; in the 390px frame a computer's would take 15px of it. */
@@ -169,7 +169,7 @@ if(wait)return setTimeout(look,50);
 Promise.all(seen.slice(0,24).map(function(g){return g.decode?g.decode().catch(function(){}):0})).then(fin,fin)}
 look();setTimeout(fin,1500)}
 D.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(whenDrawn)});
-var PAGES=["/","/collections","/collections/all","/cart","/search","/blogs/news","/pages/about","/pages/contact","/pages/faqs","/account/login","/account/register","/products/the-offhours-build","/products/process-audit","/products/the-handover-kit","/collections/gifts","/collections/new-in","/collections/best-sellers","/blogs/news/find-your-three-most-expensive-handoffs","/blogs/news/what-a-process-map-should-fit-on","/blogs/news/when-not-to-automate","/policies/refund-policy","/policies/privacy-policy","/policies/terms-of-service","/pages/fit-call"];
+var PAGES=["/","/collections","/collections/all","/cart","/search","/blogs/news","/pages/about","/pages/contact","/pages/faqs","/account/login","/account/register","/products/shelf-ready-12-week-program","/products/line-sheet-review","/products/wholesale-pricing-worksheet","/collections/gifts","/collections/new-in","/collections/best-sellers","/blogs/news/why-your-wholesale-emails-get-no-reply","/blogs/news/what-a-line-sheet-needs-on-it","/blogs/news/pricing-for-wholesale-without-losing-money","/policies/refund-policy","/policies/privacy-policy","/policies/terms-of-service","/pages/apply"];
 function siteOf(){return ROOT+SLUG+"/"}
 function pageFor(x){var p=x.pathname.replace(/\/+$/,"")||"/";if(p.indexOf(ROOT)===0)return p.indexOf(siteOf())===0?x.pathname+x.search+x.hash:null;p=p.replace(/^\/collections\/[^/]+(?=\/products\/)/,"");if(PAGES.indexOf(p)<0)return null;return siteOf()+(p==="/"?"index":p.slice(1))+".html"+x.search+x.hash}
 function goTo(how,u,from){var x;try{x=new URL(String(u),location.href)}catch(e){return}
@@ -191,16 +191,16 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
 })();</script><script type="importmap">{"imports":{"@shopify/events":"data:text/javascript;charset=utf-8,const%20StandardEvents%20%3D%20Object.freeze(%7B%0A%20%20pageView%3A%20%22shopify%3Apage%3Aview%22%2C%0A%20%20productView%3A%20%22shopify%3Aproduct%3Aview%22%2C%0A%20%20productSelect%3A%20%22shopify%3Aproduct%3Aselect%22%2C%0A%20%20cartView%3A%20%22shopify%3Acart%3Aview%22%2C%0A%20%20cartError%3A%20%22shopify%3Acart%3Aerror%22%2C%0A%20%20cartLinesUpdate%3A%20%22shopify%3Acart%3Alines-update%22%2C%0A%20%20cartNoteUpdate%3A%20%22shopify%3Acart%3Anote-update%22%2C%0A%20%20cartDiscountUpdate%3A%20%22shopify%3Acart%3Adiscount-update%22%2C%0A%20%20searchUpdate%3A%20%22shopify%3Asearch%3Aupdate%22%2C%0A%20%20collectionView%3A%20%22shopify%3Acollection%3Aview%22%2C%0A%20%20collectionUpdate%3A%20%22shopify%3Acollection%3Aupdate%22%2C%0A%7D)%3B%0Afunction%20createGid(type%2C%20id)%20%7B%0A%20%20const%20s%20%3D%20String(id)%3B%0A%20%20return%20s.startsWith(%22gid%3A%2F%2F%22)%20%3F%20s%20%3A%20%22gid%3A%2F%2Fshopify%2F%22%20%2B%20type%20%2B%20%22%2F%22%20%2B%20s%3B%0A%7D%0Afunction%20money(cents%2C%20code)%20%7B%20return%20%7B%20amount%3A%20((Number(cents)%20%7C%7C%200)%20%2F%20100).toFixed(2)%2C%20currencyCode%3A%20code%20%7C%7C%20%22USD%22%20%7D%3B%20%7D%0Afunction%20fromAjaxCart(cart)%20%7B%0A%20%20const%20c%20%3D%20cart%20%7C%7C%20%7B%7D%3B%0A%20%20const%20code%20%3D%20c.currency%20%7C%7C%20%22USD%22%3B%0A%20%20return%20%7B%0A%20%20%20%20id%3A%20createGid(%22Cart%22%2C%20c.token%20%7C%7C%20%22storelib%22)%2C%0A%20%20%20%20totalQuantity%3A%20Number(c.item_count)%20%7C%7C%200%2C%0A%20%20%20%20cost%3A%20%7B%20totalAmount%3A%20money(c.total_price%2C%20code)%20%7D%2C%0A%20%20%20%20lines%3A%20(c.items%20%7C%7C%20%5B%5D).map((l)%20%3D%3E%20(%7B%20id%3A%20createGid(%22CartLine%22%2C%20l.key)%2C%20quantity%3A%20Number(l.quantity)%20%7C%7C%200%2C%20cost%3A%20%7B%20totalAmount%3A%20money(l.final_line_price%2C%20code)%20%7D%20%7D))%2C%0A%20%20%20%20discountCodes%3A%20%5B%5D%2C%0A%20%20%7D%3B%0A%7D%0Afunction%20parseProductFilters(searchParams)%20%7B%0A%20%20const%20p%20%3D%20searchParams%20%7C%7C%20new%20URLSearchParams(location.search)%3B%0A%20%20const%20out%20%3D%20%5B%5D%3B%0A%20%20for%20(const%20%5Bk%2C%20v%5D%20of%20p.entries())%20%7B%0A%20%20%20%20if%20(!k.startsWith(%22filter.%22))%20continue%3B%0A%20%20%20%20if%20(k%20%3D%3D%3D%20%22filter.v.availability%22)%20out.push(%7B%20available%3A%20v%20%3D%3D%3D%20%221%22%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.v.price.gte%22)%20out.push(%7B%20price%3A%20%7B%20min%3A%20Number(v)%20%7D%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.v.price.lte%22)%20out.push(%7B%20price%3A%20%7B%20max%3A%20Number(v)%20%7D%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.product_type%22)%20out.push(%7B%20productType%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.vendor%22)%20out.push(%7B%20productVendor%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.tag%22)%20out.push(%7B%20tag%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k.startsWith(%22filter.v.option.%22))%20out.push(%7B%20variantOption%3A%20%7B%20name%3A%20k.slice(16)%2C%20value%3A%20v%20%7D%20%7D)%3B%0A%20%20%7D%0A%20%20return%20out.length%20%3F%20out%20%3A%20undefined%3B%0A%7D%0Afunction%20sortKey(searchParams%2C%20search)%20%7B%0A%20%20const%20v%20%3D%20(searchParams%20%7C%7C%20new%20URLSearchParams(location.search)).get(%22sort_by%22)%20%7C%7C%20%22%22%3B%0A%20%20if%20(v.startsWith(%22price%22))%20return%20%22PRICE%22%3B%0A%20%20if%20(search)%20return%20%22RELEVANCE%22%3B%0A%20%20if%20(v.startsWith(%22title%22))%20return%20%22TITLE%22%3B%0A%20%20if%20(v.startsWith(%22created%22))%20return%20%22CREATED%22%3B%0A%20%20if%20(v%20%3D%3D%3D%20%22best-selling%22)%20return%20%22BEST_SELLING%22%3B%0A%20%20return%20v%20%3F%20%22MANUAL%22%20%3A%20%22COLLECTION_DEFAULT%22%3B%0A%7D%0Afunction%20deferred()%20%7B%0A%20%20let%20resolve%2C%20reject%3B%0A%20%20const%20promise%20%3D%20new%20Promise((a%2C%20b)%20%3D%3E%20%7B%20resolve%20%3D%20a%3B%20reject%20%3D%20b%3B%20%7D)%3B%0A%20%20promise.catch(()%20%3D%3E%20%7B%7D)%3B%0A%20%20return%20%7B%20promise%2C%20resolve%2C%20reject%20%7D%3B%0A%7D%0Aclass%20SlThemeStandardEvent%20extends%20Event%20%7B%0A%20%20constructor(type%2C%20payload%2C%20options)%20%7B%0A%20%20%20%20super(type%2C%20Object.assign(%7B%20bubbles%3A%20true%2C%20composed%3A%20true%20%7D%2C%20options%20%7C%7C%20%7B%7D))%3B%0A%20%20%20%20const%20p%20%3D%20payload%20%7C%7C%20%7B%7D%3B%0A%20%20%20%20for%20(const%20k%20of%20Object.keys(p))%20%7B%0A%20%20%20%20%20%20try%20%7B%20Object.defineProperty(this%2C%20k%2C%20%7B%20value%3A%20p%5Bk%5D%2C%20enumerable%3A%20true%2C%20configurable%3A%20true%2C%20writable%3A%20true%20%7D)%3B%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%7D%0A%20%20%20%20if%20(!(%22promise%22%20in%20p))%20%7B%0A%20%20%20%20%20%20try%20%7B%20Object.defineProperty(this%2C%20%22promise%22%2C%20%7B%20value%3A%20Promise.resolve(%7B%20detail%3A%20p.detail%20%7D)%2C%20enumerable%3A%20true%2C%20configurable%3A%20true%20%7D)%3B%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%7D%0A%20%20%7D%0A%7D%0ASlThemeStandardEvent.createGid%20%3D%20createGid%3B%0Aconst%20make%20%3D%20(name%2C%20extra)%20%3D%3E%20%7B%0A%20%20const%20C%20%3D%20class%20extends%20SlThemeStandardEvent%20%7B%20constructor(payload)%20%7B%20super(StandardEvents%5Bname%5D%2C%20payload)%3B%20%7D%20%7D%3B%0A%20%20C.eventName%20%3D%20StandardEvents%5Bname%5D%3B%0A%20%20C.createPromise%20%3D%20deferred%3B%0A%20%20Object.assign(C%2C%20extra%20%7C%7C%20%7B%7D)%3B%0A%20%20return%20C%3B%0A%7D%3B%0Aexport%20const%20PageViewEvent%20%3D%20make(%22pageView%22)%3B%0Aexport%20const%20ProductViewEvent%20%3D%20make(%22productView%22)%3B%0Aexport%20const%20ProductSelectEvent%20%3D%20make(%22productSelect%22)%3B%0Aexport%20const%20CartViewEvent%20%3D%20make(%22cartView%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartErrorEvent%20%3D%20make(%22cartError%22)%3B%0Aexport%20const%20CartLinesUpdateEvent%20%3D%20make(%22cartLinesUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartNoteUpdateEvent%20%3D%20make(%22cartNoteUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartDiscountUpdateEvent%20%3D%20make(%22cartDiscountUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20SearchUpdateEvent%20%3D%20make(%22searchUpdate%22%2C%20%7B%20parseProductFilters%2C%20getSortKey%3A%20(p)%20%3D%3E%20sortKey(p%2C%20true)%20%7D)%3B%0Aexport%20const%20CollectionViewEvent%20%3D%20make(%22collectionView%22)%3B%0Aexport%20const%20CollectionUpdateEvent%20%3D%20make(%22collectionUpdate%22%2C%20%7B%20parseProductFilters%2C%20getSortKey%3A%20(p)%20%3D%3E%20sortKey(p%2C%20false)%20%7D)%3B%0Aconst%20VIEW_EVENTS%20%3D%20%7B%20%22product-component%22%3A%20ProductViewEvent%2C%20%22collection-component%22%3A%20CollectionViewEvent%20%7D%3B%0Aexport%20function%20createViewEventElement(Base%2C%20options)%20%7B%0A%20%20const%20B%20%3D%20Base%20%7C%7C%20HTMLElement%3B%0A%20%20const%20opts%20%3D%20options%20%7C%7C%20%7B%7D%3B%0A%20%20return%20class%20extends%20B%20%7B%0A%20%20%20%20connectedCallback()%20%7B%0A%20%20%20%20%20%20if%20(super.connectedCallback)%20super.connectedCallback()%3B%0A%20%20%20%20%20%20const%20trigger%20%3D%20this.getAttribute(%22view-event-trigger%22)%20%7C%7C%20opts.defaultTrigger%20%7C%7C%20%22connect%22%3B%0A%20%20%20%20%20%20if%20(trigger%20%3D%3D%3D%20%22connect%22)%20this.dispatchViewEvent()%3B%0A%20%20%20%20%20%20else%20if%20(trigger%20%3D%3D%3D%20%22intersect%22%20%26%26%20%22IntersectionObserver%22%20in%20window)%20%7B%0A%20%20%20%20%20%20%20%20const%20io%20%3D%20new%20IntersectionObserver((entries)%20%3D%3E%20%7B%20if%20(entries.some((e)%20%3D%3E%20e.isIntersecting))%20%7B%20io.disconnect()%3B%20this.dispatchViewEvent()%3B%20%7D%20%7D)%3B%0A%20%20%20%20%20%20%20%20io.observe(this)%3B%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%20%20dispatchViewEvent()%20%7B%0A%20%20%20%20%20%20let%20payload%20%3D%20null%3B%0A%20%20%20%20%20%20const%20raw%20%3D%20this.getAttribute(%22view-event-payload%22)%20%7C%7C%20this.querySelector(%22script%5Bdata-view-event-payload%5D%22)%3F.textContent%3B%0A%20%20%20%20%20%20try%20%7B%20payload%20%3D%20raw%20%3F%20JSON.parse(raw)%20%3A%20null%3B%20%7D%20catch%20(e)%20%7B%20payload%20%3D%20null%3B%20%7D%0A%20%20%20%20%20%20if%20(!payload)%20return%3B%0A%20%20%20%20%20%20const%20Kind%20%3D%20payload.cart%20%3F%20CartViewEvent%20%3A%20payload.collection%20%3F%20CollectionViewEvent%20%3A%20payload.product%20%3F%20ProductViewEvent%20%3A%20VIEW_EVENTS%5Bthis.localName%5D%3B%0A%20%20%20%20%20%20if%20(Kind)%20this.dispatchEvent(new%20Kind(payload))%3B%0A%20%20%20%20%7D%0A%20%20%7D%3B%0A%7D%0Aexport%20const%20ViewEventElement%20%3D%20createViewEventElement(HTMLElement)%3B%0Aexport%20%7B%20StandardEvents%2C%20SlThemeStandardEvent%20%7D%3B","@shopify/partial-rendering":"data:text/javascript;charset=utf-8,async%20function%20refresh(name)%20%7B%0A%20%20const%20res%20%3D%20await%20fetch(location.href%2C%20%7B%20headers%3A%20%7B%20Accept%3A%20%22text%2Fhtml%22%20%7D%2C%20credentials%3A%20%22same-origin%22%20%7D)%3B%0A%20%20if%20(!res.ok)%20throw%20new%20Error(%22The%20page%20could%20not%20be%20drawn%20again%22)%3B%0A%20%20const%20doc%20%3D%20new%20DOMParser().parseFromString(await%20res.text()%2C%20%22text%2Fhtml%22)%3B%0A%20%20const%20sel%20%3D%20'%5Bdata-shopify-partial%3D%22'%20%2B%20CSS.escape(String(name))%20%2B%20'%22%5D'%3B%0A%20%20const%20fresh%20%3D%20doc.querySelector(sel)%3B%0A%20%20const%20here%20%3D%20document.querySelector(sel)%3B%0A%20%20if%20(fresh%20%26%26%20here)%20here.replaceWith(document.importNode(fresh%2C%20true))%3B%0A%7D%0Aexport%20const%20partials%20%3D%20%7B%20refresh%20%7D%3B%0Aexport%20default%20partials%3B"}}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style data-page-background>html{background-color:#ffffff}</style><script src="/theme-previews/high-ticket-vsl/a/i.11bd02115302.js"></script><!-- Template syntax error (line 48): {% endunless %} has nothing to close --><style>main > .shopify-section ~ .shopify-section ~ .shopify-section:not(.has-overlay):not(.has-popup):not([data-no-contain]):not(.main-product-section) { content-visibility: auto; contain-intrinsic-size: auto 600px; overflow-clip-margin: 32px; }</style><script src="/theme-previews/high-ticket-vsl/a/i.51f51ab92168.js"></script>
+<style data-page-background>html{background-color:#fbf9f4}</style><script src="/theme-previews/high-ticket-vsl/a/i.11bd02115302.js"></script><!-- Template syntax error (line 48): {% endunless %} has nothing to close --><style>main > .shopify-section ~ .shopify-section ~ .shopify-section:not(.has-overlay):not(.has-popup):not([data-no-contain]):not(.main-product-section) { content-visibility: auto; contain-intrinsic-size: auto 600px; overflow-clip-margin: 32px; }</style><script src="/theme-previews/high-ticket-vsl/a/i.51f51ab92168.js"></script>
 <script src="/theme-previews/high-ticket-vsl/a/i.59a2755e14fa.js"></script>
-<meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="theme-color" content="#ffffff"><script src="/theme-previews/high-ticket-vsl/a/i.5802c928e030.js"></script><link rel="icon" type="image/png" href="/theme-previews/high-ticket-vsl/a/vslhigh-mark.fd88c06243fe.webp">
-<link rel="apple-touch-icon" href="/theme-previews/high-ticket-vsl/a/vslhigh-mark.fd88c06243fe.webp"><title>Your cart | Offhours</title>
-<meta property="og:site_name" content="Offhours">
-<meta property="og:title" content="Your cart | Offhours">
+<meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="theme-color" content="#fbf9f4"><script src="/theme-previews/high-ticket-vsl/a/i.5802c928e030.js"></script><link rel="icon" type="image/png" href="/theme-previews/high-ticket-vsl/a/vslhigh-mark-400.139bd068dcac.webp">
+<link rel="apple-touch-icon" href="/theme-previews/high-ticket-vsl/a/vslhigh-mark-400.139bd068dcac.webp"><title>Your cart | Shelf Ready</title>
+<meta property="og:site_name" content="Shelf Ready">
+<meta property="og:title" content="Your cart | Shelf Ready">
 <meta property="og:type" content="website">
-<meta property="og:description" content="Offhours"><meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Your cart | Offhours">
-<meta name="twitter:description" content="Offhours">
+<meta property="og:description" content="Shelf Ready"><meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your cart | Shelf Ready">
+<meta name="twitter:description" content="Shelf Ready">
 <style id="speed-optimization-css">
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -270,11 +270,11 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
         })();
       </script>
 <noscript><link href="/theme-previews/_base/a/judgeme-reviews.05736c345115.css" rel="stylesheet" type="text/css" media="all"></noscript>
-<link rel="stylesheet" href="/theme-previews/_base/a/fonts.d11795c50e23.css" data-materia-fonts>
-<style data-materia-font-fallbacks>@font-face{font-family:"IBM Plex Sans Fallback";src:local("Arial"), local("ArialMT"), local("Liberation Sans");font-weight:100 549;size-adjust:101%;ascent-override:101.5%;descent-override:27.2%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";src:local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");font-weight:550 1000;size-adjust:101%;ascent-override:101.5%;descent-override:27.2%;line-gap-override:0%}@font-face{font-family:"Merriweather Fallback";src:local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif");font-weight:100 549;size-adjust:118.3%;ascent-override:83.2%;descent-override:23.1%;line-gap-override:0%}@font-face{font-family:"Merriweather Fallback";src:local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold");font-weight:550 1000;size-adjust:118.3%;ascent-override:83.2%;descent-override:23.1%;line-gap-override:0%}</style><style data-shopify>
+<link rel="stylesheet" href="/theme-previews/_base/a/fonts.afa619261448.css" data-materia-fonts>
+<style data-materia-font-fallbacks>@font-face{font-family:"Hanken Grotesk Fallback";src:local("Arial"), local("ArialMT"), local("Liberation Sans");font-weight:100 549;size-adjust:100.9%;ascent-override:99.1%;descent-override:30%;line-gap-override:0%}@font-face{font-family:"Hanken Grotesk Fallback";src:local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");font-weight:550 1000;size-adjust:100.9%;ascent-override:99.1%;descent-override:30%;line-gap-override:0%}@font-face{font-family:"Libre Caslon Text Fallback";src:local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif");font-weight:100 549;size-adjust:116.7%;ascent-override:83.1%;descent-override:22.3%;line-gap-override:0%}@font-face{font-family:"Libre Caslon Text Fallback";src:local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold");font-weight:550 1000;size-adjust:116.7%;ascent-override:83.1%;descent-override:22.3%;line-gap-override:0%}</style><style data-shopify>
   :root {
-    --body-font: "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --heading-font: "Merriweather", "Merriweather Fallback", Georgia, "Times New Roman", serif, sans-serif;
+    --body-font: "Hanken Grotesk", "Hanken Grotesk Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --heading-font: "Libre Caslon Text", "Libre Caslon Text Fallback", Georgia, "Times New Roman", serif, sans-serif;
     --menu-font: var(--body-font);
     --btn-font: var(--body-font);
     --heading-font-style: normal;
@@ -282,13 +282,13 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
     --font-heading-family: var(--heading-font);
   }
 </style>
-<link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.7dbd89d4ff90.css" data-shopify>
+<link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.ee7736e3f691.css" data-shopify>
 <noscript><link href="/theme-previews/_base/a/popup.537a49cfcb3e.css" rel="stylesheet" type="text/css" media="all"></noscript><link rel="preload" as="style" href="/theme-previews/_base/a/header-section.1403cff18b8b.css">
 <link rel="preload" as="style" href="/theme-previews/_base/a/header-layout.6e2ebf52dc20.css">
 <link rel="preload" as="style" href="/theme-previews/_base/a/navigation.dc5c3f63348e.css">
 <link rel="preload" as="style" href="/theme-previews/_base/a/minicart.4fc45f00062d.css" fetchpriority="low">
 <link rel="preload" as="style" href="/theme-previews/_base/a/materia-experience.646d51f00f58.css" fetchpriority="low">
-<link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.4f4073e18b41.css"><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.6656321d4269.css"><link rel="stylesheet" href="/theme-previews/_base/a/print.e8b0c192834e.css" media="print"><link rel="modulepreload" href="/theme-previews/_base/a/theme.59bd8fdaa84c.js" fetchpriority="low">
+<link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.c0351cfe4ed0.css"><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.6656321d4269.css"><link rel="stylesheet" href="/theme-previews/_base/a/print.e8b0c192834e.css" media="print"><link rel="modulepreload" href="/theme-previews/_base/a/theme.59bd8fdaa84c.js" fetchpriority="low">
 <script data-storelib-head src="/theme-previews/high-ticket-vsl/a/i.5d30c962b572.js"></script>
 <script src="/theme-previews/_base/a/swiper-bundle-min.31d164f7367d.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/motion-min.d1f8eb312b47.js" type="module" defer="defer" fetchpriority="low"></script>
@@ -331,37 +331,12 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
         body > #shopify-section-sections--footer-group,
         body > .shopify-section-group-footer-group { flex: 0 0 auto; }
       </style><link href="/theme-previews/_base/a/placeholders.ba7c771b7870.css" rel="stylesheet" type="text/css" media="all"><link href="/theme-previews/_base/a/compact-select.1db602ed76d7.css" rel="stylesheet" type="text/css" media="all"><script src="/theme-previews/high-ticket-vsl/a/i.a402dc2d1b6c.js"></script><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.569538f4b867.css" id="materia-settings"><style>:root{--mt-label-wishlist: "Wishlist";}</style>
-<style data-sl-focus>[tabindex="-1"]:focus,dialog:focus,[role="dialog"]:focus,[aria-modal="true"]:focus,details-modal:focus,modal-dialog:focus{outline:none!important}</style><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.516b87823197.css" data-sl-busy-buttons><style data-sl-missing-image>img[data-sl-missing]{background-color:#f3f4f6!important;background-image:none!important;object-fit:contain!important;object-position:50% 50%!important;color:transparent!important}html[data-sl-dark] img[data-sl-missing],[data-community-theme="dark"] img[data-sl-missing]{background-color:#26282c!important}</style><script data-sl-missing-image src="/theme-previews/high-ticket-vsl/a/i.b0cc95153580.js"></script><script data-sl-cover-trim src="/theme-previews/high-ticket-vsl/a/i.6ccca6acc2bd.js"></script><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.65d350cf34ed.css" data-sl-shop-calm><script data-sl-logo-shape>try{(function installLogoShape(doc) {
-  var SEL = "header img,footer img,.footer img,.header img,.store-info-content img,[class*=logo] img,img[class*=logo]";
-  var fix = function(i) {
-    try {
-      if (!i.naturalWidth || !i.naturalHeight || !i.matches(SEL)) return;
-      var w = Number(i.getAttribute("width"));
-      var h = Number(i.getAttribute("height"));
-      if (!w || !h) return;
-      if (Math.abs(w / h / (i.naturalWidth / i.naturalHeight) - 1) > 0.02) i.style.aspectRatio = i.naturalWidth + " / " + i.naturalHeight;
-    } catch {
-    }
-  };
-  doc.addEventListener(
-    "load",
-    function(e) {
-      var t = e.target;
-      if (t && t.tagName === "IMG") fix(t);
-    },
-    true
-  );
-  var all = function() {
-    for (var k = 0; k < doc.images.length; k++) if (doc.images[k].complete) fix(doc.images[k]);
-  };
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", all);
-  else all();
-})(document)}catch(e){}</script><script data-sl-shop-rows src="/theme-previews/high-ticket-vsl/a/i.c224d719f3e9.js"></script><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.5123826471d7.css" data-sl-motion-fix><style data-sl-faq-fix>[data-faq-root][data-faq-reveal]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}html.xp-js .xp [data-motion]:not([data-xp-armed]),html.r98-js .r98 [data-motion]:not([data-r98-armed]),html.vsl-js .vsl [data-motion]:not([data-vsl-armed]){opacity:1!important;transform:none!important}</style><style data-sl-pill-sticky>@media (max-width:1024.98px){:where(.shopify-section.section-header[data-storelib-sticky="always"],.shopify-section.section-header[data-storelib-sticky="on-scroll-up"]):has(>header.header.is-pill){position:sticky!important;top:var(--storelib-header-top,0px)!important;z-index:11}:where(.shopify-section.section-header[data-storelib-sticky="on-scroll-up"].shopify-section-header-hidden):has(>header.header.is-pill){transform:translate3d(0,calc(-100% - var(--storelib-header-top,0px) - 4px),0)!important;pointer-events:none}}</style><script data-sl-popup-rest src="/theme-previews/high-ticket-vsl/a/i.3a666f0d2bf8.js"></script><script data-sl-popup-handoff src="/theme-previews/high-ticket-vsl/a/i.6b73a8d68167.js"></script><script data-sl-gallery-release src="/theme-previews/high-ticket-vsl/a/i.cf7f6047a985.js"></script><style data-sl-first-section>main>.shopify-section:not(.shopify-section~.shopify-section){content-visibility:visible!important;contain-intrinsic-size:none!important}html.sl-laid-out main>.shopify-section{content-visibility:visible!important;contain-intrinsic-size:none!important}</style><script data-sl-menu-press src="/theme-previews/high-ticket-vsl/a/i.e11a1139fd95.js"></script><script data-sl-anchor-landing src="/theme-previews/high-ticket-vsl/a/i.f83f91986004.js"></script><style data-sl-collection-stack>facets-root{isolation:isolate}main>.shopify-section.s-tt:not(.has-overlay):not(.has-popup):not([data-no-contain]):not(.main-product-section){isolation:isolate}</style><style data-sl-theme-blocks>@media screen and (max-width:767.98px){.sec__collection-list[data-width='full_width'] .free-scroll{margin-left:0;margin-right:0}}@media (min-width:768px){:is(.s-collectionnlist,#_) .cnl[data-image-left] .cnl__list{transform:translateX(calc(-1 * var(--cl-desktop_menu_offset, 0%)))}}@media (max-width:767.98px){.sec__featured-product media-gallery .grid_scroll{margin-left:0;margin-right:0;padding-left:0;padding-right:0;scroll-padding-inline:0}}</style><style data-sl-rail-turn>boutique-rail:not([data-turn="2"]) .brail__item{transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__pic :is(img,svg){transition-timing-function:cubic-bezier(.33,0,.2,1),ease,ease!important}boutique-rail:not([data-turn="2"]) :is(.brail__tag,.brail__pic){transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__item:not(.is-hot):not(.is-facing):not(.is-brief) .brail__front{--fade-d:calc(var(--turn) * .22)!important}boutique-rail:not([data-turn="2"]) .brail__item.is-brief:not(.is-hot) .brail__front{--fade-d:0s!important}boutique-rail:not([data-turn="2"]) .brail__item.is-facing .brail__side{--fade-d:calc(var(--turn) * .42)!important}@media (hover:hover) and (pointer:fine){boutique-rail:not([data-turn="2"]) .brail__item.is-hot .brail__side{--fade-d:calc(var(--turn) * .42)!important}}</style><script data-sl-rail-turn src="/theme-previews/high-ticket-vsl/a/i.6b62b743c9ac.js"></script><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.10e846e7876f.css" data-storelib-bundle><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.0016b90be953.css" data-storelib-overrides></head>
+<style data-sl-focus>[tabindex="-1"]:focus,dialog:focus,[role="dialog"]:focus,[aria-modal="true"]:focus,details-modal:focus,modal-dialog:focus{outline:none!important}</style><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.516b87823197.css" data-sl-busy-buttons><style data-sl-missing-image>img[data-sl-missing]{background-color:#f3f4f6!important;background-image:none!important;object-fit:contain!important;object-position:50% 50%!important;color:transparent!important}html[data-sl-dark] img[data-sl-missing],[data-community-theme="dark"] img[data-sl-missing]{background-color:#26282c!important}</style><script data-sl-missing-image src="/theme-previews/high-ticket-vsl/a/i.e8787b2d9b5d.js"></script><script data-sl-cover-trim src="/theme-previews/high-ticket-vsl/a/i.315c4631a93a.js"></script><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.65d350cf34ed.css" data-sl-shop-calm><script data-sl-logo-shape>try{(function installLogoShape(doc){var SEL="header img,footer img,.footer img,.header img,.store-info-content img,[class*=logo] img,img[class*=logo]";var fix=__name(function(i){try{if(!i.naturalWidth||!i.naturalHeight||!i.matches(SEL))return;var w=Number(i.getAttribute("width"));var h=Number(i.getAttribute("height"));if(!w||!h)return;if(Math.abs(w/h/(i.naturalWidth/i.naturalHeight)-1)>.02)i.style.aspectRatio=i.naturalWidth+" / "+i.naturalHeight}catch{}},"fix");doc.addEventListener("load",function(e){var t=e.target;if(t&&t.tagName==="IMG")fix(t)},true);var all=__name(function(){for(var k=0;k<doc.images.length;k++)if(doc.images[k].complete)fix(doc.images[k])},"all");if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",all);else all()})(document)}catch(e){}</script><script data-sl-shop-rows src="/theme-previews/high-ticket-vsl/a/i.d6477bf332cb.js"></script><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.5123826471d7.css" data-sl-motion-fix><style data-sl-faq-fix>[data-faq-root][data-faq-reveal]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}html.xp-js .xp [data-motion]:not([data-xp-armed]),html.r98-js .r98 [data-motion]:not([data-r98-armed]),html.vsl-js .vsl [data-motion]:not([data-vsl-armed]){opacity:1!important;transform:none!important}</style><style data-sl-pill-sticky>@media (max-width:1024.98px){:where(.shopify-section.section-header[data-storelib-sticky="always"],.shopify-section.section-header[data-storelib-sticky="on-scroll-up"]):has(>header.header.is-pill){position:sticky!important;top:var(--storelib-header-top,0px)!important;z-index:11}:where(.shopify-section.section-header[data-storelib-sticky="on-scroll-up"].shopify-section-header-hidden):has(>header.header.is-pill){transform:translate3d(0,calc(-100% - var(--storelib-header-top,0px) - 4px),0)!important;pointer-events:none}}</style><script data-sl-popup-rest>try{(function installPopupRestOpacity(win){const proto=win.Element&&win.Element.prototype;if(!proto||typeof proto.animate!=="function"||proto.animate.__slRest)return;const animate=proto.animate;const bare=__name((k,v)=>!!k&&typeof k==="object"&&Object.keys(k).length===1&&k.opacity===v,"bare");const patched=__name(function(keyframes,options){try{if(Array.isArray(keyframes)&&keyframes.length===2&&this.closest&&this.closest("[data-mp-motion]")){const inward=bare(keyframes[0],0)&&bare(keyframes[1],1);const outward=bare(keyframes[0],1)&&bare(keyframes[1],0);if(inward||outward){const rest=parseFloat(win.getComputedStyle(this).opacity);if(rest>.05&&rest<.999)keyframes=inward?[{opacity:0},{opacity:rest}]:[{opacity:rest},{opacity:0}]}}}catch{}return animate.call(this,keyframes,options)},"patched");patched.__slRest=true;proto.animate=patched})(window)}catch(e){}</script><script data-sl-popup-handoff src="/theme-previews/high-ticket-vsl/a/i.f33c4f958b7d.js"></script><script data-sl-gallery-release>try{(function installGalleryRelease(w){const ce=w.customElements;if(!ce||ce.__slGalleryRelease)return;ce.__slGalleryRelease=true;const define=ce.define.bind(ce);ce.define=function(name,ctor,options){try{const proto=ctor&&ctor.prototype;if(name==="slide-with-thumbs"&&proto&&!Object.prototype.hasOwnProperty.call(proto,"disconnectedCallback")){const connected=proto.connectedCallback;proto.connectedCallback=function(){if(this._slStopped){this._slStopped=false;if(typeof this.init==="function")this.init();return}if(connected)connected.call(this)};proto.disconnectedCallback=function(){w.requestAnimationFrame(()=>{if(this.isConnected)return;for(const key of["thumbnailSlide","globalSlide"]){const slider=this[key];if(slider&&!slider.destroyed&&typeof slider.destroy==="function"){try{slider.destroy(true,false)}catch{}}this[key]=null}this._slStopped=true})}}}catch{}return define(name,ctor,options)}})(window)}catch(e){}</script><style data-sl-first-section>main>.shopify-section:not(.shopify-section~.shopify-section){content-visibility:visible!important;contain-intrinsic-size:none!important}html.sl-laid-out main>.shopify-section{content-visibility:visible!important;contain-intrinsic-size:none!important}</style><script data-sl-menu-press src="/theme-previews/high-ticket-vsl/a/i.7ae93bd18422.js"></script><script data-sl-anchor-landing>try{(function installAnchorLanding(w){const d=w.document;const flag=w;if(flag.__slAnchorLanding)return;flag.__slAnchorLanding=true;const lay=__name(()=>d.documentElement.classList.add("sl-laid-out"),"lay");const here=__name(hash=>{if(hash.length<2)return false;let id=hash.slice(1);try{id=decodeURIComponent(id)}catch{}return!!(d.getElementById(id)||d.getElementsByName(id).length)},"here");if(w.location.hash.length>1)lay();const pressed=__name(e=>{if(e.type==="keydown"&&e.key!=="Enter")return;const t=e.target;const a=t&&t.closest?t.closest("a[href*='#']"):null;if(!a||!a.href)return;let u;try{u=new URL(a.href,w.location.href)}catch{return}if(u.origin===w.location.origin&&u.pathname===w.location.pathname&&u.search===w.location.search&&here(u.hash))lay()},"pressed");w.addEventListener("pointerdown",pressed,true);w.addEventListener("keydown",pressed,true);w.addEventListener("click",pressed,true);w.addEventListener("hashchange",()=>{if(here(w.location.hash))lay()})})(window)}catch(e){}</script><style data-sl-collection-stack>facets-root{isolation:isolate}main>.shopify-section.s-tt:not(.has-overlay):not(.has-popup):not([data-no-contain]):not(.main-product-section){isolation:isolate}</style><style data-sl-theme-blocks>@media screen and (max-width:767.98px){.sec__collection-list[data-width='full_width'] .free-scroll{margin-left:0;margin-right:0}}@media (min-width:768px){:is(.s-collectionnlist,#_) .cnl[data-image-left] .cnl__list{transform:translateX(calc(-1 * var(--cl-desktop_menu_offset, 0%)))}}@media (max-width:767.98px){.sec__featured-product media-gallery .grid_scroll{margin-left:0;margin-right:0;padding-left:0;padding-right:0;scroll-padding-inline:0}}</style><style data-sl-rail-turn>boutique-rail:not([data-turn="2"]) .brail__item{transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__pic :is(img,svg){transition-timing-function:cubic-bezier(.33,0,.2,1),ease,ease!important}boutique-rail:not([data-turn="2"]) :is(.brail__tag,.brail__pic){transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__item:not(.is-hot):not(.is-facing):not(.is-brief) .brail__front{--fade-d:calc(var(--turn) * .22)!important}boutique-rail:not([data-turn="2"]) .brail__item.is-brief:not(.is-hot) .brail__front{--fade-d:0s!important}boutique-rail:not([data-turn="2"]) .brail__item.is-facing .brail__side{--fade-d:calc(var(--turn) * .42)!important}@media (hover:hover) and (pointer:fine){boutique-rail:not([data-turn="2"]) .brail__item.is-hot .brail__side{--fade-d:calc(var(--turn) * .42)!important}}</style><script data-sl-rail-turn>try{(function installRailBrief(win){var ce=win.customElements;if(!ce||typeof ce.whenDefined!=="function")return;ce.whenDefined("boutique-rail").then(function(){var C=ce.get("boutique-rail");if(!C||C.prototype.__slBrief||typeof C.prototype.hot!=="function")return;var hot=C.prototype.hot;C.prototype.__slBrief=true;C.prototype.hot=function(li,vx){if(this.getAttribute("data-turn")==="2")return hot.call(this,li,vx);var was=this._hot;var item=li;if(was&&was!==li){var turn=parseFloat(win.getComputedStyle(this).getPropertyValue("--turn"))||550;if(win.performance.now()-(was._hotAt||0)<turn*.42){var w=was;w.classList.add("is-brief");win.clearTimeout(w._brief);w._brief=win.setTimeout(function(){w.classList.remove("is-brief")},turn)}}if(item&&item!==was){win.clearTimeout(item._brief);item.classList.remove("is-brief");item._hotAt=win.performance.now()}return hot.call(this,li,vx)}},function(){})})(window)}catch(e){}</script><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.10e846e7876f.css" data-storelib-bundle><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.0016b90be953.css" data-storelib-overrides></head>
 <body
 class="gradient template-cart cart"
 data-btn-style="solid"
 data-btn-secondary-style="solid"
-data-scroll-animation="split_text"
+data-scroll-animation="fade_up"
 data-zoom-image="false"
 data-image-zoom="false"
 data-btn-shape="rounded"
@@ -413,7 +388,7 @@ data-menu-hover="none"
     --count-bubble-offset-y: 0px;
     --count-bubble-animation: mt-count-pop;
   }
-</style><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.75caad254e64.css" data-shopify><link href="/theme-previews/_base/a/header-layout.6e2ebf52dc20.css" rel="stylesheet" type="text/css" media="all">
+</style><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.2f1277c5e0fe.css" data-shopify><link href="/theme-previews/_base/a/header-layout.6e2ebf52dc20.css" rel="stylesheet" type="text/css" media="all">
 <style>
   #shopify-section-header {
     --header-height-desktop: 76px;
@@ -440,17 +415,17 @@ href="/theme-previews/high-ticket-vsl/index.html"
 class="header__logo inline-flex align-center"
 style="--header-logo-width: 208px; --header-logo-width-mobile: 78px;"
 ><img
-srcset="/theme-previews/high-ticket-vsl/a/vslhigh-logo-400.76f8f0970eed.webp 165w,/theme-previews/high-ticket-vsl/a/vslhigh-logo-400.76f8f0970eed.webp 330w,/theme-previews/high-ticket-vsl/a/vslhigh-logo.d5b3d1afa88e.webp 535w,/theme-previews/high-ticket-vsl/a/vslhigh-logo.d5b3d1afa88e.webp 666w
+srcset="/theme-previews/high-ticket-vsl/a/vslhigh-logo-400.f3e146f8d5af.webp 165w,/theme-previews/high-ticket-vsl/a/vslhigh-logo-400.f3e146f8d5af.webp 330w,/theme-previews/high-ticket-vsl/a/vslhigh-logo.84d1abac05d3.webp 535w,/theme-previews/high-ticket-vsl/a/vslhigh-logo.84d1abac05d3.webp 750w,/theme-previews/high-ticket-vsl/a/vslhigh-logo.84d1abac05d3.webp 880w
 "
-src="/theme-previews/high-ticket-vsl/a/vslhigh-logo-400.76f8f0970eed.webp"
+src="/theme-previews/high-ticket-vsl/a/vslhigh-logo-400.f3e146f8d5af.webp"
 sizes="(max-width: 1024.98px) 118px, 150px"
 loading="eager"
 decoding="sync"
 fetchpriority="high"
 class="header__normal-logo"
 width="208"
-height="44"
-alt="Offhours"
+height="40"
+alt="Shelf Ready"
 ></span></a>
 </div>
 <div class="header__menu"><button
@@ -495,23 +470,23 @@ class="level0 single"
 <a
 class="no-underline py-10 relative lh-normal inline-flex min-h-55 min-h-1025-50 z-1 align-center"
 href="/theme-previews/high-ticket-vsl/index.html#offer"
-><span>The offer</span></a></menu-item></li>
+><span>The program</span></a></menu-item></li>
 <li data-hs-i="1"
 class="level0 single"
 >
 <menu-item class="relative static-1025 flex justify-between align-center border-bottom border-bottom-1025-0 header-color  px-15">
 <a
 class="no-underline py-10 relative lh-normal inline-flex min-h-55 min-h-1025-50 z-1 align-center"
-href="/theme-previews/high-ticket-vsl/pages/about.html"
-><span>About</span></a></menu-item></li>
+href="/theme-previews/high-ticket-vsl/index.html#shopify-section-reviews"
+><span>Results</span></a></menu-item></li>
 <li data-hs-i="2"
 class="level0 single"
 >
 <menu-item class="relative static-1025 flex justify-between align-center border-bottom border-bottom-1025-0 header-color  px-15">
 <a
 class="no-underline py-10 relative lh-normal inline-flex min-h-55 min-h-1025-50 z-1 align-center"
-href="/theme-previews/high-ticket-vsl/pages/fit-call.html"
-><span>Fit call</span></a></menu-item></li>
+href="/theme-previews/high-ticket-vsl/pages/about.html"
+><span>About Dana</span></a></menu-item></li>
 <li data-hs-i="3"
 class="level0 single"
 >
@@ -551,15 +526,15 @@ data-hs-more-toggle
 <a
 class="menu_item-link no-underline py-1025-5 inline-flex align-center"
 href="/theme-previews/high-ticket-vsl/index.html#offer"
-><span class="menu-link-text">The offer</span></a></li><li class="menu-link level-1" data-hs-more-i="1" hidden>
+><span class="menu-link-text">The program</span></a></li><li class="menu-link level-1" data-hs-more-i="1" hidden>
+<a
+class="menu_item-link no-underline py-1025-5 inline-flex align-center"
+href="/theme-previews/high-ticket-vsl/index.html#shopify-section-reviews"
+><span class="menu-link-text">Results</span></a></li><li class="menu-link level-1" data-hs-more-i="2" hidden>
 <a
 class="menu_item-link no-underline py-1025-5 inline-flex align-center"
 href="/theme-previews/high-ticket-vsl/pages/about.html"
-><span class="menu-link-text">About</span></a></li><li class="menu-link level-1" data-hs-more-i="2" hidden>
-<a
-class="menu_item-link no-underline py-1025-5 inline-flex align-center"
-href="/theme-previews/high-ticket-vsl/pages/fit-call.html"
-><span class="menu-link-text">Fit call</span></a></li><li class="menu-link level-1" data-hs-more-i="3" hidden>
+><span class="menu-link-text">About Dana</span></a></li><li class="menu-link level-1" data-hs-more-i="3" hidden>
 <a
 class="menu_item-link no-underline py-1025-5 inline-flex align-center"
 href="/theme-previews/high-ticket-vsl/blogs/news.html"
@@ -585,7 +560,7 @@ data-badge-case="style"
 data-badge-pos="above"
 data-badge-lift
 style="
---mm-title-bg: #ffffff; --mm-title-color: #101726;
+--mm-title-bg: #ffffff; --mm-title-color: #1c1b18;
 --mb-badge-size: 10px;--mb-badge-border: 1px;
 --hot-cl: ;--hot-bg-cl: ;
 --new-cl: ;--new-bg-cl: ;
@@ -602,7 +577,7 @@ height="13"
 viewBox="0 0 13 13"
 fill="none"
 class="heading-color"
-style="color: #101726 !important; --color-heading: #101726;"
+style="color: #1c1b18 !important; --color-heading: #1c1b18;"
 >
 <use href="#icon-close-header" />
 </svg>
@@ -610,11 +585,11 @@ style="color: #101726 !important; --color-heading: #101726;"
 <div class="navigation__menu-content navigation__menu-content-mobile word-break">
 <div
 class="menu-mobile-title min-h-55 min-h-1025-50 flex align-center px-30 py-5 hidden-1025 gap-30"
-style="background: #ffffff !important; color: #101726 !important; --color-heading: #101726; --mm-title-bg: #ffffff; --mm-title-color: #101726;"
+style="background: #ffffff !important; color: #1c1b18 !important; --color-heading: #1c1b18; --mm-title-bg: #ffffff; --mm-title-color: #1c1b18;"
 >
 <a
 class="active no-underline heading-style py-10 inline-flex align-center gap-10"
-style="color: #101726 !important;"
+style="color: #1c1b18 !important;"
 data-menu="horizontal-list"
 role="link"
 aria-disabled="true"
@@ -636,23 +611,23 @@ class="level0 single"
 <a
 class="no-underline py-10 relative lh-normal inline-flex min-h-55 min-h-1025-50 z-1 align-center"
 href="/theme-previews/high-ticket-vsl/index.html#offer"
-><span>The offer</span></a></menu-item></li>
+><span>The program</span></a></menu-item></li>
 <li data-hs-i="1"
 class="level0 single"
 >
 <menu-item class="relative static-1025 flex justify-between align-center border-bottom border-bottom-1025-0 header-color  px-15">
 <a
 class="no-underline py-10 relative lh-normal inline-flex min-h-55 min-h-1025-50 z-1 align-center"
-href="/theme-previews/high-ticket-vsl/pages/about.html"
-><span>About</span></a></menu-item></li>
+href="/theme-previews/high-ticket-vsl/index.html#shopify-section-reviews"
+><span>Results</span></a></menu-item></li>
 <li data-hs-i="2"
 class="level0 single"
 >
 <menu-item class="relative static-1025 flex justify-between align-center border-bottom border-bottom-1025-0 header-color  px-15">
 <a
 class="no-underline py-10 relative lh-normal inline-flex min-h-55 min-h-1025-50 z-1 align-center"
-href="/theme-previews/high-ticket-vsl/pages/fit-call.html"
-><span>Fit call</span></a></menu-item></li>
+href="/theme-previews/high-ticket-vsl/pages/about.html"
+><span>About Dana</span></a></menu-item></li>
 <li data-hs-i="3"
 class="level0 single"
 >
@@ -682,7 +657,7 @@ href="/theme-previews/high-ticket-vsl/pages/faqs.html"
 <symbol id="icon-bag">
 <path d="M12.7518 2.91374L11.6276 1.44835H3.37237L2.24824 2.91374H12.7518ZM14.8419 3.18637V3.20341C14.8419 3.20341 14.8478 3.20341 14.8595 3.20341C14.8946 3.27157 14.9239 3.33972 14.9473 3.40788C14.9824 3.47604 15 3.54988 15 3.62939V13.819C15 14.1143 14.9356 14.3983 14.8068 14.6709C14.6897 14.9322 14.5316 15.1594 14.3326 15.3525C14.1335 15.557 13.8934 15.716 13.6124 15.8296C13.3431 15.9432 13.0562 16 12.7518 16H2.24824C1.94379 16 1.65105 15.9375 1.37002 15.8126C1.1007 15.699 0.866511 15.5456 0.667447 15.3525C0.456674 15.1594 0.29274 14.9322 0.175644 14.6709C0.058548 14.3983 0 14.1143 0 13.819V3.62939C0 3.58395 0.0058548 3.53852 0.0175644 3.49308C0.029274 3.43628 0.0468384 3.37948 0.0702576 3.32268C0.0819672 3.29996 0.0936768 3.27725 0.105386 3.25453C0.128806 3.23181 0.14637 3.20909 0.15808 3.18637L2.40632 0.28967C2.47658 0.198793 2.5644 0.130635 2.66979 0.085197C2.77518 0.028399 2.88642 0 3.00351 0H11.9965C12.1136 0 12.2248 0.028399 12.3302 0.085197C12.4356 0.130635 12.5234 0.198793 12.5937 0.28967L14.8419 3.18637ZM1.51054 4.36209V13.819C1.51054 13.9098 1.5281 14.0007 1.56323 14.0916C1.59836 14.1825 1.65105 14.262 1.72131 14.3301C1.79157 14.3983 1.87354 14.4494 1.96721 14.4835C2.06089 14.5176 2.15457 14.5346 2.24824 14.5346H12.7518C12.8571 14.5346 12.9508 14.5176 13.0328 14.4835C13.1265 14.4494 13.2084 14.3983 13.2787 14.3301C13.3489 14.262 13.4016 14.1825 13.4368 14.0916C13.4719 14.0007 13.4895 13.9098 13.4895 13.819V4.36209H1.51054ZM9.74824 6.54313C9.74824 6.33866 9.8185 6.16826 9.95902 6.03195C10.1112 5.88427 10.2927 5.81044 10.5035 5.81044C10.7026 5.81044 10.8724 5.88427 11.0129 6.03195C11.1651 6.16826 11.2412 6.33866 11.2412 6.54313C11.2412 7.04295 11.1417 7.51438 10.9426 7.9574C10.7553 8.40043 10.4918 8.78665 10.1522 9.11608C9.81265 9.44551 9.41452 9.70678 8.95785 9.89989C8.50117 10.0816 8.01522 10.1725 7.5 10.1725C6.98478 10.1725 6.49883 10.0816 6.04215 9.89989C5.58548 9.70678 5.18735 9.44551 4.84777 9.11608C4.5082 8.78665 4.23888 8.40043 4.03981 7.9574C3.85246 7.51438 3.75878 7.04295 3.75878 6.54313C3.75878 6.33866 3.82904 6.16826 3.96956 6.03195C4.12178 5.88427 4.29742 5.81044 4.49649 5.81044C4.70726 5.81044 4.8829 5.88427 5.02342 6.03195C5.17564 6.16826 5.25176 6.33866 5.25176 6.54313C5.25176 6.84984 5.3103 7.13383 5.4274 7.3951C5.5445 7.65637 5.70843 7.88356 5.9192 8.07668C6.11827 8.28115 6.35246 8.44018 6.62178 8.55378C6.8911 8.66738 7.18384 8.72417 7.5 8.72417C7.81616 8.72417 8.1089 8.66738 8.37822 8.55378C8.64754 8.44018 8.88173 8.28115 9.0808 8.07668C9.29157 7.88356 9.4555 7.65637 9.5726 7.3951C9.6897 7.13383 9.74824 6.84984 9.74824 6.54313Z" fill="currentColor"/>
 </symbol>
-</svg><a class="hs-cta hs-cta--pos-after_icons hs-cta--m-in_row hs-cta--primary hs-cta--theme hs-cta--desktop hs-cta--ms-small hs-cta--font-body" href="/theme-previews/high-ticket-vsl/index.html#offer" data-theme-button="primary" data-sl-button style="--mb-bg: var(--btn-primary-bg-color); --mb-text: var(--btn-primary-color); --mb-hover-bg: var(--btn-primary-hover-bg-color); --mb-hover-text: var(--btn-primary-hover-color); --hs-cta-gap: 20px; --hs-cta-gap-mobile: 10px; --hs-cta-x: 0px; --hs-cta-y: 0px; --hs-cta-bg: #1f3fd8; --hs-cta-fg: #ffffff; --hs-cta-bd: #1f3fd8; --hs-cta-bw: 0px; --hs-cta-radius: 8px; --hs-cta-fs: 16px; --hs-cta-fw: 600; --hs-cta-tt: none; --hs-cta-ls: 0px; --hs-cta-py: 14px; --hs-cta-px: 26px; --hs-cta-deco: none; --hs-cta-shadow: none; --hs-cta-dur: 225ms; --hs-cta-ease: cubic-bezier(0.2, 0.7, 0.2, 1); --hs-cta-hbg: #101726; --hs-cta-hfg: #ffffff; --hs-cta-hbd: #101726; --hs-cta-htransform: none; --hs-cta-hshadow: none; --hs-cta-hfilter: none; --hs-cta-hdeco: none;" data-lh-block="header_button_1" data-block-id="header_button_1">Reserve a build slot</a></div>
+</svg><a class="hs-cta hs-cta--pos-after_icons hs-cta--m-in_row hs-cta--primary hs-cta--theme hs-cta--desktop hs-cta--ms-small hs-cta--font-body" href="/theme-previews/high-ticket-vsl/pages/apply.html" data-theme-button="primary" data-sl-button style="--mb-bg: var(--btn-primary-bg-color); --mb-text: var(--btn-primary-color); --mb-hover-bg: var(--btn-primary-hover-bg-color); --mb-hover-text: var(--btn-primary-hover-color); --hs-cta-gap: 20px; --hs-cta-gap-mobile: 10px; --hs-cta-x: 0px; --hs-cta-y: 0px; --hs-cta-bg: #24493a; --hs-cta-fg: #fbf9f4; --hs-cta-bd: #24493a; --hs-cta-bw: 0px; --hs-cta-radius: 4px; --hs-cta-fs: 16px; --hs-cta-fw: 600; --hs-cta-tt: none; --hs-cta-ls: 0px; --hs-cta-py: 14px; --hs-cta-px: 26px; --hs-cta-deco: none; --hs-cta-shadow: none; --hs-cta-dur: 225ms; --hs-cta-ease: cubic-bezier(0.2, 0.7, 0.2, 1); --hs-cta-hbg: #1c1b18; --hs-cta-hfg: #fbf9f4; --hs-cta-hbd: #1c1b18; --hs-cta-htransform: none; --hs-cta-hshadow: none; --hs-cta-hfilter: none; --hs-cta-hdeco: none;" data-lh-block="header_button_1" data-block-id="header_button_1">Apply</a></div>
 </header-inner>
 </div>
 </div></header><script src="/theme-previews/high-ticket-vsl/a/i.fbf11b007354.js"></script>
@@ -694,7 +669,7 @@ href="/theme-previews/high-ticket-vsl/pages/faqs.html"
   }
 </style><style data-mt-reveal>
   #shopify-section-heading.scroll-trigger {
-    --animation-duration: 600ms;
+    --animation-duration: 500ms;
     --animation-delay: 0ms;
   }
 </style><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
@@ -871,31 +846,31 @@ style="margin-bottom: 8px;"
   .template-cart .cart-info,
   body.template-cart .page-cart,
   html.template-cart .page-cart {
-    background-color: #ffffff !important;
-    color: #414a57 !important;
+    background-color: #fbf9f4 !important;
+    color: #47443d !important;
   }
   .template-cart .page-cart {
-    --color-background: #ffffff !important;
-    --color-text: #414a57 !important;
-    --color-heading: #101726 !important;
-    --color-primary: #1f3fd8 !important;
-    --gradient-background: #ffffff !important;
-    --btn-primary-color: #ffffff !important;
-    --btn-primary-bg-color: #1f3fd8 !important;
-    --btn-primary-hover-color: #ffffff !important;
-    --btn-primary-hover-bg-color: #101726 !important;
-    --btn-outline-color: #101726 !important;
-    --btn-outline-border-color: #e3e6ec !important;
-    --grey-color: color-mix(in srgb, #ffffff 93%, #414a57 7%) !important;
+    --color-background: #fbf9f4 !important;
+    --color-text: #47443d !important;
+    --color-heading: #1c1b18 !important;
+    --color-primary: #24493a !important;
+    --gradient-background: #fbf9f4 !important;
+    --btn-primary-color: #fbf9f4 !important;
+    --btn-primary-bg-color: #24493a !important;
+    --btn-primary-hover-color: #fbf9f4 !important;
+    --btn-primary-hover-bg-color: #1c1b18 !important;
+    --btn-outline-color: #1c1b18 !important;
+    --btn-outline-border-color: #e4ddcf !important;
+    --grey-color: color-mix(in srgb, #fbf9f4 93%, #47443d 7%) !important;
   }
   /* Buttons on cart page — text colour from button-primary customiser. */
   .template-cart .page-cart .btn-primary,.template-cart .page-cart .btn-checkout,.template-cart .page-cart .btn-save,.template-cart .page-cart button[type="submit"]:not([name="discount"]){
-    color: #ffffff !important;
-    background-color: #1f3fd8 !important;
-    border-color: #1f3fd8 !important;
+    color: #fbf9f4 !important;
+    background-color: #24493a !important;
+    border-color: #24493a !important;
   }.template-cart .page-cart .btn-primary *,.template-cart .page-cart .btn-checkout *,.template-cart .page-cart .btn-save *,.template-cart .page-cart button[type="submit"]:not([name="discount"]) *{
-    color: #ffffff !important;background-color:transparent !important;
-    border-color: #1f3fd8 !important;
+    color: #fbf9f4 !important;background-color:transparent !important;
+    border-color: #24493a !important;
   }
 </style><div
 class="page-cart bls-image-js section remove_spacing  is-empty color-default"
@@ -904,7 +879,7 @@ data-id="cart-items"
 data-lcs-root="main-cart-items"
 data-lcs-section="cart-items"
 data-lcs-w="fluid_container"
-style="--section-pt: 40; --section-pb: 60;--col-gap-desktop: 5rem;--col-width: 45rem; --color-background: #ffffff;    --color-text: #414a57;    --color-heading: #101726;    --color-primary: #1f3fd8;    --color-border: #e3e6ec;    --btn-primary-color: #ffffff;    --btn-primary-bg-color: #1f3fd8;    --btn-primary-hover-color: #ffffff;    --btn-primary-hover-bg-color: #101726;    --btn-outline-color: #101726;    --btn-outline-border-color: #e3e6ec;    background-color: #ffffff !important;    color: #414a57 !important;"
+style="--section-pt: 40; --section-pb: 60;--col-gap-desktop: 5rem;--col-width: 45rem; --color-background: #fbf9f4;    --color-text: #47443d;    --color-heading: #1c1b18;    --color-primary: #24493a;    --color-border: #e4ddcf;    --btn-primary-color: #fbf9f4;    --btn-primary-bg-color: #24493a;    --btn-primary-hover-color: #fbf9f4;    --btn-primary-hover-bg-color: #1c1b18;    --btn-outline-color: #1c1b18;    --btn-outline-border-color: #e4ddcf;    background-color: #fbf9f4 !important;    color: #47443d !important;"
 ><div class="fluid_container" data-lcs-width>
 <svg hidden>
 <symbol id="icon-trash">
@@ -953,12 +928,12 @@ data-block-id="store_info_1"
 class="footer__block-heading fs-custom my-0 py-20 mb-md-5"
 style="--font-size: 15"
 >
-<span data-ft-heading>Offhours</span>
+<span data-ft-heading>Shelf Ready</span>
 </h3>
 <div
 class="store-info-content"
 ><div class="footer__block-info rich__text-mt-0 mb-20" data-ft-desc>
-<p>Offhours builds automations inside service businesses: clinics, agencies, trades and practices with 5 to 50 people. Four builds start each month.</p>
+<p>A 12 week wholesale program for small product brands, run by Dana Whitlock. 12 brands per intake, three intakes a year.</p>
 </div>
 </div>
 </div><div
@@ -971,7 +946,7 @@ data-block-id="link_list_2"
 class="footer__block-heading collapsible-heading heading-letter-spacing relative fs-custom my-0 py-20 mb-md-5"
 style="--font-size: 15"
 ><button type="button" class="footer-acc__toggle" data-footer-acc-toggle aria-expanded="false" aria-controls="FooterAcc-link_list_2">
-<span data-ft-heading data-ft-fallback="The build">The build</span>
+<span data-ft-heading data-ft-fallback="The program">The program</span>
 <span class="open-children-toggle hidden-md absolute inset-0 flex flex-end">
 <span class="arrow-toggle" aria-hidden="true">
 <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -984,19 +959,19 @@ style="--font-size: 15"
 <div class="footer-block collapsible-content mb-12 mb-md-0">
 <ul class="list-unstyled"><li class="pb-8">
 <a
-href="/theme-previews/high-ticket-vsl/collections/all.html"
-aria-label="Reserve a build slot"
+href="/theme-previews/high-ticket-vsl/pages/apply.html"
+aria-label="Apply"
 class="no-underline word-break reversed-links relative"
 >
-Reserve a build slot
+Apply
 </a>
 </li><li class="pb-8">
 <a
-href="/theme-previews/high-ticket-vsl/pages/fit-call.html"
-aria-label="Book a fit call"
+href="/theme-previews/high-ticket-vsl/collections/all.html"
+aria-label="The program and extras"
 class="no-underline word-break reversed-links relative"
 >
-Book a fit call
+The program and extras
 </a>
 </li><li class="pb-8">
 <a
@@ -1021,7 +996,7 @@ data-block-id="link_list_3"
 class="footer__block-heading collapsible-heading heading-letter-spacing relative fs-custom my-0 py-20 mb-md-5"
 style="--font-size: 15"
 ><button type="button" class="footer-acc__toggle" data-footer-acc-toggle aria-expanded="false" aria-controls="FooterAcc-link_list_3">
-<span data-ft-heading data-ft-fallback="Offhours">About</span>
+<span data-ft-heading data-ft-fallback="Shelf Ready">About</span>
 <span class="open-children-toggle hidden-md absolute inset-0 flex flex-end">
 <span class="arrow-toggle" aria-hidden="true">
 <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1035,10 +1010,10 @@ style="--font-size: 15"
 <ul class="list-unstyled"><li class="pb-8">
 <a
 href="/theme-previews/high-ticket-vsl/pages/about.html"
-aria-label="About Renee"
+aria-label="About Dana"
 class="no-underline word-break reversed-links relative"
 >
-About Renee
+About Dana
 </a>
 </li><li class="pb-8">
 <a
@@ -1073,7 +1048,7 @@ class="footer__block-heading collapsible-heading relative heading-letter-spacing
 style="--font-size: 15"
 >
 <button type="button" class="footer-acc__toggle" data-footer-acc-toggle aria-expanded="false" aria-controls="FooterAcc-newsletter_1">
-<span data-ft-heading>The handoff checklist</span>
+<span data-ft-heading>The pricing worksheet</span>
 <span class="open-children-toggle hidden-md absolute inset-0 flex flex-end">
 <span class="arrow-toggle" aria-hidden="true">
 <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1085,7 +1060,7 @@ style="--font-size: 15"
 </h3>
 <div class="footer-acc__panel" id="FooterAcc-newsletter_1"><div class="footer-acc__inner">
 <div class="collapsible-content mb-30"><div class="footer__block-description mb-23" data-ft-desc>
-One page to find the three handoffs costing you the most hours. Free by email.
+Unit cost, wholesale and retail price for every product. Free by email.
 </div>
 <form id="ContactFooter" accept-charset="UTF-8" class="footer__newsletter newsletter-form" data-storelib-form="subscribe" data-ft-form="newsletter_1" data-success-message="Thanks for subscribing." data-error-message="" data-storelib-form="subscribe" data-preview-form><input type="hidden" name="form_type" value="customer"><input type="hidden" name="utf8" value="✓"><input type="hidden" name="storelib_placement" value="footer"><input type="hidden" name="contact[tags]" value="newsletter">
 <input type="hidden" name="contact[accepts_marketing]" value="true">
@@ -1286,7 +1261,7 @@ viewBox="0 0 165.521 105.965">
 </div>
 </div>
 <div class="footer-bottom__row footer-bottom__row--legal">
-<div class="footer-bottom__legal"><div class="footer__copyright" data-ft-copyright>© 2026 Offhours</div>
+<div class="footer-bottom__legal"><div class="footer__copyright" data-ft-copyright>© 2026 Shelf Ready</div>
 <ul class="footer__policies list-unstyled flex flex-wrap" data-ft-policies><li><a href="/theme-previews/high-ticket-vsl/policies/refund-policy.html">Refund policy</a></li><li><a href="/theme-previews/high-ticket-vsl/policies/privacy-policy.html">Privacy policy</a></li><li><a href="/theme-previews/high-ticket-vsl/policies/terms-of-service.html">Terms of service</a></li></ul><div class="footer__powered" data-ft-powered><a href="#" data-preview-inert data-storelib-badge="" style="display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;vertical-align:middle"><svg data-storelib-badge-mark="" aria-hidden="true" focusable="false" viewBox="0 0 200 200" width="14" height="14" style="display:block;flex:none;width:1.2em;height:1.2em;overflow:visible"><mask id="sl-pb-s" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><path transform="translate(48.97 38.44) scale(1.08) translate(-54 -43) translate(134.125,52.875)" d="M0 0 C0.99749268 0.36665771 0.99749268 0.36665771 2.01513672 0.74072266 C6.62777473 2.59663113 6.62777473 2.59663113 7.68823242 4.86303711 C7.94652165 7.99120666 7.02705902 10.04467511 5.85546875 12.94921875 C5.41009766 14.05974609 4.96472656 15.17027344 4.50585938 16.31445312 C4.02955078 17.46880859 3.55324219 18.62316406 3.0625 19.8125 C2.59779297 20.97845703 2.13308594 22.14441406 1.65429688 23.34570312 C-1.85471661 31.98985831 -1.85471661 31.98985831 -4.125 33.125 C-6.02961204 32.43054915 -7.90085447 31.64344514 -9.75 30.8125 C-19.66422998 26.58368153 -27.26609106 25.85047702 -38.125 26.125 C-38.455 27.115 -38.785 28.105 -39.125 29.125 C-38.14402344 29.36734375 -37.16304687 29.6096875 -36.15234375 29.859375 C-33.31305776 30.56236873 -30.47635159 31.27497918 -27.640625 31.9921875 C-24.80213536 32.70970135 -21.95989766 33.40235421 -19.109375 34.0703125 C-6.69949938 37.1089446 3.02755655 40.84926977 9.875 52.125 C13.29151905 58.95803811 12.61307566 67.23479967 10.625 74.4375 C7.53029491 83.45189328 1.37513276 90.18616729 -7.02734375 94.67578125 C-26.20884362 103.04454374 -49.04415352 101.90170642 -68.5 94.625 C-72.25964144 93.07749587 -75.67848864 91.2806362 -79.125 89.125 C-78.55593823 84.90468545 -77.56543969 81.39586411 -75.83984375 77.5078125 C-75.39189453 76.48945313 -74.94394531 75.47109375 -74.48242188 74.421875 C-73.77956055 72.85179688 -73.77956055 72.85179688 -73.0625 71.25 C-72.59005859 70.18007812 -72.11761719 69.11015625 -71.63085938 68.0078125 C-70.46832699 65.3774362 -69.29955398 62.75002483 -68.125 60.125 C-63.80181734 61.13483216 -60.07150265 62.96083682 -56.07421875 64.87109375 C-49.32009515 67.74271451 -43.48344492 68.41757298 -36.25 68.3125 C-35.38375 68.31185547 -34.5175 68.31121094 -33.625 68.31054688 C-29.55080641 68.64235092 -29.55080641 68.64235092 -26.125 67.125 C-32.43853708 64.84703882 -38.66045093 62.93279428 -45.25 61.625 C-56.73505022 59.25968679 -67.31315991 55.21661495 -74.125 45.125 C-77.1608836 40.09281577 -77.67121961 36.10082917 -77.625 30.375 C-77.62072998 29.57876221 -77.61645996 28.78252441 -77.61206055 27.9621582 C-77.37730644 19.82208022 -74.95520496 14.3797357 -69.625 8.25 C-68.8 7.54875 -67.975 6.8475 -67.125 6.125 C-66.403125 5.465 -65.68125 4.805 -64.9375 4.125 C-46.69751714 -8.84565448 -20.22397968 -7.61423584 0 0 Z" fill="#000"/></mask><rect width="200" height="200" rx="48" fill="currentColor" mask="url(#sl-pb-s)"/></svg><span>Powered by Storelib</span></a></div></div>
 </div></div>
 </div>
@@ -1321,11 +1296,11 @@ aria-modal="true"
 aria-label="Search"
 data-search-mode="popup"
 class="search-overlay search-overlay--popup search__type-popup search__popup-anim--fade color-default"
-style="--color-background: #ffffff;          --color-text: #414a57;          --color-heading: #101726;          --color-primary: #1f3fd8;          --color-border: #e3e6ec;          --gradient-background: #ffffff;          background-color: #ffffff;          color: #414a57;"
+style="--color-background: #fbf9f4;          --color-text: #47443d;          --color-heading: #1c1b18;          --color-primary: #24493a;          --color-border: #e4ddcf;          --gradient-background: #fbf9f4;          background-color: #fbf9f4;          color: #47443d;"
 ><div
 class="search__type-popup search__popup-anim--fade color-default h-full overflow-auto px-15 custom-scrollbar"
 data-search-popup-anim="fade"
-style="--color-background: #ffffff;    --color-text: #414a57;    --color-heading: #101726;    --color-primary: #1f3fd8;    --color-border: #e3e6ec;    --gradient-background: #ffffff;    background-color: #ffffff;    color: #414a57;"
+style="--color-background: #fbf9f4;    --color-text: #47443d;    --color-heading: #1c1b18;    --color-primary: #24493a;    --color-border: #e4ddcf;    --gradient-background: #fbf9f4;    background-color: #fbf9f4;    color: #47443d;"
 >
 <div class="fluid_container">
 <h3 class="search-title search-title--animated text-center h4 m-0 hidden block-sm" aria-label="Search"><span class="search-title__char" style="--char-i: 0;" aria-hidden="true">S</span><span class="search-title__char" style="--char-i: 1;" aria-hidden="true">e</span><span class="search-title__char" style="--char-i: 2;" aria-hidden="true">a</span><span class="search-title__char" style="--char-i: 3;" aria-hidden="true">r</span><span class="search-title__char" style="--char-i: 4;" aria-hidden="true">c</span><span class="search-title__char" style="--char-i: 5;" aria-hidden="true">h</span></h3>
@@ -1456,7 +1431,7 @@ style=" ;--col-number: 1;--col-tablet: 1;--col-desktop-small:3;--col-desktop: 5;
     --materia-cart-control: 40px;
     --materia-cart-recommend-gap: 12px;
   }
-</style><link href="/theme-previews/_base/a/cart-drawer-scheme.9e87af376f16.css" rel="stylesheet" type="text/css" media="all"><style data-cart-drawer-style="scheme"></style><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.5332a25d572b.css" data-cart-drawer-style="paint">
+</style><link href="/theme-previews/_base/a/cart-drawer-scheme.9e87af376f16.css" rel="stylesheet" type="text/css" media="all"><style data-cart-drawer-style="scheme"></style><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.fd5814e58edb.css" data-cart-drawer-style="paint">
 <div id="shopify-section-custom-colors" class="shopify-section sx-custom-colors" data-section-id="custom-colors" data-section-type="custom-colors"><link href="/theme-previews/_base/a/section-custom-colors.4390682003cb.css" rel="stylesheet" type="text/css" media="all">
 </div>
 <script src="/theme-previews/_base/a/animation.3d4be6c6df17.js" defer="defer"></script><script src="/theme-previews/_base/a/tingle-min.0fe0f9dc0f58.js" defer="defer"></script>
@@ -1529,14 +1504,14 @@ window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(
     html.mt-img-reveal img.media-fade-wait { animation: none; background-image: none; }
   }
 </style>
-<script src="/theme-previews/_base/a/smooth-media-load.cb6fdea5122a.js" data-scroll-animation="split_text" defer="defer"></script>
+<script src="/theme-previews/_base/a/smooth-media-load.cb6fdea5122a.js" data-scroll-animation="fade_up" defer="defer"></script>
 <style>
         :root {
           /* Wire the user's Animations & motion settings to the keyframe vars used by animation.css */
-          --duration-long: 420ms;
-          --duration-extra-long: 600ms;
-          --duration-extra-longer: 600ms;
-          --animation-duration: 600ms;
+          --duration-long: 350ms;
+          --duration-extra-long: 500ms;
+          --duration-extra-longer: 500ms;
+          --animation-duration: 500ms;
           --animation-delay-base: 0ms;
           --reveal-stagger: 45ms;
         }
@@ -1544,7 +1519,7 @@ window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(
            reduced motion are drawn by animation.css for every .scroll-trigger
            (theme-wide sections below and cards inside sections alike). */
       </style>
-<script src="/theme-previews/_base/a/section-reveal.210cce036b13.js" defer="defer" data-anim="split_text"></script><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.7c52d5318a5a.css">
+<script src="/theme-previews/_base/a/section-reveal.210cce036b13.js" defer="defer" data-anim="fade_up"></script><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.7c52d5318a5a.css">
 <script src="/theme-previews/_base/a/reveal-failsafe.6007b269e7a5.js" defer="defer"></script><script id="materia-shipping-data" type="application/json">
   {
     "country": "US",
@@ -1559,6 +1534,6 @@ window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(
     --materia-cart-control: 40px;
     --materia-cart-recommend-gap: 12px;
   }
-</style><style data-cart-drawer-style="scheme"></style><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.5332a25d572b.css" data-cart-drawer-style="paint">
+</style><style data-cart-drawer-style="scheme"></style><link rel="stylesheet" href="/theme-previews/high-ticket-vsl/a/i.fd5814e58edb.css" data-cart-drawer-style="paint">
 </template></div></div></body>
 </html>

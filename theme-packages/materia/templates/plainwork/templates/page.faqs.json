@@ -1,4 +1,4 @@
-/* Templates round 31: Plainwork, a self paced course on freelancing for designers and illustrators, taught by Naomi Arai (a made up teacher). Questions. */
+/* Wave 20 (Plainwork in round 31): Loop to Track, a self paced course on arranging in Ableton Live, taught by Callum Reid (a made up teacher). Questions. */
 {
   "sections": {
     "heading": {
@@ -19,7 +19,7 @@
         "description_2": {
           "type": "description",
           "settings": {
-            "description": "<p>About the lessons, access, invoices and refunds. Something else? Write from the contact page.</p>"
+            "description": "<p>About software, the lessons, access, invoices and refunds. Something else? Write from the contact page.</p>"
           }
         }
       },
@@ -59,57 +59,57 @@
         "faq_item_1": {
           "type": "faq_item",
           "settings": {
-            "question": "Who is the course for?",
-            "answer": "<p>Designers and illustrators in their first three years of freelancing, or about to leave a job. The examples are from brand, web and illustration work.</p>"
+            "question": "Which version of Live do I need?",
+            "answer": "<p>Live 11 or 12, any edition. Intro has a track limit, so a few project files open with tracks frozen. Lessons are filmed on a Mac and work the same on Windows.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "How long does it take?",
-            "answer": "<p>There are 6 hours 40 minutes of video in 38 lessons. Most people take four to six weeks, doing a lesson or two a day, with the worksheets on top.</p>"
+            "question": "I use FL Studio or Logic. Will it help?",
+            "answer": "<p>The ideas work in any DAW: maps, energy, transitions and finishing. The screen is Live, so you translate the shortcuts yourself, and the project files only open in Live.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "Do I keep access?",
-            "answer": "<p>Yes. One payment, and the lessons, worksheets and templates are yours to keep, with any updates.</p>"
+            "question": "How long does it take?",
+            "answer": "<p>5 hours 10 minutes of video in 34 lessons. Most students take four to six weeks, doing the exercises on their own loops.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
-            "question": "Will it get me clients?",
-            "answer": "<p>It cannot promise that. It gives you an offer, a portfolio, a rate and a way of finding work that you can repeat. The work of sending the emails is yours.</p>"
+            "question": "Is it for beginners?",
+            "answer": "<p>You should be able to make a loop in Live: drums, a bassline, some chords. If you have never opened a DAW, start with Live's own built in lessons first.</p>"
           }
         },
         "faq_item_5": {
           "type": "faq_item",
           "settings": {
-            "question": "Is there a refund?",
-            "answer": "<p>Yes, 30 days. Watch as much as you like. If it is not useful, reply to your receipt and you are paid back.</p>"
+            "question": "Do I keep access?",
+            "answer": "<p>Yes. One payment, and the lessons and files are yours to keep, with any updates.</p>"
           }
         },
         "faq_item_6": {
           "type": "faq_item",
           "settings": {
-            "question": "Is it about one country's tax rules?",
-            "answer": "<p>No. The money module covers habits that hold anywhere: invoices, setting tax aside and keeping a buffer. For rules where you live, ask an accountant.</p>"
+            "question": "Is there a refund?",
+            "answer": "<p>Yes, 30 days. If the course does not help you finish a track, reply to your receipt and you are paid back.</p>"
           }
         },
         "faq_item_7": {
           "type": "faq_item",
           "settings": {
-            "question": "Can I get an invoice for my business?",
+            "question": "Can I get an invoice?",
             "answer": "<p>Yes. The receipt is a full invoice, and you can add a company name and tax number at checkout.</p>"
           }
         },
         "faq_item_8": {
           "type": "faq_item",
           "settings": {
-            "question": "What is the portfolio review?",
-            "answer": "<p>Naomi reads your portfolio and one proposal and sends four to five pages of written notes within a week. You can add it to the course or buy it alone.</p>"
+            "question": "What is track feedback?",
+            "answer": "<p>You send a bounce and the Live set of one track. Within a week Callum records 20 minutes of notes on the arrangement, with the set open on screen.</p>"
           }
         }
       },
@@ -147,7 +147,7 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "Start with module one tonight",
+            "text": "Finish the loop you started last week",
             "size_d": 44,
             "size_m": 30
           }
@@ -155,7 +155,7 @@
         "subheading": {
           "type": "subheading",
           "settings": {
-            "text": "38 short lessons, the worksheets and the templates, for one payment of $290. 30 day refund."
+            "text": "34 lessons and the project files, for one payment of $149. 30 day refund."
           }
         },
         "button": {

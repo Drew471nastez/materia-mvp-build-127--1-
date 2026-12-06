@@ -103,7 +103,7 @@
             "vb_text_color": "",
             "vb_bg": "",
             "vb_icon_color": "#1d3b2a",
-            "item1_title": "Arrives by email after payment",
+            "item1_title": "Downloads arrive by email after payment",
             "item1_icon_library": "check",
             "item1_use_image": false,
             "item1_image_size": 50,
@@ -111,7 +111,7 @@
             "item2_icon_library": "check",
             "item2_use_image": false,
             "item2_image_size": 50,
-            "item3_title": "14 day refund on digital products",
+            "item3_title": "Royalty free in music you release",
             "item3_icon_library": "check",
             "item3_use_image": false,
             "item3_image_size": 50
@@ -139,7 +139,7 @@
           "type": "collapsible_row",
           "settings": {
             "heading": "Delivery and refunds",
-            "content": "<p>Digital products arrive by email straight after payment. Prints are made to order and posted flat within seven working days. Refunds on digital products within 14 days.</p>",
+            "content": "<p>Downloads arrive by email straight after payment. The record is posted in a stiff mailer in the second week of March.</p>",
             "use_product_description": false,
             "open": false
           }
@@ -193,7 +193,7 @@
           "type": "collapsible_row",
           "settings": {
             "heading": "Questions",
-            "content": "<p>Not sure it suits your camera or your software? <a href=\"/pages/contact\">Write to me</a> before you buy.</p>",
+            "content": "<p>Not sure it suits your DAW or your sound? <a href=\"/pages/contact\">Write to me</a> before you buy.</p>",
             "use_product_description": false,
             "open": false
           }
@@ -209,7 +209,7 @@
           "type": "whats_included",
           "settings": {
             "heading": "Good to know",
-            "items": "Made by Robin, not a team\nWorks on a computer and a phone\nYours to keep, with later updates\nA reply from a person if you get stuck",
+            "items": "Made by Theo, used on his records first\nWAV, 24 bit, named the way he names them\nWorks in any DAW\nA reply from a person if you get stuck",
             "two_columns": true,
             "boxed": true
           }
@@ -262,8 +262,8 @@
             "row1_lead": "Digital:",
             "row1_strong": "a download link by email, straight after payment.",
             "row1_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"m10 9.2 4.8 2.8-4.8 2.8z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></svg>",
-            "row3_lead": "Refund:",
-            "row3_strong": "within 14 days if it is not for you.",
+            "row3_lead": "Licence:",
+            "row3_strong": "royalty free in music you release.",
             "row3_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M4 12a8 8 0 1 0 2.4-5.7L4 8.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4 4v4.5h4.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 8v4l2.5 2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"
           }
         }
@@ -296,7 +296,7 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "From the comments"
+            "text": "From people who bought things"
           }
         },
         "heading_2": {
@@ -308,16 +308,16 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Sample notes to show the layout. Replace them with words from your own audience.</p>"
+            "text": "<p>Sample notes to show the layout. Replace them with words from your own listeners and customers.</p>"
           }
         },
         "testimonial_4": {
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "I went out in drizzle because of the flat light video and came back with the best set I have made.",
+            "body": "Wet Concrete is the only kit I have not had to EQ. The rims and the shakers are on everything I made this year.",
             "name": "Sample viewer",
-            "role": "On YouTube",
+            "role": "Wet Concrete Drums Vol. 2",
             "avatar": ""
           }
         },
@@ -325,9 +325,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "The presets are quiet. They fix grey skies without turning the grass neon.",
+            "body": "He mixed my EP in a week and told me which track to drop. He was right.",
             "name": "Sample buyer",
-            "role": "Overcast presets",
+            "role": "Mixing and mastering",
             "avatar": ""
           }
         },
@@ -335,9 +335,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "Hill Notes is the only letter I read on the day it arrives.",
+            "body": "The Thursday show is the reason I own half my garage records.",
             "name": "Sample reader",
-            "role": "Hill Notes",
+            "role": "Kirkgate Radio",
             "avatar": ""
           }
         },
@@ -345,9 +345,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "The course is short and I finished it. That has never happened before.",
+            "body": "Bought the chords pack for one progression and used nine.",
             "name": "Sample student",
-            "role": "Photos Outside",
+            "role": "Garage chords",
             "avatar": ""
           }
         }
@@ -386,29 +386,29 @@
         "faq_item_1": {
           "type": "faq_item",
           "settings": {
-            "question": "How do the digital things arrive?",
-            "answer": "<p>By email, straight after payment, with a download link that keeps working. Presets come with a one page install note for a computer and for a phone.</p>"
+            "question": "How do downloads arrive?",
+            "answer": "<p>By email, straight after payment, with a link that keeps working. Kits are WAV, 24 bit, and come with the folder names I use.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Which camera do I need for the course?",
-            "answer": "<p>The one you own. About a third of the examples were made on a phone.</p>"
+            "question": "Can I use the sounds in released music?",
+            "answer": "<p>Yes, royalty free, in your own tracks, released anywhere. You cannot sell the sounds on their own or in another pack.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "Where do prints ship from, and how long do they take?",
-            "answer": "<p>Each print is made to order and posted flat within seven working days. Delivery times and prices are shown at checkout.</p>"
+            "question": "When does the record ship?",
+            "answer": "<p>Pre-orders are posted in the second week of March, in a stiff mailer. Postage is shown at checkout.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
             "question": "Can I get a refund?",
-            "answer": "<p>Digital products within 14 days if they are not for you: write and say so. Prints if they arrive damaged, with a photograph of the parcel.</p>"
+            "answer": "<p>On the record, yes, until it ships. Downloads cannot be returned once opened, so listen to the demos first.</p>"
           }
         }
       },

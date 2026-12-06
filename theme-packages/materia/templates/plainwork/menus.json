@@ -7,7 +7,11 @@
         "url": "/#syllabus"
       },
       {
-        "title": "Naomi",
+        "title": "Free lesson",
+        "url": "/#shopify-section-lesson"
+      },
+      {
+        "title": "Callum",
         "url": "/pages/about"
       },
       {
@@ -32,7 +36,7 @@
         "url": "/#syllabus"
       },
       {
-        "title": "Templates and extras",
+        "title": "Project files and extras",
         "url": "/collections/all"
       },
       {
@@ -42,10 +46,10 @@
     ]
   },
   "footer": {
-    "title": "Plainwork",
+    "title": "Loop to Track",
     "links": [
       {
-        "title": "About Naomi",
+        "title": "About Callum",
         "url": "/pages/about"
       },
       {

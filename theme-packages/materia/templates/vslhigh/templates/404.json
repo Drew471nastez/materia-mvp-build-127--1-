@@ -29,7 +29,7 @@
           "settings": {
             "font_size": 15,
             "uppercase": false,
-            "subheading": "The link may be old. The walkthrough and the offer are still here.",
+            "subheading": "The link may be old. The talk and the application are still here.",
             "font_weight": "body_weight",
             "spacing_bottom": 40
           }
@@ -41,7 +41,7 @@
             "spacing_bottom": 0,
             "first_button_link": "/",
             "first_button_type": "primary",
-            "first_button_label": "Back to the walkthrough"
+            "first_button_label": "Back to the talk"
           }
         }
       },
@@ -66,14 +66,14 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Offhours",
+            "text": "Shelf Ready",
             "transform": "uppercase"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Get your evenings back from the admin",
+            "text": "Applications for spring close on 13 February",
             "transform": "none",
             "lineheight": "1.25"
           }
@@ -81,14 +81,14 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "Eight weeks, three automations, a fixed price and a 30 day refund."
+            "text": "12 brands. Starts 2 March. A reply from Dana within three working days."
           }
         },
         "button_4": {
           "type": "button",
           "settings": {
-            "label": "Reserve a build slot",
-            "link": "/#offer"
+            "label": "Apply for the spring intake",
+            "link": "/pages/apply"
           }
         }
       },

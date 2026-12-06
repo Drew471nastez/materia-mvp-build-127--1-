@@ -57,22 +57,22 @@
         "faq_1": {
           "type": "faq",
           "settings": {
-            "question": "How do digital things arrive?",
-            "answer": "<p>By email, straight after payment, with a download link that keeps working.</p>"
+            "question": "How do downloads arrive?",
+            "answer": "<p>By email, straight after payment, with a link that keeps working.</p>"
           }
         },
         "faq_2": {
           "type": "faq",
           "settings": {
-            "question": "When are prints posted?",
-            "answer": "<p>Each print is made to order and posted flat within seven working days.</p>"
+            "question": "When does the record ship?",
+            "answer": "<p>Pre-orders are posted in the second week of March.</p>"
           }
         },
         "faq_3": {
           "type": "faq",
           "settings": {
-            "question": "What if it is not for me?",
-            "answer": "<p>Write within 14 days and you get a refund on any digital product.</p>"
+            "question": "Can I use the sounds in my tracks?",
+            "answer": "<p>Yes, royalty free, in music you release.</p>"
           }
         },
         "payment_badges_67Mgyc": {

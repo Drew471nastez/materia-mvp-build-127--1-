@@ -1149,66 +1149,32 @@ Sound packs (round 25, redrawn in rounds 26 and 28): Lowmoth, a sample label mad
 | takeone (sample products) | scripts/theme-templates/products/takeone/takeone-cohort-weeks.webp | Drawn for this template | Storelib |
 | takeone (sample products) | scripts/theme-templates/products/takeone/takeone-post-first-line.webp, -post-room.webp, -post-topics.webp | https://images.unsplash.com/photo-1772442088627-ef08510fe210, and the lesson setup and reading photographs above, cropped | Unsplash License |
 
-## Self paced course (plainwork, Plainwork)
-<!-- plainwork (templates round 31): Plainwork, a self paced course on freelancing for designers and illustrators. Its teacher Naomi Arai and every student are made up. The photographs of Naomi are one photographer's series of one model (GN Group on Unsplash), so she is the same person in every picture. The logo, mark and product covers are drawn by scripts/theme-templates/draw-r31/. -->
+## Self paced course (plainwork, Loop to Track)
+
+Self paced course (wave 20, Plainwork in round 31): Loop to Track, a course on arranging music in Ableton Live taught by Callum Reid, a made up teacher. The arrangement windows, the lesson cover, the before and after, the 128 bar map, the logo, the mark and every product and post picture are drawn for the template by scripts/theme-templates/draw-w20/plainwork.mjs (Archivo, IBM Plex Sans and IBM Plex Mono, SIL Open Font License). The windows are drawn, not screenshots of a real program. The teacher is one real studio photograph, the one the Sample packs template uses for its hero.
+
 | Template | File | Source | License |
 | --- | --- | --- | --- |
-| plainwork | assets/plainwork-hero.webp | https://images.unsplash.com/photo-1772442164828-2c9a6c04e40c | Unsplash License |
-| plainwork | assets/plainwork-naomi-papers.webp | https://images.unsplash.com/photo-1772442164600-7e67529cadae | Unsplash License |
-| plainwork | assets/plainwork-portfolio.webp | https://images.unsplash.com/photo-1772442164791-df481a73ce0e | Unsplash License |
-| plainwork | assets/plainwork-frame.webp | https://images.unsplash.com/photo-1772442163940-5b0ccc6d8232 | Unsplash License |
-| plainwork | assets/plainwork-table.webp | https://images.unsplash.com/photo-1772442164006-ba1b8e7bfc32 | Unsplash License |
-| plainwork | assets/plainwork-cafe.webp | https://images.unsplash.com/photo-1772442165250-740cdb079ead | Unsplash License |
-| plainwork | assets/plainwork-coffee.webp | https://images.unsplash.com/photo-1772442164696-7d65192147ea | Unsplash License |
-| plainwork | assets/plainwork-naomi-sun.webp | https://images.unsplash.com/photo-1772442164162-c28b6391758f | Unsplash License |
-| plainwork | assets/plainwork-logo.webp | Drawn for this template | Storelib |
-| plainwork | assets/plainwork-mark.webp | Drawn for this template | Storelib |
-| plainwork (sample products) | scripts/theme-templates/products/plainwork/plainwork-course.webp, -rate.webp, -review.webp | the hero, coffee and portfolio photographs above, with the product's name drawn beside them | Unsplash License |
-| plainwork (sample products) | scripts/theme-templates/products/plainwork/plainwork-course-syllabus.webp, -templates.webp | Drawn for this template | Storelib |
-| plainwork (sample products) | scripts/theme-templates/products/plainwork/plainwork-post-quiet-month.webp, -post-rate.webp, -post-follow-up.webp | https://images.unsplash.com/photo-1777777008773-a646d94edf91, https://images.unsplash.com/photo-1780585139537-b2c855a87ae8, https://images.unsplash.com/photo-1650346910623-3a0d9ee1f2ae | Unsplash License |
+| plainwork | assets/plainwork-studio.webp | https://images.unsplash.com/photo-1563330232-57114bb0823c | Unsplash License |
+| plainwork | assets/plainwork-hero.webp, -table.webp, -portfolio.webp, -cafe.webp, -logo.webp, -mark.webp | Drawn for this template | Storelib |
+| plainwork (sample products) | scripts/theme-templates/products/plainwork/*.webp | Drawn for this template | Storelib |
 
-## High ticket VSL (vslhigh, Offhours)
+## High ticket VSL (vslhigh, Shelf Ready)
 
-High ticket VSL (round 31): Offhours, an eight week automation build for service businesses, led by Renee Carter, a sample founder. The founder is one woman in three Unsplash photographs from one session by one photographer: she is sorting sticky notes on a glass wall by a window, at work and never posed at the camera (the first choice, a smiling office headshot, was replaced). The whiteboard and note photographs are Unsplash too. The wordmark and the mark are drawn for the template in Merriweather (SIL Open Font License).
+High ticket VSL (wave 20, Offhours in round 31): Shelf Ready, a 12 week wholesale program for small product brands run by Dana Whitlock, a sample founder. The talk's slide, the twelve week plan, the Fern & Ash line sheet, the pricing worksheet, the logo, the mark and every product and post picture are drawn by scripts/theme-templates/draw-w20/vslhigh.mjs (Libre Caslon Text, Hanken Grotesk and IBM Plex Mono, SIL Open Font License). Fern & Ash is a made up brand. The case study's maker is the workroom photograph Storelib Default uses on its About page.
 
 | Template | File | Source | Licence |
 | --- | --- | --- | --- |
-| vslhigh | assets/vslhigh-poster.webp | https://images.unsplash.com/photo-1752650734133-b2442de2f561 | Unsplash License |
-| vslhigh | assets/vslhigh-founder.webp | https://images.unsplash.com/photo-1752650735775-7e1f69366087 | Unsplash License |
-| vslhigh | assets/vslhigh-founder-wide.webp | https://images.unsplash.com/photo-1752650735949-b36bd7b7a614 | Unsplash License |
-| vslhigh | assets/vslhigh-map.webp | https://images.unsplash.com/photo-1573166364266-356ef04ae798 | Unsplash License |
-| vslhigh | assets/vslhigh-board.webp | https://images.unsplash.com/photo-1532619187608-e5375cab36aa | Unsplash License |
-| vslhigh | assets/vslhigh-hands.webp | https://images.unsplash.com/photo-1532622785990-d2c36a76f5a6 | Unsplash License |
-| vslhigh | assets/vslhigh-notes.webp | https://images.unsplash.com/photo-1532620651297-482fe21279f2 | Unsplash License |
-| vslhigh | assets/vslhigh-logo.webp | Drawn for this template | Storelib |
-| vslhigh | assets/vslhigh-mark.webp | Drawn for this template | Storelib |
-| vslhigh (sample products) | scripts/theme-templates/products/vslhigh/vslhigh-build.webp, -build-map.webp, -audit.webp, -audit-notes.webp, -kit.webp, -kit-map.webp, -post-map.webp, -post-board.webp | the board, map, hands and notes photographs above | Unsplash License |
-| vslhigh (sample products) | scripts/theme-templates/products/vslhigh/vslhigh-post-table.webp | https://images.unsplash.com/photo-1573497701240-345a300b8d36 | Unsplash License |
+| vslhigh | assets/vslhigh-client.webp | https://images.unsplash.com/photo-1773146916231-e6aeae932080 | Unsplash License |
+| vslhigh | assets/vslhigh-poster.webp, -board.webp, -map.webp, -notes.webp, -logo.webp, -mark.webp | Drawn for this template | Storelib |
+| vslhigh (sample products) | scripts/theme-templates/products/vslhigh/*.webp | Drawn for this template | Storelib |
 
-## Link in bio (linkbio, Robin Vale)
+## Link in bio (linkbio, Theo Marsh)
 
-Link in bio (round 31): Robin Vale, a sample outdoor photographer. Every photograph, on the pages and on the products, is from one hike photographed by Brooke Balentine on Unsplash, so the person is the same in every picture. The wordmark, the mark and the five partner wordmarks (Tarn, Northline, Cairn, Halide, Fellside: made up names) are drawn for the template in open fonts (SIL Open Font License).
+Link in bio (wave 20, Robin Vale in round 31): Theo Marsh, a made up producer and DJ from Leeds. The wide picture and the round one are two crops of one real studio photograph, the one the Sound packs template uses for its producer. The Kirkgate sleeve, the record, the Wet Concrete drum kit, the MIDI pack, the mixing covers, the wordmark and the mark are drawn by scripts/theme-templates/draw-w20/linkbio.mjs (Anton, Instrument Sans and IBM Plex Mono, SIL Open Font License). Kirkgate Radio, Northbank Social, Unit 4 and Room 2 are made up names.
 
 | Template | File | Source | Licence |
 | --- | --- | --- | --- |
-| linkbio | assets/linkbio-portrait.webp | https://images.unsplash.com/photo-1795314064398-e8196b6c8c2e | Unsplash License |
-| linkbio | assets/linkbio-avatar.webp | https://images.unsplash.com/photo-1795314064398-e8196b6c8c2e | Unsplash License |
-| linkbio | assets/linkbio-side.webp | https://images.unsplash.com/photo-1795314064448-c456b333a261 | Unsplash License |
-| linkbio | assets/linkbio-look.webp | https://images.unsplash.com/photo-1795314064379-69d863e110ba | Unsplash License |
-| linkbio | assets/linkbio-shoot.webp | https://images.unsplash.com/photo-1795314064194-eb804393c80a | Unsplash License |
-| linkbio | assets/linkbio-blur.webp | https://images.unsplash.com/photo-1795314064530-2311c7787aa5 | Unsplash License |
-| linkbio | assets/linkbio-climb.webp | https://images.unsplash.com/photo-1795314064180-a20e81d94b09 | Unsplash License |
-| linkbio | assets/linkbio-ridge.webp | https://images.unsplash.com/photo-1795314064331-6a286bc630ab | Unsplash License |
-| linkbio | assets/linkbio-path.webp | https://images.unsplash.com/photo-1795314064480-5f14aeab279a | Unsplash License |
-| linkbio | assets/linkbio-crew.webp | https://images.unsplash.com/photo-1795314064487-e48dad523bc2 | Unsplash License |
-| linkbio | assets/linkbio-pony-close.webp | https://images.unsplash.com/photo-1795314064124-918c0db15370 | Unsplash License |
-| linkbio | assets/linkbio-pony.webp | https://images.unsplash.com/photo-1795314064467-453f2a3b5688 | Unsplash License |
-| linkbio | assets/linkbio-field.webp | https://images.unsplash.com/photo-1795314064441-037336047a51 | Unsplash License |
-| linkbio | assets/linkbio-logo.webp | Drawn for this template | Storelib |
-| linkbio | assets/linkbio-mark.webp | Drawn for this template | Storelib |
-| linkbio | assets/linkbio-partner-tarn.webp | Drawn for this template | Storelib |
-| linkbio | assets/linkbio-partner-northline.webp | Drawn for this template | Storelib |
-| linkbio | assets/linkbio-partner-cairn.webp | Drawn for this template | Storelib |
-| linkbio | assets/linkbio-partner-halide.webp | Drawn for this template | Storelib |
-| linkbio | assets/linkbio-partner-fellside.webp | Drawn for this template | Storelib |
-| linkbio (sample products) | scripts/theme-templates/products/linkbio/linkbio-presets.webp, -presets-field.webp, -course.webp, -course-portrait.webp, -zine.webp, -zine-blur.webp, -print.webp, -print-path.webp, -hut.webp, -hut-look.webp, -guide.webp, -guide-side.webp, -post-path.webp, -post-field.webp, -post-look.webp | the same hike photographs as above, cropped to 4:5 and 3:2 | Unsplash License |
+| linkbio | assets/linkbio-portrait.webp, assets/linkbio-avatar.webp | https://images.unsplash.com/photo-1757245684178-a0bdd25e56a5 | Unsplash License |
+| linkbio | assets/linkbio-kirkgate.webp, -vinyl.webp, -drums.webp, -logo.webp, -mark.webp | Drawn for this template | Storelib |
+| linkbio (sample products) | scripts/theme-templates/products/linkbio/*.webp | Drawn for this template | Storelib |

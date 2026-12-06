@@ -909,7 +909,7 @@
             "heading_text": "Latest Orders",
             "verify_text_url": "/",
             "verify_text_color": "#0000ff",
-            "close_button_color": "#0f1729",
+            "close_button_color": "#17231d",
             "enable_close_button": true,
             "enable_custom_style": true,
             "enable_verify_arrow": true,
