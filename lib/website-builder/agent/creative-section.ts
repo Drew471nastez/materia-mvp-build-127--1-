@@ -112,7 +112,8 @@ ${CREATIVE_EXAMPLE}`
  * The same rules in brief, for the page assistant, which writes code less
  * often and pays for its prompt on every turn: no example, the facts only.
  */
-export const CREATIVE_BRIEF = `WHEN YOU WRITE A SECTION'S CODE, design it: one heading size doing the work, body 16 to 18px at most 65 characters wide, one spacing scale (8, 16, 24, 32, 48, 64, 96), one primary action, an asymmetric split or a list before three identical cards, one column on a phone with the wide layout inside @container, and every visible word, picture, link and colour a setting the markup reads. BUILD EVERY PART THAT WAS ASKED FOR, never a plainer stand in: shapes, flags, icons and simple outlines as inline <svg> coloured from CSS classes whose variables come from color settings (a flag's colours are colour settings defaulting to its real hex values); motion as the CSS the design needs (a shimmer is a gradient band moved with translateX on an overlay span, a glow a pulsing box-shadow), prefers-reduced-motion a courtesy, never SMIL; layers with position: relative and absolute children; a photo the creator will provide as an image_picker with default "" and an in-editor placeholder of the same shape, then ask_creator for it with "Upload image" and "Paste image URL". Before you finish, list to yourself every element the creator named and check each is on the page.`
+/* Changed on purpose (round 84): the type, spacing and layout defaults were taste and are gone; the phone, the settings and what a section can draw stay. */
+export const CREATIVE_BRIEF = `WHEN YOU WRITE A SECTION'S CODE: one column on a phone with the wide layout inside @container, and every visible word, picture, link and colour a setting the markup reads. BUILD EVERY PART THAT WAS ASKED FOR, never a plainer stand in: shapes, flags, icons and simple outlines as inline <svg> coloured from CSS classes whose variables come from color settings (a flag's colours are colour settings defaulting to its real hex values); motion as the CSS the design needs (a shimmer is a gradient band moved with translateX on an overlay span, a glow a pulsing box-shadow), prefers-reduced-motion a courtesy, never SMIL; layers with position: relative and absolute children; a photo the creator will provide as an image_picker with default "" and an in-editor placeholder of the same shape, then ask_creator for it with "Upload image" and "Paste image URL". Before you finish, list to yourself every element the creator named and check each is on the page.`
 
 /**
  * ===========================================================================
@@ -153,6 +154,21 @@ export const DESIGN_RUBRIC = `SCORE IT BEFORE YOU ANSWER, each line pass or fix:
 6. Settings: every visible word, picture, link and colour has a setting, and every setting changes something.
 7. Native: colour scheme, theme fonts and buttons where they fit; live menus, products and checkout.
 8. Not generic: no decoration without a reason, no filler copy, no three cards because three is usual.`
+
+/**
+ * Round 84: what the section writer checks its file against before it is kept. Facts a reader of the file can
+ * settle, the same ones the gates and the browser measure (lib/storelib-ai/first-class.ts, ./section-measure.ts).
+ * Nothing about how it looks: that is the writer's own judgement, by the owner's decision.
+ */
+export const SECTION_FACT_CHECK = `CHECK THESE FACTS, each line pass or fix:
+1. Asked for: every element the creator named is there, none left out or swapped for another.
+2. Settings: every visible word, picture, link and colour has a setting of the right type, and every setting is read by the template.
+3. Blocks: anything that repeats is a block type with its own settings and a limit, and the preset arrives filled.
+4. Data: products, prices, menus and forms come from the store and its pickers, never typed in.
+5. True: no invented review, statistic, logo, customer count or price, and no stand-in text.
+6. Phone: at 390px nothing is wider than the screen and nothing is cut off; tap targets are 44px.
+7. Access: pictures have alt text, width and height; text is readable against what is behind it; what is clicked is a link or a button with a visible focus; motion stops under prefers-reduced-motion.
+8. Twice: nothing breaks with the section on the page twice (no fixed id, no selector that reaches outside it).`
 
 /** The rules for reading a picture closely, for both surfaces. */
 export const IMAGE_FIDELITY_RULES = `WHEN A PICTURE IS ATTACHED, IT IS THE SPECIFICATION. Look at it before anything else and build it closely: the same layout and column widths, the same order, the same spacing rhythm, the same weight and size relationships in the type, the same colours (as colour settings defaulting to what you see when no scheme of this site is close), the same corner radii, borders and shadows, the same imagery in the same places, and the words you can read in it as the starting copy. Swap another business's name, logo and prices for this creator's own; keep everything else as you see it. Before you write, describe what you see; after you write, compare your section with the picture part by part and fix what differs. Complete: same counts, every icon (inline SVG) and line of text, a clean phone stack, no placeholders.`
@@ -258,13 +274,14 @@ export function reviewRequest(plan: SectionPlan | null, hasImages: boolean, note
     list,
     hasImages ? "- the layout, spacing, colours, type and imagery of the picture" : "",
     "",
-    DESIGN_RUBRIC,
+    /* Changed on purpose (round 84): the look rubric is gone from this turn; it is read against facts. */
+    SECTION_FACT_CHECK,
     notes.length ? `\nTHE CHECKS ALSO FOUND, in the section as drawn:\n${notes.slice(0, 8).map((n) => `- ${n}`).join("\n")}` : "",
     /* Round 84: what the browser measured (./section-self-check.ts). A measurement is fixed, so OK is not an answer while one stands. */
     facts ? `\nYOUR FILE, ${facts}\nEach of these must be fixed in the file you send back: answer with the whole corrected file, not OK.` : "",
     "",
     "Answer in one of two ways:",
-    "  OK, then one line per element saying where it is in the file. Only when every element is there, nothing differs and every rubric line passes.",
+    "  OK, then one line per element saying where it is in the file. Only when every element is there, nothing differs and every line above passes.",
     "  Otherwise the whole corrected file and nothing else, starting with `<template>`. Change only what is missing or wrong; keep the setting ids and everything that already works.",
   ]
     .filter((l) => l !== "")

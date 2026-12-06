@@ -47,7 +47,7 @@ import {
   MAX_REPAIR_ATTEMPTS,
   knowledgeBlock,
   validateSection,
-  writeSectionRules,
+  sectionWriterRules,
 } from "@/lib/storelib-ai"
 import { themeBrief, type ThemeBriefInput } from "./theme-brief"
 import { writerReference } from "@/lib/storelib-ai/reference"
@@ -58,13 +58,12 @@ import { compileSection } from "@/lib/storelib-theme/storelib/compile"
 import { failureKind } from "@/lib/sites/agent/plain-errors"
 import { instanceFromSchema } from "@/lib/website-builder/ai-placement"
 import { checkSectionSource } from "./compile-feedback"
-import { designContractBlock, surfaceRules } from "@/lib/storelib-ai/surfaces"
+import { designContractBlock } from "@/lib/storelib-ai/surfaces"
 import { sectionSlopFindings } from "./slop-gate"
 import { checkFirstClass, describeFirstClass } from "@/lib/storelib-ai/first-class"
 import { remainingSentence, selfCheckFeedback, type SelfCheckReport } from "./section-self-check"
 import {
   CREATIVE_RULES,
-  DESIGN_CRAFT,
   IMAGE_FIDELITY_RULES,
   emptyImageSlots,
   newSectionSubject,
@@ -121,13 +120,16 @@ async function waitOrAbort(ms: number, signal?: AbortSignal): Promise<void> {
 export function writeSectionSystem(): string {
   return [
     "You write one Storelib section and nothing else.",
-    writeSectionRules(),
-    /* Round O: the design rules every Storelib AI carries (lib/storelib-ai/surfaces.ts). Stable, like the rest of the prefix. */
-    surfaceRules("section_writer"),
+    /*
+      Changed on purpose (round 84), by the owner's decision in round 83 ("it does not use any filter rules of design,
+      it uses its own judgement, no references"): the anti-slop list, the priority, avoid and "what good looks like"
+      rules and the craft numbers with their worked examples are no longer sent. What stays is the format, the
+      contract, data, phones, access and truth.
+    */
+    sectionWriterRules(),
     INTEGRATION_CONTRACT,
     "PADDING AND SPACING ARE SETTINGS (a range, in px), not fixed numbers in the CSS.",
     CREATIVE_RULES,
-    DESIGN_CRAFT,
     IMAGE_FIDELITY_RULES,
     writerReference(),
     [

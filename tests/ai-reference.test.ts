@@ -132,11 +132,11 @@ async function main() {
   section("The checklist names what a good section is")
   // ═══════════════════════════════════════════════════════════════════════
   {
+    /* Changed on purpose (round 84): hierarchy, spacing rhythm and one clear action were taste and are gone, by the owner's decision; what is left can be checked. */
+    check("it names no taste line", !/Hierarchy:|Spacing rhythm:|One clear action:/.test(QUALITY_CHECKLIST))
     for (const [point, words] of [
-      ["hierarchy", /Hierarchy:/],
-      ["spacing rhythm", /Spacing rhythm:/],
-      ["one clear action", /One clear action:/],
-      ["mobile first", /Mobile first:/],
+      ["a phone", /Phone: it reads top to bottom at 390px/],
+      ["a native section", /Native: every word, link and picture a setting or a block/],
       ["colours that may follow the scheme", /Colours may follow the scheme/],
       ["real content from the creator's products", /Real content: the creator's products/],
     ] as const) {

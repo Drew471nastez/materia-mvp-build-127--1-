@@ -385,8 +385,9 @@ async function main() {
       ],
     })
     const users = userTexts(sent)
-    check("the planner is called first, with no tools and its own instructions", sent[0].tools.length === 0 && /creative director/.test(sent[0].system))
-    check("and is given the archetype for this kind of business", /NIGHTLIFE, DANCE CLUB OR PARTY/.test(users[0]))
+    /* Changed on purpose (round 84): the planner's job is said plainly, with no studio framing, and it is sent the ids it may name, not what this kind of site should look like. */
+    check("the planner is called first, with no tools and its own instructions", sent[0].tools.length === 0 && /^You plan a website in the Storelib theme format/.test(sent[0].system) && !/creative director/.test(sent[0].system))
+    check("and is given the kind-of-site ids it may name, with no description of how one should look", /KIND-OF-SITE IDS/.test(users[0]) && /nightlife/.test(users[0]) && !/NIGHTLIFE, DANCE CLUB OR PARTY/.test(users[0]) && !/DEFAULTS FOR ANYTHING THE BRIEF DOES NOT SAY/.test(sent[0].system))
     check("the plan is shown in the chat before any change", events.findIndex((e) => e.type === "plan") < events.findIndex((e) => e.type === "op"))
     const beforeModel = events.findIndex((e) => e.type === "step")
     const structural = events.slice(0, beforeModel).filter((e): e is Extract<ThemeAgentEvent, { type: "op" }> => e.type === "op").map((e) => e.op.kind)
