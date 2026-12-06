@@ -169,6 +169,8 @@ async function main() {
     const seller = await j.signUp("coach@example.com", { name: "Jo Coach" })
     await j.call("POST /api/onboarding/finalize", { as: seller, body: { role: "creator", creatorSlug: "jocoach" } })
     const creatorId = j.rows("creators").find((c) => c.user_id === seller.id)?.id as string
+    /* Changed on purpose (wave 19): websites are a plan limit (Free 2, Grow 5, Pro 10); this journey makes several, so its store is on Pro. */
+    Object.assign(j.rows("creators").find((c) => c.user_id === seller.id) ?? {}, { subscription_plan_id: "pro", subscription_status: "active" })
     check("a store to make websites in", typeof creatorId === "string")
 
     /* The page: Fitness coach pressed on an empty box, then the person adds a line of their own. */

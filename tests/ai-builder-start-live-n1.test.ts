@@ -198,6 +198,8 @@ async function main() {
     const seller = await j.signUp("live@example.com", { name: "Lee Live" })
     await j.call("POST /api/onboarding/finalize", { as: seller, body: { role: "creator", creatorSlug: "leelive" } })
     const creatorId = j.rows("creators").find((c) => c.user_id === seller.id)?.id as string
+    /* Changed on purpose (wave 19): websites are a plan limit (Free 2, Grow 5, Pro 10); this journey makes several, so its store is on Pro. */
+    Object.assign(j.rows("creators").find((c) => c.user_id === seller.id) ?? {}, { subscription_plan_id: "pro", subscription_status: "active" })
     const installs = () => j.rows("store_theme_installs").filter((r) => r.creator_id === creatorId).length
     const jobs = () => j.rows("ai_site_jobs").filter((r) => r.creator_id === creatorId)
     const before = installs()

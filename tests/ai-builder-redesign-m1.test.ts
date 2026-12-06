@@ -55,6 +55,8 @@ async function main() {
   const { j } = w
   const listed = await seller(w, "andrew-m1")
   const other = await seller(w, "bob-m1", { title: "Bob's class", priceCents: 2_000 })
+  /* Changed on purpose (wave 19): websites are a plan limit (Free 2, Grow 5, Pro 10); this journey makes several, so its store is on Pro. */
+  for (const c of j.rows("creators")) Object.assign(c, { subscription_plan_id: "pro", subscription_status: "active" })
   const andrewUser = listed.person.id
 
   /** A website made without AI, as the editor makes one. */
