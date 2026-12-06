@@ -1,0 +1,17 @@
+/* logos-list: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-logos-list (the section wrapper class) inside :is(..., #sx-logos-list) to keep id-level specificity. */
+:is(.sx-logos-list, #sx-logos-list) .ll .lg__inner { padding-left: var(--ll-pl); padding-right: var(--ll-pr); }
+:is(.sx-logos-list, #sx-logos-list) .ll .lgc { margin-top: var(--ll-gap-top); }
+:is(.sx-logos-list, #sx-logos-list) .ll__link { display: flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; color: var(--lg-text); text-decoration: none; border-radius: var(--rounded-radius, 8px); }
+:is(.sx-logos-list, #sx-logos-list) .ll__logo { display: flex; align-items: center; justify-content: center; width: var(--ll-w-m); max-width: 100%; aspect-ratio: var(--ll-ar); }
+:is(.sx-logos-list, #sx-logos-list) .ll__logo > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+:is(.sx-logos-list, #sx-logos-list) .ll__logo > svg { display: block; width: 100%; height: auto; }
+:is(.sx-logos-list, #sx-logos-list) .ll[data-round='true'] .ll__logo { aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; }
+:is(.sx-logos-list, #sx-logos-list) .ll[data-round='true'] .ll__logo > img { object-fit: cover; }
+:is(.sx-logos-list, #sx-logos-list) .ll[data-hover='smoot_fade'] .ll__link { transition: opacity var(--btn-anim-duration, .3s) ease; }
+:is(.sx-logos-list, #sx-logos-list) .ll[data-hover='smoot_fade'] .ll__link:hover { opacity: .7; }
+:is(.sx-logos-list, #sx-logos-list) .ll .lgc__arrow { --arrow-bg: var(--ll-arrow-bg); --arrow-c: var(--ll-arrow-c); }
+@media (min-width: 768px) {
+    :is(.sx-logos-list, #sx-logos-list) .ll__logo { width: var(--ll-w-d); }
+  }
+@media (prefers-reduced-motion: reduce) { :is(.sx-logos-list, #sx-logos-list) .ll__link { transition: none !important; } }

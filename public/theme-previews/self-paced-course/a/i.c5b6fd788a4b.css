@@ -1,0 +1,36 @@
+
+  #shopify-section-syllabus .pws { padding-block: 56px 56px; scroll-margin-top: 80px; }
+  #shopify-section-syllabus .pws__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  #shopify-section-syllabus .pws__label { margin: 0 0 14px; font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--color-primary); }
+  #shopify-section-syllabus .pws__h { margin: 0; font-size: 28px; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+  #shopify-section-syllabus .pws__t { margin: 16px 0 0; max-width: 30em; font-size: 16.5px; line-height: 1.65; color: var(--color-text); }
+  #shopify-section-syllabus .pws__t p { margin: 0 0 10px; }
+  #shopify-section-syllabus .pws__totals { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 22px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--color-text); }
+  #shopify-section-syllabus .pws__totals b { font-family: var(--heading-font); font-weight: 400; font-size: 26px; color: var(--color-heading); margin-right: 6px; }
+  #shopify-section-syllabus .pws__side .button { margin: 26px 0 0; }
+  #shopify-section-syllabus .pws__list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--color-border); }
+  #shopify-section-syllabus .pws__m { border-top: 1px solid var(--color-border); }
+  #shopify-section-syllabus .pws__m summary { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: 8px 14px; align-items: baseline; padding: 20px 0; cursor: pointer; list-style: none; }
+  #shopify-section-syllabus .pws__m summary::-webkit-details-marker { display: none; }
+  #shopify-section-syllabus .pws__m summary:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 4px; }
+  #shopify-section-syllabus .pws__n { font-family: var(--heading-font); font-size: 17px; color: var(--color-primary); }
+  #shopify-section-syllabus .pws__title { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -.01em; }
+  #shopify-section-syllabus .pws__sum { display: block; margin-top: 6px; font-family: var(--body-font); font-size: 15px; line-height: 1.5; letter-spacing: 0; font-weight: 400; color: var(--color-text); }
+  #shopify-section-syllabus .pws__meta { font-size: 14px; color: var(--color-text); white-space: nowrap; display: inline-flex; align-items: center; gap: 12px; }
+  #shopify-section-syllabus .pws__chev { width: 12px; height: 12px; border-right: 1.5px solid var(--color-heading); border-bottom: 1.5px solid var(--color-heading); transform: rotate(45deg) translateY(-3px); transition: transform .22s ease; flex: none; }
+  #shopify-section-syllabus .pws__m[open] .pws__chev { transform: rotate(-135deg) translateY(-3px); }
+  #shopify-section-syllabus .pws__lessons { margin: 0 0 22px 0; padding: 0 0 0 calc(2.4em + 14px); list-style: none; }
+  #shopify-section-syllabus .pws__lessons li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px dashed var(--color-border); font-size: 15.5px; line-height: 1.4; color: var(--color-text); }
+  #shopify-section-syllabus .pws__lessons li:first-child { border-top: 0; }
+  #shopify-section-syllabus .pws__len { flex: none; font-size: 14px; opacity: .8; font-variant-numeric: tabular-nums; }
+  #shopify-section-syllabus .pws__tag { display: inline-block; margin-left: 10px; padding: 2px 8px; border: 1px solid var(--color-primary); border-radius: 999px; color: var(--color-primary); font-size: 12px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+  #shopify-section-syllabus a.pws__tag:hover { background: var(--color-primary); color: var(--color-background); }
+  @media (prefers-reduced-motion: reduce) { #shopify-section-syllabus .pws__chev { transition: none; } }
+  @media (max-width: 749px) { #shopify-section-syllabus .pws__m summary { grid-template-columns: 2em minmax(0, 1fr) auto; } #shopify-section-syllabus .pws__meta span { display: none; } #shopify-section-syllabus .pws__lessons { padding-left: 0; } #shopify-section-syllabus .pws__title { font-size: 19px; } }
+  @media (min-width: 990px) {
+    #shopify-section-syllabus .pws { padding-block: 104px 104px; }
+    #shopify-section-syllabus .pws__grid { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); gap: 88px; align-items: start; }
+    #shopify-section-syllabus .pws__side { position: sticky; top: 112px; }
+    #shopify-section-syllabus .pws__h { font-size: 42px; }
+    #shopify-section-syllabus .pws__title { font-size: 23px; }
+  }

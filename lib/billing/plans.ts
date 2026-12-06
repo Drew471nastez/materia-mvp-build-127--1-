@@ -160,9 +160,10 @@ export function planHighlights(id: PlanId): string[] {
   const lines = [feeLine(id)]
 
   if (sites.customDomain) lines.push(tt("Your own domain"))
-  if (sites.removeBranding) lines.push(tt("No Storelib branding"))
-  if (id !== "free") lines.push(tt("Paid membership badge"))
-  if (id === "free") lines.push(tt("Unlimited digital products"))
+  if (sites.removeBranding) lines.push(tt("Hide Storelib branding"))
+  /* Wave 19: the paid plan badge (plan-config paidBadge). A plan badge, never identity verification. */
+  if (PLAN_CONFIG[id].paidBadge) lines.push(tt("Paid member badge"))
+  if (id === "free") lines.push(tt("Unlimited products, courses, memberships and services"))
 
   lines.push(tt("{maxSites} websites, unlimited pages", { maxSites: sites.maxSites }))
   lines.push(tt("{size} of file storage", { size: formatBytes(storage.storageQuotaBytes) }))
@@ -186,7 +187,7 @@ const aiEditsLine = (id: PlanId) => tt("{aiEditsPerMonth} AI edits a month", { a
 function freeFeatures(): string[] {
   return [
     feeLine("free"),
-    tt("Unlimited digital products and courses"),
+    tt("Unlimited products, courses, memberships and services"),
     tt("A creator page and {maxSites} websites", { maxSites: siteLimits("free").maxSites }),
     tt("Payouts to your bank through Stripe"),
     tt("Email your buyers and subscribers"),
@@ -208,9 +209,9 @@ function proFeatures(): string[] {
   const pro = siteLimits(PRO_CHECKOUT_PLAN_ID)
   const lines = [tt("Everything in Free"), feeLine(PRO_CHECKOUT_PLAN_ID)]
   if (pro.customDomain) lines.push(tt("Your own domain"))
-  if (pro.removeBranding) lines.push(tt("No Storelib branding"))
+  if (pro.removeBranding) lines.push(tt("Hide Storelib branding"))
   lines.push(websitesLine(PRO_CHECKOUT_PLAN_ID), storageLine(PRO_CHECKOUT_PLAN_ID), aiEditsLine(PRO_CHECKOUT_PLAN_ID))
-  lines.push(tt("Paid membership badge"))
+  if (PLAN_CONFIG.growth.paidBadge) lines.push(tt("Paid member badge"))
   return lines
 }
 
@@ -268,7 +269,7 @@ export const OFFERED_PLANS: readonly OfferedPlan[] = [
     period: "/month",
     get pill() { return tt("Your own brand") },
     get priceNote() { return tt("per month") },
-    get summary() { return tt("Your own domain and lower card rates.") },
+    get summary() { return tt("Your own domain and a lower fee.") },
     features: proFeatures(),
     excluded: [],
     /* A monthly Stripe subscription, cancelled from Billing
@@ -283,7 +284,7 @@ export const OFFERED_PLANS: readonly OfferedPlan[] = [
     period: "/month",
     get pill() { return tt("Most room") },
     get priceNote() { return tt("per month") },
-    get summary() { return tt("The lowest rates for a bigger business.") },
+    get summary() { return tt("No Storelib fee, for a bigger business.") },
     features: scaleFeatures(),
     excluded: [],
     get note() { return tt("Billed monthly. Cancel anytime.") },
@@ -326,7 +327,7 @@ export function planComparison(): ComparisonSection[] {
   const storage = (id: PlanId) => formatBytes(PLAN_LIMITS[id].storageQuotaBytes)
   /* "3%": each plan's one Storelib fee, from the fee rules (lib/billing/fee-calculator cardRateLabel). Stripe's processing is its own row, the same on every plan. */
   const fee = (id: PlanId) => cardRateLabel(id)
-  const processing = tt("Passed through at Stripe's cost")
+  const processing = tt("Charged on each sale")
   const S = SCALE_CHECKOUT_PLAN_ID
   return [
     {
@@ -334,9 +335,10 @@ export function planComparison(): ComparisonSection[] {
       rows: [
         { label: tt("Storelib fee per sale"), free: fee("free"), pro: fee(PRO_CHECKOUT_PLAN_ID), scale: fee(S) },
         { label: tt("Payment processing (Stripe)"), free: processing, pro: processing, scale: processing },
-        { label: tt("Digital products and courses"), free: tt("Unlimited"), pro: tt("Unlimited"), scale: tt("Unlimited") },
+        { label: tt("Products, courses, memberships and services"), free: tt("Unlimited"), pro: tt("Unlimited"), scale: tt("Unlimited") },
         { label: tt("Payouts to your bank through Stripe"), free: true, pro: true, scale: true },
-        { label: tt("Email your buyers and subscribers"), free: true, pro: true, scale: true },
+        { label: tt("Customers and email to them"), free: true, pro: true, scale: true },
+        { label: tt("Discount codes"), free: true, pro: true, scale: true },
         { label: tt("Sales and visitor analytics"), free: true, pro: true, scale: true },
       ],
     },
@@ -346,7 +348,7 @@ export function planComparison(): ComparisonSection[] {
         { label: tt("Websites"), free: String(free.maxSites), pro: String(pro.maxSites), scale: String(scale.maxSites) },
         { label: tt("Pages per website"), free: tt("Unlimited"), pro: tt("Unlimited"), scale: tt("Unlimited") },
         { label: tt("Your own domain"), free: free.customDomain, pro: pro.customDomain, scale: scale.customDomain },
-        { label: tt("No Storelib branding"), free: free.removeBranding, pro: pro.removeBranding, scale: scale.removeBranding },
+        { label: tt("Hide Storelib branding (optional)"), free: free.removeBranding, pro: pro.removeBranding, scale: scale.removeBranding },
         { label: tt("Premium templates"), free: free.premiumTemplates, pro: pro.premiumTemplates, scale: scale.premiumTemplates },
         { label: tt("AI edits a month"), free: String(free.aiEditsPerMonth), pro: String(pro.aiEditsPerMonth), scale: String(scale.aiEditsPerMonth) },
       ],
@@ -355,8 +357,8 @@ export function planComparison(): ComparisonSection[] {
       title: tt("Your account"),
       rows: [
         { label: tt("File storage"), free: storage("free"), pro: storage(PRO_CHECKOUT_PLAN_ID), scale: storage(S) },
-        { label: tt("Creator page and OnePage"), free: true, pro: true, scale: true },
-        { label: tt("Paid membership badge"), free: false, pro: true, scale: true },
+        { label: tt("Creator page"), free: true, pro: true, scale: true },
+        { label: tt("Paid member badge"), free: PLAN_CONFIG.free.paidBadge, pro: PLAN_CONFIG.growth.paidBadge, scale: PLAN_CONFIG.pro.paidBadge },
       ],
     },
   ]
@@ -380,7 +382,7 @@ export function planQuestions(): { q: string; a: string }[] {
   return [
     {
       q: tt("How do I decide which plan is best for me?"),
-      a: tt("Free opens your store with no monthly fee, so you can start selling today. Grow is for when your store is earning: a lower Storelib fee on every sale ({proFee} instead of {freeFee}), your own domain, no Storelib branding, and room for {maxSites} websites.", { proFee, freeFee, maxSites: pro.maxSites }),
+      a: tt("Free opens your store with no monthly fee, so you can start selling today. Grow is for when your store is earning: a lower Storelib fee on every sale ({proFee} instead of {freeFee}), your own domain, the option to hide Storelib branding, a paid member badge and room for {maxSites} websites.", { proFee, freeFee, maxSites: pro.maxSites }),
     },
     {
       q: tt("Who is Pro for?"),
@@ -396,7 +398,7 @@ export function planQuestions(): { q: string; a: string }[] {
       : []),
     {
       q: tt("What fees are taken from a sale?"),
-      a: tt("Two things, shown as two lines on every sale. Storelib's fee for your plan: {freeFee} on Free, {proFee} on Grow, {scaleFee} on Pro. And payment processing (Stripe): what Stripe charges to process the card, passed through at cost and the same on every plan. There is nothing else.", {
+      a: tt("Two things, shown as two lines on every sale. Storelib's fee for your plan: {freeFee} on Free, {proFee} on Grow, {scaleFee} on Pro. And, separately, payment processing (Stripe), charged on each sale: it depends on the card and the currency, not on your plan. There is no fixed fee per order and nothing else.", {
         freeFee: cardRateLabel("free"),
         proFee: cardRateLabel(PRO_CHECKOUT_PLAN_ID),
         scaleFee: cardRateLabel(SCALE_CHECKOUT_PLAN_ID),
@@ -408,7 +410,7 @@ export function planQuestions(): { q: string; a: string }[] {
     },
     {
       q: tt("What happens when I move back to Free?"),
-      a: tt("Your products, pages, customers and orders stay exactly as they are. The Free fee applies to new sales, and the things only paid plans have, like your own domain and hidden branding, stop at the end of your paid period."),
+      a: tt("Your products, pages, customers and orders stay exactly as they are. The Free fee applies to new sales, and the things only paid plans have, like your own domain and hidden branding, stop at the end of your paid period. Nothing is deleted."),
     },
     {
       q: tt("Do I need a card to start?"),

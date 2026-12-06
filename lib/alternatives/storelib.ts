@@ -12,6 +12,7 @@
  * Pure and client safe, so the calculator can import it.
  */
 import { calculateStorelibFee } from "@/lib/payments/fees/calculate"
+import { processingRecoveryMinor } from "@/lib/payments/fees/processing"
 import { ratePercentLabel } from "@/lib/payments/fees/config"
 import type { StorelibProductKind } from "@/lib/payments/fees/types"
 import { PRO_CHECKOUT_PLAN_ID } from "@/lib/billing/plans"
@@ -27,14 +28,16 @@ export const STORELIB = {
   proPriceCents: PLANS.pro.monthlyCents,
   freeRate: ratePercentLabel(PLANS.free.rate),
   proRate: ratePercentLabel(PLANS.pro.rate),
+  /** Kept for its readers: one rate per plan since wave 19, so these equal freeRate / proRate. */
   freeSmallRate: ratePercentLabel(PLANS.free.smallOrderRate),
   proSmallRate: ratePercentLabel(PLANS.pro.smallOrderRate),
-  fixed: FEES.fixed,
+  /** "" since wave 19: no fixed part. */
+  fixed: FEES.fixedCents > 0 ? FEES.fixed : "",
   smallOrderBelow: FEES.smallOrderBelow,
-  /** "5% + $0.25" */
+  /** "3%": the Storelib fee on every sale on Free. */
   freeFee: PLANS.free.feeLabel,
   proFee: PLANS.pro.feeLabel,
-  /** "3% + $0.25": a product that ships, which pays its own, lower rate on Free and Grow. */
+  /** The same one rate on a product that ships (wave 19). */
   freePhysicalFee: PLANS.free.physicalFeeLabel,
   proPhysicalFee: PLANS.pro.physicalFeeLabel,
   freeSites: PLANS.free.websites,
@@ -59,10 +62,19 @@ export function storelibFeeCents(priceCents: number, plan: StorelibPlanId, produ
 }
 
 /**
- * Stripe's card processing, which applies on every Storelib plan
- * (lib/billing/plans planQuestions). Storelib does not set it; this is
- * Stripe's published standard rate for a domestic card in the US, sourced
- * like any competitor fact.
+ * Payment processing (Stripe) on one Storelib sale in US dollars, as checkout
+ * recovers it (wave 19, passed through to the seller apart from Storelib's
+ * fee: lib/payments/fees/processing.ts). The comparison pages use this for
+ * Storelib, so their sums match what a seller is really charged.
+ */
+export function storelibProcessingCents(priceCents: number): number {
+  return processingRecoveryMinor(priceCents, "USD")
+}
+
+/**
+ * Stripe's published standard rate for a domestic US card, sourced like any
+ * competitor fact. It is what a competitor that runs on Stripe pays; Storelib's
+ * own processing is storelibProcessingCents above.
  */
 export const STRIPE_US_RATE: Rate = { percent: 2.9, fixedCents: 30 }
 

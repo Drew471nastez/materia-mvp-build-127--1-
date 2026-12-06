@@ -75,7 +75,7 @@ console.log("\nThe answers are the code's numbers")
   /* Changed on purpose (pricing: Grow $14, physical rates). */
   /* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ /* Changed on purpose (wave 19): Grow $19.90, Pro $99.90. */ check("Grow at $19.90 and Pro at $99.90", /Grow is \$19\.90 a month/.test(text) && /Pro is \$99\.90 a month/.test(text))
   const g = siteLimits("growth"), p = siteLimits("pro"), f = siteLimits("free")
-  check("websites and pages from the site limits", text.includes(`${g.maxSites} websites of ${g.maxPages} pages`) && text.includes(`${p.maxSites} websites of ${p.maxPages} pages`) && text.includes(`${f.maxSites} on Free, ${g.maxSites} on Grow and ${p.maxSites} on Pro`))
+  /* Changed on purpose (wave 19): pages are unlimited on every plan. */ check("websites and pages from the site limits", text.includes(`${g.maxSites} websites with unlimited pages`) && text.includes(`${p.maxSites} websites with unlimited pages`) && text.includes(`${f.maxSites} on Free, ${g.maxSites} on Grow and ${p.maxSites} on Pro`))
   check("storage from the storage plans", [PLAN_LIMITS.free, PLAN_LIMITS.growth, PLAN_LIMITS.pro].every((l) => text.includes(formatBytes(l.storageQuotaBytes))))
   check("payouts arrive as the Payouts page says (1 to 3 business days)", text.includes("1 to 3 business days") && !/2 business days|within 24 hours|thousands of buyers/i.test(text))
   const sell = all.find((x) => x.id === "what-can-i-sell")?.a ?? ""

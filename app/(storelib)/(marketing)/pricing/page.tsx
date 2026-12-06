@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/pricing",
   title: "Pricing",
   /* Every price and rate from the tables checkout charges by (lib/billing/plans, lib/billing/fee-calculator), never typed. */
-  description: `Three plans. Free has no monthly fee and a ${cardRateLabel("free")} fee per digital sale, ${cardRateLabel("free", "physical")} on products that ship. Grow is ${formatPlanPrice(PRO_PRICE_CENTS)} a month and lowers it to ${cardRateLabel(PRO_CHECKOUT_PLAN_ID)} (${cardRateLabel(PRO_CHECKOUT_PLAN_ID, "physical")} physical), with your own domain and no Storelib branding. Pro is ${formatPlanPrice(SCALE_PRICE_CENTS)} a month, lowers it to ${cardRateLabel(SCALE_CHECKOUT_PLAN_ID)}, and has the most websites, storage and AI edits.`,
+  description: `Three monthly plans, in USD, EUR or GBP. Free has no monthly fee and a ${cardRateLabel("free")} Storelib fee per sale. Grow is ${formatPlanPrice(PRO_PRICE_CENTS)} a month with a ${cardRateLabel(PRO_CHECKOUT_PLAN_ID)} fee, your own domain and optional branding removal. Pro is ${formatPlanPrice(SCALE_PRICE_CENTS)} a month with a ${cardRateLabel(SCALE_CHECKOUT_PLAN_ID)} Storelib fee. Payment processing (Stripe) is charged on each sale.`,
 })
 
 /*

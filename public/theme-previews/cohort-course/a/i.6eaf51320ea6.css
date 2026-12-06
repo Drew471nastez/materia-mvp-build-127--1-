@@ -1,0 +1,40 @@
+
+  #shopify-section-weeks .tow { padding-block: 56px 56px; scroll-margin-top: 80px; overflow: hidden; }
+  #shopify-section-weeks .tow__head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+  #shopify-section-weeks .tow__h { margin: 0; font-size: 32px; line-height: 1; letter-spacing: -.035em; }
+  #shopify-section-weeks .tow__t { margin: 0; max-width: 36em; font-size: 16.5px; line-height: 1.55; color: var(--color-text); }
+  #shopify-section-weeks .tow__t p { margin: 0; }
+  #shopify-section-weeks .tow__nav { display: none; gap: 8px; }
+  #shopify-section-weeks .tow__nav button { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--color-heading); background: transparent; color: var(--color-heading); cursor: pointer; display: grid; place-items: center; transition: background-color .18s ease, color .18s ease, opacity .18s ease; }
+  #shopify-section-weeks .tow__nav button:hover { background: var(--color-heading); color: var(--color-background); }
+  #shopify-section-weeks .tow__nav button:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 3px; }
+  #shopify-section-weeks .tow__nav button[disabled] { opacity: .3; cursor: default; background: transparent; color: var(--color-heading); }
+  #shopify-section-weeks .tow__nav svg { width: 20px; height: 20px; }
+  #shopify-section-weeks .tow__rail { display: flex; gap: 16px; margin: 0; padding: 0 5vw 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 5vw; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  #shopify-section-weeks .tow__rail::-webkit-scrollbar { display: none; }
+  #shopify-section-weeks .tow__card { flex: 0 0 82%; scroll-snap-align: start; display: flex; flex-direction: column; gap: 14px; padding: 24px 22px 22px; border: 2px solid var(--color-heading); border-radius: var(--rounded-radius, 0px); background: var(--color-background); color: var(--color-text); box-sizing: border-box; transition: background-color .2s ease; }
+  #shopify-section-weeks .tow__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  #shopify-section-weeks .tow__n { font-family: var(--heading-font); font-size: 64px; line-height: .85; letter-spacing: -.05em; color: var(--color-heading); }
+  #shopify-section-weeks .tow__w { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-heading); }
+  #shopify-section-weeks .tow__title { margin: 6px 0 0; font-size: 22px; line-height: 1.12; letter-spacing: -.02em; text-transform: none; }
+  #shopify-section-weeks .tow__text { margin: 0; font-size: 15.5px; line-height: 1.55; }
+  #shopify-section-weeks .tow__text p { margin: 0; }
+  #shopify-section-weeks .tow__meta { margin: auto 0 0; padding: 14px 0 0; border-top: 1px solid var(--color-border); display: grid; gap: 8px; font-size: 14px; line-height: 1.4; }
+  #shopify-section-weeks .tow__meta div { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 10px; }
+  #shopify-section-weeks .tow__meta dt { font-weight: 600; color: var(--color-heading); }
+  #shopify-section-weeks .tow__meta dd { margin: 0; }#shopify-section-weeks .tow__card, #shopify-section-weeks .tow__card * { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+  @media (hover: hover) {
+    #shopify-section-weeks .tow__card:hover { background: var(--color-heading); color: var(--color-background); }
+    #shopify-section-weeks .tow__card:hover :where(.tow__n):is(.tow__n, .tow__w, .tow__title, .tow__meta dt),#shopify-section-weeks .tow__card:hover :where(.tow__w):is(.tow__n, .tow__w, .tow__title, .tow__meta dt),#shopify-section-weeks .tow__card:hover :where(.tow__title):is(.tow__n, .tow__w, .tow__title, .tow__meta dt),#shopify-section-weeks .tow__card:hover :where(.tow__meta dt):is(.tow__n, .tow__w, .tow__title, .tow__meta dt){ color: var(--color-background); }
+    #shopify-section-weeks .tow__card:hover .tow__meta { border-top-color: color-mix(in srgb, var(--color-background) 30%, transparent); }
+  }
+  @media (min-width: 750px) {
+    #shopify-section-weeks .tow { padding-block: 96px 96px; }
+    #shopify-section-weeks .tow__head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 44px; }
+    #shopify-section-weeks .tow__h { font-size: 56px; }
+    #shopify-section-weeks .tow__nav { display: flex; flex: none; }
+    #shopify-section-weeks .tow__rail { padding-inline: max(5vw, calc((100vw - var(--page-width, 1200px)) / 2)); scroll-padding-inline: max(5vw, calc((100vw - var(--page-width, 1200px)) / 2)); }
+    #shopify-section-weeks .tow__card { flex-basis: calc((min(90vw, var(--page-width, 1200px)) - 32px) / 3); padding: 30px 28px 26px; min-height: 420px; }
+    #shopify-section-weeks .tow__n { font-size: 96px; }
+    #shopify-section-weeks .tow__title { font-size: 26px; }
+  }

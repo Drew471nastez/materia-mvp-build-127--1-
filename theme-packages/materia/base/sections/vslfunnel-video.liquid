@@ -93,7 +93,7 @@
   <div class="vfh__in">
     <div class="vfh__head">
       {%- if st.eyebrow != blank -%}<p class="vfh__eyebrow">{{ st.eyebrow | escape }}</p>{%- endif -%}
-      {%- if st.heading != blank -%}<h1 class="vfh__title">{{ st.heading | escape }}</h1>{%- endif -%}
+      {%- if st.heading != blank -%}{%- comment -%} The main heading where this section opens the page; lower down a creator sets it to a second level heading so the page keeps one h1 (round 31). {%- endcomment -%}{%- assign vfh_tag = st.heading_tag | default: 'h1' -%}<{{ vfh_tag }} class="vfh__title">{{ st.heading | escape }}</{{ vfh_tag }}>{%- endif -%}
       {%- if st.text != blank -%}<div class="vfh__text">{{ st.text }}</div>{%- endif -%}
     </div>
     {%- if st.show_video -%}
@@ -179,6 +179,7 @@
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "default" },
     { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "Free lesson, 14 minutes" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Say what the course does for someone in one sentence" },
+    { "type": "select", "id": "heading_tag", "label": "Heading level", "info": "Keep one main heading per page.", "options": [{ "value": "h1", "label": "Main heading" }, { "value": "h2", "label": "Section heading" }], "default": "h1" },
     { "type": "range", "id": "heading_size", "label": "Heading size", "min": 28, "max": 72, "step": 1, "unit": "px", "default": 52 },
     { "type": "range", "id": "heading_size_mobile", "label": "Heading size on phones", "min": 22, "max": 48, "step": 1, "unit": "px", "default": 32 },
     { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Who it is for and what changes for them, in two lines.</p>" },

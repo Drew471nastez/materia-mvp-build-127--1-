@@ -1,0 +1,16 @@
+
+  .mt-product-dialog--form:popover-open { display: flex; flex-direction: column; overflow: hidden; }
+  .mt-product-dialog--form > header { flex: none; }
+  .mt-product-dialog--form > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin: 0; }
+  .mt-product-dialog--form .mt-product-dialog__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; margin-inline: -4px; padding-inline: 4px; }
+  .mt-product-dialog--form .mt-product-dialog__body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .mt-product-dialog--form .mt-product-dialog__body > p:first-child { margin-top: 0; }
+  .mt-product-dialog--form .mt-product-dialog__body > textarea { margin-bottom: 4px; }
+  .mt-product-dialog--form > form > [type=submit] { flex: none; margin-top: 14px; }
+  .mt-product-dialog--form > form > [data-inline-result] { flex: none; }
+  @media (max-height: 620px) {
+    .mt-product-dialog--form { padding-block: 16px; }
+    .mt-product-dialog--form > header { margin-bottom: 8px; }
+    .mt-product-dialog--form .mt-product-dialog__body :where(input:not([type=hidden])):is(input:not([type=hidden]), textarea),.mt-product-dialog--form .mt-product-dialog__body :where(textarea):is(input:not([type=hidden]), textarea){ margin-bottom: 10px; }
+    .mt-product-dialog--form .mt-product-dialog__body textarea { height: 5.5em; }
+  }

@@ -8,7 +8,9 @@
 
   EVERY CELL IS THE CODE'S. The rows are planComparison() (lib/billing/plans),
   the table the upgrade page already shows, written from the fee, site and
-  storage tables; the prices are OFFERED_PLANS. Nothing here is typed by hand.
+  storage tables; the prices are the plan table's (lib/billing/plan-config
+  publicPlans, through planCardPrice) in the page's currency (wave 19).
+  Nothing here is typed by hand.
 
   ON A PHONE the label takes its own line over the three values, so the three
   plan columns stay as wide as the plan row above them and nothing scrolls
@@ -16,7 +18,9 @@
 */
 
 import Link from "next/link"
-import type { MouseEvent } from "react"
+import type { MouseEvent, ReactNode } from "react"
+import { planCardPrice } from "@/components/billing/plan-cards"
+import type { PlanCurrency } from "@/lib/billing/plan-config"
 import { OFFERED_PLANS, planComparison, PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID, type ComparisonValue, type OfferedPlanId } from "@/lib/billing/plans"
 import type { PlanCardAction } from "@/components/billing/plan-cards"
 import { tt } from "@/lib/i18n/text"
@@ -134,7 +138,7 @@ export function CompareLink() {
   )
 }
 
-export function ComparePlans({ actions }: { actions: Record<OfferedPlanId, PlanCardAction> }) {
+export function ComparePlans({ actions, currency = "usd", switcher }: { actions: Record<OfferedPlanId, PlanCardAction>; currency?: PlanCurrency; switcher?: ReactNode }) {
   const groups = planComparison()
   return (
     <section id="compare" aria-labelledby="pz-cmp-title" className="pz-cmp" data-pz-compare="">
@@ -142,9 +146,12 @@ export function ComparePlans({ actions }: { actions: Record<OfferedPlanId, PlanC
         {COMPARE_CSS}
       </style>
       <div className="pz-cmp-in">
-        <h2 id="pz-cmp-title" className="pz-cmp-title">
-          {COMPARE_HEADING}
-        </h2>
+        <div className="pz-cmp-top">
+          <h2 id="pz-cmp-title" className="pz-cmp-title">
+            {COMPARE_HEADING}
+          </h2>
+          {switcher ? <div className="pz-cmp-cur">{switcher}</div> : null}
+        </div>
         <div role="table" aria-labelledby="pz-cmp-title" className="pz-cmp-table">
           <div role="rowgroup" className="pz-cmp-head">
             <div role="row" className="pz-cmp-row pz-cmp-plans">
@@ -156,7 +163,7 @@ export function ComparePlans({ actions }: { actions: Record<OfferedPlanId, PlanC
                   <span className="pz-cmp-id">
                     <span className="pz-cmp-name">{p.name}</span>
                     <span className="pz-cmp-price">
-                      {p.price}
+                      {planCardPrice(p.id, currency)}
                       <span className="pz-cmp-per">{tt("/month")}</span>
                     </span>
                   </span>
@@ -201,7 +208,9 @@ export function ComparePlans({ actions }: { actions: Record<OfferedPlanId, PlanC
 export const COMPARE_CSS = `
 .pz-cmp{padding:clamp(56px,7vw,112px) 0 clamp(64px,7vw,112px);color:#18181b}
 .pz-cmp-in{box-sizing:border-box;width:100%;max-width:1240px;margin-inline:auto;padding-inline:clamp(16px,4vw,48px)}
-.pz-cmp-title{margin:0 0 clamp(20px,3vw,8px);font-size:clamp(30px,3.9vw,54px);font-weight:500;line-height:1.05;letter-spacing:-.045em;text-wrap:balance}
+.pz-cmp-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:0 0 clamp(20px,3vw,8px)}
+.pz-cmp-cur{flex:none;padding-bottom:4px}
+.pz-cmp-title{margin:0;font-size:clamp(30px,3.9vw,54px);font-weight:500;line-height:1.05;letter-spacing:-.045em;text-wrap:balance}
 .pz-cmp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px}
 .pz-cmp-head{position:sticky;top:var(--pz-head,0px);z-index:2;background:#fff;box-shadow:0 1px 0 #ececef}
 .pz-cmp-plans{padding:10px 0}

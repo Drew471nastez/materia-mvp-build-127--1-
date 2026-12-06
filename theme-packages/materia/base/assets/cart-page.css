@@ -207,6 +207,14 @@ body:has(cart-items.is-empty) .page-title {
   background: var(--input-bg, var(--color-background, #fff)); color: var(--input-color, var(--color-text));
   border-radius: var(--input-border-radius); font-size: var(--input-font-size);
 }
+/* Round 31. The summary is a grey panel, and a grey panel gives its fields a white ground (--input-bg).
+   On a dark colour scheme that made the country and province pickers white boxes with white words
+   (1.06 to 1). They take the ground and the text colour of the note and coupon fields beside them. */
+.template-cart .main-cart .cart-info #shipping .addon-content .mcp .mcp-trigger.form-control,
+.template-cart .main-cart .cart-info cart-estimate .mcp .mcp-trigger {
+  background: var(--color-background, #ffffff); color: var(--color-text, #111111);
+  border-color: color-mix(in srgb, var(--color-text, #111111) 20%, transparent);
+}
 /* Line total: the discounted figure stays on the right edge like the others. */
 @media (min-width: 768px) { .template-cart .cart-item__totals .cart-item__discounted-prices { justify-content: flex-end; } }
 /* Shipping estimate result: name on the left, price on the right, with room inside the box

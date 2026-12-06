@@ -4,7 +4,7 @@ import { STORELIB } from "../storelib"
 import { SL } from "../storelib-features"
 import { money } from "../examples"
 import { perSaleCents } from "../calculator"
-import { STRIPE_US_RATE, storelibFeeCents } from "../storelib"
+import { STRIPE_US_RATE, storelibFeeCents, storelibProcessingCents } from "../storelib"
 
 const on = CHECKED_ON
 
@@ -14,7 +14,8 @@ function smallMonth(): string {
   const sales = 10
   const stripe = perSaleCents(price, STRIPE_US_RATE) * sales
   const free = storelibFeeCents(price, "free") * sales
-  return `Ten sales of ${money(price)} is ${money(price * sales)}. On Stan's Creator plan the month costs ${money(2900)} before Stripe's ${money(stripe)}. On Storelib Free there is no plan, the fee is ${money(free)}, and Stripe's ${money(stripe)} is the same.`
+  const processing = storelibProcessingCents(price) * sales
+  return `Ten sales of ${money(price)} is ${money(price * sales)}. On Stan's Creator plan the month costs ${money(2900)} before Stripe's ${money(stripe)}. On Storelib Free there is no plan: the Storelib fee is ${money(free)} and payment processing (Stripe) ${money(processing)}.`
 }
 
 export const stanStore: Competitor = {

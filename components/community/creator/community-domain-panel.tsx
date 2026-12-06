@@ -37,6 +37,7 @@ import { DnsSetup, type DnsCheckResult } from "@/components/domains/dns-setup"
 import Link from "next/link"
 import { Confirm, EditorCard, LinkButton, Notice, buttonPrimary, buttonSecondary, field, send } from "./parts"
 import { slowingPoll } from "@/lib/ui/slowing-poll"
+import { subscribeHref } from "@/lib/billing/currency"
 
 interface PanelDomain {
   id: string
@@ -238,7 +239,7 @@ export function CommunityDomainPanel({ communityId }: { communityId: string }) {
           <p id="community-domain-hint" role="alert" className="mt-2 text-[13px] text-[#b42318]">
             {error}{" "}
             {upgrade ? (
-              <a href="/app/settings/billing/upgrade" className="font-medium text-[#1a1a2e] underline underline-offset-4">
+              <a href={subscribeHref("grow")} className="font-medium text-[#1a1a2e] underline underline-offset-4">
                 {tt("Upgrade")}
               </a>
             ) : null}

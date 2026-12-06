@@ -48,7 +48,7 @@ export const gumroad: Competitor = {
     { text: "Payouts start at a $10 balance and follow Gumroad's schedule, which you cannot change.", sources: ["gumroad-payouts"], status: "conflicting", note: "Gumroad's help pages disagree on whether payouts are weekly or every other Friday." },
   ],
   storelibStrengths: [
-    { text: `${STORELIB.freeFee} a sale on Free, ${STORELIB.proFee} on Grow, and a lower rate with no fixed part under ${STORELIB.smallOrderBelow}.`, code: "lib/payments/fees/config.ts" },
+    { text: `A Storelib fee of ${STORELIB.freeFee} a sale on Free and ${STORELIB.proFee} on Grow, with no fixed part, plus payment processing (Stripe) on each sale.`, code: "lib/payments/fees/config.ts" },
     { text: "A website builder, a creator page and a OnePage, all selling the same products.", code: "lib/sites/plan.ts" },
     { text: "Courses with lessons and progress, and paid communities billed monthly or yearly.", code: "lib/courses/types.ts", flag: "communities", textOff: "Courses with lessons, video and each student's progress." },
     { text: "Email campaigns and automations to your buyers and subscribers.", code: "app/(storelib)/app/emails" },

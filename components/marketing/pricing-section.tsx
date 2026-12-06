@@ -7,8 +7,10 @@ import type { ReactNode } from "react"
 import { AnimateOnScroll } from "./animate-on-scroll"
 import { PlanCards, type PlanCardAction, type PlanFit } from "@/components/billing/plan-cards"
 import { PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID, type OfferedPlanId } from "@/lib/billing/plans"
+import { signupHref, type PlanCurrency } from "@/lib/billing/currency"
+import { usePlanCurrency } from "@/components/billing/plan-currency"
 
-/** The paid plans a checkout can be started for: Grow (`growth`, $19) and Pro (`pro`, $99). */
+/** The paid plans a checkout can be started for: Grow (`growth`, $19.90) and Pro (`pro`, $99.90). */
 export type PaidCheckoutPlanId = typeof PRO_CHECKOUT_PLAN_ID | typeof SCALE_CHECKOUT_PLAN_ID
 
 /**
@@ -43,7 +45,17 @@ export function PricingSection({
   actions: actionsGiven,
   lead,
   fit,
+  currency: currencyGiven,
+  cardsCenter,
 }: {
+  /**
+   * Wave 19: the currency the prices are shown in and sent to checkout. Not
+   * given: the page's own (components/billing/plan-currency: the visitor's
+   * pick, else their region, else USD).
+   */
+  currency?: PlanCurrency
+  /** Centred above the cards, level with cardsAside (/pricing: the USD / EUR / GBP switcher). */
+  cardsCenter?: ReactNode
   /** Round 60: the cards laid out by the row's own width (components/billing/plan-cards FIT); the plans page in the app passes "page". /pricing passes nothing. */
   fit?: PlanFit
   /**
@@ -56,7 +68,7 @@ export function PricingSection({
   lead?: OfferedPlanId
   /** At the top right of the cards (/pricing: "Compare all features"). */
   cardsAside?: ReactNode
-  /** Compact only (the onboarding): a heading at the left of the row, with Monthly and Yearly at its right. */
+  /** Compact only (the onboarding): a heading at the left of the row. */
   compactHeading?: ReactNode
   /** 1 on /pricing, where this heading is the page's own; 2 where the section sits inside another page. */
   headingLevel?: 1 | 2
@@ -74,6 +86,13 @@ export function PricingSection({
     loadingPlan: PaidCheckoutPlanId | null
   }
 } = {}) {
+  const pageCurrency = usePlanCurrency()
+  /*
+    A page that decides its own buttons (`actions`, the in-app upgrade page)
+    shows the currency it hands in, and US dollars until it does, so a card
+    never shows a currency that page's checkout was not told about.
+  */
+  const currency = currencyGiven ?? (actionsGiven ? "usd" : pageCurrency)
   const actionFor = (id: OfferedPlanId): PlanCardAction => {
     if (onboardingCallbacks) {
       const busy = !!onboardingCallbacks.loadingPlan
@@ -100,7 +119,8 @@ export function PricingSection({
         loading: upgradeCallbacks.loadingPlan === id,
       }
     }
-    return { label: DEFAULT_CTA[id], href: "/signup" }
+    /* Signed out. Free is a plain sign up; a paid plan signs up and then lands on the upgrade page with the plan and the currency (wave 19; billing checks both on the server). */
+    return { label: DEFAULT_CTA[id], href: id === "free" ? "/signup" : signupHref(id, currency) }
   }
 
   const actions: Record<OfferedPlanId, PlanCardAction> = actionsGiven ?? {
@@ -115,7 +135,7 @@ export function PricingSection({
   if (compact) {
     return (
       <div>
-        <PlanCards compact actions={actions} split={compactHeading} />
+        <PlanCards compact actions={actions} split={compactHeading} currency={currency} />
       </div>
     )
   }
@@ -178,10 +198,7 @@ export function PricingSection({
             inherited centring can move it: the heading and its line start at
             the content edge plus --home-head-inset, as every other section's
             heading does.
-            Landing round 9, the owner: "get rid of the Monthly / Yearly pill
-            there; monthly or yearly is chosen when I pay". The home page's
-            cards show monthly prices and no pill (hideInterval below);
-            /pricing keeps its pill.
+            Wave 19: every plan is monthly; there is no interval pill anywhere.
           */}
           <div data-pricing-head="" className={editorial ? "story-section-heading !mx-0 !mb-10 w-full pl-[var(--home-head-inset)] !text-left" : "text-center max-w-[1100px] mx-auto mb-12 sm:mb-16"}>
             {editorial ? <StoryHeading text={headingOverride || "Pricing & Plans"} accent={["Plans"]} /> : (
@@ -203,7 +220,7 @@ export function PricingSection({
             them. The lines are the same on every surface
             (./pricing-lines, six since landing round 14), so they are not handed in here.
           */}
-          <PlanCards actions={actions} lead={lead} nameLevel={headingLevel === 1 ? 2 : 3} hideInterval={editorial} contactSales aside={cardsAside} fit={fit} />
+          <PlanCards actions={actions} lead={lead} nameLevel={headingLevel === 1 ? 2 : 3} hideInterval={editorial} contactSales aside={cardsAside} center={cardsCenter} fit={fit} currency={currency} />
         </AnimateOnScroll>
 
         {!hideDetailsLink && (

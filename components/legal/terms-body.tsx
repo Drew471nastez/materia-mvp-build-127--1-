@@ -141,8 +141,9 @@ export function TermsBody() {
         <SubSection title="5.1 The plans">
           <p>
             Storelib has a Free plan with no monthly fee, and two paid plans: {paidPlansSentence()}. What each plan
-            includes is on the <a href="/pricing" className={LINK}>pricing page</a>. Prices are in US dollars and do
-            not include any tax that applies to them.
+            includes is on the <a href="/pricing" className={LINK}>pricing page</a>. Every plan is billed monthly; there
+            is no yearly billing. You pay in US dollars, euros or British pounds, the amount shown for that currency,
+            chosen before you subscribe. Prices do not include any tax that applies to them.
           </p>
         </SubSection>
         <SubSection title="5.2 Renewal">

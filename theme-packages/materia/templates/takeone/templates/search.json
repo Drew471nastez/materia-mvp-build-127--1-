@@ -1,0 +1,83 @@
+/* Templates round 31: Take One, a six week live cohort for publishing your first YouTube videos, taught by Idris Lund (a made up teacher). */
+{
+  "sections": {
+    "main": {
+      "type": "main-search",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "fluid_container",
+        "reset_spacing": true,
+        "heading": "Search",
+        "sorting": true,
+        "empty_text": "Nothing matched. Try cohort, thumbnail or review.",
+        "empty_link_label": "See everything",
+        "empty_link_url": "/collections/all",
+        "enable_filtering": false,
+        "filter_layout": "drawer",
+        "items_per_row": 3,
+        "items_per_row_mobile": 1,
+        "column_gap": 24,
+        "items_to_show": 12,
+        "pagination": "load_more_button",
+        "button_show_more": "Show more",
+        "padding_top": 56,
+        "padding_bottom": 96,
+        "number_products_per_page": true,
+        "show_filter_counts": false
+      }
+    },
+    "editions": {
+      "type": "products-grid",
+      "settings": {
+        "color_scheme": "default",
+        "heading": "The cohort and extras",
+        "text": "<p>The six week cohort, the title and thumbnail kit, a channel review and the one page planner.</p>",
+        "items_to_show": 4,
+        "items_per_row": 4,
+        "show_add_to_cart": true,
+        "button_label": "See all",
+        "button_link": "/collections/all",
+        "header_alignment": "left"
+      }
+    },
+    "chapter": {
+      "type": "newsletter-split",
+      "settings": {
+        "color_scheme": "scheme-7a1c2e90-4b3d-4f6a-9c21-5e8d0a7b3c14",
+        "image": "shopify://shop_images/takeone-lesson-plan.webp",
+        "image_alt": "Idris reading a script, seen from behind, in a yellow jumper",
+        "image_position": "left",
+        "image_ratio": "landscape",
+        "image_width": 50,
+        "form_layout": "horizontal",
+        "btn_text": "Send me the lesson",
+        "email_placeholder": "Your email",
+        "note": "One email. Leave whenever you like.",
+        "success_text": "Done. The lesson is on its way to your inbox."
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Get the week one lesson free"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>A nine minute lesson on planning a video on one page, with the planner Idris uses. No other emails unless you ask.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "editions",
+    "chapter"
+  ]
+}

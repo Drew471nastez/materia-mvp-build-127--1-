@@ -22,6 +22,8 @@ import { PlanCards, type PlanCardAction } from "@/components/billing/plan-cards"
 import { StatusBadge, card as APP_CARD } from "@/app/(storelib)/app/orders/order-parts"
 import { tt } from "@/lib/i18n/text"
 import { fetchBillingSubscription, planIdOf } from "@/lib/billing/plan-client"
+import { usePlanCurrency } from "@/components/billing/plan-currency"
+import { subscribeHref } from "@/lib/billing/currency"
 
 /* Words only: a row of stock icons beside six words said nothing the words did not. */
 const SETTINGS_SECTIONS = [
@@ -262,6 +264,9 @@ export const SettingsTab = forwardRef<SettingsTabRef, SettingsTabProps>(function
     saveSeo: handleSaveAllSettings,
     saveAllSettings: handleSaveAllSettings,
   }))
+
+  /* Wave 19: the plan cards' currency (the creator's pick or region), sent on to the upgrade page. Before the early return: a hook. */
+  const planCurrency = usePlanCurrency()
 
   if (!onepage) return null
 
@@ -536,13 +541,14 @@ export const SettingsTab = forwardRef<SettingsTabRef, SettingsTabProps>(function
               {currentPlanKey !== "free" ? <span className="text-[14px] text-[#6b7280]">{tt("/month")}</span> : null}
             </div>
             <dl className="mt-4 divide-y divide-[#f0f1f3] border-y border-[#f0f1f3] text-[14px]">
+              {/* Wave 19: Storelib's one fee per sale, and payment processing (Stripe) on its own line. */}
               <div className="flex items-center justify-between gap-3 py-2.5">
-                <dt className="text-[#6b7280]">{tt("Fee per digital sale")}</dt>
-                <dd className="text-right font-medium text-[#1a1a2e] tabular-nums">{cardRateLabel(currentPlanKey, "digital")}</dd>
+                <dt className="text-[#6b7280]">{tt("Storelib fee per sale")}</dt>
+                <dd className="text-right font-medium text-[#1a1a2e] tabular-nums">{cardRateLabel(currentPlanKey)}</dd>
               </div>
               <div className="flex items-center justify-between gap-3 py-2.5">
-                <dt className="text-[#6b7280]">{tt("Fee per physical sale")}</dt>
-                <dd className="text-right font-medium text-[#1a1a2e] tabular-nums">{cardRateLabel(currentPlanKey, "physical")}</dd>
+                <dt className="text-[#6b7280]">{tt("Payment processing (Stripe)")}</dt>
+                <dd className="text-right font-medium text-[#1a1a2e]">{tt("Charged on each sale")}</dd>
               </div>
             </dl>
             <div className="mt-5 flex">
@@ -559,12 +565,13 @@ export const SettingsTab = forwardRef<SettingsTabRef, SettingsTabProps>(function
         <div data-settings-plans="">
           <PlanCards
             compact
+            currency={planCurrency}
             lead={PRO_CHECKOUT_PLAN_ID}
             labels={{ free: tt("Current plan") }}
             actions={{
               free: { label: tt("Current plan"), settled: true, current: true },
-              [PRO_CHECKOUT_PLAN_ID]: { label: tt("Upgrade to {name}", { name: proOffer.name }), onClick: () => router.push("/app/settings/billing/upgrade") },
-              [SCALE_CHECKOUT_PLAN_ID]: { label: tt("Upgrade to {name}", { name: offeredPlan(SCALE_CHECKOUT_PLAN_ID).name }), onClick: () => router.push("/app/settings/billing/upgrade") },
+              [PRO_CHECKOUT_PLAN_ID]: { label: tt("Upgrade to {name}", { name: proOffer.name }), onClick: () => router.push(subscribeHref("grow", planCurrency)) },
+              [SCALE_CHECKOUT_PLAN_ID]: { label: tt("Upgrade to {name}", { name: offeredPlan(SCALE_CHECKOUT_PLAN_ID).name }), onClick: () => router.push(subscribeHref("pro", planCurrency)) },
             } as Record<OfferedPlanId, PlanCardAction>}
           />
         </div>

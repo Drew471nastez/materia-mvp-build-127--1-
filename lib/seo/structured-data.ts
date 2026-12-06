@@ -16,6 +16,7 @@ import { normalizeSocialUrl } from "@/lib/onepage/social-url"
 import { plainSummary } from "@/lib/html-entities"
 import { toPublicHttpUrl } from "@/lib/url/public-url"
 import { OFFERED_PLANS } from "@/lib/billing/plans"
+import { publicPlans, toPublicPlanId } from "@/lib/billing/plan-config"
 import { PLAN_CURRENCY } from "@/lib/money/product-currency"
 import { storelibLogoUrl } from "@/lib/brand/logo"
 import { STORELIB_SOCIAL } from "./storelib-social"
@@ -189,19 +190,22 @@ export function schemaPrice(cents: number): string {
   return (Math.round(cents) / 100).toFixed(2)
 }
 
-/** Each plan on sale, from OFFERED_PLANS: Free at 0, Grow and Pro at their monthly prices (lib/billing/plans PRO_PRICE_CENTS, SCALE_PRICE_CENTS). */
+/** A plan's monthly US dollar price from the one plan table (lib/billing/plan-config publicPlans: 0, 19.90, 99.90). */
+const usdMinor = (id: string) => publicPlans().find((p) => p.id === toPublicPlanId(id))?.monthlyPriceMinor.usd ?? 0
+
+/** Each plan on sale, in OFFERED_PLANS' order: Free at 0, Grow at 19.90 and Pro at 99.90 a month (wave 19, lib/billing/plan-config publicPlans), in US dollars. */
 export function storelibPlanOffers() {
   return OFFERED_PLANS.map((plan) => ({
     "@type": "Offer",
     name: plan.name,
-    price: schemaPrice(plan.priceCents),
+    price: schemaPrice(usdMinor(plan.id)),
     priceCurrency: PLAN_CURRENCY,
     url: `${STORELIB_URL}/pricing`,
-    ...(plan.priceCents > 0
+    ...(usdMinor(plan.id) > 0
       ? {
           priceSpecification: {
             "@type": "UnitPriceSpecification",
-            price: schemaPrice(plan.priceCents),
+            price: schemaPrice(usdMinor(plan.id)),
             priceCurrency: PLAN_CURRENCY,
             billingDuration: "P1M",
             unitText: "month",
@@ -226,7 +230,7 @@ export function storelibApplicationJsonLd() {
 }
 
 /** The lowest and highest monthly prices the Offers name, for tests and llms.txt. */
-export const STORELIB_PRICE_RANGE = { lowCents: 0, highCents: Math.max(...OFFERED_PLANS.map((p) => p.priceCents)) }
+export const STORELIB_PRICE_RANGE = { lowCents: 0, highCents: Math.max(...publicPlans().map((p) => p.monthlyPriceMinor.usd)) }
 
 /** A trail on storelib.com, Storelib first: [{ name: "Pricing", path: "/pricing" }]. */
 export function storelibBreadcrumbJsonLd(trail: { name: string; path: string }[]) {

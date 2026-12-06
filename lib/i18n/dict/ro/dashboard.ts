@@ -139,7 +139,7 @@ export const dashboardRo: Record<string, string> = {
   "dashboard.trackRealtime": "Urmărește ce funcționează în timp real",
   "dashboard.optimizeSales": "Folosește panoul pentru a optimiza și a vinde mai mult.",
   "dashboard.unlockGrowth": "Planul Grow",
-  "dashboard.growthDesc": "Comision de 3% în loc de 5% și 25 GB de spațiu în loc de 1 GB.",
+  "dashboard.growthDesc": "Comision Storelib de 1,5% în loc de 3% și 10 GB de spațiu în loc de 5 GB.",
   "dashboard.features": "Funcții",
   "dashboard.addCustomDomain": "Adaugă domeniu personalizat",
   "dashboard.addCustomDomainDesc": "Conectează-ți propriul domeniu la magazin",

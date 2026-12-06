@@ -18,8 +18,9 @@ import { PRO_CHECKOUT_PLAN_ID, offeredPlan } from "@/lib/billing/plans"
 import { FREE_COMMUNITY_LIMIT } from "@/lib/communities/plan-limit"
 import { Dialog, buttonPrimary, buttonSecondary } from "./parts"
 import { tt } from "@/lib/i18n/text"
+import { subscribeHref } from "@/lib/billing/currency"
 
-export const UPGRADE_HREF = "/app/settings/billing/upgrade"
+export const UPGRADE_HREF = subscribeHref("grow")
 
 export function UpgradeSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pro = offeredPlan(PRO_CHECKOUT_PLAN_ID)

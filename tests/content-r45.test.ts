@@ -77,7 +77,7 @@ console.log("\nFacts: prices and fees equal the code that charges them")
   check("the comparison pages read the same words", STORELIB.freeFee === PLANS.free.feeLabel && STORELIB.proFee === PLANS.pro.feeLabel && STORELIB.proPrice === PLANS.pro.price && altBreakEven() === proBreakEvenDollars())
   for (const id of ["free", "pro"] as const) {
     const code = PLAN_CODE_ID[id]
-    check(`${id}: websites, pages, domain from lib/sites/plan; storage and files from lib/storage/plans`, PLANS[id].websites === siteLimits(code).maxSites && PLANS[id].pagesPerWebsite === siteLimits(code).maxPages && PLANS[id].ownDomain === siteLimits(code).customDomain && PLANS[id].filesPerProduct === PLAN_LIMITS[code].maxFilesPerProduct)
+    check(`${id}: websites, pages, domain from lib/sites/plan; storage and files from lib/storage/plans`, PLANS[id].websites === siteLimits(code).maxSites && /* Changed on purpose (wave 19): pages are unlimited on every plan (null), the abuse ceiling never quoted. */ PLANS[id].pagesPerWebsite === null && PLANS[id].ownDomain === siteLimits(code).customDomain && PLANS[id].filesPerProduct === PLAN_LIMITS[code].maxFilesPerProduct)
   }
   const prices = [0, 1, 100, 299, 399, 400, 999, 1500, 2900, 4000, 14900, 99999]
   for (const currency of ["USD", "EUR", "GBP"]) {

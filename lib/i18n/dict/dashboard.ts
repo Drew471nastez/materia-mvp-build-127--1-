@@ -143,7 +143,7 @@ export const dashboardEn: Record<string, string> = {
     "dashboard.trackRealtime": "Track what's working in real time",
     "dashboard.optimizeSales": "Use your dashboard to optimize for more sales.",
     "dashboard.unlockGrowth": "Grow plan",
-    "dashboard.growthDesc": "3% fees instead of 5%, and 25 GB of storage instead of 1 GB.",
+    "dashboard.growthDesc": "A 1.5% Storelib fee instead of 3%, and 10 GB of storage instead of 5 GB.",
     "dashboard.features": "Features",
     "dashboard.addCustomDomain": "Add Custom Domain",
     "dashboard.addCustomDomainDesc": "Connect your own domain to your store",

@@ -4,7 +4,7 @@ import { STORELIB } from "../storelib"
 import { SL } from "../storelib-features"
 import { money } from "../examples"
 import { perSaleCents } from "../calculator"
-import { STRIPE_US_RATE, storelibFeeCents } from "../storelib"
+import { storelibFeeCents, storelibProcessingCents } from "../storelib"
 
 const on = CHECKED_ON
 
@@ -13,8 +13,8 @@ function smallShop(): string {
   const price = 1200
   const sales = 20
   const shopify = 3900 + perSaleCents(price, { percent: 2.9, fixedCents: 30 }) * sales
-  const storelib = (storelibFeeCents(price, "free") + perSaleCents(price, STRIPE_US_RATE)) * sales
-  return `Twenty ${money(price)} downloads a month on Shopify Basic, billed monthly, cost ${money(shopify)} with card processing. On Storelib Free the same month costs ${money(storelib)}, Stripe included.`
+  const storelib = (storelibFeeCents(price, "free") + storelibProcessingCents(price)) * sales
+  return `Twenty ${money(price)} downloads a month on Shopify Basic, billed monthly, cost ${money(shopify)} with card processing. On Storelib Free the same month costs ${money(storelib)}, the Storelib fee and payment processing (Stripe) included.`
 }
 
 export const shopify: Competitor = {
@@ -143,7 +143,7 @@ export const shopify: Competitor = {
   },
   faqs: [
     { q: "Is Storelib cheaper than Shopify for digital products?", a: `For a small or medium digital shop, usually. Shopify Basic is $39 a month billed monthly before card fees. Storelib Free has no monthly fee and takes ${STORELIB.freeFee} a sale, and Grow is ${STORELIB.proPrice}. Shopify takes no cut beyond its card rate, so at high volume Shopify can cost less. The calculator shows the point.` },
-    { q: "Can I sell physical products on Storelib?", a: `Yes. Physical products sell on your Storelib website with shipping and stock, next to your digital products, at a lower rate than downloads: ${STORELIB.freePhysicalFee} on Free, ${STORELIB.proPhysicalFee} on Grow. For a warehouse operation, Shopify's tools go further.`, flag: "physical", aOff: "Not today. Storelib is built for digital products and courses. If you ship parcels, Shopify is the better fit." },
+    { q: "Can I sell physical products on Storelib?", a: `Yes. Physical products sell on your Storelib website with shipping and stock, next to your digital products, at the same Storelib fee as downloads: ${STORELIB.freePhysicalFee} on Free, ${STORELIB.proPhysicalFee} on Grow. For a warehouse operation, Shopify's tools go further.`, flag: "physical", aOff: "Not today. Storelib is built for digital products and courses. If you ship parcels, Shopify is the better fit." },
     { q: "Do I need apps to sell digital products on Storelib?", a: "No. Files and courses are product types on Storelib, delivered by Storelib itself. On Shopify, digital delivery comes from an app." },
     { q: "Can I keep my own domain?", a: STORELIB.proCustomDomain ? "Yes, on Grow. Connect it in the website builder once your site is ready." : "Not on the current plans." },
     { q: "Does Storelib have themes?", a: "Yes. The website builder has templates you edit section by section, and Grow includes premium templates." },

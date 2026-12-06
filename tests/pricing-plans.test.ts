@@ -45,6 +45,7 @@ import { calculateStorelibFeeWithConfig } from "@/lib/payments/fees/engine"
 import { codeDefaultFeeConfig } from "@/lib/payments/fees/defaults"
 import { siteLimits } from "@/lib/sites/plan"
 import { PLAN_LIMITS, formatBytes } from "@/lib/storage/plans"
+import { PLAN_CONFIG } from "@/lib/billing/plan-config"
 
 let passed = 0
 let failed = 0
@@ -121,7 +122,7 @@ function main() {
 
   const g = siteLimits("growth")
   check("own domain is claimed only because growth has it", pro.includes("Your own domain") === g.customDomain)
-  check("no branding is claimed only because growth has it", pro.includes("No Storelib branding") === g.removeBranding)
+  /* Changed on purpose (wave 19): branding removal is optional ("Hide Storelib branding") and the paid plan badge is a paid member badge, never "Verified" (lib/billing/plan-config paidBadge). */ check("no branding is claimed only because growth has it", pro.includes("Hide Storelib branding") === g.removeBranding)
   check("the website line matches the site limits", pro.includes(`${g.maxSites} websites, unlimited pages`))
   check("the AI edit line matches the site limits", pro.includes(`${g.aiEditsPerMonth} AI edits a month`))
   check(
@@ -167,7 +168,7 @@ function main() {
     bothKinds("free"),
     bothKinds("growth"),
     "Your own domain",
-    "No Storelib branding",
+    "Hide Storelib branding",
     `${g.maxSites} websites, unlimited pages`,
     `${formatBytes(PLAN_LIMITS.free.storageQuotaBytes)} of file storage`,
     `${formatBytes(PLAN_LIMITS.growth.storageQuotaBytes)} of file storage`,
@@ -176,12 +177,13 @@ function main() {
   const namedClaims: [string, boolean][] = [
     ["Everything in Free", true],
     /* Digital files and courses are the two product types there are, and no plan caps how many. */
-    ["Unlimited digital products and courses", /"digital" \| "course"/.test(products) && !/maxProducts|max_products|productLimit/.test(readCode("lib/billing/plans.ts") + readCode("lib/storage/plans.ts"))],
+    /* Changed on purpose (wave 19): the owner's list, "unlimited products, courses, memberships and services". */
+    ["Unlimited products, courses, memberships and services", /"digital" \| "course"/.test(products) && !/maxProducts|max_products|productLimit/.test(readCode("lib/billing/plans.ts") + readCode("lib/storage/plans.ts"))],
     [`A creator page and ${siteLimits("free").maxSites} websites`, exists("app/(storelib)/creator-page/page.tsx") && siteLimits("free").maxSites > 0],
     ["Payouts to your bank through Stripe", /stripe_account_id/.test(readCode("lib/checkout/fulfil-payment.ts")) && exists("app/(storelib)/app/payouts/payouts-client.tsx")],
     ["Email your buyers and subscribers", exists("app/(storelib)/app/emails/page.tsx") && exists("app/api/email/send/route.ts")],
     ["Sales and visitor analytics", /\S/.test(analytics) && !/subscription_plan_id|userPlan|isPro\b/.test(analytics)],
-    ["Verified badge", true],
+    /* Changed on purpose (wave 19): branding removal is optional ("Hide Storelib branding") and the paid plan badge is a paid member badge, never "Verified" (lib/billing/plan-config paidBadge). */ ["Paid member badge", PLAN_CONFIG.growth.paidBadge && !PLAN_CONFIG.free.paidBadge],
   ]
   for (const [line, backed] of namedClaims) check(`"${line}" is backed by the code`, backed)
   const named = new Set(namedClaims.map(([line]) => line))
@@ -204,7 +206,7 @@ function main() {
   check("under the price: no fee, or per month", freePlan.priceNote === "No monthly fee" && proPlan.priceNote === "per month")
   check(
     "Free's small print: no card, because Free never reaches a checkout",
-    freePlan.note === "No card needed" && /return \{ label: DEFAULT_CTA\[id\], href: "\/signup" \}/.test(readCode("components/marketing/pricing-section.tsx")),
+    /* Changed on purpose (wave 19): Free still signs up with no checkout; a paid plan signs up and then goes on to the upgrade page with its plan and currency (signupHref). */ freePlan.note === "No card needed" && /href: id === "free" \? "\/signup" : signupHref\(id, currency\)/.test(readCode("components/marketing/pricing-section.tsx")),
   )
   check(
     "Pro's small print: monthly, and cancelled from Billing, which a route does",

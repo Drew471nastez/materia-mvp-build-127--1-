@@ -1,0 +1,97 @@
+{%- comment -%}
+  High ticket VSL: one call to action that stays at the bottom of the screen.
+  It slides in once the visitor has scrolled past the first screen and steps
+  aside while the section it points to is on screen (so the page never shows
+  the same button twice). On phones by default; computers are a setting.
+  Transform and opacity only, safe area respected, still for reduced motion.
+  In the editor it stays visible so it can be edited.
+{%- endcomment -%}
+{%- liquid
+  assign st = section.settings
+  assign sid = section.id
+-%}
+{%- if st.button_label != blank -%}
+<style>
+  /* The bar is fixed to the screen, so its section must not be one the theme lays out lazily (that would pin the bar inside it). */
+  #shopify-section-{{ sid }} { content-visibility: visible; contain-intrinsic-size: none; contain: none; }
+  #shopify-section-{{ sid }} .vhk { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--color-background); color: var(--color-text); border-top: 1px solid var(--color-border); box-shadow: 0 -12px 28px -18px rgba(0, 0, 0, .35); transform: translateY(105%); opacity: 0; visibility: hidden; transition: transform .26s cubic-bezier(.2, .7, .2, 1), opacity .2s ease, visibility 0s linear .26s; }
+  #shopify-section-{{ sid }} .vhk.is-on { transform: none; opacity: 1; visibility: visible; transition: transform .26s cubic-bezier(.2, .7, .2, 1), opacity .2s ease, visibility 0s; }
+  #shopify-section-{{ sid }} .vhk *, #shopify-section-{{ sid }} .vhk *::before { box-sizing: border-box; }
+  #shopify-section-{{ sid }} .vhk__in { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  #shopify-section-{{ sid }} .vhk__text { min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+  #shopify-section-{{ sid }} .vhk__text strong { font-size: 15px; font-weight: 600; color: var(--color-heading); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  #shopify-section-{{ sid }} .vhk__text span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #shopify-section-{{ sid }} .vhk__btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: var(--btn-radius, 8px); border: 1px solid var(--btn-primary-border-color, transparent); background: var(--btn-primary-bg-color); color: var(--btn-primary-color); font-family: var(--btn-font, inherit); font-size: 15px; font-weight: var(--btn-font-weight, 600); text-decoration: none; white-space: nowrap; transition: background-color .2s ease, color .2s ease; }
+  #shopify-section-{{ sid }} .vhk__btn:hover { background: var(--btn-primary-hover-bg-color); color: var(--btn-primary-hover-color); }
+  #shopify-section-{{ sid }} .vhk__btn:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 2px; }
+  {%- unless st.show_desktop -%}
+  @media (min-width: 750px) { #shopify-section-{{ sid }} .vhk { display: none; } }
+  {%- endunless -%}
+  @media (max-width: 749px) {
+    #shopify-section-{{ sid }} .vhk--solo .vhk__btn { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ sid }} .vhk, #shopify-section-{{ sid }} .vhk.is-on { transition: none; }
+  }
+</style>
+<div class="vhk color-{{ st.color_scheme }}{% if st.title == blank and st.subtitle == blank %} vhk--solo{% endif %}" data-vhk data-after="{{ st.show_after }}" data-hide="{{ st.hide_near | escape }}" role="region" aria-label="{{ st.button_label | escape }}">
+  <div class="vhk__in">
+    {%- if st.title != blank or st.subtitle != blank -%}
+      <p class="vhk__text" style="margin:0">
+        {%- if st.title != blank -%}<strong>{{ st.title | escape }}</strong>{%- endif -%}
+        {%- if st.subtitle != blank -%}<span>{{ st.subtitle | escape }}</span>{%- endif -%}
+      </p>
+    {%- endif -%}
+    <a class="vhk__btn" href="{{ st.button_link | default: '#' }}">{{ st.button_label | escape }}</a>
+  </div>
+</div>
+<script>
+  (function () {
+    var bar = document.querySelector('#shopify-section-{{ section.id }} [data-vhk]');
+    if (!bar || bar.hasAttribute('data-ready')) return;
+    bar.setAttribute('data-ready', '');
+    var design = !!(window.Shopify && window.Shopify.designMode);
+    if (design) { bar.classList.add('is-on'); return; }
+    var after = (parseInt(bar.getAttribute('data-after'), 10) || 0) / 100;
+    var name = (bar.getAttribute('data-hide') || '').replace(/^[#/]+/, '');
+    var near = name ? document.getElementById(name) : null;
+    var zone = near ? (near.closest('.shopify-section') || near) : null;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var h = window.innerHeight;
+      var on = window.scrollY > h * after;
+      if (on && zone) {
+        var r = zone.getBoundingClientRect();
+        if (r.top < h * 0.85 && r.bottom > h * 0.3) on = false;
+      }
+      var foot = document.querySelector('.shopify-section-group-footer-group, footer');
+      if (on && foot && foot.getBoundingClientRect().top < h - 40) on = false;
+      if (on !== bar.classList.contains('is-on')) { bar.classList.toggle('is-on', on); }
+    }
+    function ask() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask, { passive: true });
+    update();
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Sticky call to action",
+  "tag": "section",
+  "class": "vslhigh-sticky-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "default" },
+    { "type": "text", "id": "title", "label": "Line", "default": "The next group starts soon" },
+    { "type": "text", "id": "subtitle", "label": "Smaller line", "default": "Fixed price, 30 day refund" },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Reserve your place" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "checkbox", "id": "show_desktop", "label": "Show on computers too", "default": false },
+    { "type": "range", "id": "show_after", "label": "Show after scrolling", "info": "In screen heights: 100% is one full screen.", "min": 0, "max": 300, "step": 10, "unit": "%", "default": 80 },
+    { "type": "text", "id": "hide_near", "label": "Hide while this section is on screen", "info": "The name of the section the button points to, like offer.", "default": "offer" }
+  ],
+  "presets": [{ "name": "Sticky call to action" }]
+}
+{% endschema %}

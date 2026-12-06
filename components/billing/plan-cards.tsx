@@ -18,7 +18,7 @@
  * icon. Under the three cards, a wide white bar with "Contact sales" where
  * the page asks for it. The price is one step heavier than the reference.
  *
- * The plan names people read are Free, Grow ($19, id `growth`) and Pro ($99,
+ * The plan names people read are Free, Grow ($19.90, id `growth`) and Pro ($99.90,
  * id `pro`); the ids, the Stripe prices and the checkout never changed
  * (lib/billing/plans.ts).
  *
@@ -70,6 +70,19 @@ import { publicPlanLines, type PlanLineIcon, type PlanLineRates } from "@/compon
 import { CardRatesTip } from "@/components/billing/card-rates-tip"
 import { OFFERED_PLANS, PRO_CHECKOUT_PLAN_ID, type OfferedPlan, type OfferedPlanId } from "@/lib/billing/plans"
 import { tt } from "@/lib/i18n/text"
+import { publicPlans, toPublicPlanId, type PlanCurrency } from "@/lib/billing/plan-config"
+import { formatDisplayPrice } from "@/lib/billing/display-currency"
+
+/**
+ * WAVE 19: every price on a card is the plan table's own amount in the
+ * page's currency (lib/billing/plan-config publicPlans: Grow 19.90, Pro
+ * 99.90 in USD, EUR and GBP alike), never converted and never typed.
+ */
+const PUBLIC_PLANS = publicPlans()
+export function planCardPrice(id: OfferedPlanId, currency: PlanCurrency = "usd"): string {
+  const pub = PUBLIC_PLANS.find((p) => p.id === toPublicPlanId(id)) ?? PUBLIC_PLANS[0]
+  return formatDisplayPrice(pub.monthlyPriceMinor[currency], currency)
+}
 
 export interface PlanCardAction {
   label: string
@@ -120,9 +133,9 @@ const LINE_ICON: Record<PlanLineIcon, LucideIcon> = {
 const PLAN_LINES = publicPlanLines()
 
 /**
- * "1.5% + $0.25" never broken inside: a narrow card (Pro's line at 390px,
- * every rate line at 768px) wraps before the rate, never between its parts,
- * so no "$0.25" is left alone on a row (scripts/check-pricing-rate-line.mjs).
+ * A rate never broken inside: a narrow card wraps before the rate, never
+ * between its parts (scripts/check-pricing-rate-line.mjs). Since wave 19 a
+ * rate is one number ("1.5%"), so only the count rule below still bites.
  */
 const keepRateWhole = (text: string) =>
   /* Pricing one row round: where a line still wraps (Free's "Creator page + 2 websites" at 768), a count stays with its noun, never "websites" alone on a row. */
@@ -247,7 +260,10 @@ function PlanCard({
   nameLevel = 3,
   onFilm = false,
   fit,
+  currency = "usd",
 }: {
+  /** The page's plan currency (wave 19): the price is the plan table's amount in it. */
+  currency?: PlanCurrency
   /** On the onboarding's dark film: every card level, with a little more depth under it. */
   onFilm?: boolean
   /** Laid out by the row's own width (PlanCards' `fit`): the featured card rises only where the three sit side by side. */
@@ -261,7 +277,7 @@ function PlanCard({
   const Name = nameLevel === 2 ? "h2" : "h3"
   const featured = plan.id === FEATURED_PLAN_ID
   const Icon = PLAN_ICON[plan.id]
-  const monthly = { price: plan.price }
+  const monthly = { price: planCardPrice(plan.id, currency) }
   const shown = action
   const pick = compact && shown.onClick && !shown.href && !shown.disabled && !shown.settled && !shown.loading ? shown.onClick : undefined
 
@@ -425,7 +441,13 @@ export function PlanCards({
   aside,
   split,
   fit,
+  currency,
+  center,
 }: {
+  /** Centred above the cards, level with `aside` (/pricing: the currency switcher). */
+  center?: React.ReactNode
+  /** The currency the prices are shown in (wave 19; USD when not given). */
+  currency?: PlanCurrency
   /** Lay the row out by its own width, not the window's (see FIT): Settings > Plan ("sheet"), the plans page in the app ("page"). */
   fit?: PlanFit
   /**
@@ -475,11 +497,11 @@ export function PlanCards({
             <div className="min-w-0">{split}</div>
           </div>
         ) : null}
-        {aside != null ? (
+        {aside != null || center != null ? (
           <div data-plan-interval-row="" className="mb-4 flex flex-col items-center gap-3 sm:mb-6 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
             <span aria-hidden="true" className="hidden sm:block" />
-            <span aria-hidden="true" />
-            <div data-plan-aside="" className="self-end sm:self-auto sm:justify-self-end">{aside}</div>
+            {center != null ? <div data-plan-center="">{center}</div> : <span aria-hidden="true" />}
+            {aside != null ? <div data-plan-aside="" className="self-end sm:self-auto sm:justify-self-end">{aside}</div> : <span aria-hidden="true" />}
           </div>
         ) : null}
         {/*
@@ -499,7 +521,7 @@ export function PlanCards({
             <div key={plan.id} data-plan-slot={plan.id} className={fit
               ? `flex ${FIT[fit].slot} ${lead === plan.id ? FIT[fit].lead : ""}`
               : `flex max-md:w-[82%] max-md:shrink-0 max-md:snap-start ${lead === plan.id ? "order-first md:order-none" : ""}`}>
-              <PlanCard plan={plan} action={actions[plan.id]} label={labels?.[plan.id]} compact={compact} nameLevel={nameLevel} onFilm={split != null} fit={fit} />
+              <PlanCard plan={plan} action={actions[plan.id]} label={labels?.[plan.id]} compact={compact} nameLevel={nameLevel} onFilm={split != null} fit={fit} currency={currency} />
             </div>
           ))}
         </div>

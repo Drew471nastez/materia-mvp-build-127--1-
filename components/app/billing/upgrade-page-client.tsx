@@ -302,7 +302,6 @@ export function UpgradePageClient({
                   </button>
                 ))}
               </div>
-              <span>{tt("Grow {grow}, Pro {pro} a month.", { grow: pricing.plans.find((p) => p.id === "grow")?.formatted ?? "", pro: pricing.plans.find((p) => p.id === "pro")?.formatted ?? "" })}</span>
             </>
           )}
         </div>
@@ -317,9 +316,11 @@ export function UpgradePageClient({
           lead={currentPlanId === "free" ? "growth" : undefined}
           /* Round 60: where /pricing's three across would cut "Downgrade to Free" (768px), the sideways row at /pricing's card width (components/billing/plan-cards FIT). */
           fit="page"
+          /* Wave 19 surfaces: the cards and the table show this page's currency (the stopgap line of prices above them is gone). */
+          currency={currency}
           cardsAside={<CompareLink />}
         />
-        <ComparePlans actions={{ free: compareActionFor("free"), growth: compareActionFor("growth"), pro: compareActionFor("pro") }} />
+        <ComparePlans actions={{ free: compareActionFor("free"), growth: compareActionFor("growth"), pro: compareActionFor("pro") }} currency={currency} />
         <FaqSection editorial />
       </div>
     </div>

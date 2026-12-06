@@ -21,24 +21,27 @@ import { MAX_UPLOAD_BYTES, formatLimit } from "@/lib/security/uploads/policy"
 
 import { PHYSICAL_ARTICLES, PHYSICAL_CATEGORY, SITE_WIDE_ARTICLES } from "./physical-articles"
 import { OFFER_ARTICLES } from "./offer-articles"
-import { cardRateLabel, fixedFeeLabel, smallOrderRateFor } from "@/lib/billing/fee-calculator"
-import { PRO_CHECKOUT_PLAN_ID, PRO_PRICE_CENTS, SCALE_CHECKOUT_PLAN_ID, formatPlanPrice } from "@/lib/billing/plans"
-import { ratePercentLabel } from "@/lib/payments/fees/config"
+import { cardRateLabel } from "@/lib/billing/fee-calculator"
+import { PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID } from "@/lib/billing/plans"
+import { PLAN_CONFIG, type StoredPlanId } from "@/lib/billing/plan-config"
+import { pricesInEveryCurrency } from "@/lib/billing/display-currency"
+import { PLAN_LIMITS, formatBytes } from "@/lib/storage/plans"
 import { calculateStorelibFee } from "@/lib/payments/fees/calculate"
-import { CURRENCY_FEE_RULES } from "@/lib/payments/fees/currency-rules"
 
 /* THE FEE IN THE HELP CENTER, written from the fee rules checkout charges by (lib/payments/fees), so an article cannot quote an old rate. */
 const HELP_FEE_PLANS = [["free", "Free"], [PRO_CHECKOUT_PLAN_ID, "Grow"], [SCALE_CHECKOUT_PLAN_ID, "Pro"]] as const
-const KINDS = ["digital", "physical"] as const
-const FEE_FIXED = fixedFeeLabel()
-const FEE_LINE = `$${(CURRENCY_FEE_RULES.USD.microThresholdMinor / 100).toFixed(2)}`
-/** "11.25% on Free, 9.25% on Grow and 7.75% on Pro". */
-function smallRates(kind: "digital" | "physical"): string {
-  const parts = HELP_FEE_PLANS.map(([id, name]) => `${ratePercentLabel(smallOrderRateFor(id, kind))} on ${name}`)
+/** "3% on Free, 1.5% on Grow and 0% on Pro": the one Storelib fee per plan (wave 19). */
+function planRates(): string {
+  const parts = HELP_FEE_PLANS.map(([id, name]) => `${cardRateLabel(id)} on ${name}`)
   return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`
 }
-/** "$0.75": the Free plan's fee on a US dollar sale of that kind, as checkout works it out. */
-function usdFee(cents: number, kind: "digital" | "physical"): string {
+/** "$19.90, €19.90 or £19.90 a month" (lib/billing/plan-config), or "$0" for Free. */
+function helpPlanPrice(id: StoredPlanId): string {
+  return id === "free" ? "$0" : `${pricesInEveryCurrency(PLAN_CONFIG[id].monthlyPriceMinor)} a month`
+}
+const PROCESSING_LINE = "Payment processing (Stripe) is separate from Storelib's fee and charged on each sale, on every plan. It depends on the card and the currency, not on your plan. Each sale in Payouts shows the two as separate lines."
+/** "$0.30": the Free plan's Storelib fee on a US dollar sale, as checkout works it out (processing apart). */
+function usdFee(cents: number, kind: "digital" | "physical" = "digital"): string {
   return `$${(calculateStorelibFee({ grossMinor: cents, currency: "USD", sellerPlan: "free", productKind: kind }).totalStorelibFeeMinor / 100).toFixed(2)}`
 }
 
@@ -517,15 +520,15 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: "fees",
     category: "orders-and-payouts",
     title: "What Storelib charges per sale",
-    summary: "A percentage of each sale that depends on your plan and on whether the product ships, plus $0.25 on orders of $4.00 or more.",
-    keywords: ["fee", "fees", "commission", "transaction fee", "percentage", "cost", "how much", "physical", "shipping"],
+    summary: `A Storelib fee on each sale that depends on your plan (${planRates()}), and payment processing (Stripe), charged on each sale.`,
+    keywords: ["fee", "fees", "commission", "transaction fee", "percentage", "cost", "how much", "processing", "stripe"],
     /* Every rate from the fee rules checkout uses (lib/billing/fee-calculator), never typed. */
     body: [
-      { type: "p", text: `Storelib takes a fee from each sale. The percentage depends on your plan and on what you sell: a product that ships pays a lower rate on Free and Grow. ${FEE_FIXED} is added to every order of ${FEE_LINE} or more.` },
-      { type: "table", head: ["Plan", "Digital products", "Products that ship"], rows: HELP_FEE_PLANS.map(([id, name]) => [name, cardRateLabel(id, "digital"), cardRateLabel(id, "physical")]) },
-      { type: "p", text: `Orders under ${FEE_LINE} pay a slightly higher percentage and no ${FEE_FIXED}, so a small order never pays more than one at ${FEE_LINE}. Digital products: ${smallRates("digital")}. Products that ship: ${smallRates("physical")}. For example, a $10 download on the Free plan is a fee of ${usdFee(1000, "digital")}, a $10 product that ships ${usdFee(1000, "physical")}, and a $1 download ${usdFee(100, "digital")}.` },
-      { type: "p", text: `An order with both pays each product's own rate, with one ${FEE_FIXED} for the order. Delivery and tax on an order that ships pay the rate for products that ship.` },
-      { type: "p", text: "The Grow rate applies while its subscription is active. If you subscribed to an earlier plan, you keep that plan's rate while it stays active. The Payouts page shows the fees taken in any period under Platform Fees, and each sale's panel names the rule its fee came from. See [Plans](/help/account-and-billing/plans) and [Currencies, prices and payouts](/help/orders-and-payouts/currencies-prices-and-payouts)." },
+      { type: "p", text: "Storelib takes a fee from each sale: one percentage for your plan, the same on every product and every order size, with no fixed part." },
+      { type: "table", head: ["Plan", "Storelib fee per sale", "Payment processing (Stripe)"], rows: HELP_FEE_PLANS.map(([id, name]) => [name, cardRateLabel(id), "Charged on each sale"]) },
+      { type: "p", text: PROCESSING_LINE },
+      { type: "p", text: `For example, a $10 download or a $10 product that ships on the Free plan pays a Storelib fee of ${usdFee(1000)}, and a $100 sale ${usdFee(10000)}. Delivery and tax on an order that ships pay the same rate.` },
+      { type: "p", text: "A paid plan's rate applies while its subscription is active, including while a failed renewal payment is being retried. If you subscribed to an earlier plan, you keep that plan's price while it stays active. The Payouts page shows the fees taken in any period under Platform Fees, and each sale's panel names the rule its fee came from. See [Plans](/help/account-and-billing/plans) and [Currencies, prices and payouts](/help/orders-and-payouts/currencies-prices-and-payouts)." },
     ],
   },
   {
@@ -533,7 +536,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     category: "orders-and-payouts",
     title: "Currencies, prices and payouts: how it all fits",
     summary: "Which currency each place sells in, what Storelib takes per sale, where you see it, and how the money reaches your bank.",
-    keywords: ["currency", "dollars", "usd", "euro", "lei", "explore price", "marketplace", "store currency", "exchange rate", "small order", "payouts", "statement", "bank statement", "descriptor", "traffic sources", "utm", "more from"],
+    keywords: ["currency", "dollars", "usd", "euro", "lei", "explore price", "marketplace", "store currency", "exchange rate", "payouts", "statement", "bank statement", "descriptor", "traffic sources", "utm", "more from"],
     updated: "2026-10-19",
     related: ["fees", "how-payouts-work", "orders", "refund-an-order"],
     body: [
@@ -557,13 +560,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
         "Payouts never change: each sale in Payouts shows what the buyer actually paid, in the currency they paid in, and your balance is whatever Stripe holds.",
       ] },
       { type: "h", text: "What does Storelib charge per sale?" },
-      { type: "table", head: ["Plan", "Orders of $4.00 or more", "Orders under $4.00"], rows: HELP_FEE_PLANS.flatMap(([id, name]) => KINDS.map((kind) => [`${name}, ${kind === "digital" ? "digital" : "ships"}`, cardRateLabel(id, kind), `${ratePercentLabel(smallOrderRateFor(id, kind))}, no fixed part`])) },
-      { type: "p", text: "The small order rule keeps tiny sales fair: under $4.00 the $0.25 is dropped and a slightly higher percentage carries it instead, so a $3.99 sale never pays more than a $4.00 one. The same rule applies in every currency, at the equivalent amount (for example 3.68 EUR). A paid plan's rate applies while its subscription is active or trialing; otherwise the Free rate applies." },
+      { type: "table", head: ["Plan", "Storelib fee per sale", "Payment processing (Stripe)"], rows: HELP_FEE_PLANS.map(([id, name]) => [name, cardRateLabel(id), "Charged on each sale"]) },
+      { type: "p", text: `One rate per plan, in every currency, for every order size, with no fixed part. ${PROCESSING_LINE} A paid plan's rate applies while its subscription is active or trialing, and while a renewal payment that failed is being retried (past due); once the subscription ends, the Free rate applies.` },
       { type: "h", text: "Where do I see the fee?" },
-      { type: "p", text: "In Payouts. Open any sale and the panel shows Paid, the Storelib fee with the rule that produced it (for example \"Free plan · 5% + $0.25\" or \"Grow plan · 9.25%, small order\"), and what you receive. Orders shows what the buyer paid, like any shop's order page; fees live in Payouts only." },
+      { type: "p", text: "In Payouts. Open any sale and the panel shows Paid, the Storelib fee with the rule that produced it (for example \"Free plan · 3%\"), the payment processing (Stripe), and what you receive. Orders shows what the buyer paid, like any shop's order page; fees live in Payouts only." },
       { type: "h", text: "How does the money reach my bank?" },
       { type: "steps", items: [
-        "The buyer pays. Storelib's Stripe account takes the card and sends your share to your own Stripe account at once, minus the fee.",
+        "The buyer pays. Storelib's Stripe account takes the card and sends your share to your own Stripe account at once, minus the Storelib fee and the payment processing.",
         "A sale in dollars that lands in a euro or lei account is converted once, by Stripe. Never twice.",
         "Your balance becomes available on Stripe's schedule, and you cash out from Payouts, or it is paid out automatically.",
         "A refund takes your share back from your account in proportion, including a partial refund. The buyer is refunded on their original payment method and gets an email.",
@@ -830,18 +833,21 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary: "Free, Grow and Pro, and what changes between them.",
     keywords: ["plan", "plans", "pricing", "free", "growth", "professional", "pro", "upgrade", "subscription", "price"],
     body: [
-      { type: "table", head: ["", "Free", "Grow"], rows: [
-        ["Price", "$0", `${formatPlanPrice(PRO_PRICE_CENTS)} a month`],
-        ["Fee per digital sale", cardRateLabel("free", "digital"), cardRateLabel(PRO_CHECKOUT_PLAN_ID, "digital")],
-        ["Fee per physical sale", cardRateLabel("free", "physical"), cardRateLabel(PRO_CHECKOUT_PLAN_ID, "physical")],
-        ["Custom domain", "No", "Yes"],
-        ["Storelib branding", "Shown", "Can be removed"],
-        ["Verified badge", "No", "Yes"],
-        ["Websites", "2, with 5 pages each", "3, with 20 pages each"],
-        ["File storage", "1 GB", "25 GB"],
+      { type: "p", text: "Every plan is billed monthly, in US dollars, euros or British pounds, the same amount in each. There is no yearly billing." },
+      { type: "table", head: ["", "Free", "Grow", "Pro"], rows: [
+        ["Price", helpPlanPrice("free"), helpPlanPrice("growth"), helpPlanPrice("pro")],
+        ["Storelib fee per sale", cardRateLabel("free"), cardRateLabel(PRO_CHECKOUT_PLAN_ID), cardRateLabel(SCALE_CHECKOUT_PLAN_ID)],
+        ["Payment processing (Stripe)", "Charged on each sale", "Charged on each sale", "Charged on each sale"],
+        ["Websites", `${PLAN_CONFIG.free.maxSites}, unlimited pages`, `${PLAN_CONFIG.growth.maxSites}, unlimited pages`, `${PLAN_CONFIG.pro.maxSites}, unlimited pages`],
+        ["File storage", formatBytes(PLAN_LIMITS.free.storageQuotaBytes), formatBytes(PLAN_LIMITS.growth.storageQuotaBytes), formatBytes(PLAN_LIMITS.pro.storageQuotaBytes)],
+        ["AI edits a month", String(PLAN_CONFIG.free.aiEditsPerMonth), String(PLAN_CONFIG.growth.aiEditsPerMonth), PLAN_CONFIG.pro.aiEditsPerMonth.toLocaleString("en-US")],
+        ["Custom domain", PLAN_CONFIG.free.customDomain ? "Yes" : "No", PLAN_CONFIG.growth.customDomain ? "Yes" : "No", PLAN_CONFIG.pro.customDomain ? "Yes" : "No"],
+        ["Storelib branding", "Shown", "Can be hidden", "Can be hidden"],
+        ["Paid member badge", PLAN_CONFIG.free.paidBadge ? "Yes" : "No", PLAN_CONFIG.growth.paidBadge ? "Yes" : "No", PLAN_CONFIG.pro.paidBadge ? "Yes" : "No"],
+        ["Premium templates", PLAN_CONFIG.free.premiumTemplates ? "Yes" : "No", PLAN_CONFIG.growth.premiumTemplates ? "Yes" : "No", PLAN_CONFIG.pro.premiumTemplates ? "Yes" : "No"],
       ] },
-      { type: "p", text: "Both plans can sell as many products as they like. The $0.25 applies to orders of $4.00 or more. See [What Storelib charges per sale](/help/orders-and-payouts/fees) and the [pricing page](/pricing) for the full list." },
-      { type: "p", text: "If you subscribed to an earlier plan, it keeps working as it did until you change or cancel it." },
+      { type: "p", text: "Every plan sells unlimited products, courses, memberships and services, with a creator page, analytics, customers, email to your customers, discount codes and payouts to your bank. See [What Storelib charges per sale](/help/orders-and-payouts/fees) and the [pricing page](/pricing) for the full list." },
+      { type: "p", text: "If you subscribed before these plans, you keep the price you signed up at, and the storage you had, while you stay subscribed on that plan." },
     ],
   },
   {
@@ -856,7 +862,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         "To upgrade, choose a plan and pay.",
         "To change your card, see invoices or cancel, use the button that opens Stripe's billing portal.",
       ] },
-      { type: "p", text: "When you cancel, the plan stays active until the date shown on the Billing page, then your account moves to the Free plan and its fee. Your products, pages and orders stay as they are." },
+      { type: "p", text: "When you cancel, the plan stays active until the date shown on the Billing page, then your account moves to the Free plan and its fee. Your products, pages, files and orders stay as they are: nothing is deleted." },
       { type: "p", text: "For billing questions, email [support@storelib.com](mailto:support@storelib.com)." },
     ],
   },

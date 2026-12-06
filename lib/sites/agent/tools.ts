@@ -284,7 +284,7 @@ export const TOOL_SPECS: ToolSpec[] = [
   {
     name: "ask_creator",
     description:
-      "Ask the creator ONE short question about their business and WAIT for the answer before carrying on. Use it when a detail would change what you build and you cannot infer it — the name, the town, what they charge, when they are open, who it is for. Ask the moment you need to know, not all at the start, so each question can build on the last answer. Ask only what genuinely changes the site: a question they could not care about is worse than a guess. You may ask at most three times in a run and the run stops until they answer or skip.",
+      "Ask the creator ONE short question about their business and WAIT for the answer before carrying on. Use it when a detail would change what you build and you cannot infer it — the name, the town, what they charge, when they are open. Never style, tone, permission or the brief back, and never two things at once: those are refused unseen. Ask the moment you need to know, not all at the start, so each question can build on the last answer. Ask only what genuinely changes the site: a question they could not care about is worse than a guess. You may ask at most three times in a run and the run stops until they answer or skip.",
     parameters: {
       type: "object",
       properties: {

@@ -1,0 +1,117 @@
+{%- comment -%}
+  Plainwork (templates round 31): a quiet opening for a self paced course.
+  A tall photograph on one side; on the other a small label, a serif
+  heading, a paragraph, a button with a text link beside it, and a short
+  list of what the course is (format, length, access) between hairlines.
+  Colours, fonts, buttons and corners follow the colour scheme and Theme
+  settings.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign sid = section.id
+  assign color_scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+-%}
+<style>
+  #shopify-section-{{ sid }} .pwh { padding-block: {{ s.padding_top_mobile }}px {{ s.padding_bottom_mobile }}px; }
+  #shopify-section-{{ sid }} .pwh__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }
+  #shopify-section-{{ sid }} .pwh__media { position: relative; margin: 0; aspect-ratio: {{ s.mobile_ratio }}; border-radius: var(--rounded-radius, 0px); overflow: hidden; background: var(--color-border); }
+  #shopify-section-{{ sid }} .pwh__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{ s.focus_x }}% {{ s.focus_y }}%; margin: 0; }
+  #shopify-section-{{ sid }} .pwh__cap { position: absolute; left: 0; bottom: 0; margin: 0; padding: 10px 14px; background: var(--color-background); color: var(--color-text); font-size: 13px; line-height: 1.35; border-top-right-radius: var(--rounded-radius, 0px); }
+  #shopify-section-{{ sid }} .pwh__label { margin: 0 0 18px; font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--color-primary); }
+  #shopify-section-{{ sid }} .pwh__h { margin: 0; font-size: {{ s.heading_size_mobile }}px; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+  #shopify-section-{{ sid }} .pwh__t { margin: 20px 0 0; max-width: 33em; font-size: 17px; line-height: 1.65; color: var(--color-text); }
+  #shopify-section-{{ sid }} .pwh__t p { margin: 0 0 10px; }
+  #shopify-section-{{ sid }} .pwh__row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 26px; }
+  #shopify-section-{{ sid }} .pwh__row .button { margin: 0; }
+  #shopify-section-{{ sid }} .pwh__link { color: var(--color-heading); font-size: 16px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; transition: color .2s ease; }
+  #shopify-section-{{ sid }} .pwh__link:hover { color: var(--color-primary); }
+  #shopify-section-{{ sid }} .pwh__list { margin: 34px 0 0; padding: 0; border-bottom: 1px solid var(--color-border); }
+  #shopify-section-{{ sid }} .pwh__list div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 16px; padding: 13px 0; border-top: 1px solid var(--color-border); font-size: 15px; line-height: 1.45; }
+  #shopify-section-{{ sid }} .pwh__list dt { color: var(--color-text); opacity: .75; }
+  #shopify-section-{{ sid }} .pwh__list dd { margin: 0; color: var(--color-heading); }
+  @media (max-width: 749px) { #shopify-section-{{ sid }} .pwh__row .button { flex: 1 1 100%; text-align: center; } #shopify-section-{{ sid }} .pwh--text-first .pwh__media { order: 2; } }
+  @media (min-width: 990px) {
+    #shopify-section-{{ sid }} .pwh { padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px; }
+    #shopify-section-{{ sid }} .pwh__grid { grid-template-columns: minmax(0, {{ s.media_width }}fr) minmax(0, {{ 100 | minus: s.media_width }}fr); gap: {{ s.gap }}px; }
+    #shopify-section-{{ sid }} .pwh--right .pwh__media { order: 2; }
+    #shopify-section-{{ sid }} .pwh__media { aspect-ratio: {{ s.ratio }}; }
+    #shopify-section-{{ sid }} .pwh__h { font-size: clamp(40px, {{ s.heading_size | divided_by: 14.4 }}vw, {{ s.heading_size }}px); }
+    #shopify-section-{{ sid }} .pwh__t { font-size: 18px; }
+  }
+</style>
+<div class="pwh pwh--{{ s.image_position }}{% if s.mobile_text_first %} pwh--text-first{% endif %} color-{{ color_scheme }} gradient"{% if s.anchor != blank %} id="{{ s.anchor | handleize }}"{% endif %}>
+  <div class="container">
+    <div class="pwh__grid">
+      <figure class="pwh__media">
+        {%- if s.image != blank -%}
+          <img src="{{ s.image | image_url: width: 1200 }}" srcset="{{ s.image | image_url: width: 700 }} 700w, {{ s.image | image_url: width: 1200 }} 1200w" sizes="(min-width: 990px) {{ s.media_width }}vw, 92vw" width="{{ s.image.width | default: 1200 }}" height="{{ s.image.height | default: 1500 }}" alt="{{ s.image_alt | escape }}" fetchpriority="high" decoding="async">
+        {%- endif -%}
+        {%- if s.caption != blank -%}<figcaption class="pwh__cap">{{ s.caption | escape }}</figcaption>{%- endif -%}
+      </figure>
+      <div>
+        {%- if s.label != blank -%}<p class="pwh__label">{{ s.label | escape }}</p>{%- endif -%}
+        {%- if s.heading != blank -%}<h1 class="pwh__h">{{ s.heading | escape }}</h1>{%- endif -%}
+        {%- if s.text != blank -%}<div class="pwh__t">{{ s.text }}</div>{%- endif -%}
+        {%- if s.button_label != blank or s.link_label != blank -%}
+          <div class="pwh__row">
+            {%- if s.button_label != blank -%}<a class="button inline-block btn-primary" data-theme-button="primary" href="{{ s.button_link | default: '#' }}">{{ s.button_label | escape }}</a>{%- endif -%}
+            {%- if s.link_label != blank -%}<a class="pwh__link" href="{{ s.link_url | default: '#' }}">{{ s.link_label | escape }}</a>{%- endif -%}
+          </div>
+        {%- endif -%}
+        {%- if section.blocks.size > 0 -%}
+          <dl class="pwh__list">
+            {%- for block in section.blocks -%}
+              <div {{ block.shopify_attributes }}><dt>{{ block.settings.term | escape }}</dt><dd>{{ block.settings.detail | escape }}</dd></div>
+            {%- endfor -%}
+          </dl>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Course hero",
+  "tag": "section",
+  "class": "section sec__plainwork-hero",
+  "max_blocks": 5,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "default" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "info": "A menu link to /#this-word scrolls here." },
+    { "type": "header", "content": "Photograph" },
+    { "type": "image_picker", "id": "image", "label": "Photograph" },
+    { "type": "text", "id": "image_alt", "label": "Alt text" },
+    { "type": "text", "id": "caption", "label": "Caption on the photograph", "default": "Your name, your teacher" },
+    { "type": "select", "id": "image_position", "label": "Photograph side, desktop", "options": [ { "value": "left", "label": "Left" }, { "value": "right", "label": "Right" } ], "default": "left" },
+    { "type": "select", "id": "ratio", "label": "Photograph shape, desktop", "options": [ { "value": "4 / 5", "label": "Portrait" }, { "value": "3 / 4", "label": "Tall" }, { "value": "1 / 1", "label": "Square" } ], "default": "4 / 5" },
+    { "type": "select", "id": "mobile_ratio", "label": "Photograph shape, phone", "options": [ { "value": "4 / 5", "label": "Portrait" }, { "value": "1 / 1", "label": "Square" }, { "value": "4 / 3", "label": "Landscape" } ], "default": "1 / 1" },
+    { "type": "checkbox", "id": "mobile_text_first", "label": "Words above the photograph on phones", "default": false },
+    { "type": "range", "id": "focus_x", "label": "Keep in view, across", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50 },
+    { "type": "range", "id": "focus_y", "label": "Keep in view, down", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 30 },
+    { "type": "range", "id": "media_width", "label": "Photograph width, desktop", "min": 30, "max": 55, "step": 1, "unit": "%", "default": 44 },
+    { "type": "range", "id": "gap", "label": "Space between, desktop", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 80 },
+    { "type": "header", "content": "Words" },
+    { "type": "text", "id": "label", "label": "Small label", "default": "A self paced course" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Say what the course teaches" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Who it is for and what they can do at the end.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Start the course" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "text", "id": "link_label", "label": "Text link", "default": "Read the syllabus" },
+    { "type": "url", "id": "link_url", "label": "Text link goes to" },
+    { "type": "header", "content": "Size and space" },
+    { "type": "range", "id": "heading_size", "label": "Heading size, desktop", "min": 36, "max": 88, "step": 2, "unit": "px", "default": 62 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size, phone", "min": 28, "max": 52, "step": 2, "unit": "px", "default": 36 },
+    { "type": "range", "id": "padding_top", "label": "Space above, desktop", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below, desktop", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 88 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Space above, phone", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 20 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Space below, phone", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    { "type": "row", "name": "Row", "settings": [
+      { "type": "text", "id": "term", "label": "Label", "default": "Format" },
+      { "type": "text", "id": "detail", "label": "Detail", "default": "Video lessons with worksheets" }
+    ] }
+  ],
+  "presets": [ { "name": "Course hero", "blocks": [ { "type": "row" }, { "type": "row", "settings": { "term": "Length", "detail": "About six hours, in short lessons" } }, { "type": "row", "settings": { "term": "Access", "detail": "Yours to keep" } } ] } ]
+}
+{% endschema %}

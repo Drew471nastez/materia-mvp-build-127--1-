@@ -5,14 +5,17 @@ import { PricingSection, type PaidCheckoutPlanId } from "@/components/marketing/
 import { FaqSection } from "@/components/marketing/faq-section"
 import { FinalCta } from "@/components/marketing/home/final-cta"
 import type { PlanCardAction } from "@/components/billing/plan-cards"
-import { PRO_CHECKOUT_PLAN_ID, PRO_PRICE_CENTS, SCALE_CHECKOUT_PLAN_ID, formatPlanPrice, type OfferedPlanId } from "@/lib/billing/plans"
+import { PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID, type OfferedPlanId } from "@/lib/billing/plans"
+import { publicPlans } from "@/lib/billing/plan-config"
+import { formatDisplayPrice, signupHref } from "@/lib/billing/display-currency"
+import { PlanCurrencySwitcher, usePlanCurrency } from "@/components/billing/plan-currency"
 import { readAuthSnapshot, subscribeAuthSnapshot } from "@/lib/auth/auth-snapshot"
 import { SheetStack } from "./pricing-sheets"
 import { PricingBento } from "./pricing-bento"
 /* The compare table and its link are shared with the plans page in the app (components/app/billing/upgrade-page-client.tsx, round 58). */
 import { ComparePlans, CompareLink } from "./compare-plans"
 
-/** Pro checkout sends the internal plan id "growth" (the Grow Stripe price, $19), Scale sends SCALE_CHECKOUT_PLAN_ID (the existing $99 price). */
+/** Grow's checkout sends the internal plan id "growth" (the Grow Stripe price, 19.90), Pro sends SCALE_CHECKOUT_PLAN_ID (99.90). */
 type CheckoutPlanId = PaidCheckoutPlanId
 
 /** Signed in, as the header last knew it (the footer and the tab bar read the same record). */
@@ -71,6 +74,15 @@ export function PricingPageClient() {
   const isUpgradeMode = source === "upgrade"
   const [loadingPlan, setLoadingPlan] = useState<CheckoutPlanId | null>(null)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
+  /*
+    WAVE 19: THE CURRENCY. USD in the server's markup, then the visitor's
+    pick or their region (components/billing/plan-currency). The cards, the
+    comparison and every checkout or sign-up link use this one value, and
+    checkout is told it (billing validates it on the server and charges the
+    Stripe price's own amount in it: nothing is converted).
+  */
+  const currency = usePlanCurrency()
+  const growMinor = publicPlans().find((p) => p.id === "grow")?.monthlyPriceMinor[currency] ?? 0
 
   // Shared checkout handler — destination varies by mode
   const handleCheckout = async (planId: CheckoutPlanId, destination: string, cancelDestination: string) => {
@@ -84,6 +96,7 @@ export function PricingPageClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           planId,
+          currency,
           successUrl: `${origin}${destination}`,
           cancelUrl: `${origin}${cancelDestination}`,
         }),
@@ -137,7 +150,7 @@ export function PricingPageClient() {
         loading: upgradeCallbacks.loadingPlan === paid,
       }
     }
-    return { label, href: "/signup" }
+    return { label, href: id === "free" ? "/signup" : signupHref(id, currency) }
   }
   const compareActions: Record<OfferedPlanId, PlanCardAction> = {
     free: compareAction("free", "Start free"),
@@ -171,13 +184,15 @@ export function PricingPageClient() {
                 headingLevel={1}
                 hideDetailsLink
                 headingOverride={isUpgradeMode ? "Choose a plan" : undefined}
-                subtitleOverride={isUpgradeMode ? `Grow is ${formatPlanPrice(PRO_PRICE_CENTS)} a month. Cancel at any time from Billing.` : undefined}
+                subtitleOverride={isUpgradeMode ? `Grow is ${formatDisplayPrice(growMinor, currency)} a month. Cancel at any time from Billing.` : undefined}
                 upgradeCallbacks={upgradeCallbacks}
+                currency={currency}
+                cardsCenter={<PlanCurrencySwitcher />}
                 cardsAside={<CompareLink />}
               />
             ),
           },
-          { id: "compare", tone: "light", node: <ComparePlans actions={compareActions} /> },
+          { id: "compare", tone: "light", node: <ComparePlans actions={compareActions} currency={currency} switcher={<PlanCurrencySwitcher />} /> },
         ]}
       />
 

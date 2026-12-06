@@ -119,6 +119,24 @@
   endif
   assign ms_tab_base = routes.search_url | append: '?q=' | append: terms_url | append: '&options%5Bprefix%5D=last&options%5Bunavailable_products%5D=show&type='
   assign ms_popular = section_st.popular_searches | split: ','
+  comment
+    The line the setting ships with names things a shop may not sell ("Gift card"
+    on a course), and each led to a page with no results. Left as shipped, the
+    links are the shop's own first products, which always find something; a line
+    the creator typed is used as typed.
+  endcomment
+  if section_st.popular_searches == 'New arrivals, Best sellers, Gift card'
+    assign ms_popular_own = ''
+    assign ms_popular_count = 0
+    for ms_p in collections.all.products limit: 8
+      assign ms_p_title = ms_p.title | split: ',' | first | strip
+      if ms_p_title != blank and ms_p_title.size <= 30 and ms_popular_count < 4
+        assign ms_popular_own = ms_popular_own | append: ms_p_title | append: ','
+        assign ms_popular_count = ms_popular_count | plus: 1
+      endif
+    endfor
+    assign ms_popular = ms_popular_own | split: ','
+  endif
   assign ms_featured = section_st.featured_collection
   assign ms_featured_count = section_st.featured_count | default: 4
 -%}

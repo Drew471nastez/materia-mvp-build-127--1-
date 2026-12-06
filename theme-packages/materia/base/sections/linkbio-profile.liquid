@@ -1,0 +1,262 @@
+{%- comment -%}
+  Link in bio: the top of a creator's one page. A portrait with a caption
+  under it like a contact sheet frame and an optional sticker, then the
+  handle, a heading, a short bio, where to follow (a block each) and the
+  list of links (a block each: a small picture, a title, a line and a tag).
+  On a phone it stacks the way a link in bio page does: picture, name, links.
+  Colours come from the colour scheme; the links arrive one after another
+  when the page opens (transform and opacity, off for reduced motion).
+{%- endcomment -%}
+{%- liquid
+  assign st = section.settings
+  assign sid = section.id
+  assign socials = section.blocks | where: 'type', 'social'
+  assign links = section.blocks | where: 'type', 'link'
+-%}
+<style>
+  #shopify-section-{{ sid }} .lbp { padding: {{ st.padding_top }}px 0 {{ st.padding_bottom }}px; background: var(--color-background); color: var(--color-text); overflow: hidden; }
+  #shopify-section-{{ sid }} .lbp *, #shopify-section-{{ sid }} .lbp *::before, #shopify-section-{{ sid }} .lbp *::after { box-sizing: border-box; }
+  #shopify-section-{{ sid }} .lbp__in { max-width: 1248px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: minmax(0, {{ st.photo_width }}fr) minmax(0, {{ 100 | minus: st.photo_width }}fr); gap: {{ st.gap }}px; align-items: start; }
+  #shopify-section-{{ sid }} .lbp--right .lbp__photo { order: 2; }
+  #shopify-section-{{ sid }} .lbp__photo { position: relative; margin: 0; }
+  #shopify-section-{{ sid }} .lbp__frame { position: relative; aspect-ratio: {{ st.photo_ratio }}; border-radius: {{ st.radius }}px; overflow: hidden; background: color-mix(in srgb, var(--color-heading) 8%, var(--color-background)); }
+  #shopify-section-{{ sid }} .lbp__frame img, #shopify-section-{{ sid }} .lbp__frame svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  #shopify-section-{{ sid }} .lbp__caption { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; letter-spacing: .02em; line-height: 1.4; }
+  #shopify-section-{{ sid }} .lbp__caption span:last-child { text-align: right; opacity: .7; }
+  #shopify-section-{{ sid }} .lbp__sticker { position: absolute; z-index: 2; right: -14px; bottom: 54px; max-width: 190px; padding: 12px 16px; border-radius: 4px; background: {{ st.sticker_color }}; color: {{ st.sticker_text }}; font-family: var(--heading-font); font-size: 17px; line-height: 1.15; text-transform: uppercase; transform: rotate(-5deg); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .5); }
+  #shopify-section-{{ sid }} .lbp__wrap { position: relative; }
+  #shopify-section-{{ sid }} .lbp__body { padding-top: 8px; min-width: 0; }
+  #shopify-section-{{ sid }} .lbp__handle { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 14px; color: var(--color-heading); }
+  #shopify-section-{{ sid }} .lbp__avatar { display: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+  #shopify-section-{{ sid }} .lbp__title { margin: 0; font-family: var(--heading-font); font-weight: var(--heading-weight, 700); color: var(--color-heading); font-size: {{ st.heading_size }}px; line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+  #shopify-section-{{ sid }} .lbp__text { margin-top: 20px; max-width: 540px; font-size: 18px; line-height: 1.6; }
+  #shopify-section-{{ sid }} .lbp__text p { margin: 0 0 10px; }
+  #shopify-section-{{ sid }} .lbp__text p:last-child { margin: 0; }
+  #shopify-section-{{ sid }} .lbp__text a { color: var(--color-heading); text-underline-offset: 3px; }
+  #shopify-section-{{ sid }} .lbp__socials { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 0; padding: 0; list-style: none; }
+  #shopify-section-{{ sid }} .lbp__social { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 15px 0 12px; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-heading); font-size: 14.5px; font-weight: 500; text-decoration: none; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+  #shopify-section-{{ sid }} .lbp__social svg { width: 18px; height: 18px; flex: none; }
+  #shopify-section-{{ sid }} .lbp__social:hover { background: var(--color-heading); color: var(--color-background); border-color: var(--color-heading); }
+  #shopify-section-{{ sid }} .lbp__social:focus-visible, #shopify-section-{{ sid }} .lbp__link:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 3px; }
+  #shopify-section-{{ sid }} .lbp__links { display: grid; gap: 10px; margin: 34px 0 0; padding: 0; list-style: none; }
+  #shopify-section-{{ sid }} .lbp__links-label { margin: 34px 0 -22px; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+  #shopify-section-{{ sid }} .lbp__link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 76px; padding: 10px 18px 10px 10px; border: 1px solid var(--color-border); border-radius: {{ st.link_radius }}px; background: color-mix(in srgb, var(--color-background) 60%, #fff); color: var(--color-heading); text-decoration: none; transition: border-color .2s ease, background-color .2s ease, transform .2s ease; }
+  #shopify-section-{{ sid }} .lbp__link--plain { padding-left: 18px; grid-template-columns: minmax(0, 1fr) auto; }
+  #shopify-section-{{ sid }} .lbp__link--loud { background: var(--btn-primary-bg-color); color: var(--btn-primary-color); border-color: var(--btn-primary-bg-color); }
+  #shopify-section-{{ sid }} .lbp__thumb { width: 56px; height: 56px; border-radius: {{ st.link_radius | minus: 4 | at_least: 0 }}px; object-fit: cover; display: block; background: color-mix(in srgb, var(--color-heading) 10%, transparent); }
+  #shopify-section-{{ sid }} .lbp__link-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  #shopify-section-{{ sid }} .lbp__link-text strong { font-size: 17px; font-weight: 600; line-height: 1.3; color: inherit; }
+  #shopify-section-{{ sid }} .lbp__link-text span { font-size: 14.5px; line-height: 1.35; opacity: .78; }
+  #shopify-section-{{ sid }} .lbp__end { display: inline-flex; align-items: center; gap: 12px; }
+  #shopify-section-{{ sid }} .lbp__tag { padding: 4px 9px; border-radius: 999px; background: {{ st.sticker_color }}; color: {{ st.sticker_text }}; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+  #shopify-section-{{ sid }} .lbp__end svg { width: 18px; height: 18px; transition: transform .2s ease; }
+  #shopify-section-{{ sid }} .lbp__link:hover { border-color: var(--color-heading); transform: translateY(-1px); }
+  #shopify-section-{{ sid }} .lbp__link--loud:hover { background: var(--btn-primary-hover-bg-color); color: var(--btn-primary-hover-color); border-color: var(--btn-primary-hover-bg-color); }
+  #shopify-section-{{ sid }} .lbp__link:hover .lbp__end svg { transform: translate(2px, -2px); }
+  {%- if st.animate -%}
+  @keyframes lbp-in-{{ sid | handleize }} { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes lbp-stick-{{ sid | handleize }} { from { opacity: 0; transform: rotate(-14deg) scale(.8); } to { opacity: 1; transform: rotate(-5deg); } }
+  #shopify-section-{{ sid }} .lbp__links li { animation: lbp-in-{{ sid | handleize }} .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(180ms + var(--i, 0) * 70ms); }
+  #shopify-section-{{ sid }} .lbp__sticker { animation: lbp-stick-{{ sid | handleize }} .45s cubic-bezier(.3, 1.4, .5, 1) .5s both; }
+  {%- endif -%}
+  @media (max-width: 989px) {
+    #shopify-section-{{ sid }} .lbp__in { gap: 36px; }
+    #shopify-section-{{ sid }} .lbp__title { font-size: {{ st.heading_size | times: 0.72 | round }}px; }
+  }
+  @media (max-width: 749px) {
+    #shopify-section-{{ sid }} .lbp { padding: {{ st.padding_top_mobile }}px 0 {{ st.padding_bottom_mobile }}px; }
+    #shopify-section-{{ sid }} .lbp__in { grid-template-columns: minmax(0, 1fr); padding: 0 16px; gap: 22px; }
+    #shopify-section-{{ sid }} .lbp--right .lbp__photo { order: 0; }
+    #shopify-section-{{ sid }} .lbp__frame { aspect-ratio: {{ st.photo_ratio_mobile }}; }
+    #shopify-section-{{ sid }} .lbp__sticker { right: 10px; bottom: 46px; font-size: 14px; padding: 9px 12px; max-width: 150px; }
+    #shopify-section-{{ sid }} .lbp__caption { font-size: 11.5px; margin-top: 9px; }
+    #shopify-section-{{ sid }} .lbp__body { padding-top: 0; }
+    #shopify-section-{{ sid }} .lbp__handle { margin-bottom: 12px; font-size: 13px; }
+    #shopify-section-{{ sid }} .lbp__avatar { display: block; }
+    #shopify-section-{{ sid }} .lbp__title { font-size: {{ st.heading_size_mobile }}px; line-height: 1.04; }
+    #shopify-section-{{ sid }} .lbp__text { margin-top: 14px; font-size: 16px; }
+    #shopify-section-{{ sid }} .lbp__socials { margin-top: 18px; gap: 6px; }
+    #shopify-section-{{ sid }} .lbp__social { min-height: 40px; padding: 0 12px 0 10px; font-size: 14px; }
+    #shopify-section-{{ sid }} .lbp__links { margin-top: 24px; gap: 8px; }
+    #shopify-section-{{ sid }} .lbp__links-label { margin: 24px 0 -14px; }
+    #shopify-section-{{ sid }} .lbp__link { min-height: 68px; gap: 12px; padding: 8px 14px 8px 8px; }
+    #shopify-section-{{ sid }} .lbp__link--plain { padding-left: 14px; }
+    #shopify-section-{{ sid }} .lbp__thumb { width: 50px; height: 50px; }
+    #shopify-section-{{ sid }} .lbp__link-text strong { font-size: 16px; }
+    #shopify-section-{{ sid }} .lbp__link-text span { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ sid }} .lbp__links li, #shopify-section-{{ sid }} .lbp__sticker { animation: none; }
+    #shopify-section-{{ sid }} .lbp__link, #shopify-section-{{ sid }} .lbp__social, #shopify-section-{{ sid }} .lbp__end svg { transition: none; }
+  }
+</style>
+
+<div class="lbp color-{{ st.color_scheme }} gradient{% if st.photo_side == 'right' %} lbp--right{% endif %}">
+  <div class="lbp__in">
+    <figure class="lbp__photo">
+      <div class="lbp__wrap">
+        <div class="lbp__frame">
+          {%- if st.photo != blank -%}
+            {{ st.photo | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 750px) 45vw, 100vw', loading: 'eager', fetchpriority: 'high', alt: st.photo_alt }}
+          {%- else -%}
+            {{ 'lifestyle-1' | placeholder_svg_tag }}
+          {%- endif -%}
+        </div>
+        {%- if st.sticker != blank -%}<span class="lbp__sticker">{{ st.sticker | escape }}</span>{%- endif -%}
+      </div>
+      {%- if st.caption != blank or st.caption_right != blank -%}
+        <figcaption class="lbp__caption"><span>{{ st.caption | escape }}</span><span>{{ st.caption_right | escape }}</span></figcaption>
+      {%- endif -%}
+    </figure>
+    <div class="lbp__body">
+      {%- if st.handle != blank -%}
+        <p class="lbp__handle">
+          {%- if st.avatar != blank -%}{{ st.avatar | image_url: width: 120 | image_tag: class: 'lbp__avatar', alt: '', loading: 'eager' }}{%- endif -%}
+          {{ st.handle | escape }}
+        </p>
+      {%- endif -%}
+      {%- if st.heading != blank -%}<h1 class="lbp__title">{{ st.heading | escape }}</h1>{%- endif -%}
+      {%- if st.text != blank -%}<div class="lbp__text">{{ st.text }}</div>{%- endif -%}
+      {%- if socials.size > 0 -%}
+        <ul class="lbp__socials" role="list">
+          {%- for block in socials -%}
+            <li {{ block.shopify_attributes }}>
+              <a class="lbp__social" href="{{ block.settings.url | default: '#' }}"{% if block.settings.new_tab %} target="_blank" rel="noopener"{% endif %}>
+                {%- case block.settings.platform -%}
+                  {%- when 'youtube' -%}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8C22 15.2 22 12 22 12s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg>
+                  {%- when 'instagram' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+                  {%- when 'tiktok' -%}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16.5 3c.3 2.3 1.7 3.9 4 4.1v3.1a7 7 0 0 1-4-1.3v6.3a5.8 5.8 0 1 1-5.8-5.8c.3 0 .6 0 .9.1v3.2a2.7 2.7 0 1 0 1.8 2.5V3z"/></svg>
+                  {%- when 'x' -%}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.5 3.5h3l-6.6 7.5 7.7 9.5h-6l-4.7-5.8-5.4 5.8h-3l7-7.9-7.4-9.1h6.2l4.3 5.3zm-1 15.2h1.7L7.6 5.2H5.8z"/></svg>
+                  {%- when 'podcast' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+                  {%- when 'email' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+                  {%- else -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+                {%- endcase -%}
+                <span>{{ block.settings.label | escape }}</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {%- if links.size > 0 -%}
+        {%- if st.links_label != blank -%}<p class="lbp__links-label">{{ st.links_label | escape }}</p>{%- endif -%}
+        <ul class="lbp__links" role="list">
+          {%- for block in links -%}
+            {%- liquid
+              assign bs = block.settings
+              assign item = bs.item
+              assign l_href = bs.url
+              assign l_title = bs.title
+              assign l_image = bs.image
+              assign l_tag = bs.tag
+              if item != blank
+                assign l_href = item.url
+                if l_title == blank
+                  assign l_title = item.title
+                endif
+                if l_image == blank
+                  assign l_image = item.featured_image
+                endif
+                if l_tag == blank
+                  assign l_tag = item.price | money_without_trailing_zeros
+                endif
+              endif
+            -%}
+            <li style="--i: {{ forloop.index0 }}" {{ block.shopify_attributes }}>
+              <a class="lbp__link{% if l_image == blank %} lbp__link--plain{% endif %}{% if bs.loud %} lbp__link--loud{% endif %}" href="{{ l_href | default: '#' }}"{% if bs.new_tab %} target="_blank" rel="noopener"{% endif %}>
+                {%- if l_image != blank -%}{{ l_image | image_url: width: 168 | image_tag: class: 'lbp__thumb', alt: '', loading: 'eager', width: 56, height: 56 }}{%- endif -%}
+                <span class="lbp__link-text">
+                  <strong>{{ l_title | escape }}</strong>
+                  {%- if bs.subtitle != blank -%}<span>{{ bs.subtitle | escape }}</span>{%- endif -%}
+                </span>
+                <span class="lbp__end">
+                  {%- if l_tag != blank -%}<span class="lbp__tag">{{ l_tag | escape }}</span>{%- endif -%}
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 14l8-8M7.5 6H14v6.5"/></svg>
+                </span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Link in bio profile",
+  "tag": "section",
+  "class": "linkbio-profile-section",
+  "max_blocks": 20,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "default" },
+    { "type": "header", "content": "Picture" },
+    { "type": "image_picker", "id": "photo", "label": "Portrait" },
+    { "type": "text", "id": "photo_alt", "label": "Portrait description" },
+    { "type": "select", "id": "photo_side", "label": "Portrait side on computers", "options": [{ "value": "left", "label": "Left" }, { "value": "right", "label": "Right" }], "default": "left" },
+    { "type": "range", "id": "photo_width", "label": "Portrait width", "min": 30, "max": 55, "step": 1, "unit": "%", "default": 44 },
+    { "type": "select", "id": "photo_ratio", "label": "Portrait shape", "options": [{ "value": "4 / 5", "label": "Portrait 4:5" }, { "value": "3 / 4", "label": "Portrait 3:4" }, { "value": "1 / 1", "label": "Square" }], "default": "4 / 5" },
+    { "type": "select", "id": "photo_ratio_mobile", "label": "Portrait shape on phones", "options": [{ "value": "4 / 5", "label": "Portrait 4:5" }, { "value": "1 / 1", "label": "Square" }, { "value": "5 / 4", "label": "Landscape 5:4" }], "default": "1 / 1" },
+    { "type": "range", "id": "radius", "label": "Portrait corners", "min": 0, "max": 32, "step": 2, "unit": "px", "default": 6 },
+    { "type": "text", "id": "caption", "label": "Caption, left", "default": "Where the picture was taken" },
+    { "type": "text", "id": "caption_right", "label": "Caption, right", "default": "Frame 14" },
+    { "type": "text", "id": "sticker", "label": "Sticker on the portrait", "default": "New video every Sunday" },
+    { "type": "color", "id": "sticker_color", "label": "Sticker and tag colour", "default": "#e3ea6b" },
+    { "type": "color", "id": "sticker_text", "label": "Sticker and tag text", "default": "#17201a" },
+    { "type": "header", "content": "Who you are" },
+    { "type": "image_picker", "id": "avatar", "label": "Small round picture", "info": "Shown beside the handle on phones." },
+    { "type": "text", "id": "handle", "label": "Handle", "default": "@yourname" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Say what you make in one line" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 32, "max": 96, "step": 2, "unit": "px", "default": 68 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size on phones", "min": 26, "max": 56, "step": 1, "unit": "px", "default": 38 },
+    { "type": "richtext", "id": "text", "label": "Bio", "default": "<p>Two lines about you: what you make, how often, and for whom.</p>" },
+    { "type": "header", "content": "Links" },
+    { "type": "text", "id": "links_label", "label": "Label above the links", "default": "Start here" },
+    { "type": "range", "id": "link_radius", "label": "Link corners", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 12 },
+    { "type": "checkbox", "id": "animate", "label": "Links arrive one after another", "default": true },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "gap", "label": "Space between picture and text", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_top", "label": "Top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 88 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top on phones", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 16 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom on phones", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "social",
+      "name": "Where to follow",
+      "settings": [
+        { "type": "select", "id": "platform", "label": "Icon", "options": [{ "value": "youtube", "label": "YouTube" }, { "value": "instagram", "label": "Instagram" }, { "value": "tiktok", "label": "TikTok" }, { "value": "x", "label": "X" }, { "value": "podcast", "label": "Podcast" }, { "value": "email", "label": "Email" }, { "value": "link", "label": "Link" }], "default": "youtube" },
+        { "type": "text", "id": "label", "label": "Label", "default": "YouTube" },
+        { "type": "url", "id": "url", "label": "Link" },
+        { "type": "checkbox", "id": "new_tab", "label": "Open in a new tab", "default": false }
+      ]
+    },
+    {
+      "type": "link",
+      "name": "Link",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Small picture" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Something to open" },
+        { "type": "text", "id": "subtitle", "label": "Line under it", "default": "What it is, in a few words" },
+        { "type": "text", "id": "tag", "label": "Tag", "info": "Short, like New or Free." },
+        { "type": "url", "id": "url", "label": "Link" },
+        { "type": "product", "id": "item", "label": "Or a product", "info": "Opens the product. Its name, picture and price fill in whatever is left empty above." },
+        { "type": "checkbox", "id": "loud", "label": "Fill with the button colour", "default": false },
+        { "type": "checkbox", "id": "new_tab", "label": "Open in a new tab", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Link in bio profile",
+      "blocks": [
+        { "type": "social", "settings": { "platform": "youtube", "label": "YouTube" } },
+        { "type": "social", "settings": { "platform": "instagram", "label": "Instagram" } },
+        { "type": "link", "settings": { "title": "The latest video", "subtitle": "Out this week", "tag": "New" } },
+        { "type": "link", "settings": { "title": "The newsletter", "subtitle": "One email a week" } },
+        { "type": "link", "settings": { "title": "The shop", "subtitle": "Everything in one place" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

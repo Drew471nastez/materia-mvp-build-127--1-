@@ -6,13 +6,14 @@ import Link from "next/link"
 import { useState } from "react"
 import { publicHelpUrl } from "@/lib/help/paths"
 import { AnimateOnScroll } from "./animate-on-scroll"
-import { PRO_CHECKOUT_PLAN_ID, PRO_PRICE_CENTS, SCALE_CHECKOUT_PLAN_ID, SCALE_PRICE_CENTS, formatPlanPrice } from "@/lib/billing/plans"
+import { PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID } from "@/lib/billing/plans"
 import { cardRateLabel } from "@/lib/billing/fee-calculator"
+import { PLAN_CONFIG } from "@/lib/billing/plan-config"
+import { pricesInEveryCurrency } from "@/lib/billing/display-currency"
 
-/* The prices and rates as checkout charges them (lib/billing/plans, lib/billing/fee-calculator), never typed. */
-const GROW_PRICE = formatPlanPrice(PRO_PRICE_CENTS)
-const PRO_PRICE = formatPlanPrice(SCALE_PRICE_CENTS)
-const rates = (id: string) => `${cardRateLabel(id, "digital")} on digital products and ${cardRateLabel(id, "physical")} on products that ship`
+/* The prices and rates as checkout charges them (lib/billing/plan-config, lib/billing/fee-calculator), never typed. Wave 19: the same amount in USD, EUR and GBP. */
+const GROW_PRICE = pricesInEveryCurrency(PLAN_CONFIG.growth.monthlyPriceMinor)
+const PRO_PRICE = pricesInEveryCurrency(PLAN_CONFIG.pro.monthlyPriceMinor)
 
 const FAQS = [
   {
@@ -33,11 +34,11 @@ const FAQS = [
   },
   {
     q: "What does Storelib take from a sale?",
-    a: `Free: ${rates("free")}. Grow: ${rates(PRO_CHECKOUT_PLAN_ID)}. Pro: ${cardRateLabel(SCALE_CHECKOUT_PLAN_ID)} on both. Stripe's card processing fee is on top, on every plan.`,
+    a: `A Storelib fee on each sale: ${cardRateLabel("free")} on Free, ${cardRateLabel(PRO_CHECKOUT_PLAN_ID)} on Grow and ${cardRateLabel(SCALE_CHECKOUT_PLAN_ID)} on Pro, the same on every product, with no fixed fee per order. Separately, payment processing (Stripe) is charged on each sale, on every plan.`,
   },
   {
     q: "How fast do I get paid?",
-    a: "Payments go directly through Stripe to your bank account. Typically 2 business days. No waiting weeks.",
+    a: "Your sales reach your balance at once and are paid out to your bank through Stripe. How soon depends on your Stripe account and country; Payouts shows the day each amount becomes available.",
   },
   {
     q: "What if I already sell on another platform?",

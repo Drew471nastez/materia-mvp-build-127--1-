@@ -1,0 +1,88 @@
+{
+  "type": "footer",
+  "name": "t:sections.footer.name",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
+        "section_width": "container",
+        "padding_top": 72,
+        "padding_bottom": 32,
+        "reset_spacing": true,
+        "copyright_text": "© {{ 'now' | date: '%Y' }} {{ shop.name }}",
+        "show_social": true,
+        "show_policy_links": true,
+        "separator_line": "all-page",
+        "heading_weight": "700",
+        "footer_heading_size": 15
+      },
+      "blocks": {
+        "store_info_1": {
+          "type": "store_info",
+          "settings": {
+            "show_logo": false,
+            "store_heading": "Robin Vale",
+            "image_width": 110,
+            "store_email": true,
+            "store_phone": false,
+            "store_address": false,
+            "content_width": "33%",
+            "store_description": "<p>Photographs, films and a letter about being outside in ordinary weather. Made on foot, mostly in the rain.</p>"
+          }
+        },
+        "link_list_2": {
+          "type": "link_list",
+          "settings": {
+            "menu": "footer-make",
+            "heading": "Make",
+            "content_width": "17%"
+          }
+        },
+        "link_list_3": {
+          "type": "link_list",
+          "settings": {
+            "menu": "footer",
+            "heading": "More",
+            "content_width": "17%"
+          }
+        },
+        "newsletter_1": {
+          "type": "newsletter",
+          "settings": {
+            "note": "",
+            "heading": "Hill Notes",
+            "description": "A letter every other Sunday: one walk, three photographs and how they were made. Free.",
+            "button_label": "Join",
+            "content_width": "33%",
+            "email_placeholder": "Your email"
+          }
+        },
+        "payment_badges_1": {
+          "type": "payment_badges",
+          "settings": {
+            "alignment": "right",
+            "enable_amex": true,
+            "enable_visa": true,
+            "content_width": "100%",
+            "enable_klarna": false,
+            "enable_paypal": true,
+            "enable_apple_pay": true,
+            "enable_google_pay": true,
+            "enable_mastercard": true
+          }
+        }
+      },
+      "block_order": [
+        "store_info_1",
+        "link_list_2",
+        "link_list_3",
+        "newsletter_1",
+        "payment_badges_1"
+      ]
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

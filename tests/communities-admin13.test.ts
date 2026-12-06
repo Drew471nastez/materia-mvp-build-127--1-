@@ -207,7 +207,7 @@ async function main() {
   const create = code("components/community/creator/create-flow.tsx")
   check("New community and Duplicate open the upgrade sheet at the limit", /setUpgrade\(true\)/.test(list) && /res\.status === 402/.test(list) && /<UpgradeSheet/.test(list) && /res\.status === 402/.test(create) && /<UpgradeSheet/.test(create))
   const sheet = code("components/community/creator/upgrade-sheet.tsx")
-  check("the sheet sells Pro from the plans table and goes to the plans page", /offeredPlan\(PRO_CHECKOUT_PLAN_ID\)/.test(sheet) && /\/app\/settings\/billing\/upgrade/.test(sheet))
+  check("the sheet sells Pro from the plans table and goes to the plans page", /offeredPlan\(PRO_CHECKOUT_PLAN_ID\)/.test(sheet) && /* Changed on purpose (wave 19): the plans page with the plan, subscribeHref("grow") (lib/billing/display-currency). */ /subscribeHref\("grow"\)/.test(sheet))
 
   /* ── Duplicate ───────────────────────────────────────────────────────── */
   console.log("\nduplicate")

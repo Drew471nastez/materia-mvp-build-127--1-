@@ -8,7 +8,7 @@
  *
  *   prices and names   lib/billing/plans.ts
  *   fees               lib/billing/fee-calculator.ts getFeeDescription
- *   small orders       lib/marketing/facts.ts FEES (the $4.00 line)
+ *   processing         payment processing (Stripe), its own line (wave 19)
  *   websites, pages    lib/sites/plan.ts
  *   storage, files     lib/storage/plans.ts, lib/marketing/facts.ts
  *   payout countries   lib/marketing/facts.ts PAYOUTS
@@ -49,13 +49,12 @@
  * strings.
  */
 import { PRO_CHECKOUT_PLAN_ID, PRO_PRICE_CENTS, SCALE_CHECKOUT_PLAN_ID, SCALE_PRICE_CENTS, formatPlanPrice, planDisplayName } from "@/lib/billing/plans"
-import { cardRateLabel, getFeeDescription, standardRateFor } from "@/lib/billing/fee-calculator"
-import { ratePercentLabel } from "@/lib/payments/fees/config"
+import { getFeeDescription } from "@/lib/billing/fee-calculator"
 import { siteLimits } from "@/lib/sites/plan"
 import { PLAN_LIMITS, formatBytes } from "@/lib/storage/plans"
 import { FREE_COMMUNITY_LIMIT } from "@/lib/communities/plan-limit"
 import { FREE_SEATS, PRO_SEATS } from "@/lib/team/roles"
-import { FEES, PAYOUTS, PRODUCT_FILE_LIMIT, proBreakEvenDollars } from "@/lib/marketing/facts"
+import { PAYOUTS, PRODUCT_FILE_LIMIT, proBreakEvenDollars } from "@/lib/marketing/facts"
 
 export interface FaqQuestion {
   /** The question's address on the page: /faq#<id>. Never change one that has shipped. */
@@ -202,7 +201,7 @@ export function faqTopics(flags: FaqFlags = ALL_ON): FaqTopic[] {
         q(
           "fees",
           "Does Storelib take a commission on my sales?",
-          `Yes, a fee on each sale that depends on your plan: ${fee("free")} on Free, ${fee(GROW)} on ${grow} and ${fee(PRO)} on ${pro}.${physical ? ` Products that ship pay ${cardRateLabel("free", "physical")} on Free, ${cardRateLabel(GROW, "physical")} on ${grow} and ${cardRateLabel(PRO, "physical")} on ${pro}.` : ""} Orders under ${FEES.smallOrderBelow} pay a small order rate and no ${FEES.fixed}. Stripe's card processing fee is charged on top, on every plan, and there is nothing else. Payouts shows the fee on every sale.`,
+          `Yes, a Storelib fee on each sale that depends on your plan: ${fee("free")} on Free, ${fee(GROW)} on ${grow} and ${fee(PRO)} on ${pro}. It is the same rate on every product and every order size, with no fixed fee per order. Separately, payment processing (Stripe) is charged on each sale, on every plan, and there is nothing else. Payouts shows both on every sale.`,
         ),
         q(
           "refunds",
@@ -226,16 +225,16 @@ export function faqTopics(flags: FaqFlags = ALL_ON): FaqTopic[] {
       label: "Plans",
       title: "Plans and pricing",
       questions: [
-        q("is-it-free", "Is Storelib free to use?", `Yes. Free has no monthly fee and no time limit; you pay only the fee on each sale (${fee("free")}). ${grow} at ${growPrice} a month and ${pro} at ${proPrice} a month lower that fee and give you more room.`),
+        q("is-it-free", "Is Storelib free to use?", `Yes. Free has no monthly fee and no time limit; you pay only the Storelib fee on each sale (${fee("free")}) plus payment processing (Stripe). ${grow} at ${growPrice} a month and ${pro} at ${proPrice} a month lower that fee and give you more room.`),
         q(
           "grow-plan",
           `What's included in ${grow}?`,
-          `${grow} is ${growPrice} a month. The fee on each sale drops from ${rate("free")} to ${rate(GROW)}${physical ? ` (from ${ratePercentLabel(standardRateFor("free", "physical"))} to ${ratePercentLabel(standardRateFor(GROW, "physical"))} on products that ship)` : ""}, you can connect your own domain, Storelib branding comes off, and you get premium templates, the verified badge, ${sites.grow.maxSites} websites of ${sites.grow.maxPages} pages, ${storage.grow} of storage and ${sites.grow.aiEditsPerMonth} AI edits a month.`,
+          `${grow} is ${growPrice} a month. The Storelib fee on each sale drops from ${rate("free")} to ${rate(GROW)}, you can connect your own domain, you can choose to hide Storelib branding, and you get premium templates, a paid member badge, ${sites.grow.maxSites} websites with unlimited pages, ${storage.grow} of storage and ${sites.grow.aiEditsPerMonth} AI edits a month.`,
         ),
         q(
           "pro-plan",
           `What's included in ${pro}?`,
-          `${pro} is ${proPrice} a month, for a bigger business. Everything in ${grow}, the lowest fee on each sale (${fee(PRO)}), ${sites.pro.maxSites} websites of ${sites.pro.maxPages} pages, ${storage.pro} of storage and ${sites.pro.aiEditsPerMonth.toLocaleString("en-US")} AI edits a month.`,
+          `${pro} is ${proPrice} a month, for a bigger business. Everything in ${grow}, no Storelib fee on sales (${fee(PRO)}), ${sites.pro.maxSites} websites with unlimited pages, ${storage.pro} of storage and ${sites.pro.aiEditsPerMonth.toLocaleString("en-US")} AI edits a month.`,
         ),
         q("free-trial", "Is there a free trial for paid plans?", `There is no trial, because Free has no time limit. Sell on Free as long as you like and upgrade when it pays: at ${rate(GROW)} instead of ${rate("free")}, ${grow} covers its ${growPrice} from about $${breakEven} in sales a month.`),
         q(

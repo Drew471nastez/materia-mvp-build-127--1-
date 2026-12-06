@@ -177,7 +177,7 @@ export function AlternativePage({ c, flags }: { c: Competitor; flags: Flags }) {
                     <span>No monthly fee</span>
                   </dt>
                   <dd className="mt-1 text-[14px] leading-[1.5] text-[#4b5563]">
-                    {STORELIB.freeFee} per sale. Under {STORELIB.smallOrderBelow}: {STORELIB.freeSmallRate}, no fixed part. {STORELIB.freeSites} websites, {STORELIB.freeStorage} of storage.
+                    Storelib fee {STORELIB.freeFee} per sale, no fixed part. {STORELIB.freeSites} websites, {STORELIB.freeStorage} of storage.
                   </dd>
                 </div>
                 <div className="px-4 py-3.5 sm:px-5">
@@ -186,14 +186,13 @@ export function AlternativePage({ c, flags }: { c: Competitor; flags: Flags }) {
                     <span>{STORELIB.proPrice} a month</span>
                   </dt>
                   <dd className="mt-1 text-[14px] leading-[1.5] text-[#4b5563]">
-                    {STORELIB.proFee} per sale. Under {STORELIB.smallOrderBelow}: {STORELIB.proSmallRate}, no fixed part. {STORELIB.proSites} websites, {STORELIB.proStorage} of storage{STORELIB.proCustomDomain ? ", your own domain, no Storelib branding" : ""}.
+                    Storelib fee {STORELIB.proFee} per sale, no fixed part. {STORELIB.proSites} websites, {STORELIB.proStorage} of storage{STORELIB.proCustomDomain ? ", your own domain, optional Storelib branding" : ""}.
                   </dd>
                 </div>
               </dl>
               <ul className="mt-4 space-y-2 text-[14px] leading-[1.6] text-[#374151]">
                 <li>
-                  Stripe&apos;s card processing applies on both plans: 2.9% + 30¢ for a US card on Stripe&apos;s standard pricing.
-                  <SourceMarks ids={[STRIPE_PRICING_SOURCE.id]} numbers={numbers} />
+                  Plus payment processing (Stripe), charged on each sale on both plans, separate from Storelib&apos;s fee.
                 </li>
                 <li>Grow&apos;s lower rate covers its price from about ${proBreakEvenDollars().toLocaleString("en-US")} of sales a month.</li>
                 <li>

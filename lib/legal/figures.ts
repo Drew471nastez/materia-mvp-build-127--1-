@@ -3,14 +3,15 @@
  *  THE NUMBERS THE LEGAL DOCUMENTS QUOTE, READ FROM THE CODE THAT CHARGES THEM
  * ===========================================================================
  * The Terms of service, the Privacy policy and the Refund policy
- * (components/legal) quote plan prices, fee rates, the small order line,
+ * (components/legal) quote plan prices, fee rates,
  * payout countries, email limits and grace periods. Every one of them comes
  * from here, and every one here comes from the table the product itself
  * charges or enforces by:
  *
- *   plan prices        lib/billing/plans (PRO_PRICE_CENTS, SCALE_PRICE_CENTS)
+ *   plan prices        lib/billing/plan-config (USD, EUR, GBP), via lib/billing/plans
  *   fee rates          lib/billing/fee-calculator, from lib/payments/fees
- *   small order line   lib/payments/fees/currency-rules (USD)
+ *                      (wave 19: one Storelib rate per plan, no fixed part,
+ *                      no small-order rate; payment processing is separate)
  *   payout countries   lib/marketing/facts PAYOUTS
  *   campaign emails    lib/email-campaigns/limits
  *   AI edits           lib/sites/plan
@@ -23,10 +24,9 @@
  *
  * Pure and client safe: the documents are also drawn in a OnePage's sheet.
  */
-import { cardRateLabel, fixedFeeLabel, smallOrderRateFor, type StorelibProductKind } from "@/lib/billing/fee-calculator"
-import { ratePercentLabel } from "@/lib/payments/fees/config"
+import { cardRateLabel, fixedFeeLabel } from "@/lib/billing/fee-calculator"
 import { CURRENCY_FEE_RULES } from "@/lib/payments/fees/currency-rules"
-import { OFFERED_PLAN_IDS, PRO_PRICE_CENTS, SCALE_PRICE_CENTS, formatPlanPrice, planDisplayName, type OfferedPlanId } from "@/lib/billing/plans"
+import { OFFERED_PLAN_IDS, PRO_PRICE_CENTS, SCALE_PRICE_CENTS, formatPlanPrice, planDisplayName, planPriceMinor, type OfferedPlanId } from "@/lib/billing/plans"
 import { MONTHLY_EMAILS } from "@/lib/email-campaigns/limits"
 import { siteLimits, type SitePlan } from "@/lib/sites/plan"
 import { PAYOUTS } from "@/lib/marketing/facts"
@@ -34,13 +34,13 @@ import { PAST_DUE_GRACE_DAYS } from "@/lib/memberships/state"
 import { WITHDRAWAL_WAIVER } from "@/lib/communities/membership-policy"
 import { PLATFORM_STATEMENT_DESCRIPTOR } from "@/lib/payments/platform-descriptor"
 
-/** "$4.00": orders at or above it pay the plan's rate and the fixed fee; under it, the small order rate alone. */
+/** Kept for its readers only: since wave 19 every order pays the plan's one rate, whatever its size. Never quoted by a document. */
 export const SMALL_ORDER_LINE = `$${(CURRENCY_FEE_RULES.USD.microThresholdMinor / 100).toFixed(2)}`
 
-/** "$0.25": the fixed part of the fee, in US dollars. */
+/** Always "" since wave 19: there is no fixed part of the Storelib fee. */
 export const FIXED_FEE = fixedFeeLabel()
 
-/** What a plan costs a month, as the pricing page says it: "$0", "$19", "$99". */
+/** What a plan costs a month in US dollars, as the pricing page says it: "$0", "$19.90", "$99.90". */
 export function planPrice(id: OfferedPlanId): string {
   if (id === "growth") return formatPlanPrice(PRO_PRICE_CENTS)
   if (id === "pro") return formatPlanPrice(SCALE_PRICE_CENTS)
@@ -51,15 +51,14 @@ export interface FeeRow {
   id: OfferedPlanId
   /** "Free", "Grow", "Pro". */
   name: string
-  /** "$0", "$19 a month". */
+  /** "$0", "$19.90 a month". */
   price: string
+  /** The plan's one Storelib fee ("3%"). `physical` and the two `small*` fields are the same rate, kept for their readers. */
   digital: string
   physical: string
   smallDigital: string
   smallPhysical: string
 }
-
-const small = (id: string, kind: StorelibProductKind) => ratePercentLabel(smallOrderRateFor(id, kind))
 
 /** One row per plan on sale, in the order the pricing page shows them. */
 export function feeRows(): FeeRow[] {
@@ -69,14 +68,15 @@ export function feeRows(): FeeRow[] {
     price: id === "free" ? planPrice(id) : `${planPrice(id)} a month`,
     digital: cardRateLabel(id, "digital"),
     physical: cardRateLabel(id, "physical"),
-    smallDigital: small(id, "digital"),
-    smallPhysical: small(id, "physical"),
+    smallDigital: cardRateLabel(id),
+    smallPhysical: cardRateLabel(id),
   }))
 }
 
-/** "Grow ($19 a month) and Pro ($99 a month)": the paid plans, named with their prices. */
+/** "Grow ($19.90 a month, €19.90 or £19.90) and Pro ($99.90 a month, €99.90 or £99.90)": the paid plans with their prices in each plan currency. */
 export function paidPlansSentence(): string {
-  const paid = OFFERED_PLAN_IDS.filter((id) => id !== "free").map((id) => `${planDisplayName(id)} (${planPrice(id)} a month)`)
+  const other = (id: OfferedPlanId) => [planPriceMinor(id, "eur") && formatPlanPrice(planPriceMinor(id, "eur"), "eur"), planPriceMinor(id, "gbp") && formatPlanPrice(planPriceMinor(id, "gbp"), "gbp")].filter(Boolean).join(" or ")
+  const paid = OFFERED_PLAN_IDS.filter((id) => id !== "free").map((id) => `${planDisplayName(id)} (${planPrice(id)} a month, ${other(id)})`)
   return paid.length > 1 ? `${paid.slice(0, -1).join(", ")} and ${paid[paid.length - 1]}` : paid[0] ?? ""
 }
 
@@ -85,7 +85,7 @@ export function emailLimitsSentence(): string {
   return OFFERED_PLAN_IDS.map((id) => `${planDisplayName(id)} ${MONTHLY_EMAILS[id].toLocaleString("en-US")}`).join(", ")
 }
 
-/** "Free 200, Grow 500, Pro 1,000": AI edits a month, by plan. */
+/** "Free 100, Grow 500, Pro 1,000": AI edits a month, by plan. */
 export function aiEditsSentence(): string {
   return OFFERED_PLAN_IDS.map((id) => `${planDisplayName(id)} ${siteLimits(id as SitePlan).aiEditsPerMonth.toLocaleString("en-US")}`).join(", ")
 }

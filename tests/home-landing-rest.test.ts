@@ -32,6 +32,7 @@ import { cardRateLabel, getFeeDescription } from "@/lib/billing/fee-calculator"
 import { siteLimits } from "@/lib/sites/plan"
 import { PLAN_LIMITS } from "@/lib/storage/plans"
 import { PROJECT_TOOLS, TOOLS } from "@/lib/agent-access/mcp"
+import { PLAN_CONFIG } from "@/lib/billing/plan-config"
 
 let passed = 0
 let failed = 0
@@ -101,7 +102,7 @@ console.log("\n── Pricing ──")
   /* Changed on purpose (pricing one row): every line said short enough for one row. */
   check("Free's websites are its own number", has("free", `Creator page + ${free.maxSites} websites`))
   check("Free claims no domain; Grow claims one only because it has it", !has("free", "Your own domain") && has(PRO_CHECKOUT_PLAN_ID, "Your own domain") === pro.customDomain)
-  check("no branding only where the plan removes it", has(PRO_CHECKOUT_PLAN_ID, "No Storelib branding") === pro.removeBranding && !has("free", "No Storelib branding"))
+  /* Changed on purpose (wave 19): branding removal is optional ("Hide Storelib branding") and the paid plan badge is a paid member badge, never "Verified" (lib/billing/plan-config paidBadge). */ check("no branding only where the plan removes it", has(PRO_CHECKOUT_PLAN_ID, "Hide Storelib branding") === pro.removeBranding && !has("free", "Hide Storelib branding"))
   check("website counts are the tables'", !has(SCALE_CHECKOUT_PLAN_ID, `Up to ${scale.maxSites} websites`) || scale.maxSites > pro.maxSites)
   check("the most AI edits is so", !has(SCALE_CHECKOUT_PLAN_ID, "Most AI edits") || (scale.aiEditsPerMonth > pro.aiEditsPerMonth && scale.aiEditsPerMonth >= Math.max(free.aiEditsPerMonth, pro.aiEditsPerMonth)))
   check("the most room for files is so", !has(SCALE_CHECKOUT_PLAN_ID, "Most room for files") || Object.values(PLAN_LIMITS).every((l) => l.storageQuotaBytes <= PLAN_LIMITS[SCALE_CHECKOUT_PLAN_ID].storageQuotaBytes))
@@ -119,7 +120,7 @@ console.log("\n── Pricing ──")
     "Payouts to your bank": /stripe_account_id/.test(read("lib/checkout/fulfil-payment.ts")) && exists("app/(storelib)/app/payouts/payouts-client.tsx"),
     "Email customers": exists("app/(storelib)/app/emails/page.tsx") && exists("app/api/email/send/route.ts"),
     /* Changed on purpose (OnePage production audit, ED-1): the gate lets a plan that could not be read through (the save route asks the plan itself), and is still growth or pro. */
-    "Verified badge": /const userHasPro = !planConfirmed \|\| userPlan === "growth" \|\| userPlan === "pro"/.test(read("components/onepage/onepage-editor.tsx")),
+    /* Changed on purpose (wave 19): branding removal is optional ("Hide Storelib branding") and the paid plan badge is a paid member badge, never "Verified" (lib/billing/plan-config paidBadge). */ "Paid member badge": PLAN_CONFIG.growth.paidBadge && !PLAN_CONFIG.free.paidBadge && /const userHasPro = !planConfirmed \|\| userPlan === "growth" \|\| userPlan === "pro"/.test(read("components/onepage/onepage-editor.tsx")),
     "Everything in Free": true,
     "Everything in Grow": true,
     /* Added (landing round 14): the sixth line on Free, the analytics every plan has. */
@@ -129,13 +130,13 @@ console.log("\n── Pricing ──")
   /* Changed on purpose (pricing tooltip): "Rates from 3% + $0.25" and "Lowest rates: 1.5% + $0.25". */
   /* Changed on purpose (pricing one row): the table lines said short. */
   /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90; one Storelib fee per plan with no fixed part (Free 3%, Grow 1.5%, Pro 0%); pages unlimited, so Pro's extra line is its own domain. */ 
-  const fromTables = (l: string) => /^Storelib fee: [\d.]+%$/.test(l) || /^Creator page \+ \d+ websites$/.test(l) || /^Up to \d+ websites$/.test(l) || ["Your own domain", "No Storelib branding", "Most AI edits", "Most room for files", "More room for files"].includes(l)
+  const fromTables = (l: string) => /^Storelib fee: [\d.]+%$/.test(l) || /^Creator page \+ \d+ websites$/.test(l) || /^Up to \d+ websites$/.test(l) || ["Your own domain", "Hide Storelib branding", "Most AI edits", "Most room for files", "More room for files"].includes(l)
   for (const l of all) check(`"${l}" is from a table or backed by the code`, fromTables(l) || shared[l] === true)
   check("nothing the old cards were warned off (custom code, Shopify, API, priority, physical)", !all.some((l) => /custom code|shopify|api|priority|white.?label|physical/i.test(l)))
 
   const section = read("components/marketing/pricing-section.tsx")
   const cards = read("components/billing/plan-cards.tsx")
-  check("every surface draws these lines (the cards read them, nothing is handed in)", /const PLAN_LINES = publicPlanLines\(\)/.test(cards) && /<PlanCards compact actions=\{actions\}( split=\{compactHeading\})? \/>/.test(section) && !/lines=\{/.test(section))
+  check("every surface draws these lines (the cards read them, nothing is handed in)", /const PLAN_LINES = publicPlanLines\(\)/.test(cards) && /<PlanCards compact actions=\{actions\}( split=\{compactHeading\})?( currency=\{currency\})? \/>/.test(section) /* Changed on purpose (wave 19): the cards take the page's currency. */ && !/lines=\{/.test(section))
   check("each line has a thin line icon in grey", /strokeWidth=\{1\.5\}/.test(cards) && /text-\[#3f3f46\]/.test(cards))
   check("/pricing still renders the section", /<PricingSection\b/.test(read("app/(storelib)/(marketing)/pricing/pricing-client.tsx")))
 }
