@@ -142,7 +142,7 @@ import { fillResponsive } from "@/lib/storelib-theme/resolve"
 import { toCard, type ProductCard } from "@/lib/website-builder/shop-products"
 import { createUndoRun } from "@/lib/website-builder/undo-run"
 import { sectionDisplayName } from "@/lib/website-builder/section-name"
-import { PIN_AFTER_SELECT_MS, PIN_WHILE_OPENING_MS, REVEAL_EVENT, glideWithin, pinScroll, releaseStrayDrawerHold, resetClippedAncestors, revealWithin, reviveScroller, wellInView } from "@/lib/website-builder/canvas-scroll"
+import { PIN_AFTER_SELECT_MS, PIN_WHILE_OPENING_MS, REVEAL_EVENT, glideWithin, pinScroll, releaseStrayDrawerHold, resetClippedAncestors, revealWithin, reviveScroller, clearOf, settledInView } from "@/lib/website-builder/canvas-scroll"
 import { scrollToHash, themeRootOf } from "@/lib/website-builder/section-motion"
 import { SITE_DRAWER_OPEN_ATTRIBUTE, lockHolders } from "@/components/website-builder/drawer-frame"
 import { NAVIGATE_CEILING_MS, navigateWithCeiling } from "@/lib/website-builder/navigate-ceiling"
@@ -4659,7 +4659,9 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     setTimeout(() => {
       const el = document.getElementById(`wb-section-${sectionId}`)
       const scroller = document.getElementById("wb-preview-root")
-      const seen = unlessSeen && !!el && !!scroller && wellInView(scroller.getBoundingClientRect(), el.getBoundingClientRect())
+      /* What is over the canvas (the open Ask card on a computer; the dock itself is a layer the size of the canvas), measured here once: "in view" means clear of it. */
+      const cover = unlessSeen ? document.querySelector('[data-ask-dock][data-state="open"] [data-ask-card]')?.getBoundingClientRect() : null
+      const seen = unlessSeen && !!el && !!scroller && settledInView(clearOf(scroller.getBoundingClientRect(), cover && cover.height > 0 ? cover : null), el.getBoundingClientRect())
       if (el && scroller && !seen && !(since !== undefined && canvasScrolledAt.current >= since)) {
         if (glide) glideWithin(scroller, el)
         else revealWithin(scroller, el)
@@ -11906,6 +11908,17 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     setAiWorkingIds((was) => (was.length === ids.length && was.every((id, i) => id === ids[i]) ? was : ids))
     setAiWorkingLabel(ids.length ? label : undefined)
   }, [])
+  /*
+    ROUND 84: THE SECTION BEING CHANGED IS WHERE IT CAN BE WATCHED. When a run first marks a section, and that section
+    is off screen or behind the Ask card, the canvas glides once so it sits at the top, clear of the card. Once a run,
+    never after the person has scrolled the canvas themselves, and not at all for a section already there.
+  */
+  const revealedForRun = useRef(0)
+  useEffect(() => {
+    if (aiWorkingIds.length === 0 || revealedForRun.current === aiRunStartedAt.current) return
+    revealedForRun.current = aiRunStartedAt.current
+    revealSection(aiWorkingIds[0], true, undefined, aiRunStartedAt.current, true)
+  }, [aiWorkingIds, revealSection])
   const aiRunFinished = useCallback(
     (ids: string[]) => {
       /* Whatever it streamed that is still waiting is taken in now, before its one undo step closes. */
