@@ -469,6 +469,10 @@ export const AGENT_TOOL_NAMES = [
   "find_photo",
   /* Round P (P2a + P5): the starting templates, browsable. */
   "list_templates",
+  /* Round 84: the menus, a page's search text, and one section's items, each with its own tool (lib/ai-builder/agent/tools-impl.ts). */
+  "set_menu",
+  "set_seo",
+  "set_section_blocks",
 ] as const
 export type AgentToolName = (typeof AGENT_TOOL_NAMES)[number]
 

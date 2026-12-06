@@ -386,7 +386,7 @@ const HOW_A_SITE_IS_STORED = `HOW A WEBSITE IS STORED
 - A page is a key and an ordered list of placed sections. A placed section is { id, type, settings, blocks, group?, hidden? }. "type" names a section file sections/<type>.storelib. "settings" holds this placement's values by setting id; a setting left out takes the schema's default. "blocks" are its repeating items, each { id, type, settings }, of a block type the section's schema declares.
 - The address of page "home" is /; of a page you add, /<key> (on a site built on a Storelib template, /pages/<key>). A link field takes a path that exists on this site, a product's or collection's address, a full https address, mailto: or tel:.
 - The frame: sections with group "header" or "footer" are site-wide and are stored on home. One header and one footer are drawn.
-- Menus are data, not markup: a header or footer reads a menu through a link_list setting. A page added to the site is added to the main menu.
+- Menus are data, not markup: a header or footer reads a menu through a link_list setting. A page added to the site is added to the main menu. set_menu sets one.
 - Theme settings are the site's shared values. Sections read them as CSS variables and scheme colours, so one change reaches every section.`
 
 function storeDataText(): string {
@@ -411,6 +411,55 @@ function pageTemplatesText(): string {
   return `PAGE TEMPLATES (pages the platform routes to; each is designed like any page, by key)
 ${PAGE_TEMPLATES.map((t) => `- ${t.key} (${t.title}, ${t.url}): ${t.reads}`).join("\n")}
 A template nobody placed sections on still works: the platform draws its plain working layout in the site's colours and fonts.`
+}
+
+/*
+  Round 84: THE PAGES THE PLATFORM SERVES ITSELF, AND THE PARTS OF A SITE THAT WORK, as registries. The owner: the AI
+  must make "a site with all its pages, the searches and drawers and functionality". A model that does not know that
+  /account exists links nowhere for "Sign in"; one that does not know who draws the cart drawer writes a dead one.
+  The finish check (lib/ai-builder/agent/site-whole.ts) holds a site to these same facts.
+*/
+
+/** Addresses every website has that are not pages or templates to design: the platform draws and runs them. Link to them; never rebuild them. */
+export const PLATFORM_PAGES: readonly { url: string; what: string }[] = [
+  { url: "/account", what: "the customer's account: orders, downloads, courses, memberships, addresses (routes.account_url). Signed out, it is the sign in page" },
+  { url: "/account/login", what: "sign in and sign up, one page" },
+  { url: "/wishlist", what: "what the visitor saved with a wishlist heart" },
+  { url: "/collections", what: "every collection, as a list" },
+  { url: "/blogs", what: "the blog, when it has posts" },
+  { url: "/cart", what: "the cart page (routes.cart_url); checkout starts from it or from the cart drawer" },
+  { url: "/search", what: "search results (routes.search_url); reads ?q=" },
+]
+
+/** The working parts of a site, with who draws each on the two kinds of site. Facts about the platform, read by the prompt and the finish check's messages. */
+export const SITE_PARTS: readonly { part: string; own: string; template: string }[] = [
+  { part: "Header and footer", own: "components you write, placed once with group header / footer; each reads a menu through a link_list setting", template: "the theme's header and footer sections, on home; their buttons (cart, search, account, language and currency) are settings of those sections" },
+  { part: "Menus", own: "data by handle (main-menu, footer), set with set_menu; add_page adds a page's link", template: "the store's menus, set with set_menu; a page is linked at /pages/<key>" },
+  { part: "Phone menu", own: "a data-storelib-menu button opens the built-in drawer, or your own data-storelib-menu-panel", template: "the theme's header draws it" },
+  { part: "Cart drawer", own: "a data-storelib-cart button opens the built-in drawer; a data-storelib-cart-panel of your own replaces it. Every add to cart opens it", template: "the theme's own drawer; theme settings decide what an add does (drawer or cart page) and what the drawer shows" },
+  { part: "Search", own: "a data-storelib-search button opens the built-in window, or your own data-storelib-search-panel; or a form with action /search and a field named q", template: "the theme's search (popup, drawer, centred or a bar in the header), chosen in theme settings" },
+  { part: "Search as you type", own: "the search panel, built in or yours, finds products, pages and posts while the visitor types; Enter opens /search", template: "a theme setting switches suggestions on, and another says what they include" },
+  { part: "Quick view", own: "there is no hook for it: a card links to the product's page. A section's script can show and hide what its template already drew, and cannot load another product", template: "a theme setting puts a quick view button on product cards" },
+  { part: "Wishlist", own: "a data-storelib-wishlist=\"<product id>\" heart saves the product; the list is /wishlist", template: "theme settings switch the hearts and the wishlist on" },
+  { part: "Add to cart and Buy now", own: "data-storelib-add-to-cart=\"<product id>\" (data-variant-id for an option); Buy now is a link to checkout_url", template: "the theme's product section and product cards, drawn with the store's real products" },
+  { part: "Account", own: "a link to routes.account_url", template: "the header's account button" },
+  { part: "Languages and currencies", own: "the locale and currency hooks, shown only when the store has more than one", template: "the theme's own switches, in the header or footer section's settings" },
+  { part: "Logo and favicon", own: "theme.logo.url (theme.logo.text is the store's name when there is no picture); the favicon is the site's setting", template: "theme settings logo, mobile_logo and favicon (a picture address each)" },
+  { part: "Search titles", own: "set_seo for home and each page you add", template: "set_seo for home and each page you add" },
+]
+
+function wholeSiteText(flow: "template" | "scratch" | "both"): string {
+  const col = (p: (typeof SITE_PARTS)[number]) => (flow === "template" ? p.template : flow === "scratch" ? p.own : `on a site of your own components: ${p.own}. On a template site: ${p.template}`)
+  return `A WHOLE SITE: ITS PAGES AND ITS WORKING PARTS
+A page key is stored and drawn at an address: home at /; a page you add at /<key> (on a template site /pages/<key>); a template at the address in PAGE TEMPLATES above (one product template draws every product at /products/<slug>, one collection template every collection at /collections/<handle>, "products" is the whole shop at /products, on a template site /collections/all).
+The platform serves these itself on every site. Link to them, never rebuild them:
+${PLATFORM_PAGES.map((p) => `- ${p.url}: ${p.what}`).join("\n")}
+Policy pages (refund, privacy, terms) are ordinary pages when the site has them; their words are the creator's to write.
+WHAT A SITE NEEDS DEPENDS ON WHAT THE STORE HAS. The brief lists it for this store, from its data. In general: every kind of product it sells can be bought from somewhere a visitor can reach; the shop's list at /products shows the store's products and leaves out memberships and community tiers, which are bought from their own product page or a section bound to them; a booking form and a community are reached through a bound section or a link; a blog with posts is linked.
+The working parts, and who draws each:
+${SITE_PARTS.map((p) => `- ${p.part}: ${col(p)}.`).join("\n")}
+AN EMPTY STORE still gets a site that works: sections that show products read them from the store and draw nothing for a visitor while there are none, so the day a product is published it appears, on the shop, in collections and on its own page, with no change to the site. Nothing is typed in to stand for a product.
+LANGUAGES AND MARKETS: write in the store's default language; the platform serves the other languages from its translations and converts prices per market. Never type a currency symbol, a converted price or a translated copy of a section.`
 }
 
 const ON_A_TEMPLATE = `A SITE ON A STORELIB TEMPLATE
@@ -438,7 +487,7 @@ const TRUTH = `WHAT IS TRUE
  */
 export function storelibKnowledge(opts: StorelibKnowledgeOptions = {}): string {
   const flow = opts.flow ?? "both"
-  const parts: string[] = [WHAT_STORELIB_IS, HOW_A_SITE_IS_STORED, storeDataText(), pageTemplatesText()]
+  const parts: string[] = [WHAT_STORELIB_IS, HOW_A_SITE_IS_STORED, storeDataText(), pageTemplatesText(), wholeSiteText(flow)]
   if (flow !== "scratch") parts.push(ON_A_TEMPLATE)
   if (flow !== "template") parts.push(FROM_SCRATCH)
   if (opts.hooks !== false) parts.push(hooksText())
@@ -468,6 +517,7 @@ export function storelibKnowledgeSearch(query: string, limit = 4): { id: string;
     { id: "section-schema", title: "The section schema: keys, setting types, what a finished section has", body: sectionSchemaSpec(), when: /schema|setting types?|control|preset|block types?|range|select|picker|richtext|what (?:does|can) a setting|complete section/i },
     { id: "store-data", title: "Store data and bindings", body: storeDataText(), when: /data|bind|product|collection|price|variant|review|customer|account|market|language|currency|cart|checkout/i },
     { id: "page-templates", title: "Page templates", body: pageTemplatesText(), when: /template|product page|collection page|search|404|cart page|blog/i },
+    { id: "whole-site", title: "A whole site: its pages and working parts", body: wholeSiteText("both"), when: /whole|complete|drawer|search|predictive|quick ?view|wishlist|account|login|market|language|currenc|favicon|logo|seo|route|address|empty store|no products|membership|booking/i },
     { id: "template-site", title: "A site on a Storelib template", body: ON_A_TEMPLATE, when: /template|materia|theme|section|block|demo|sample/i },
     { id: "own-components", title: "A site written as its own components", body: FROM_SCRATCH, when: /component|scratch|blank|header|footer|write|file|schema/i },
     { id: "motion-islands", title: "Motion islands", body: motionText("full"), when: /motion|island|3d|webgl|scrub|pinned|marquee|parallax|cursor|trail|shader|smooth scroll/i },

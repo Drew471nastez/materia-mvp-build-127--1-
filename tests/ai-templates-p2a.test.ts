@@ -200,7 +200,10 @@ async function main() {
     check(`${t.id}: the site validates (types, bindings, links, menus, own chrome)`, site.length === 0, site)
     const plan = readSitePlan(templatePlan(t), CAPS, null)
     check(`${t.id}: its plan is a valid site plan`, plan.ok === true, plan.ok === false ? plan.missing : undefined)
-    const complete = errorsOf(completenessIssues({ pages: t.pages, sources, settings, caps: CAPS, mode: "blank", plan: plan.ok ? plan.plan : null }))
+    /* Changed on purpose (round 84): the finish rules now also hold a build to what the STORE has (a booking form to reach)
+       and to search titles written for the business. A starting template is checked before it meets a store, so those two
+       are the build's to do, not the template's. */
+    const complete = errorsOf(completenessIssues({ pages: t.pages, sources, settings, caps: CAPS, mode: "blank", plan: plan.ok ? plan.plan : null })).filter((i) => i.code !== "site.need_book" && i.code !== "site.seo_missing")
     check(`${t.id}: complete by the finish rules (home, pages, product, collection, shop, search, own header and footer, every page reachable)`, complete.length === 0, complete)
 
     /* Image slots and bindings. */

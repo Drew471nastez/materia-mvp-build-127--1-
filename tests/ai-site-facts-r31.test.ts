@@ -27,7 +27,9 @@ import { NO_TEMPLATES } from "@/lib/ai-builder/agent/templates"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { AGENT_SYSTEM, briefMessage } from "@/lib/ai-builder/agent/prompts"
-import { amountOf, inventedFactIssues, moneyIn, placeholderWordIssues, SEARCH_FROM, siteNeeds, storeFunctionIssues, storeIssues, wholeSiteIssues, type WholeSiteInput } from "@/lib/ai-builder/agent/store-check"
+import { wholeSiteIssues as siteWholeIssues } from "@/lib/ai-builder/agent/site-whole"
+import { isMainPage, isTemplateKey } from "@/lib/ai-builder/agent/site-plan"
+import { amountOf, askedLines, inventedFactIssues, moneyIn, placeholderWordIssues, SEARCH_FROM, storeIssues, storeFloorIssues as wholeSiteIssues, type StoreCheckInput, type StoreFloorInput as WholeSiteInput } from "@/lib/ai-builder/agent/store-check"
 import { runtimeCapabilities } from "@/lib/ai-builder/capabilities"
 import { storeKindFor } from "@/lib/storelib-ai/archetypes"
 import type { PlacedSection } from "@/lib/ai-builder/agent/content-check"
@@ -36,7 +38,12 @@ import type { AgentDeps, AgentJobInput } from "@/lib/ai-builder/agent/ports"
 import type { ProviderRequest } from "@/lib/sites/agent/types"
 import { judgeAsk, noMoreAsksNote } from "@/lib/sites/agent/questions"
 import { DEFAULT_JOB_BUDGET, type JobBudget } from "@/lib/ai-builder/types"
-import { ABOUT, CAPS, CONCEPT, FOOTER, HEADER, HERO, PROGRAMS, scripted, type Step, PROGRAM_BLOCKS } from "./ai-builder-agent-fixtures"
+import { ABOUT, CAPS, CONCEPT, FOOTER, HEADER as BASE_HEADER, HERO, PROGRAMS, SEO_CALLS, scripted, type Step, PROGRAM_BLOCKS } from "./ai-builder-agent-fixtures"
+
+/* Changed on purpose (round 84): a store whose buyers sign in for what they bought (downloads, lessons) needs a link to
+   the account in its own header (site.need_account), and home and each page a search title (site.seo_missing). These
+   builds carry both, as a real run is now held to. */
+const HEADER = BASE_HEADER.replace('  <button class="ch__menu ch__cart"', '  <a class="ch__link" href="{{ routes.account_url | url }}">{{ settings.account_label }}</a>\n  <button class="ch__menu ch__cart"').replace('{ "type": "text", "id": "cart_label", "label": "Cart button", "default": "Cart" },', '{ "type": "text", "id": "cart_label", "label": "Cart button", "default": "Cart" },\n    { "type": "text", "id": "account_label", "label": "Account link", "default": "Account" },')
 import { homeSections, pageSections, sitePlan, templateCalls, writeWholeSite } from "./ai-builder-whole-site-fixtures"
 
 /* Round N (N3): a new website hands in its site plan with the concept, and is a whole site before finish (lib/ai-builder/agent/site-plan.ts). */
@@ -101,7 +108,7 @@ function fitnessSteps(store: ReturnType<typeof memoryStore>): Step[] {
     /* 3b (round N): the rest of a whole site, the templates' components among them. */
     ...writeWholeSite().map((calls) => ({ calls })),
     /* 4: pages. */
-    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About", seo: { description: "Who coaches you." } }]] },
+    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About", seo: { description: "Who coaches you." } }], ...SEO_CALLS] },
     /* 5: compose. */
     {
       calls: [
@@ -186,6 +193,16 @@ const section = (type: string, settings: Record<string, unknown>, extra: Partial
 const site = (sections: PlacedSection[], caps: RuntimeCapabilities | null, prompt = "A website for my shop", sources: Record<string, string> = {}, settings: Record<string, unknown> = {}) => ({ pages: [{ key: "home", sections }], sources, settings, caps, prompt })
 const codes = (issues: { code: string }[]) => issues.map((i) => i.code).join(",")
 
+/* Changed on purpose (round 84): the way to the cart and to search, the blog's link and the policy pages' links were
+   checked twice after the merge, here (site.cart_way, site.search_way, site.blog_unlinked, site.policy_unlinked) and as
+   needs of lib/ai-builder/agent/site-whole.ts. One rule is kept, the needs (site.need_cart, site.need_search,
+   site.need_blog, site.need_policies), and these pins read it. */
+const needIssues = (input: StoreCheckInput, only: RegExp) => {
+  const own = (input.pages.find((p) => p.key === "home")?.sections ?? []).some((x) => x.group === "header" && /^ai_/.test(x.type))
+  return siteWholeIssues({ pages: input.pages as never, sources: input.sources, settings: input.settings, caps: input.caps, mode: own ? "blank" : "theme", materia: false, plan: null, isMainPage, isTemplateKey }).filter((i) => only.test(i.code))
+}
+const storeFunctionIssues = (input: StoreCheckInput) => needIssues(input, /^site\.need_(?:cart|search)$/)
+
 async function main() {
   console.log("\n1. the pure checks")
   const wear = STORES.streetwear.caps
@@ -209,17 +226,18 @@ async function main() {
   check("real words that only look like it are not", placeholderWordIssues([{ key: "home", sections: [section("ai_hero", { heading: "Put your feet up here", label: "Name", intro: "Add to cart" })] }]).length === 0)
 
   const head = (type: string, group = "header") => section(type, {}, { group })
+  const withSchema = (field: string) => ({ ...src(""), "sections/ai_top.storelib": `<template><header></header></template>\n<schema>\n{ "schema_version": 1, "type": "ai_top", "name": "Top", "kind": "header", "settings": [${field}] }\n</schema>` })
   const src = (cart: string) => ({ "sections/ai_top.storelib": `<template><header>${cart}</header></template>`, "sections/ai_foot.storelib": "<template><footer></footer></template>" })
-  check("own header, store sells, no way to the cart: refused", codes(storeFunctionIssues(site([head("ai_top")], wear, "", src("")))) === "site.cart_way")
+  check("own header, store sells, no way to the cart: refused", codes(storeFunctionIssues(site([head("ai_top")], wear, "", src("")))) === "site.need_cart")
   check("the cart hook counts", storeFunctionIssues(site([head("ai_top")], wear, "", src("<button data-storelib-cart>Bag</button>"))).length === 0)
-  check("the cart count alone does not: it opens nothing", codes(storeFunctionIssues(site([head("ai_top")], wear, "", src("<span data-storelib-cart-count></span>")))) === "site.cart_way")
+  check("the cart count alone does not: it opens nothing", codes(storeFunctionIssues(site([head("ai_top")], wear, "", src("<span data-storelib-cart-count></span>")))) === "site.need_cart")
   check("a link to the cart's address counts", storeFunctionIssues(site([head("ai_top")], wear, "", src('<a href="{{ routes.cart_url }}">Bag</a>'))).length === 0)
-  check("so does a cart link in the footer, a url setting or a menu", storeFunctionIssues(site([head("ai_top"), head("ai_foot", "footer")], wear, "", { ...src(""), "sections/ai_foot.storelib": '<template><footer><a href="/cart">Bag</a></footer></template>' })).length === 0 && storeFunctionIssues(site([section("ai_top", { cart_url: "/cart" }, { group: "header" })], wear, "", src(""))).length === 0 && storeFunctionIssues(site([head("ai_top")], wear, "", src(""), { menus: { "main-menu": { links: [{ title: "Bag", url: "/cart" }] } } })).length === 0)
+  check("so does a cart link in the footer, a url setting or a menu", storeFunctionIssues(site([head("ai_top"), head("ai_foot", "footer")], wear, "", { ...src(""), "sections/ai_foot.storelib": '<template><footer><a href="/cart">Bag</a></footer></template>' })).length === 0 && /* Changed on purpose (round 84): a url setting and a menu count when the header's schema declares them (a url field, a link_list it reads), which is how the one rule kept reads what a header draws. */ storeFunctionIssues(site([section("ai_top", { cart_url: "/cart" }, { group: "header" })], wear, "", withSchema('{ "type": "url", "id": "cart_url", "label": "Bag link" }'))).length === 0 && storeFunctionIssues(site([head("ai_top")], wear, "", withSchema('{ "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" }'), { menus: { "main-menu": { links: [{ title: "Bag", url: "/cart" }] } } })).length === 0)
   check("the theme's own header is not asked: it has the cart", storeFunctionIssues(site([head("header")], wear, "", {})).length === 0)
   check("a store that sells nothing needs no cart", storeFunctionIssues(site([head("ai_top")], { ...wear, products: [] }, "", src(""))).length === 0)
   const many = { ...wear, products: Array.from({ length: SEARCH_FROM }, (_, i) => prod(`p${i}`, `Tee ${i}`, "physical", "£35")) as never }
-  check(`search is asked for from ${SEARCH_FROM} products, not below`, codes(storeFunctionIssues(site([head("ai_top")], many, "", src("<button data-storelib-cart>Bag</button>")))) === "site.search_way" && storeFunctionIssues(site([head("ai_top")], many, "", src("<button data-storelib-cart>Bag</button><button data-storelib-search>Search</button>"))).length === 0)
-  check("the model is told both before it starts (the system prompt's list of what is checked)", /it opens the cart \(data-storelib-cart\)/.test(AGENT_SYSTEM) && /No price, star rating, review count or number of customers/.test(AGENT_SYSTEM))
+  check(`search is asked for from ${SEARCH_FROM} products, not below`, codes(storeFunctionIssues(site([head("ai_top")], many, "", src("<button data-storelib-cart>Bag</button>")))) === "site.need_search" && storeFunctionIssues(site([head("ai_top")], many, "", src("<button data-storelib-cart>Bag</button><button data-storelib-search>Search</button>"))).length === 0)
+  check("the model is told both before it starts (the system prompt's list of what is checked)", /a blank site's header has the bag, search from 12 products or posts up/.test(AGENT_SYSTEM) && /No price, star rating, review count or number of customers/.test(AGENT_SYSTEM))
 
   console.log("\n2. six stores: the first turn and the finished site")
   for (const [key, s] of Object.entries(STORES)) {
@@ -236,10 +254,10 @@ async function main() {
   console.log("\n3. defects: refused, repaired, or ended partial and said so")
   {
     const a = await build("streetwear", withHeader(NO_CART_HEADER))
-    check("a header with no way to the cart: finish is refused with what to add, and never fixed ends partial", a.r.status === "partial" && /site\.cart_way/.test(a.told) && /data-storelib-cart/.test(a.told), { status: a.r.status, summary: a.r.summary })
+    check("a header with no way to the cart: finish is refused with what to add, and never fixed ends partial", a.r.status === "partial" && /site\.need_cart/.test(a.told) && /data-storelib-cart/.test(a.told), { status: a.r.status, summary: a.r.summary })
     check("the summary the creator reads names it in words", /the way to the cart still has a problem/.test(a.r.summary ?? ""), a.r.summary)
     const b = await build("streetwear", (steps, store) => beforeFinish(FINISH, FINISH, { calls: [["read_file", { path: "sections/ai_coach_header.storelib" }]] }, { calls: [["write_file", { path: "sections/ai_coach_header.storelib", content: HEADER }]] })(withHeader(NO_CART_HEADER)(steps)))
-    check("fixed by the model after the refusal: complete", b.r.status === "complete" && /site\.cart_way/.test(b.told) && /data-storelib-cart(?![\w-])/.test(String((b.store.project.files as Record<string, string>)["sections/ai_coach_header.storelib"])), { status: b.r.status, summary: b.r.summary })
+    check("fixed by the model after the refusal: complete", b.r.status === "complete" && /site\.need_cart/.test(b.told) && /data-storelib-cart(?![\w-])/.test(String((b.store.project.files as Record<string, string>)["sections/ai_coach_header.storelib"])), { status: b.r.status, summary: b.r.summary })
   }
   {
     const a = await build("streetwear", (steps, store) => beforeFinish(setHero(store, { heading: "Rated 4.9 by 2,000+ customers", intro: "<p>Was £199, now £49 this week only.</p>" }))(steps))
@@ -266,7 +284,7 @@ async function main() {
   {
     const pages = [{ key: "home", sections: [section("ai_top", {}, { group: "header" }), section("ai_hero", { heading: "Now £1, rated 4.9 stars" })] }]
     check("the checks are a new website's: one call site, behind !job.edit && !job.redesign", readFileSync("lib/ai-builder/agent/loop.ts", "utf8").split("storeIssues(").length === 2 && /if \(!job\.edit && !job\.redesign\) issues\.push\(\.\.\.storeIssues\(/.test(readFileSync("lib/ai-builder/agent/loop.ts", "utf8")))
-    check("together they report all three kinds", codes(storeIssues({ pages, sources: { "sections/ai_top.storelib": "<template><header></header></template>" }, settings: {}, caps: wear, prompt: "" })) === "site.cart_way,truth.price,truth.rating")
+    check("together they report all three kinds", codes(storeIssues({ pages, sources: { "sections/ai_top.storelib": "<template><header></header></template>" }, settings: {}, caps: wear, prompt: "" })) === "truth.price,truth.rating")
   }
 
   console.log("\n5. the code agent's questions (lib/sites/agent)")
@@ -303,24 +321,24 @@ async function main() {
     check("one whose binding was refused and never made good is not", codes(whole([hero, section("ai_program_list", { product: "p_hood" })], wear, { sources: NO_FALLBACK, refusedBindings: ["more:pl-2:product"] }, [{ key: "more", sections: [section("ai_program_list", {}, { id: "pl-2" })] }])) === "binding.left_empty")
     const blog = { ...wear, blog: { posts: 4 } }
     const shows = [hero, section("ai_program_list", { product: "p_hood" })]
-    check("a store with posts links its blog from the frame; one without is not asked", codes(whole(shows, blog)) === "site.blog_unlinked" && whole(shows, blog, { frameLinks: new Set(["/blogs/news"]) }).length === 0 && whole(shows, wear).length === 0)
+    check("a store with posts links its blog from the frame; one without is not asked", (() => { const at = (caps: RuntimeCapabilities, menus: Record<string, unknown>) => codes(needIssues({ pages: [{ key: "home", sections: [section("ai_coach_header", {}, { group: "header" }), ...shows] }], sources: { ...SRC, "sections/ai_coach_header.storelib": HEADER }, settings: { menus }, caps, prompt: "" }, /^site\.need_blog$/)); return at(blog, {}) === "site.need_blog" && at(blog, { "main-menu": { links: [{ title: "Journal", url: "/blogs/news" }] } }) === "" && at(wear, {}) === "" })())
     check("a contact page and an about page the creator asked for must exist", codes(whole(shows, wear, { prompt: "Streetwear site with an about page and a contact page" })) === "site.asked_page,site.asked_page" && whole(shows, wear, { prompt: "Streetwear site with an about page and a contact page" }, [{ key: "about", sections: [hero] }, { key: "contact", sections: [hero] }]).length === 0)
     check("a page nobody asked for is not required", whole(shows, wear, { prompt: "Tell people about my hoodies and how to contact the brand on Instagram" }).length === 0)
-    check("a policy page the site has is linked from the frame", codes(whole(shows, wear, {}, [{ key: "privacy-policy", sections: [hero] }])) === "site.policy_unlinked" && whole(shows, wear, { frameLinks: new Set(["/privacy-policy"]) }, [{ key: "privacy-policy", sections: [hero] }]).length === 0)
+    check("a policy page the site has is linked from the frame", (() => { const at = (menus: Record<string, unknown>) => codes(needIssues({ pages: [{ key: "home", sections: [section("ai_coach_header", {}, { group: "header" }), ...shows] }, { key: "privacy-policy", sections: [hero] }], sources: { ...SRC, "sections/ai_coach_header.storelib": HEADER }, settings: { menus }, caps: wear, prompt: "" }, /^site\.need_policies$/)); return at({}) === "site.need_policies" && at({ "main-menu": { links: [{ title: "Privacy", url: "/privacy-policy" }] } }) === "" })())
     check("on a Storelib template the menus and shop pages are the store's: only the products on home are asked", codes(whole([hero], blog, { materia: true, prompt: "with a contact page" })) === "site.home_products")
 
     console.log("\n   told up front")
     const kinds: Record<string, string> = { "sample packs": "digital_products", "notion templates": "digital_products", course: "course", coach: "coach", streetwear: "apparel", ebook: "digital_products" }
     for (const [key, st] of Object.entries(STORES)) check(`${key}: the kind of store is read from its products when the request does not say (${kinds[key]})`, storeKindFor("make me a website", st.caps.store.name, st.caps.products)?.id === kinds[key] && storeKindFor(st.prompt, st.caps.store.name, st.caps.products)?.id === kinds[key], storeKindFor("make me a website", st.caps.store.name, st.caps.products)?.id)
-    const needs = siteNeeds(blog, "Streetwear site with an about page and a contact page", ["home", "privacy-policy"]).join("\n")
-    check("the needs are derived: products, the blog, the pages asked for, the policies", /sells 3 products: home shows them/.test(needs) && /4 blog posts/.test(needs) && /asked for contact/.test(needs) && /asked for an about page/.test(needs) && /privacy-policy/.test(needs))
-    check("nothing implied, nothing listed: no products, no posts, nothing asked", JSON.stringify(siteNeeds({ ...wear, products: [] }, "a site", ["home"])) === JSON.stringify(["No blog posts and none asked for: no blog page or section."]))
+    const needs = askedLines(blog, "Streetwear site with an about page and a contact page").join("\n")
+    check("the needs are derived: products, the blog, the pages asked for, the policies", /sells 3 products: home shows them/.test(needs) && /asked for contact/.test(needs) && /asked for an about page/.test(needs))
+    check("nothing implied, nothing listed: no products, no posts, nothing asked", JSON.stringify(askedLines({ ...wear, products: [] }, "a site")) === JSON.stringify(["No blog posts and none asked for: no blog page or section."]))
     const b = (over: Partial<AgentJobInput>) => briefMessage({ job: jobInput({ prompt: STORES.streetwear.prompt, ...over }), caps: wear, pages: [{ key: "home", sections: [] }], files: [] })
     check("a new website's first turn says the kind of store as a fact and what the site has to do", /WHAT THIS SITE HAS TO DO/.test(b({})) && /Kind of store: clothing, streetwear or apparel brand/.test(b({})) && /not a design to follow/.test(b({})) && /home shows them/.test(b({})))
     check("an edit and a redesign are not told it", !/WHAT THIS SITE HAS TO DO/.test(b({ edit: true })) && !/WHAT THIS SITE HAS TO DO/.test(b({ redesign: "full" })) && !/WHAT THIS SITE HAS TO DO/.test(b({ redesign: "changes" })))
     check("the system prompt's list of checks says it too, with no section count", /home shows its products with a way to buy or open one/.test(AGENT_SYSTEM))
     const src = readFileSync("lib/ai-builder/agent/loop.ts", "utf8")
-    check("one call site, a new website's only", src.split("wholeSiteIssues(").length === 2 && /if \(!job\.edit && !job\.redesign\) \{\n    const homeNow/.test(src))
+    check("one call site, a new website's only", src.split("storeFloorIssues(").length === 2 && /if \(!job\.edit && !job\.redesign\) \{\n    const homeNow/.test(src))
 
     console.log("\n   compare-at prices")
     const sale = { ...wear, products: [{ ...wear.products[0], compare_price: "£110" }, ...wear.products.slice(1)] as never }
@@ -345,7 +363,7 @@ async function main() {
       return { r, told: JSON.stringify(loop.requests.flatMap((q) => q.turns).filter((t) => (t as { role: string }).role === "tool")) }
     }
     const t = await thin("streetwear")
-    check("a one page, one hero site for a store with three products (complete before this pass) is refused and ends partial, in words", t.r.status === "partial" && /site\.home_products/.test(t.told) && /showing the products on home still has a problem/.test(t.r.summary ?? ""), { status: t.r.status, summary: t.r.summary })
+    check("a one page, one hero site for a store with three products (complete before this pass) is refused and ends partial, in words", t.r.status === "partial" && /site\.home_products/.test(t.told) && /* Changed on purpose (round 84): the thin site is also missing its search title and its template decisions, so the sentence lists several. */ /showing the products on home/.test(t.r.summary ?? ""), { status: t.r.status, summary: t.r.summary })
     const left = await build("streetwear", undefined, {}, { bindAsScripted: true })
     check("a product binding the store refused and the model never made good: refused at finish, ends partial", left.r.status === "partial" && /binding\.left_empty/.test(left.told) && /p_hood, p_tee, p_cap/.test(left.told), { status: left.r.status, summary: left.r.summary })
     const retried = await build("streetwear", (steps, store) => beforeFinish(FINISH, FINISH, (() => ({ calls: [["bind_data", { page: "home", sectionId: store.project.pages.home.find((x) => x.type === "ai_program_list")?.id ?? "", prop: "product", kind: "product", ids: ["p_hood"] }]] })) as Steps[number])(steps), {}, { bindAsScripted: true })

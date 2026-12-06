@@ -39,10 +39,28 @@ export interface CapabilityInput {
   username: string | null
   mainDomain: string
   social: string[]
+  /** Round 84: languages and markets (lib/markets), when read. */
+  localization?: { defaultLanguage: string; languages: string[]; currencies: string[]; markets: string[] } | null
+  /** Round 84: the site's own identity settings (logo, favicon, name, brand colours). */
+  brand?: { name: string | null; logo: string | null; favicon: string | null; colors: Record<string, string> } | null
   /** Round 84: the media library's pictures, newest first (lib/files/library.ts), with the alt text written for each. */
   uploads?: { url: string; alt?: string | null; name?: string; made?: boolean }[]
   /** Round 84: published posts' cover pictures. */
   postCovers?: { title?: string; image?: string; alt?: string }[]
+}
+
+const isAddress = (v: unknown): v is string => typeof v === "string" && /^(https:\/\/|\/(?!\/))\S{1,600}$/.test(v.trim())
+const isHex = (v: unknown): v is string => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v.trim())
+
+/** The site's identity as its settings hold it: a Storelib theme's own fields, or a template theme's (settings.shopify). Pure. */
+export function brandOf(theme: Record<string, unknown>): { name: string | null; logo: string | null; favicon: string | null; colors: Record<string, string> } {
+  const t = theme.shopify && typeof theme.shopify === "object" ? (theme.shopify as Record<string, unknown>) : {}
+  const colors: Record<string, string> = {}
+  for (const k of ["primary_color", "secondary_color", "accent_color", "background_color", "text_color"]) if (isHex(theme[k])) colors[k] = String(theme[k]).trim()
+  const logo = [theme.logo_url, t.logo].find(isAddress) ?? null
+  const favicon = [theme.favicon_url, t.use_favicon === false ? null : t.favicon].find(isAddress) ?? null
+  const name = typeof theme.brand_name === "string" && theme.brand_name.trim() ? theme.brand_name.trim().slice(0, 80) : null
+  return { name, logo, favicon, colors }
 }
 
 const clip = (s: unknown, n: number) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n)
@@ -113,6 +131,8 @@ export function runtimeCapabilities(input: CapabilityInput): RuntimeCapabilities
     reviews: input.reviews ?? { count: 0, average: null },
     links: { creatorPage: username ? `https://${input.mainDomain}/${username}` : null, social: input.social.filter((u) => /^https:\/\//.test(u)).slice(0, L.social) },
     features,
+    ...(input.localization ? { localization: { defaultLanguage: input.localization.defaultLanguage, languages: input.localization.languages.slice(0, 20), currencies: input.localization.currencies.slice(0, 20), markets: input.localization.markets.slice(0, 20).map((m) => clip(m, 60)) } } : {}),
+    ...(input.brand ? { brand: input.brand } : {}),
     /* Round 84: every picture the store already has, each with an id an image setting takes (lib/storelib-ai/images/store-pictures.ts). */
     pictures: storePictures({
       logo: input.store.brandImage,
@@ -135,6 +155,16 @@ export function bindableIds(c: RuntimeCapabilities): { products: Set<string>; va
     pages: new Set(c.pages.map((x) => x.key)),
     menus: new Set(c.menus.map((x) => x.handle)),
   }
+}
+
+/** The saved languages and markets as facts: published languages (the default first), the currencies prices show in, the active markets' names. Pure. */
+export function localizationFacts(row: { default_language?: unknown; languages?: unknown; markets?: unknown } | null, baseCurrency: string): { defaultLanguage: string; languages: string[]; currencies: string[]; markets: string[] } | null {
+  if (!row) return null
+  const def = typeof row.default_language === "string" && row.default_language ? row.default_language : "en"
+  const langs = (Array.isArray(row.languages) ? row.languages : []).filter((l): l is { code: string; published?: unknown } => !!l && typeof l === "object" && typeof (l as { code?: unknown }).code === "string" && (l as { published?: unknown }).published === true).map((l) => l.code)
+  const active = (Array.isArray(row.markets) ? row.markets : []).filter((m): m is { name?: unknown; currency?: unknown; active?: unknown } => !!m && typeof m === "object" && (m as { active?: unknown }).active !== false)
+  const currencies = [...new Set([baseCurrency, ...active.map((m) => (typeof m.currency === "string" && m.currency ? m.currency : baseCurrency))])]
+  return { defaultLanguage: def, languages: [...new Set([def, ...langs])], currencies, markets: active.map((m) => (typeof m.name === "string" ? m.name : "")).filter(Boolean) }
 }
 
 async function quiet<T>(work: () => PromiseLike<T> | T, fallback: T): Promise<T> {
@@ -163,7 +193,7 @@ export async function readRuntimeCapabilities(db: Db, input: { creatorId: string
     import("@/lib/website-builder/site-pages"),
   ])
   const owner = input.ownerUserId ?? (await creatorUserId(db, creatorId))
-  const [install, products, collections, communities, forms, profile, creatorRow, posts, uploads, postCovers] = await Promise.all([
+  const [install, products, collections, communities, forms, profile, creatorRow, posts, markets, uploads, postCovers] = await Promise.all([
     quiet(async () => {
       const { data } = await db.from("store_theme_installs").select("id, creator_id, store_theme_settings ( settings, draft_settings ), store_theme_pages ( page_key )").eq("id", installId).eq("creator_id", creatorId).maybeSingle()
       return (data ?? null) as { store_theme_settings?: unknown; store_theme_pages?: { page_key: string }[] } | null
@@ -189,6 +219,12 @@ export async function readRuntimeCapabilities(db: Db, input: { creatorId: string
       const { count, error } = await db.from("site_blog_posts").select("id", { count: "exact", head: true }).eq("creator_id", creatorId).eq("status", "published")
       return error ? 0 : count ?? 0
     }, 0),
+    /* Round 84: the store's languages and markets as saved (lib/markets), read only. */
+    quiet(async () => {
+      const { readLocalizationRow } = await import("@/lib/markets/server")
+      const { data } = await readLocalizationRow(db as never, creatorId)
+      return data ?? null
+    }, null as { default_language: string; languages: unknown; markets: unknown } | null),
     /* Round 84: the creator's own uploads, as Files lists them, with the alt text written for each. Product photos are left out here: they come with their products. */
     quiet(async () => {
       if (!owner || !(db as { storage?: unknown }).storage) return []
@@ -225,6 +261,8 @@ export async function readRuntimeCapabilities(db: Db, input: { creatorId: string
     blogPosts: posts,
     reviews: null,
     username: typeof profile?.username === "string" ? profile.username : null,
+    localization: localizationFacts(markets, storeCurrencyOf(creatorRow?.payout_currency)),
+    brand: brandOf(theme),
     mainDomain: getMainDomain(),
     social: siteSameAs(theme),
     uploads,

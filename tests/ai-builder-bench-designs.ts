@@ -73,19 +73,25 @@ const MASTHEAD = component({
     {% for link in settings.menu.links %}<a class="mh__link" href="{{ link.url | url }}">{{ link.title }}</a>{% endfor %}
     <a class="mh__link" href="{{ routes.cart_url }}">{{ settings.cart_label }}</a>
   </nav>
+  <div class="mh__nav">
+    <button class="mh__link mh__btn" type="button" data-storelib-menu="{{ settings.menu.handle }}">{{ settings.menu_label }}</button>
+  </div>
 </header>`,
   style: `.mh { display: grid; justify-items: center; gap: 10px; padding: 28px var(--theme-padding-x, 24px) 14px; background: var(--s-bg); color: var(--s-text); border-bottom: 1px solid var(--s-border); }
 .mh__issue { margin: 0; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; }
 .mh__name { font-family: var(--theme-font-heading, serif); font-size: clamp(44px, 10vw, 120px); line-height: 0.9; color: inherit; text-decoration: none; font-style: italic; }
 .mh__nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
-.mh__link { color: inherit; text-decoration: none; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }`,
+.mh__link { color: inherit; text-decoration: none; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
+.mh__btn { border: 0; background: none; font-family: inherit; padding: 0; }`,
   settings: [
     { type: "text", id: "brand", label: "Title", default: "Maison Vale" },
     { type: "text", id: "issue_line", label: "Line above the title", default: "Autumn edit" },
     { type: "link_list", id: "menu", label: "Menu", default: "main-menu" },
     { type: "text", id: "nav_label", label: "Menu description", default: "Sections" },
-    /* Changed on purpose (round 31): the store sells, so its own header links to the cart (store-check.ts site.cart_way). */
+    /* Changed on purpose (round 31): the store sells, so its own header links to the cart. */
     { type: "text", id: "cart_label", label: "Cart link", default: "Bag" },
+    /* Changed on purpose (round 84): a blank site's header needs a menu that opens on a phone. */
+    { type: "text", id: "menu_label", label: "Menu button", default: "Menu" },
   ],
 })
 
@@ -180,6 +186,9 @@ const BEAT_HEADER = component({
   <nav class="sb__nav" aria-label="{{ settings.nav_label }}">
     {% for link in settings.menu.links %}<a class="sb__shop" href="{{ link.url | url }}">{{ link.title }}</a>{% for child in link.links %}<a class="sb__shop" href="{{ child.url | url }}">{{ child.title }}</a>{% endfor %}{% endfor %}
   </nav>
+  <button class="sb__cart" type="button" data-storelib-search>{{ settings.search_label }}</button>
+  <a class="sb__shop" href="{{ routes.account_url }}">{{ settings.account_label }}</a>
+  <button class="sb__cart" type="button" data-storelib-menu="{{ settings.menu.handle }}">{{ settings.menu_label }}</button>
   <button class="sb__cart" type="button" data-storelib-cart>{{ settings.cart_label }}</button>
 </header>`,
   style: `.sb { display: flex; align-items: center; gap: 20px; padding: 12px var(--theme-padding-x, 20px); background: var(--s-bg); color: var(--s-text); font-family: var(--theme-font-body, monospace); }
@@ -192,6 +201,10 @@ const BEAT_HEADER = component({
     { type: "link_list", id: "menu", label: "Menu", default: "main-menu" },
     { type: "text", id: "nav_label", label: "Menu description", default: "Main" },
     { type: "text", id: "cart_label", label: "Cart button", default: "Cart" },
+    /* Changed on purpose (round 84): a store with digital products to find and download needs search, an account link and a phone menu in its own header. */
+    { type: "text", id: "search_label", label: "Search button", default: "Search" },
+    { type: "text", id: "account_label", label: "Account link", default: "Account" },
+    { type: "text", id: "menu_label", label: "Menu button", default: "Menu" },
   ],
 })
 
