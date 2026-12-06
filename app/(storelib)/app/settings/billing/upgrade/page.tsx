@@ -9,6 +9,9 @@ import { teamPageStore } from "@/lib/team/server"
 import { TeamAreaClosed } from "@/components/app/team-area-closed"
 import { planRow, withCodePrice } from "@/lib/billing/plans"
 import { dataOrThrow, isServiceUnavailable } from "@/lib/net/service-error"
+import { requestPlanCurrency } from "@/lib/billing/currency-server"
+import { parsePlanCurrency, type PlanCurrency } from "@/lib/billing/currency"
+import { toStoredPlanId } from "@/lib/billing/plan-config"
 
 /* The three plans, from the one plan table (lib/billing/plans planRow, wave 19): never a copy of their own. */
 const FREE_PLAN = planRow("free")
@@ -17,8 +20,16 @@ const PRO_PLAN = planRow("pro")
 
 const FALLBACK_PLANS = [FREE_PLAN, GROWTH_PLAN, PRO_PLAN]
 
-export default async function UpgradePage() {
+export default async function UpgradePage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const supabase = await createClient()
+  /* Wave 19: ?plan=grow|pro (the plan a pricing page sent them for, kept through login) and ?currency=usd|eur|gbp, each checked; anything else is ignored. */
+  const params = (await searchParams) ?? {}
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
+  const askedPlan = toStoredPlanId(first(params.plan))
+  const intendedPlanId = askedPlan === "growth" || askedPlan === "pro" ? askedPlan : null
+  const checkoutCanceled = first(params.checkout) === "canceled"
+  let currency: PlanCurrency = (await requestPlanCurrency(first(params.currency))).currency
+  let currencyFixed = false
 
   /* Round 42: changing the plan is the owner's, or a team member's with Change billing, working in the store (lib/team/money). The change routes ask again. */
   const access = await teamPageStore("billing_manage")
@@ -66,6 +77,12 @@ export default async function UpgradePage() {
     hasActiveSubscription = !!view.subscription && ENTITLED_STATUSES.has(view.subscription.status)
     pendingPlanId = hasActiveSubscription ? view.subscription?.pending_plan_id ?? null : null
     cancelAtPeriodEnd = hasActiveSubscription && view.subscription?.cancel_at_period_end === true
+    /* A subscriber's currency is their subscription's, for life (Stripe never changes it). */
+    const subCurrency = hasActiveSubscription ? parsePlanCurrency(view.subscription?.currency) : null
+    if (subCurrency) {
+      currency = subCurrency
+      currencyFixed = true
+    }
     /* A plan set from /admin is the plan, whatever Stripe sells them (lib/billing/plan-override.ts). */
     currentPlanId = effectivePlanId(currentPlanId, await readPlanOverride(createAdminClient(), creator.id))
   } catch (error) {
@@ -86,6 +103,10 @@ export default async function UpgradePage() {
       hasActiveSubscription={hasActiveSubscription}
       pendingPlanId={pendingPlanId}
       cancelAtPeriodEnd={cancelAtPeriodEnd}
+      currency={currency}
+      currencyFixed={currencyFixed}
+      intendedPlanId={intendedPlanId}
+      checkoutCanceled={checkoutCanceled}
     />
   )
 }

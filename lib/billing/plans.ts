@@ -20,7 +20,7 @@
  * Pure and client safe: every import here is a table, not a database client.
  */
 import { cardRateLabel, standardRateFor } from "./fee-calculator"
-import { PLAN_CONFIG, toStoredPlanId, type PlanCurrency } from "./plan-config"
+import { PLAN_CONFIG, isPlanCurrency, planMonthlyPriceMinor, toStoredPlanId, type PlanCurrency } from "./plan-config"
 import { siteLimits, type SitePlan } from "@/lib/sites/plan"
 import { PLAN_LIMITS, formatBytes } from "@/lib/storage/plans"
 import { tt } from "@/lib/i18n/text"
@@ -98,20 +98,44 @@ export function withCodePrice<T extends { id?: string; price_cents?: number } | 
  * for new subscriptions only: nobody already on Grow is moved, so Stripe
  * keeps billing them the price they signed up at. Their Current plan card
  * says that price, read from the subscription's own Stripe price, rather
- * than the $19 on sale. Only a monthly US dollar price on the same plan is
- * taken; anything else (no price on the subscription, another currency or
- * interval, a different plan) leaves the row as it was.
+ * than the $19 on sale. Only a monthly price on the same plan, billed in
+ * USD, EUR or GBP, is taken (wave 19: the row then also carries `currency`);
+ * anything else (no price on the subscription, another currency or interval,
+ * a different plan) leaves the row as it was.
  */
 export function withSubscribedPrice<T extends { id?: string; price_cents?: number } | null | undefined>(
   plan: T,
-  subscribed: { planId: string | null | undefined; price?: { unit_amount?: number | null; currency?: string | null; recurring?: { interval?: string | null; interval_count?: number | null } | null } | null } | null | undefined,
+  subscribed: {
+    planId: string | null | undefined
+    /** The subscription's own currency (Stripe's `subscription.currency`): what it is really billed in. Defaults to the price's. */
+    currency?: string | null
+    price?: {
+      unit_amount?: number | null
+      currency?: string | null
+      recurring?: { interval?: string | null; interval_count?: number | null } | null
+      currency_options?: Record<string, { unit_amount?: number | null } | null | undefined> | null
+    } | null
+  } | null | undefined,
 ): T {
   if (!plan || !plan.id || !subscribed || subscribed.planId !== plan.id) return plan
   const price = subscribed.price
-  if (!price || typeof price.unit_amount !== "number" || price.unit_amount <= 0) return plan
-  if (String(price.currency ?? "").toLowerCase() !== "usd") return plan
+  if (!price) return plan
   if (price.recurring?.interval !== "month" || (price.recurring?.interval_count ?? 1) !== 1) return plan
-  return price.unit_amount === plan.price_cents ? plan : { ...plan, price_cents: price.unit_amount }
+  /*
+    WAVE 19: IN THE SUBSCRIPTION'S OWN CURRENCY. A multi-currency price bills a euro or pound subscription from
+    its currency option, while the price's unit_amount is its default (dollar) figure. The amount is the
+    option's when Stripe sent it, else the plan table's for that currency (the figure lib/billing/price-guard
+    holds every current price to). A legacy one-currency price ($14, $19) is its own unit_amount, as before.
+  */
+  const base = String(price.currency ?? "").toLowerCase()
+  const cur = String(subscribed.currency ?? base).toLowerCase()
+  if (!isPlanCurrency(cur)) return plan
+  let amount: number | null | undefined
+  if (cur === base) amount = price.unit_amount
+  else amount = price.currency_options?.[cur]?.unit_amount ?? planMonthlyPriceMinor(plan.id, cur)
+  if (typeof amount !== "number" || amount <= 0) return plan
+  const withCurrency = { ...plan, currency: cur } as T
+  return amount === plan.price_cents ? withCurrency : { ...withCurrency, price_cents: amount }
 }
 
 /** Copies a plan row with the name people should read. */

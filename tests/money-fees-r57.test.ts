@@ -84,7 +84,8 @@ const STATES: { plan: string | null; status: string | null; tier: Tier; label: s
   { plan: null, status: null, tier: "free", label: "no plan row" },
   { plan: "growth", status: "active", tier: "grow", label: "Grow active" },
   { plan: "growth", status: "trialing", tier: "grow", label: "Grow trialing" },
-  { plan: "growth", status: "past_due", tier: "free", label: "Grow past due" },
+  /* Changed on purpose (wave 19): past_due is the grace while Stripe retries a renewal; the plan, and its fee rate, stay until Stripe cancels it or marks it unpaid (lib/billing/subscription-state). */
+  { plan: "growth", status: "past_due", tier: "grow", label: "Grow past due" },
   { plan: "growth", status: "canceled", tier: "free", label: "Grow canceled" },
   { plan: "growth", status: "unpaid", tier: "free", label: "Grow unpaid" },
   { plan: "growth", status: "incomplete", tier: "free", label: "Grow incomplete" },

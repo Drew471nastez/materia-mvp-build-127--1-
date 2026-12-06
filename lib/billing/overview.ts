@@ -22,6 +22,11 @@ import { subscriptionReader } from "@/lib/billing/subscription-reader"
 import { billingCreatorFor, billingPlanOverrideFor, billingSubscriptionRowFor } from "@/lib/billing/request-reads"
 import { preferredSubscription, resolveSubscriptionView, STRIPE_READ_TIMEOUT_MS, type SubscriptionsRead } from "@/lib/billing/subscription-state"
 import { routeUser } from "@/lib/auth/route-user"
+import { planConfig, type PlanCurrency } from "@/lib/billing/plan-config"
+import { parsePlanCurrency } from "@/lib/billing/currency"
+import { requestPlanCurrency } from "@/lib/billing/currency-server"
+import { inPaymentGrace } from "@/lib/billing/subscription-state"
+import { loadBillingUsage, type BillingUsage } from "@/lib/billing/usage"
 
 /* The three plans, from the one plan table (lib/billing/plans planRow, wave 19): never a copy of their own. */
 const FREE_PLAN = planRow("free")
@@ -51,6 +56,22 @@ export interface BillingOverview {
   override?: string | null
   /** Stripe could not be asked just now: the plan shown is the last one known (Stripe's last answer, or the stored plan). */
   stale?: boolean
+  /**
+   * WAVE 19. The currency the plan is billed in (the subscription's own,
+   * which never changes), or for a store with no subscription the one its
+   * owner would check out in (lib/billing/currency).
+   */
+  currency?: PlanCurrency
+  /** Whether `currency` is the subscription's (fixed) or only the one a new checkout would use. */
+  currencyFixed?: boolean
+  /** The Storelib fee rate of the plan in effect, 0.03 / 0.015 / 0 (lib/billing/plan-config). */
+  feeRate?: number
+  /** The subscription is past_due: the plan stays while Stripe retries the card (lib/billing/subscription-state). */
+  paymentGrace?: boolean
+  /** Websites, storage and AI edits used of the plan (lib/billing/usage); a part is null when it could not be read. */
+  usage?: BillingUsage | null
+  /** Stripe and the stored plan disagree: the route reconciles in the background (lib/billing/subscription-sync-server). */
+  drift?: boolean
 }
 
 /** Null when there is nobody signed in, or no creator to bill. */
@@ -181,6 +202,7 @@ export async function loadBillingOverview(store?: { creatorId: string }): Promis
           id: inv.id,
           stripe_invoice_id: inv.id,
           amount_cents: inv.amount_paid || inv.total || 0,
+          currency: (inv.currency || "usd").toLowerCase(),
           status: inv.status === "paid" ? "paid" : inv.status === "open" ? "open" : inv.status || "unknown",
           invoice_pdf_url: inv.invoice_pdf || null,
           hosted_invoice_url: inv.hosted_invoice_url || null,
@@ -199,10 +221,14 @@ export async function loadBillingOverview(store?: { creatorId: string }): Promis
   const view = resolveSubscriptionView({ planId: creator.subscription_plan_id ?? null, status: creator.subscription_status ?? null, row }, subscriptionsRead)
   currentPlan = (plans as { id?: string }[]).find((p) => p?.id === view.planId) ?? FALLBACK_PLANS.find((p) => p.id === view.planId) ?? FREE_PLAN
   /* Round 73: a subscriber who joined Grow at $14 still pays $14 (nobody is moved to $19); their Current plan says what Stripe bills them. */
+  /* Wave 19: in the subscription's own currency (a euro subscriber sees €19.90, not the price's default $19.90). */
+  let subscriptionCurrency: PlanCurrency | null = null
   if (subscriptionsRead?.ok && view.source === "stripe") {
     const paying = preferredSubscription(subscriptionsRead.subscriptions)
     const price = paying?.items?.data?.[0]?.price as { unit_amount?: number | null; currency?: string | null; recurring?: { interval?: string | null; interval_count?: number | null } | null } | null | undefined
-    currentPlan = withSubscribedPrice(currentPlan, { planId: view.planId, price })
+    const billedIn = typeof paying?.currency === "string" ? paying.currency : null
+    subscriptionCurrency = view.planId !== "free" ? parsePlanCurrency(billedIn ?? price?.currency) : null
+    currentPlan = withSubscribedPrice(currentPlan, { planId: view.planId, price, currency: billedIn })
   }
   subscription = view.subscription
     ? { ...view.subscription, ...(view.subscription.status === "canceled" ? {} : { subscription_plans: currentPlan }) }
@@ -218,5 +244,35 @@ export async function loadBillingOverview(store?: { creatorId: string }): Promis
     currentPlan = (plans as { id?: string }[]).find((p) => p?.id === override.planId) ?? FALLBACK_PLANS.find((p) => p.id === override.planId) ?? currentPlan
   }
 
-  return { plans, subscription, currentPlan, invoices, paymentMethod, override: override?.planId ?? null, stale: view.stale }
+  /* The plan in effect (an admin's override first) and what the store uses of it, from the readers the limits use. */
+  const effectivePlan = override?.planId ?? view.planId
+  const effectiveStatus = override ? "active" : view.status
+  /* Stripe not asked (or not answering): the currency the webhook stored (run-now part 479; before it runs the read fails and the request's is used). */
+  if (!subscriptionCurrency && view.planId !== "free") {
+    try {
+      const { data, error } = await createAdminClient().from("subscriptions").select("currency").eq("creator_id", creatorId).maybeSingle()
+      if (!error) subscriptionCurrency = parsePlanCurrency((data as { currency?: string | null } | null)?.currency)
+    } catch {
+      /* Left to the request's currency. */
+    }
+  }
+  const currency = subscriptionCurrency ?? (await requestPlanCurrency()).currency
+  const usage = await loadBillingUsage(createAdminClient(), creatorId, { planId: effectivePlan, status: effectiveStatus }).catch(() => null)
+  if (currentPlan && typeof currentPlan === "object" && !("currency" in currentPlan)) currentPlan = { ...currentPlan, currency }
+
+  return {
+    plans,
+    subscription,
+    currentPlan,
+    invoices,
+    paymentMethod,
+    override: override?.planId ?? null,
+    stale: view.stale,
+    currency,
+    currencyFixed: !!subscriptionCurrency,
+    feeRate: planConfig(effectivePlan).platformFeeRate,
+    paymentGrace: !override && inPaymentGrace(view.status),
+    usage,
+    drift: view.drift && !view.stale,
+  }
 }

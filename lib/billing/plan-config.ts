@@ -226,8 +226,15 @@ export function planMonthlyPriceMinor(id: unknown, currency: string): number | n
   return planConfig(id).monthlyPriceMinor[c]
 }
 
-/** Statuses that grant a paid plan's entitlements (the same two every gate already uses). */
-export const ENTITLING_STATUSES = ["active", "trialing"] as const
+/**
+ * Statuses that grant a paid plan's entitlements. past_due is the GRACE
+ * (wave 19): while Stripe retries a failed renewal the plan and its fee rate
+ * stay; once Stripe gives up the subscription becomes canceled or unpaid and
+ * the plan is Free. incomplete (a first payment not made) never entitles.
+ * lib/billing/subscription-state.ts is the one place this is read from
+ * (ENTITLED_STATUSES, effectivePlanForStatus).
+ */
+export const ENTITLING_STATUSES = ["active", "trialing", "past_due"] as const
 
 /** The plan a creator row is entitled to: a paid plan only while its status entitles, else Free. */
 export function effectivePlanId(planId: unknown, status: unknown): StoredPlanId {

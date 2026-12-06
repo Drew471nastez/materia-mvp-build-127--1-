@@ -5,7 +5,7 @@ import { codeDefaultFeeConfig } from "@/lib/payments/fees/defaults"
 import { platformChargeCurrencyUpper } from "@/lib/payments/fees/currency-rules"
 import { ratePercentLabel, type StorelibSellerPlan } from "@/lib/payments/fees/config"
 import { processingRateLabel } from "@/lib/payments/fees/processing"
-import { normalizePlanId } from "@/lib/billing/plan-config"
+import { ENTITLING_STATUSES, normalizePlanId } from "@/lib/billing/plan-config"
 
 export type { StorelibProductKind }
 
@@ -208,8 +208,8 @@ export async function calculatePlatformFee(
       const rawPlanId = creator.subscription_plan_id
       const status = creator.subscription_status
 
-      // Only honour a paid plan when the subscription is active or trialing
-      if (rawPlanId && rawPlanId !== "free" && ["active", "trialing"].includes(status)) {
+      /* A paid plan while its status entitles (active, trialing, and past_due as the grace while Stripe retries a renewal): lib/billing/plan-config ENTITLING_STATUSES, the one rule (wave 19). */
+      if (rawPlanId && rawPlanId !== "free" && (ENTITLING_STATUSES as readonly string[]).includes(String(status ?? ""))) {
         effectivePlan = resolveSellerPlan(rawPlanId)
       }
       // Otherwise effectivePlan stays "free"

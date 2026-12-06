@@ -18,7 +18,7 @@ import "server-only"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { dataOrThrow } from "@/lib/net/service-error"
 import type { SitePlan } from "./plan"
-import { normalizePlanId } from "@/lib/billing/plan-config"
+import { ENTITLING_STATUSES, normalizePlanId } from "@/lib/billing/plan-config"
 
 /**
  * Mirrors `resolveSellerPlan`'s normalisation. Kept to the same three names on
@@ -72,8 +72,9 @@ export async function creatorSitePlan(creatorId: string, db?: { from: (table: st
    * reading the plan alone hands Pro to somebody whose card stopped working
    * three months ago. `active` and `trialing` are the two that entitle.
    */
+  /* The one status rule (lib/billing/plan-config ENTITLING_STATUSES, wave 19): active, trialing, and past_due as the grace while Stripe retries a renewal. */
   const status = (row.subscription_status || "active").toLowerCase()
-  if (status !== "active" && status !== "trialing") return "free"
+  if (!(ENTITLING_STATUSES as readonly string[]).includes(status)) return "free"
 
   return normalise(row.subscription_plan_id)
 }

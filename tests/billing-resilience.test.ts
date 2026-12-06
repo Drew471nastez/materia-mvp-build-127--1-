@@ -349,8 +349,9 @@ async function main() {
     check("two concurrent presses against a Stripe that honours the key: one session", a.id === b.id && f.made() === 1, { a: a.id, b: b.id, made: f.made() })
 
     const create = code("app/api/billing/subscription/create/route.ts")
-    check("the plan checkout is keyed on the creator, the plan and its exact params",
-      /stripe\.checkout\.sessions\.create\(sessionParams, \{\s*idempotencyKey: stripeIdempotencyKey\("plan-checkout", \[creator\.id, planId\], sessionParams/.test(create))
+    /* Changed on purpose (wave 19): the key also names the currency the Checkout is sold in (USD, EUR or GBP), lib/billing/checkout-session planCheckoutIdentity. */
+    check("the plan checkout is keyed on the creator, the plan, the currency and its exact params",
+      /stripe\.checkout\.sessions\.create\(sessionParams, \{\s*idempotencyKey: stripeIdempotencyKey\("plan-checkout", planCheckoutIdentity\(creator\.id, planId, currency\), sessionParams/.test(create))
     check("  and refuses a creator who already pays (409), or when that cannot be checked (503), before any checkout",
       create.indexOf("alreadyPayingVerdict(") > 0 && create.indexOf("alreadyPayingVerdict(") < create.indexOf("stripe.checkout.sessions.create") && /status: 409/.test(create) && /status: 503/.test(create))
     const subs = (s: string[]) => ({ ok: true as const, customers: ["cus_A"], subscriptions: s.map((status) => sub({ status })) })
@@ -489,12 +490,15 @@ async function main() {
       }
     }
     const create = code("app/api/billing/subscription/create/route.ts")
+    /* Changed on purpose (wave 19): the return addresses are built by lib/billing/checkout-session checkoutReturnUrls (trustedReturnUrl, else the Billing tab / the plans page), and the success one carries Stripe's session id for the server to check. */
+    const returns = code("lib/billing/checkout-session.ts")
     check("the plan checkout's success_url and cancel_url pass the check, else the billing page",
-      /const successUrl = trustedReturnUrl\(customSuccessUrl\) \?\? `\$\{appUrl\}\/app\/settings\/billing\?success=1`/.test(create) && /const cancelUrl = trustedReturnUrl\(customCancelUrl\) \?\? `\$\{appUrl\}\/app\/settings\/billing\?canceled=1`/.test(create) && !/customSuccessUrl \|\||customCancelUrl \|\|/.test(create))
+      /const \{ successUrl, cancelUrl \} = checkoutReturnUrls\(asked\.successUrl, asked\.cancelUrl, billingPlatformOrigin\(\)\)/.test(create) && /const requestedSuccess = trustedReturnUrl\(successRaw\)/.test(returns) && /const cancel = trustedReturnUrl\(cancelRaw\) \?\? `\$\{origin\}\$\{CHECKOUT_CANCEL_PATH\}`/.test(returns) && !/customSuccessUrl \|\||customCancelUrl \|\|/.test(create))
     check("Connect's return_url and refresh_url come from Storelib's origin only", /return trustedRequestOrigin\(request\.nextUrl\.toString\(\)\)/.test(code("app/api/payments/[action]/route.ts")) && !/request\.nextUrl\.origin/.test(code("app/api/payments/[action]/route.ts")))
     const wallet = code("app/api/checkout/stripe-session/route.ts")
     check("the app's wallet Checkout returns to Storelib's origin only", /const originHost = trustedRequestOrigin\(request\.url\)/.test(wallet) && !/new URL\(request\.url\)\.origin/.test(wallet))
-    check("the billing portals return to a fixed Storelib page", /return_url: `\$\{process\.env\.APP_URL/.test(code("app/api/billing/customer-portal/route.ts")) && /return_url: `\$\{appUrl\}\/app\/settings\/billing\?setup_success=1`/.test(code("app/api/billing/checkout/setup/route.ts")))
+    /* Changed on purpose (wave 19): the portal returns to the Billing tab on the platform origin (lib/billing/return-url billingPlatformOrigin), still a fixed Storelib page. */
+    check("the billing portals return to a fixed Storelib page", /return_url: `\$\{billingPlatformOrigin\(\)\}\/app\/settings\?tab=billing`/.test(code("app/api/billing/customer-portal/route.ts")) && /return_url: `\$\{appUrl\}\/app\/settings\/billing\?setup_success=1`/.test(code("app/api/billing/checkout/setup/route.ts")))
   }
 
   console.log("\nThe billing overview reads each row once per request, never across requests")

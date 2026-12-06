@@ -18,6 +18,8 @@ import { CancelPlanDialog } from "@/components/app/billing/cancel-plan-dialog"
 import type { CancelReason } from "@/lib/billing/cancel-reasons"
 import { formatPlanPrice, offeredPlan, withPlanLabel, type OfferedPlanId, type PlanId } from "@/lib/billing/plans"
 import { cardRateLabel } from "@/lib/billing/fee-calculator"
+import { parsePlanCurrency, type PlanCurrency } from "@/lib/billing/currency"
+import { formatBytes } from "@/lib/storage/plans"
 import { StatusBadge, card as CARD } from "@/app/(storelib)/app/orders/order-parts"
 import { primaryDepth, secondaryDepth } from "@/components/ui/depth-button"
 import { cn } from "@/lib/utils"
@@ -53,6 +55,12 @@ interface BillingPageClientProps {
     canManage?: boolean
     /** Stripe could not be asked just now: the plan shown is the last one known, never a guessed Free (lib/billing/overview.ts). */
     stale?: boolean
+    /** Wave 19 (lib/billing/overview.ts): the plan's currency, the Storelib fee rate in effect, the past_due grace and what the store uses of its plan. */
+    currency?: string
+    currencyFixed?: boolean
+    feeRate?: number
+    paymentGrace?: boolean
+    usage?: BillingUsageView | null
   }
   /**
    * Drawn INSIDE the settings tabs rather than as its own page.
@@ -85,6 +93,16 @@ interface BillingPageClientProps {
  * (scripts/check-plans-layout-r73.mjs measures it).
  */
 const PLAN_COLUMN = "mx-auto w-full max-w-[1180px]"
+
+/** lib/billing/usage BillingUsage, as the overview sends it. */
+interface BillingUsageView {
+  websites: { used: number; limit: number } | null
+  storage: { usedBytes: number; limitBytes: number; remainingBytes: number } | null
+  ai: { used: number; limit: number; remaining: number; resetsAt: string } | null
+}
+
+/** What the server said about a return from Stripe Checkout (app/api/billing/checkout/status). Never read from the URL. */
+type CheckoutReturn = { state: "checking" | "active" | "processing" | "open" | "expired" | "failed" | "unknown"; planName?: string | null }
 
 export function BillingPageClient({ initialData, embedded = false }: BillingPageClientProps) {
   const readOnly = initialData.canManage === false
@@ -170,14 +188,52 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
   /* No refresh on mount: initialData is the billing overview read a moment ago, which asked Stripe for the same thing.
      A return from Stripe's portal is a full navigation, so the overview is read again then. */
 
+  /*
+    A RETURN FROM STRIPE CHECKOUT (wave 19). The address carries Stripe's session id and nothing else that counts:
+    the server retrieves the session, checks it is this store's and syncs the plan (app/api/billing/checkout/status).
+    Until it says "active" the plan shown is the one the server has. "processing" (a bank still confirming) is asked
+    once more a few seconds later, then left to a Check again button: no polling loop.
+  */
+  const [checkoutReturn, setCheckoutReturn] = useState<CheckoutReturn | null>(null)
+  const checkoutSessionRef = useRef<string | null>(null)
+  const askCheckoutStatus = useCallback(async (sessionId: string, retryOnce: boolean) => {
+    setCheckoutReturn((prev) => ({ state: "checking", planName: prev?.planName ?? null }))
+    try {
+      const res = await fetch(`/api/billing/checkout/status?session_id=${encodeURIComponent(sessionId)}`, { cache: "no-store" })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setCheckoutReturn({ state: "unknown" })
+        return
+      }
+      const state = (["active", "processing", "open", "expired", "failed"] as const).find((s) => s === body.state) ?? "unknown"
+      setCheckoutReturn({ state, planName: typeof body.planName === "string" ? body.planName : null })
+      if (state === "active") {
+        await refreshBillingData()
+        router.refresh()
+      } else if (state === "processing" && retryOnce) {
+        setTimeout(() => void askCheckoutStatus(sessionId, false), 4000)
+      }
+    } catch {
+      setCheckoutReturn({ state: "unknown" })
+    }
+  }, [refreshBillingData, router])
+
   useEffect(() => {
     const success = searchParams.get("success")
     const setupSuccess = searchParams.get("setup_success")
     const canceled = searchParams.get("canceled")
+    const checkout = searchParams.get("checkout")
+    const sessionId = searchParams.get("session_id")
 
-    if (success === "1" || success === "true") {
-      showNotification("success", tt("You are on Grow now"))
-      window.history.replaceState({}, "", "/app/settings/billing")
+    if (checkout === "success" && sessionId && /^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
+      checkoutSessionRef.current = sessionId
+      window.history.replaceState({}, "", "/app/settings?tab=billing")
+      void askCheckoutStatus(sessionId, true)
+    } else if (success === "1" || success === "true") {
+      /* An older return address, or a plan change made on the plans page: the plan is read again, never assumed. */
+      showNotification("success", tt("Billing updated"))
+      window.history.replaceState({}, "", "/app/settings?tab=billing")
+      void refreshBillingData()
       router.refresh()
     } else if (setupSuccess === "1" || setupSuccess === "true") {
       showNotification("success", tt("Card updated"))
@@ -328,7 +384,14 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
 
   const formatDate = (dateString: string) => new Date(dateString).toLocaleDateString(appLocale(), zoned({ month: "short", day: "numeric", year: "numeric" }))
   const formatDateLong = (dateString: string) => new Date(dateString).toLocaleDateString(appLocale(), zoned({ month: "long", day: "numeric", year: "numeric" }))
-  const formatAmount = (cents: number) => `$${(cents / 100).toFixed(2)}`
+  const formatAmount = (cents: number, invoiceCurrency?: string) => {
+    const cur = (invoiceCurrency || "usd").toUpperCase()
+    try {
+      return new Intl.NumberFormat(appLocale(), { style: "currency", currency: cur }).format(cents / 100)
+    } catch {
+      return `${(cents / 100).toFixed(2)} ${cur}`
+    }
+  }
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -348,10 +411,13 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
   const currentPlan = withPlanLabel(liveCurrentPlan)
   const subscription = liveSubscription
   const isSubscribed = subscription && (subscription.status === "active" || subscription.status === "trialing" || subscription.status === "past_due")
-  const planPrice = formatPlanPrice(currentPlan.price_cents || 0)
-  /* "3% + $0.25": the rates as the plan cards write them, from the fee rules checkout charges by (lib/billing/fee-calculator), for a digital sale and a product that ships. */
-  const feeDisplay = cardRateLabel(currentPlan.id, "digital")
-  const physicalFeeDisplay = cardRateLabel(currentPlan.id, "physical")
+  /* In the plan's own currency (wave 19): a subscription's, which never changes, or the one a checkout would use. The three currencies share the same figures. */
+  const currency: PlanCurrency = parsePlanCurrency(currentPlan.currency) ?? parsePlanCurrency(initialData.currency) ?? "usd"
+  const planPrice = formatPlanPrice(currentPlan.price_cents || 0, currency)
+  /* One Storelib fee per plan (wave 19: Free 3%, Grow 1.5%, Pro 0%), from the fee rules checkout charges by (lib/billing/fee-calculator). Stripe's processing is its own line. */
+  const feeDisplay = cardRateLabel(currentPlan.id)
+  const inGrace = initialData.paymentGrace === true || subscription?.status === "past_due"
+  const usage = initialData.usage ?? null
 
   // Detect pending downgrade (scheduled plan change)
   const pendingPlanId = subscription?.pending_plan_id || null
@@ -454,6 +520,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
                 {tt("Stripe didn't answer just now, so this is your plan as of its last update. Nothing about it has changed.")}
               </p>
             ) : null}
+            {checkoutReturn ? <CheckoutReturnNote value={checkoutReturn} onCheckAgain={checkoutSessionRef.current ? () => void askCheckoutStatus(checkoutSessionRef.current as string, false) : undefined} onClose={() => setCheckoutReturn(null)} /> : null}
             {/* Side by side from 768px, where the plan cards pair up too, with the same 20px between them. */}
             <div data-billing-overview-grid="" className="grid grid-cols-1 gap-5 @min-[600px]:grid-cols-2">
 
@@ -467,6 +534,8 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
                   </div>
                   {subscription?.status === "canceled" ? (
                     <StatusBadge tone="critical">{tt("Canceled")}</StatusBadge>
+                  ) : inGrace ? (
+                    <StatusBadge tone="attention">{tt("Payment due")}</StatusBadge>
                   ) : subscription?.cancel_at_period_end ? (
                     <StatusBadge tone="attention">{tt("Canceling")}</StatusBadge>
                   ) : isSubscribed ? (
@@ -481,13 +550,19 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
 
                 <dl className="mt-4 divide-y divide-[#f0f1f3] border-y border-[#f0f1f3] text-[14px]">
                   <div className="flex items-center justify-between gap-3 py-2.5">
-                    <dt className="text-[#6b7280]">{tt("Fee per digital sale")}</dt>
-                    <dd className="font-medium text-[#1a1a2e] tabular-nums">{feeDisplay}</dd>
+                    <dt className="text-[#6b7280]">{tt("Storelib fee")}</dt>
+                    <dd className="font-medium text-[#1a1a2e] tabular-nums">{tt("{rate} per sale", { rate: feeDisplay })}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-3 py-2.5">
-                    <dt className="text-[#6b7280]">{tt("Fee per physical sale")}</dt>
-                    <dd className="font-medium text-[#1a1a2e] tabular-nums">{physicalFeeDisplay}</dd>
+                    <dt className="text-[#6b7280]">{tt("Payment processing")}</dt>
+                    <dd className="text-right font-medium text-[#1a1a2e]">{tt("Stripe's cost, separate")}</dd>
                   </div>
+                  {currentPlan.price_cents > 0 ? (
+                    <div className="flex items-center justify-between gap-3 py-2.5">
+                      <dt className="text-[#6b7280]">{tt("Billed in")}</dt>
+                      <dd className="font-medium text-[#1a1a2e]">{currency.toUpperCase()}</dd>
+                    </div>
+                  ) : null}
                   {subscription?.current_period_end && subscription.status !== "canceled" ? (
                     <div className="flex items-center justify-between gap-3 py-2.5">
                       <dt className="text-[#6b7280]">{subscription.cancel_at_period_end ? tt("Ends") : tt("Renews")}</dt>
@@ -497,11 +572,17 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
                   {pendingPlan && subscription?.current_period_end ? (
                     <div className="flex items-center justify-between gap-3 py-2.5">
                       <dt className="text-[#6b7280]">{tt("Then")}</dt>
-                      <dd className="font-medium text-[#1a1a2e]">{tt("{name}, {amount}/month", { name: pendingPlan.name, amount: formatPlanPrice(pendingPlan.price_cents) })}</dd>
+                      <dd className="font-medium text-[#1a1a2e]">{tt("{name}, {amount}/month", { name: pendingPlan.name, amount: formatPlanPrice(pendingPlan.price_cents, currency) })}</dd>
                     </div>
                   ) : null}
                 </dl>
 
+                {/* past_due: the grace (lib/billing/subscription-state). The plan stays while Stripe retries the card; when Stripe gives up it goes back to Free. */}
+                {inGrace && (
+                  <p data-billing-grace="" className="mt-4 rounded-xl bg-[#fff8e6] px-3.5 py-3 text-[13px] leading-5 text-[#7a5200]">
+                    {tt("Your last payment didn't go through. Your plan stays on while Stripe tries your card again. Update your card so it doesn't go back to Free.")}
+                  </p>
+                )}
                 {/* Cancelled at the period's end: the plan is on until its last day, then Free. Resume plan below undoes it. */}
                 {isEnding && (
                   <p data-billing-ends="" className="mt-4 rounded-xl bg-[#fff8e6] px-3.5 py-3 text-[13px] leading-5 text-[#7a5200]">
@@ -589,6 +670,29 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
             </div>
           </div>
 
+          {/* ---- Usage of the plan (wave 19): websites, storage and AI edits, read where the limits are enforced (lib/billing/usage). A line that could not be read is left out. ---- */}
+          {usage && (usage.websites || usage.storage || usage.ai) ? (
+            <div data-billing-usage="" className={cn(PLAN_COLUMN, CARD, "app-card-x py-5")}>
+              <h2 className="text-[17px] font-bold text-[#1a1a2e]">{tt("Plan usage")}</h2>
+              <dl className="mt-3 divide-y divide-[#f0f1f3] text-[14px]">
+                {usage.websites ? (
+                  <UsageRow label={tt("Websites")} value={tt("{used} of {limit}", { used: usage.websites.used, limit: usage.websites.limit })} ratio={usage.websites.limit > 0 ? usage.websites.used / usage.websites.limit : 0} />
+                ) : null}
+                {usage.storage ? (
+                  <UsageRow label={tt("Storage")} value={tt("{used} of {limit}", { used: formatBytes(usage.storage.usedBytes), limit: formatBytes(usage.storage.limitBytes) })} ratio={usage.storage.limitBytes > 0 ? usage.storage.usedBytes / usage.storage.limitBytes : 0} />
+                ) : null}
+                {usage.ai ? (
+                  <UsageRow
+                    label={tt("AI edits this month")}
+                    value={tt("{used} of {limit}, {remaining} left", { used: usage.ai.used, limit: usage.ai.limit, remaining: usage.ai.remaining })}
+                    note={tt("Resets on {date}", { date: formatDate(usage.ai.resetsAt) })}
+                    ratio={usage.ai.limit > 0 ? usage.ai.used / usage.ai.limit : 0}
+                  />
+                ) : null}
+              </dl>
+            </div>
+          ) : null}
+
           {/*
             ---- SECTION 2: Billing History ----
             Above the plans: what has been paid first, then what can be
@@ -610,7 +714,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
               {subscription?.current_period_end && isSubscribed && !subscription.cancel_at_period_end ? (
                 <p className="text-[13px] text-[#6b7280]">
                   {tt("Next charge on")} <span className="font-medium text-[#374151]">{formatDateLong(subscription.current_period_end)}</span>
-                  {pendingPlan ? <>{tt(", then {name} at {amount}/month", { name: pendingPlan.name, amount: formatPlanPrice(pendingPlan.price_cents) })}</> : null}.
+                  {pendingPlan ? <>{tt(", then {name} at {amount}/month", { name: pendingPlan.name, amount: formatPlanPrice(pendingPlan.price_cents, currency) })}</> : null}.
                 </p>
               ) : subscription?.current_period_end && subscription.cancel_at_period_end ? (
                 <p className="text-[13px] text-[#7a5200]">{tt("No more charges. {name} ends on {date}.", { name: currentPlan.name, date: formatDateLong(subscription.current_period_end) })}</p>
@@ -649,7 +753,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
                           <p className="mt-0.5 text-[13px] text-[#6b7280] tabular-nums">{formatDate(invoice.created_at)}</p>
                         </div>
                         <div className="flex shrink-0 items-center gap-3">
-                          <span className="text-[14px] font-medium text-[#1a1a2e] tabular-nums">{formatAmount(invoice.amount_cents)}</span>
+                          <span className="text-[14px] font-medium text-[#1a1a2e] tabular-nums">{formatAmount(invoice.amount_cents, invoice.currency)}</span>
                           <span className="max-sm:hidden">{getStatusBadge(invoice.status)}</span>
                           {invoice.invoice_pdf_url ? (
                             <a
@@ -739,6 +843,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
 
       {showUpgradeModal && (
         <UpgradeConfirmModal
+          currency={currency}
           planId={showUpgradeModal.planId}
           planName={showUpgradeModal.planName}
           priceCents={showUpgradeModal.priceCents}
@@ -782,7 +887,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
                 // Also refresh client-side billing data
                 setTimeout(() => refreshBillingData(), 1000)
               } else {
-                const response = await fetch("/api/billing/subscription/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId: showUpgradeModal.planId }) })
+                const response = await fetch("/api/billing/subscription/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId: showUpgradeModal.planId, currency }) })
                 if (!response.ok) { const error = await response.json(); throw new Error(error.error || tt("Failed to create checkout session")) }
                 const { checkoutUrl } = await response.json()
                 if (checkoutUrl) {
@@ -901,7 +1006,7 @@ function InvoiceContent({ invoice, formatDate, formatAmount, getStatusBadge, cur
       {/* Header row */}
       <div className="flex items-start justify-between">
         <div>
-          <div className="text-[24px] font-bold text-[#1a1a2e]">{formatAmount(invoice.amount_cents)}</div>
+          <div className="text-[24px] font-bold text-[#1a1a2e]">{formatAmount(invoice.amount_cents, invoice.currency)}</div>
           <div className="text-[13px] text-[#6b7280] mt-1">{formatDate(invoice.created_at)}</div>
         </div>
         {getStatusBadge(invoice.status)}
@@ -929,7 +1034,7 @@ function InvoiceContent({ invoice, formatDate, formatAmount, getStatusBadge, cur
         </div>
         <div className="border-t border-[#e5e7eb] pt-3 flex justify-between text-[13px] font-semibold">
           <span className="text-[#1a1a2e]">{tt("Total")}</span>
-          <span className="text-[#1a1a2e]">{formatAmount(invoice.amount_cents)}</span>
+          <span className="text-[#1a1a2e]">{formatAmount(invoice.amount_cents, invoice.currency)}</span>
         </div>
       </div>
 
@@ -961,7 +1066,8 @@ function InvoiceContent({ invoice, formatDate, formatAmount, getStatusBadge, cur
 /* ============================================================
    Upgrade Confirmation Modal
    ============================================================ */
-function UpgradeConfirmModal({ planId, planName, priceCents, currentPlan, subscription, isSubscribed, loading, preview, onConfirm, onClose, cancelAtPeriodEnd = false }: {
+function UpgradeConfirmModal({ planId, planName, priceCents, currentPlan, subscription, isSubscribed, loading, preview, onConfirm, onClose, cancelAtPeriodEnd = false, currency = "usd" }: {
+  currency?: PlanCurrency
   planId: string; planName: string; priceCents: number; currentPlan: any; subscription: any; isSubscribed: boolean; loading: boolean;
   preview: { amountDueTodayCents: number; nextBillingDate: string; nextAmountCents: number; type: "upgrade" | "downgrade" } | null;
   onConfirm: () => void; onClose: () => void; cancelAtPeriodEnd?: boolean
@@ -972,7 +1078,7 @@ function UpgradeConfirmModal({ planId, planName, priceCents, currentPlan, subscr
   const isDowngrade = !isReUpgrade && priceCents < currentPlan.price_cents
 
   const nextChargeText = preview?.nextBillingDate
-    ? tt("Your next charge will be ${value} on {date}.", { value: ((preview?.nextAmountCents || priceCents) / 100).toFixed(2), date: new Date(preview.nextBillingDate).toLocaleDateString(appLocale(), zoned({ month: "long", day: "numeric" })) })
+    ? tt("Your next charge will be {value} on {date}.", { value: formatPlanPrice(preview?.nextAmountCents || priceCents, currency), date: new Date(preview.nextBillingDate).toLocaleDateString(appLocale(), zoned({ month: "long", day: "numeric" })) })
     : ""
 
   return (
@@ -986,7 +1092,7 @@ function UpgradeConfirmModal({ planId, planName, priceCents, currentPlan, subscr
           {isReUpgrade && isSubscribed && (
             <div className="bg-[#f5f3ff] border border-[#ede9fe] rounded-xl p-4 mb-4 space-y-2">
               <p className="text-[13px] text-[#374151]">
-                <Rich text={tt("Your cancellation will be reversed and you'll continue on the {plan} plan at {price}.")} parts={{ plan: <span className="font-semibold text-[#7c3aed]">{planName}</span>, price: <span className="font-semibold text-[#7c3aed]">{tt("{amount}/month", { amount: formatPlanPrice(priceCents) })}</span> }} />
+                <Rich text={tt("Your cancellation will be reversed and you'll continue on the {plan} plan at {price}.")} parts={{ plan: <span className="font-semibold text-[#7c3aed]">{planName}</span>, price: <span className="font-semibold text-[#7c3aed]">{tt("{amount}/month", { amount: formatPlanPrice(priceCents, currency) })}</span> }} />
               </p>
             </div>
           )}
@@ -994,7 +1100,7 @@ function UpgradeConfirmModal({ planId, planName, priceCents, currentPlan, subscr
           {isUpgrade && !isReUpgrade && isSubscribed && (
             <div className="bg-[#f5f3ff] border border-[#ede9fe] rounded-xl p-4 mb-4 space-y-2">
               <p className="text-[13px] text-[#374151]">
-                <Rich text={tt("You'll be charged {amount} today for the remaining time in your current billing cycle.")} parts={{ amount: <span className="font-semibold text-[#7c3aed]">${((preview?.amountDueTodayCents || 0) / 100).toFixed(2)}</span> }} />
+                <Rich text={tt("You'll be charged {amount} today for the remaining time in your current billing cycle.")} parts={{ amount: <span className="font-semibold text-[#7c3aed]">{formatPlanPrice(preview?.amountDueTodayCents || 0, currency)}</span> }} />
               </p>
               {nextChargeText && <p className="text-[13px] text-[#6b7280]">{nextChargeText}</p>}
             </div>
@@ -1008,7 +1114,7 @@ function UpgradeConfirmModal({ planId, planName, priceCents, currentPlan, subscr
 
           {!isSubscribed && (
             <div className="bg-[#f5f3ff] border border-[#ede9fe] rounded-xl p-4 mb-4">
-              <p className="text-[13px] text-[#374151]">{tt("You'll be redirected to Stripe to complete your subscription of")} <span className="font-semibold text-[#7c3aed]">{tt("{amount}/month", { amount: formatPlanPrice(priceCents) })}</span>.</p>
+              <p className="text-[13px] text-[#374151]">{tt("You'll be redirected to Stripe to complete your subscription of")} <span className="font-semibold text-[#7c3aed]">{tt("{amount}/month", { amount: formatPlanPrice(priceCents, currency) })}</span>.</p>
             </div>
           )}
 
@@ -1098,6 +1204,57 @@ function PricingTiers({ plans, currentPlan, subscription, loading, setLoading, s
         actions={{ free: actionFor("free"), growth: actionFor("growth"), pro: actionFor("pro") }}
         lead={currentPlan.id === "free" ? "growth" : undefined}
       />
+    </div>
+  )
+}
+
+/* ============================================================
+   Plan usage row (wave 19)
+   ============================================================ */
+function UsageRow({ label, value, note, ratio }: { label: string; value: string; note?: string; ratio: number }) {
+  const pct = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0))
+  return (
+    <div className="py-2.5">
+      <div className="flex items-center justify-between gap-3">
+        <dt className="text-[#6b7280]">{label}</dt>
+        <dd className="font-medium text-[#1a1a2e] tabular-nums">{value}</dd>
+      </div>
+      <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#f0f1f3]">
+        <div className={cn("h-full rounded-full", pct >= 1 ? "bg-[#b42318]" : pct >= 0.8 ? "bg-[#d97706]" : "bg-[#1a1a2e]")} style={{ width: `${Math.round(pct * 100)}%` }} />
+      </div>
+      {note ? <p className="mt-1 text-[12px] text-[#9ca3af]">{note}</p> : null}
+    </div>
+  )
+}
+
+/* ============================================================
+   Return from Stripe Checkout (wave 19): what the server said
+   ============================================================ */
+function CheckoutReturnNote({ value, onCheckAgain, onClose }: { value: CheckoutReturn; onCheckAgain?: () => void; onClose: () => void }) {
+  const text =
+    value.state === "checking" ? tt("Checking your payment with Stripe...")
+    : value.state === "active" ? (value.planName ? tt("Payment received. You're on {name} now.", { name: value.planName }) : tt("Payment received. Your plan is on."))
+    : value.state === "processing" ? tt("Your payment is being confirmed. Your plan turns on as soon as Stripe confirms it, usually within a minute.")
+    : value.state === "open" ? tt("Checkout wasn't finished, so nothing was charged.")
+    : value.state === "expired" ? tt("That checkout page expired. Nothing was charged.")
+    : value.state === "failed" ? tt("The payment didn't go through, so your plan didn't change.")
+    : tt("We couldn't check your payment just now. If you paid, your plan turns on in a moment.")
+  const good = value.state === "active"
+  const waiting = value.state === "checking" || value.state === "processing"
+  return (
+    <div data-billing-checkout-return={value.state} role="status" className={cn("mb-4 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-[13px] leading-5", good ? "border-[#d1fadf] bg-[#f6fef9] text-[#05603a]" : waiting ? "border-[#e5e7eb]/60 bg-white text-[#374151]" : "border-[#fde68a] bg-[#fff8e6] text-[#7a5200]")}>
+      <span className="flex min-w-0 items-start gap-2">
+        {value.state === "checking" ? <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden /> : null}
+        <span>{text}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-2">
+        {(value.state === "processing" || value.state === "unknown") && onCheckAgain ? (
+          <button type="button" onClick={onCheckAgain} className="font-medium underline underline-offset-2">{tt("Check again")}</button>
+        ) : null}
+        {value.state !== "checking" ? (
+          <button type="button" onClick={onClose} aria-label={tt("Close")} className="text-current/60 hover:text-current"><X className="h-3.5 w-3.5" /></button>
+        ) : null}
+      </span>
     </div>
   )
 }

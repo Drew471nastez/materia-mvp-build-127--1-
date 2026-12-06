@@ -77,7 +77,8 @@ section("1. One source: the same sections on both pages")
   check("from /pricing's own modules", /from "@\/components\/marketing\/pricing-section"/.test(upgrade) && /from "@\/app\/\(storelib\)\/\(marketing\)\/pricing\/compare-plans"/.test(upgrade) && /from "@\/components\/marketing\/faq-section"/.test(upgrade))
   check("/pricing draws the same three", /<PricingSection\b/.test(pricing) && /<ComparePlans actions=/.test(pricing) && /cardsAside=\{<CompareLink \/>\}/.test(pricing) && /<FaqSection editorial \/>/.test(pricing) && /import \{ ComparePlans, CompareLink \} from "\.\/compare-plans"/.test(pricing))
   check("the upgrade page's own table and questions are gone", !existsSync("components/billing/compare-plans.tsx") && !existsSync("components/billing/plan-faq.tsx") && !/PlanFaq|billing\/compare-plans/.test(upgrade))
-  check("no price or rate typed in the upgrade page (one comes from formatPlanPrice)", !/\$\d|\d+(\.\d+)?%/.test(upgrade) && /formatPlanPrice\(PRO_PRICE_CENTS\)/.test(upgrade))
+  /* Changed on purpose (wave 19): the price is formatted in the checkout's currency (USD, EUR or GBP). */
+  check("no price or rate typed in the upgrade page (one comes from formatPlanPrice)", !/\$\d|\d+(\.\d+)?%/.test(upgrade) && /formatPlanPrice\(PRO_PRICE_CENTS, currency\)/.test(upgrade))
   check("PricingSection hands the page's actions and lead to the same PlanCards", /actions: actionsGiven/.test(readCode(SECTION)) && /= actionsGiven \?\? \{/.test(readCode(SECTION)) && /<PlanCards actions=\{actions\} lead=\{lead\}/.test(readCode(SECTION)))
 
   /* The app's actions, as the upgrade page builds them for somebody on Grow. */
@@ -99,7 +100,8 @@ section("1. One source: the same sections on both pages")
 
 section("2. The billing logic is the one it was")
 {
-  check("a new subscription: /api/billing/subscription/create with the plan, success and cancel addresses", /fetch\("\/api\/billing\/subscription\/create", \{/.test(upgrade) && /successUrl: `\$\{origin\}\/app\/settings\/billing\?success=1`/.test(upgrade) && /cancelUrl: `\$\{origin\}\/app\/settings\/billing\/upgrade`/.test(upgrade))
+  /* Changed on purpose (wave 19): the checkout also names its currency, and returns to the Billing tab, which asks the server about Stripe's session id (never "success=1"); a cancel comes back to the plans page saying so. */
+  check("a new subscription: /api/billing/subscription/create with the plan, success and cancel addresses", /fetch\("\/api\/billing\/subscription\/create", \{/.test(upgrade) && /successUrl: `\$\{origin\}\/app\/settings\?tab=billing&checkout=success`/.test(upgrade) && /cancelUrl: `\$\{origin\}\/app\/settings\/billing\/upgrade\?checkout=canceled`/.test(upgrade) && /\s+currency,\n/.test(upgrade))
   check("a running subscription changes plan (proration is the route's): /change with newPlanId", /fetch\("\/api\/billing\/subscription\/change", \{/.test(upgrade) && /JSON\.stringify\(\{ newPlanId: planId \}\)/.test(upgrade) && /if \(hasActiveSubscription\) \{/.test(upgrade))
   check("Free cancels through /cancel", /fetch\("\/api\/billing\/subscription\/cancel", \{ method: "POST" \}\)/.test(upgrade))
   check("in the native app checkout opens in the in-app browser", /Browser\.open\(\{/.test(upgrade) && /presentationStyle: "popover"/.test(upgrade) && /addListener\("browserFinished"/.test(upgrade))

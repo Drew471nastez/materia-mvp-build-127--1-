@@ -8,10 +8,11 @@ import { logStripeRefusal, stripeRefusal } from "@/lib/stripe/refusal"
 import { stripeIdempotencyKey } from "@/lib/stripe/resilience"
 import { readSubscriptionRow, subscriptionReader } from "@/lib/billing/subscription-reader"
 import { alreadyPayingVerdict } from "@/lib/billing/subscription-state"
-import { trustedReturnUrl } from "@/lib/billing/return-url"
+import { billingPlatformOrigin } from "@/lib/billing/return-url"
 import { growthPriceId, proPriceId } from "@/lib/billing/stripe-prices"
-import { PLAN_PRICE_NOT_READY, planPriceMatchesShown } from "@/lib/billing/price-guard"
-import { toStoredPlanId } from "@/lib/billing/plan-config"
+import { PLAN_PRICE_NOT_READY, planPriceCheck, planPriceMatchesShown } from "@/lib/billing/price-guard"
+import { buildPlanCheckoutParams, checkoutReturnUrls, PLAN_CHECKOUT_WINDOW_MS, PLAN_CURRENCY_LIST, planCheckoutIdentity, priceAllowsCurrency, readPlanCheckoutBody } from "@/lib/billing/checkout-session"
+import { requestPlanCurrency } from "@/lib/billing/currency-server"
 
 // LIVE Stripe Price IDs (lib/billing/stripe-prices): Grow is the $19 price in PRICE_GROWTH_MONTHLY.
 const PRICE_GROWTH = growthPriceId()
@@ -25,16 +26,17 @@ function getStripePriceId(planId: string): string | null {
 
 export async function POST(request: Request) {
   try {
-    const { planId: requestedPlanId, successUrl: customSuccessUrl, cancelUrl: customCancelUrl } = await request.json()
-    /* Either spelling of Grow ("grow" or the stored "growth", lib/billing/plan-config); what is written to Stripe and rows is the stored id. */
-    const planId = toStoredPlanId(requestedPlanId)
-
-    if (!planId || planId === "free") {
-      return NextResponse.json(
-        { error: "Invalid plan selected" },
-        { status: 400 }
-      )
+    /*
+      ONLY THE PLAN, THE CURRENCY AND A RETURN PAGE ARE READ (lib/billing/checkout-session readPlanCheckoutBody).
+      A price id, an amount, a customer or a subscription in the body is ignored: the price is the plan's from
+      server config, the customer is the store's own.
+    */
+    const asked = readPlanCheckoutBody(await request.json().catch(() => null))
+    if (!asked.ok) {
+      return NextResponse.json({ error: asked.error, code: asked.code }, { status: 400 })
     }
+    /* Either spelling of Grow ("grow" or the stored "growth", lib/billing/plan-config); what is written to Stripe and rows is the stored id. */
+    const planId = asked.planId
 
     const stripePriceId = getStripePriceId(planId)
     if (!stripePriceId) {
@@ -48,6 +50,9 @@ export async function POST(request: Request) {
     /* The owner, or a team member who may change the store's billing (round 42, lib/team/money): the store's own plan and Stripe customer, never the member's. */
     const who = await moneyCaller("billing", "manage")
     if (!who.ok) return who.response
+
+    /* The currency it is sold in: the one asked for (usd, eur or gbp only), else the visitor's remembered choice, country or language, else USD (lib/billing/currency). */
+    const { currency } = await requestPlanCurrency(asked.currency)
 
     // Get creator record
     const { data: creator, error: creatorError } = await createAdminClient()
@@ -83,6 +88,10 @@ export async function POST(request: Request) {
     if (!(await planPriceMatchesShown(stripe, planId, stripePriceId))) {
       return NextResponse.json({ error: PLAN_PRICE_NOT_READY, code: "price_not_ready" }, { status: 503 })
     }
+    /* And in this currency: the price must carry it as a currency option at the shown amount (the same cached read, no second Stripe call). */
+    if (!priceAllowsCurrency(await planPriceCheck(stripe, planId, stripePriceId), currency)) {
+      return NextResponse.json({ error: `This plan can't be bought in ${currency.toUpperCase()} right now. Choose one of ${PLAN_CURRENCY_LIST}. Nothing was charged.`, code: "unsupported_currency" }, { status: 409 })
+    }
 
     // Validate or create Stripe customer (handles test→live key migration)
     const stripeCustomerId = await getOrCreateStripeCustomer({
@@ -93,47 +102,46 @@ export async function POST(request: Request) {
       username: creator.username || creator.slug,
     })
 
-    const appUrl = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || "https://storelib.com"
+    /* Where Stripe sends them after paying or backing out: a page the request names only when it is on Storelib (lib/billing/return-url), never an open redirect. The success page gets Stripe's session id and asks the server what happened; it never grants a plan itself. */
+    const { successUrl, cancelUrl } = checkoutReturnUrls(asked.successUrl, asked.cancelUrl, billingPlatformOrigin())
 
-    /* Where Stripe sends them after paying or backing out: a page the request names only when it is on Storelib (lib/billing/return-url), never an open redirect. */
-    const successUrl = trustedReturnUrl(customSuccessUrl) ?? `${appUrl}/app/settings/billing?success=1`
-    const cancelUrl = trustedReturnUrl(customCancelUrl) ?? `${appUrl}/app/settings/billing?canceled=1`
-
-    // Always create a Stripe Checkout Session directly — let Stripe handle plan selection
-    const sessionParams: Stripe.Checkout.SessionCreateParams = {
-      customer: stripeCustomerId,
-      mode: "subscription",
-      payment_method_types: ["card"],
-      allow_promotion_codes: true,
-      line_items: [
-        {
-          price: stripePriceId,
-          quantity: 1,
-        },
-      ],
-      success_url: successUrl,
-      cancel_url: cancelUrl,
-      metadata: {
-        creator_id: creator.id,
-        plan_id: planId,
-      },
-      subscription_data: {
-        metadata: {
-          creator_id: creator.id,
-          plan_id: planId,
-        },
-      },
-    }
-    /* A double tap, or a retry of a request whose answer was lost, opens the same Checkout rather than a second one (10 minutes). */
+    /* One price, from server config, in one currency, Adaptive Pricing off (lib/billing/checkout-session). */
+    const sessionParams = buildPlanCheckoutParams({
+      creatorId: creator.id,
+      customerId: stripeCustomerId,
+      planId,
+      priceId: stripePriceId,
+      currency,
+      successUrl,
+      cancelUrl,
+    }) as Stripe.Checkout.SessionCreateParams
+    /* A double tap, or a retry of a request whose answer was lost, opens the same Checkout rather than a second one (10 minutes): the creator, the plan and the currency. */
     const checkoutSession = await stripe.checkout.sessions.create(sessionParams, {
-      idempotencyKey: stripeIdempotencyKey("plan-checkout", [creator.id, planId], sessionParams, { windowMs: 10 * 60_000 }),
+      idempotencyKey: stripeIdempotencyKey("plan-checkout", planCheckoutIdentity(creator.id, planId, currency), sessionParams, { windowMs: PLAN_CHECKOUT_WINDOW_MS }),
     })
+
+    /*
+      ONE OPEN PLAN CHECKOUT AT A TIME. Another plan's or another currency's Checkout left open in a second tab
+      could still be paid and start a second subscription. Every other open plan checkout of this store's customer
+      is expired now, so only the one just opened can be paid. Best effort: a failure here leaves them to expire.
+    */
+    try {
+      const open = await stripe.checkout.sessions.list({ customer: stripeCustomerId, status: "open", limit: 20 })
+      for (const other of open.data) {
+        if (other.id !== checkoutSession.id && other.mode === "subscription" && other.metadata?.creator_id === creator.id) {
+          await stripe.checkout.sessions.expire(other.id).catch(() => null)
+        }
+      }
+    } catch (error) {
+      console.warn("[billing/subscription/create] other open checkouts not expired:", (error as Error)?.message)
+    }
 
     /* A team member's change to the owner's plan is on the record with their name (lib/team/areas). */
     await recordTeamAction(who, who.userId, "billing_manage", "billing_plan_changed", {})
     return NextResponse.json({
       checkoutUrl: checkoutSession.url,
       sessionId: checkoutSession.id,
+      currency,
     })
   } catch (error: any) {
     const refusal = stripeRefusal(error)
@@ -143,9 +151,8 @@ export async function POST(request: Request) {
     }
     console.error("Error in POST /api/billing/subscription/create:", error)
     return NextResponse.json(
-      { error: error.message || "Failed to create subscription" },
+      { error: "Checkout could not be started. Nothing was charged. Try again." },
       { status: 500 }
     )
   }
 }
-

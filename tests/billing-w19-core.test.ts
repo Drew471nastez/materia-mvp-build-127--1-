@@ -76,7 +76,8 @@ async function main() {
   check("paid badge on Grow and Pro only", !PLAN_CONFIG.free.paidBadge && PLAN_CONFIG.growth.paidBadge && PLAN_CONFIG.pro.paidBadge)
   check("no priority support is claimed", Object.values(PLAN_CONFIG).every((p) => p.prioritySupport === false))
   check("site limits read the table", siteLimits("growth").maxSites === 5 && siteLimits("grow").maxSites === 5 && siteLimits("pro").aiEditsPerMonth === PLAN_CONFIG.pro.aiEditsPerMonth)
-  check("a paid plan entitles only while active or trialing", effectivePlanId("grow", "active") === "growth" && effectivePlanId("pro", "past_due") === "free" && effectivePlanId("pro", "canceled") === "free")
+  /* Changed on purpose (wave 19): past_due is the grace while Stripe retries a renewal (billing track, lib/billing/subscription-state): the plan stays; canceled, unpaid and incomplete are Free. */
+  check("a paid plan entitles while active, trialing or past_due (the grace)", effectivePlanId("grow", "active") === "growth" && effectivePlanId("pro", "past_due") === "pro" && effectivePlanId("pro", "canceled") === "free" && effectivePlanId("pro", "unpaid") === "free" && effectivePlanId("pro", "incomplete") === "free")
   check("plans.ts prices are the table's", PRO_PRICE_CENTS === 1990 && SCALE_PRICE_CENTS === 9990)
   check("prices read $19.90, EUR 99.90, GBP 19.90", formatPlanPrice(1990) === "$19.90" && formatPlanPrice(9990, "eur") === "€99.90" && formatPlanPrice(1990, "gbp") === "£19.90")
   check("the API plan row says no fixed fee and no invented support", planRow("growth").fee_fixed_cents === 0 && planRow("growth").price_cents === 1990 && !planRow("pro").features.join(" ").match(/API access|White-label|Priority|Dedicated support/))

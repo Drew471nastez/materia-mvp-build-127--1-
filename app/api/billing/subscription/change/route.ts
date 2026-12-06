@@ -5,7 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { stripe } from "@/lib/stripe"
 import { stripeIdentityKey } from "@/lib/stripe/resilience"
 import { growthPriceId, planFromPriceId, proPriceId } from "@/lib/billing/stripe-prices"
-import { PLAN_PRICE_NOT_READY, planPriceMatchesShown } from "@/lib/billing/price-guard"
+import { PLAN_PRICE_NOT_READY, planPriceCheck, planPriceMatchesShown } from "@/lib/billing/price-guard"
+import { downgradeSchedulePhases, planChangeCurrency, planMonthlyAmountIn, subscriptionCurrency } from "@/lib/billing/plan-change"
 import { toStoredPlanId } from "@/lib/billing/plan-config"
 import { UPGRADE_NOT_FINISHED, UPGRADE_PRORATION, startPlanUpgrade, upgradeLanded, type UpgradedSub } from "@/lib/billing/plan-upgrade"
 
@@ -278,6 +279,17 @@ export async function POST(request: Request) {
     }
 
     /*
+      THE SUBSCRIPTION KEEPS ITS CURRENCY (wave 19). Stripe never changes it, so the new plan is billed in the
+      subscription's own currency, from the new price's currency option (lib/billing/plan-change). A price with no
+      option in that currency is refused here, with nothing changed (the guard's read above, cached: no second call).
+    */
+    const currencyCheck = planChangeCurrency(subscriptionCurrency(stripeSubscription), await planPriceCheck(stripe, newPlanId, stripePriceId))
+    if (!currencyCheck.ok) {
+      return NextResponse.json({ error: currencyCheck.error, code: currencyCheck.code }, { status: 409 })
+    }
+    const currency = currencyCheck.currency
+
+    /*
       THE PLAN IS ON THE RECORD ONLY ONCE STRIPE HAS IT PAID: after a card that paid at once, or (finish) after the
       dialog confirmed a held upgrade with the bank. A finish is believed only when the subscription itself is on the
       new price with nothing held (lib/billing/plan-upgrade upgradeLanded), never because the page says so.
@@ -355,9 +367,8 @@ export async function POST(request: Request) {
     const nextBillingDate = safeTimestamp(periodEnd)
     /* The new plan's own price from its renewal line; an upgrade's preview holds only the difference charged now, so its price is read from Stripe. */
     const renewalLine = upcomingInvoice.lines.data.find((line: any) => line.price?.id === stripePriceId && !line.proration) as any
-    const nextAmountCents = subItem.price.id === stripePriceId
-      ? subItem.price.unit_amount || 0
-      : renewalLine?.amount || (upgrading ? (await stripe.prices.retrieve(stripePriceId)).unit_amount || 0 : 0)
+    /* In the subscription's currency: a multi-currency price's unit_amount is its default (USD) figure, so the plan table's amount in that currency is used, which the price guard checked Stripe charges. */
+    const nextAmountCents = renewalLine?.amount || planMonthlyAmountIn(newPlanId, currency)
 
     if (previewOnly) {
       return NextResponse.json({
@@ -366,6 +377,7 @@ export async function POST(request: Request) {
         amountDueTodayCents: upgrading ? Math.max(0, upcomingInvoice.amount_due || 0) : 0,
         nextBillingDate,
         nextAmountCents: Math.abs(nextAmountCents),
+        currency,
       })
     }
 
@@ -393,6 +405,7 @@ export async function POST(request: Request) {
         amountDueTodayCents: Math.max(0, upcomingInvoice.amount_due || 0),
         nextBillingDate,
         nextAmountCents: Math.abs(nextAmountCents),
+        currency,
       })
     }
 
@@ -460,21 +473,10 @@ export async function POST(request: Request) {
       })
 
       // Update schedule: keep current plan until phase end, then switch to new plan
+      /* Both phases in the subscription's own currency (lib/billing/plan-change downgradeSchedulePhases). */
       await stripe.subscriptionSchedules.update(schedule.id, {
         end_behavior: "release",
-        phases: [
-          {
-            items: [{ price: subItem.price.id, quantity: 1 }],
-            start_date: phaseStart,
-            end_date: phaseEnd,
-            proration_behavior: "none",
-          },
-          {
-            items: [{ price: stripePriceId, quantity: 1 }],
-            start_date: phaseEnd,
-            proration_behavior: "none",
-          },
-        ],
+        phases: downgradeSchedulePhases({ currentPriceId: subItem.price.id, targetPriceId: stripePriceId, phaseStart, phaseEnd, currency }),
       })
 
       await stripe.subscriptions.update(subscriptionRecord.stripe_subscription_id, {
@@ -499,16 +501,17 @@ export async function POST(request: Request) {
         nextBillingDate,
         nextAmountCents: Math.abs(nextAmountCents),
         amountDueTodayCents: amountDueNowCents,
+        currency,
       })
     } catch (scheduleError: any) {
       console.error("[Change] Subscription schedule error:", scheduleError)
       return NextResponse.json(
-        { error: `Failed to schedule downgrade: ${scheduleError.message || "Unknown error"}` },
+        { error: "The downgrade could not be scheduled. Nothing was changed. Try again." },
         { status: 500 }
       )
     }
   } catch (error: any) {
     console.error("Error in POST /api/billing/subscription/change:", error)
-    return NextResponse.json({ error: error.message || "Failed to change subscription" }, { status: 500 })
+    return NextResponse.json({ error: "Your plan could not be changed just now. Nothing was charged. Try again." }, { status: 500 })
   }
 }

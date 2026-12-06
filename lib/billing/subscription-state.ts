@@ -24,13 +24,45 @@
  * lib/billing/subscription-sync.ts.
  */
 import { planFromPriceId } from "./stripe-prices"
-import { toStoredPlanId } from "./plan-config"
+import { ENTITLING_STATUSES, effectivePlanId, toStoredPlanId } from "./plan-config"
 
 export type PaidPlanId = "growth" | "pro"
 export type ResolvedPlanId = "free" | PaidPlanId
 
-/** Statuses that keep a paid plan's features. past_due keeps them while Stripe retries the card. */
-export const ENTITLED_STATUSES: ReadonlySet<string> = new Set(["active", "trialing", "past_due"])
+/**
+ * ===========================================================================
+ *  STRIPE STATUS -> THE PLAN A CREATOR GETS (wave 19: the one mapping)
+ * ===========================================================================
+ *   active, trialing   the paid plan
+ *   past_due           the paid plan: the GRACE while Stripe retries a failed
+ *                      renewal (Smart Retries, then Stripe cancels or marks it
+ *                      unpaid, as set in the Dashboard's subscription settings)
+ *   incomplete         Free: the first payment was never made
+ *   canceled, unpaid,
+ *   incomplete_expired,
+ *   paused, anything   Free
+ * A pending plan change (an upgrade held by payment_behavior
+ * pending_if_incomplete, a scheduled downgrade) never changes this: the plan
+ * is the price the subscription is on now.
+ * Every entitlement reader (fees, sites, storage, AI, domains, branding,
+ * badge) goes through effectivePlanForStatus or ENTITLED_STATUSES, directly
+ * or through lib/billing/plan-config effectivePlanId, which is the same rule.
+ */
+export const ENTITLED_STATUSES: ReadonlySet<string> = new Set(ENTITLING_STATUSES)
+/** The statuses that keep a paid plan only as grace (a renewal Stripe is still retrying). */
+export const GRACE_STATUSES: ReadonlySet<string> = new Set(["past_due"])
+/** The statuses after which a subscription never pays again: the plan is Free. */
+export const ENDED_STATUSES: ReadonlySet<string> = new Set(["canceled", "unpaid", "incomplete_expired"])
+
+/** The plan a stored plan id and a Stripe status entitle to. A missing status reads as active (a row written before statuses were stored). */
+export function effectivePlanForStatus(planId: unknown, status: unknown): ResolvedPlanId {
+  return effectivePlanId(planId, status) as ResolvedPlanId
+}
+
+/** Whether a status is the past_due grace: still entitled, the creator should update their card. */
+export function inPaymentGrace(status: unknown): boolean {
+  return typeof status === "string" && GRACE_STATUSES.has(status.toLowerCase())
+}
 
 /** How long a billing read waits for Stripe. Shorter than a page's wait: the database answer is always there. */
 export const STRIPE_READ_TIMEOUT_MS = 5_000
@@ -357,6 +389,8 @@ export interface DbBilling {
 }
 
 export interface SubscriptionJson {
+  /** The subscription's own currency (usd, eur, gbp), when known. Stripe never changes it. */
+  currency?: string | null
   id: string
   stripe_subscription_id: string
   plan_id: string
@@ -454,6 +488,7 @@ function resolveFromStripe(db: DbBilling, stripe: Extract<SubscriptionsRead, { o
       planId: plan,
       status: preferred.status,
       subscription: {
+        currency: typeof preferred.currency === "string" ? preferred.currency.toLowerCase() : null,
         id: preferred.id,
         stripe_subscription_id: preferred.id,
         plan_id: plan,
