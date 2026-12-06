@@ -150,7 +150,9 @@ console.log("\napp/api/domains: the session's creator, a community they own, one
   const server = code("lib/custom-domains/community-server.ts")
   check("owned means communities.creator_id is this creator, not an admin role", /\.eq\("creator_id", creatorId\)/.test(server) && /communityServable\(\{ creator_id: creatorId \}, row\)/.test(server) && /communitiesEnabled\(\)/.test(server))
   const store = code("lib/custom-domains/store.ts")
-  check("the list reads the new columns, then the purpose ones, then the old ones", /select\(TARGET_COLUMNS\)/.test(store) && /select\(CURRENT_COLUMNS\)/.test(store) && /select\(LEGACY_COLUMNS\)/.test(store))
+  /* Changed on purpose (wave 19): each read may also carry the owner's plan (listCreatorDomains ownerPlan), for the custom domain plan gate with no extra round trip. */
+  const listed = (cols: string) => new RegExp(`select\\((${cols}|\`\\$\\{${cols}\\}\\$\\{owner\\}\`)\\)`).test(store)
+  check("the list reads the new columns, then the purpose ones, then the old ones", listed("TARGET_COLUMNS") && listed("CURRENT_COLUMNS") && listed("LEGACY_COLUMNS"))
   check("a community's domain is never handed a primary", /if \(purpose === "community"\) return/.test(store))
 }
 
