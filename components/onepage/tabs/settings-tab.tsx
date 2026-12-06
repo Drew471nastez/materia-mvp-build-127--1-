@@ -23,7 +23,7 @@ import { StatusBadge, card as APP_CARD } from "@/app/(storelib)/app/orders/order
 import { tt } from "@/lib/i18n/text"
 import { fetchBillingSubscription, planIdOf } from "@/lib/billing/plan-client"
 import { usePlanCurrency } from "@/components/billing/plan-currency"
-import { upgradeHref } from "@/lib/billing/display-currency"
+import { subscribeHref } from "@/lib/billing/currency"
 
 /* Words only: a row of stock icons beside six words said nothing the words did not. */
 const SETTINGS_SECTIONS = [
@@ -596,8 +596,8 @@ export const SettingsTab = forwardRef<SettingsTabRef, SettingsTabProps>(function
             labels={{ free: tt("Current plan") }}
             actions={{
               free: { label: tt("Current plan"), settled: true, current: true },
-              [PRO_CHECKOUT_PLAN_ID]: { label: tt("Upgrade to {name}", { name: proOffer.name }), onClick: () => router.push(upgradeHref("grow", planCurrency)) },
-              [SCALE_CHECKOUT_PLAN_ID]: { label: tt("Upgrade to {name}", { name: offeredPlan(SCALE_CHECKOUT_PLAN_ID).name }), onClick: () => router.push(upgradeHref("pro", planCurrency)) },
+              [PRO_CHECKOUT_PLAN_ID]: { label: tt("Upgrade to {name}", { name: proOffer.name }), onClick: () => router.push(subscribeHref("grow", planCurrency)) },
+              [SCALE_CHECKOUT_PLAN_ID]: { label: tt("Upgrade to {name}", { name: offeredPlan(SCALE_CHECKOUT_PLAN_ID).name }), onClick: () => router.push(subscribeHref("pro", planCurrency)) },
             } as Record<OfferedPlanId, PlanCardAction>}
           />
         </div>

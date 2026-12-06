@@ -678,6 +678,7 @@ const SUITES = [
   "tests/billing-w19-core.test.ts",
   /* Wave 19 surfaces: every public and in-app pricing surface reads publicPlans(), the display currency (EU EUR, GB GBP, else USD; a pick wins), upgrade links with plan and currency, the fee said as Storelib fee plus payment processing (Stripe), no yearly / $0.25 / small-order / verified / priority / unlimited AI words, JSON-LD offers 19.90 / 99.90. */
   "tests/pricing-w19-surfaces.test.ts",
+  "tests/billing-w19-flows.test.ts",
   "tests/stripe-connect-production.test.ts",
   "tests/payouts-and-disputes.test.ts",
   "tests/payout-weekly.test.ts",

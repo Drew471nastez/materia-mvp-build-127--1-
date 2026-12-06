@@ -66,7 +66,7 @@ function main() {
 
   console.log("\nevery press on Home moves like the sidebar")
   check("each step that is a page is an AppLink", /<AppLink href=\{href\} className=\{row\}/.test(cards))
-  /* Changed on purpose (wave 19): the Grow upsell goes to the upgrade page with the plan (upgradeHref("grow"), lib/billing/display-currency). */ check("the plan's button is one", /<AppLink\s+href=\{free \? upgradeHref\("grow"\) : "\/app\/settings\/billing"\}/.test(cards))
+  /* Changed on purpose (wave 19): the Grow upsell goes to the upgrade page with the plan (subscribeHref("grow"), lib/billing/display-currency). */ check("the plan's button is one", /<AppLink\s+href=\{free \? subscribeHref\("grow"\) : "\/app\/settings\/billing"\}/.test(cards))
   check("the quick actions are too", /<AppLink\s+key=\{a\.href\}\s+href=\{a\.href\}/.test(quick))
   check("an AppLink fetches the whole page ahead, as the rail's rows do", /prefetchAppPage\(router, href\)/.test(appLink) && /onMouseEnter/.test(appLink) && /onFocus/.test(appLink) && /onPointerDown/.test(appLink))
   check("and tells the shell where it is going on the press", /startNavigationLoading\(href\)/.test(appLink))
@@ -84,7 +84,7 @@ function main() {
   check("its lines from the table the pricing cards read", /OFFERED_PLANS\.find/.test(cards))
   check("Free has lines to show", (OFFERED_PLANS.find((p) => p.id === "free")?.features.length ?? 0) >= 5)
   /* Changed on purpose (pricing round 5): the $29 plan is named Grow. */
-  /* Changed on purpose (wave 19): the Grow upsell goes to the upgrade page with the plan (upgradeHref("grow"), lib/billing/display-currency). */ check("Upgrade to Grow on Free, to the upgrade page", /"Upgrade to Grow"/.test(cards) && /upgradeHref\("grow"\)/.test(cards))
+  /* Changed on purpose (wave 19): the Grow upsell goes to the upgrade page with the plan (subscribeHref("grow"), lib/billing/display-currency). */ check("Upgrade to Grow on Free, to the upgrade page", /"Upgrade to Grow"/.test(cards) && /subscribeHref\("grow"\)/.test(cards))
   check("never No plan or Subscribe to plan", !/No plan|Subscribe to plan/.test(cards))
   check("each check is one light grey circle, the same size on every line", /data-plan-check="" className="home-plan-check mt-px flex h-\[18px\] w-\[18px\]/.test(cards) && /text-\[#6b7280\]/.test(cards.slice(cards.indexOf("data-plan-check"))))
   const checkCss = homeCss.slice(homeCss.indexOf(".home-plan-check {"), homeCss.indexOf("}", homeCss.indexOf(".home-plan-check {")))

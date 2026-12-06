@@ -7,7 +7,7 @@ import { FinalCta } from "@/components/marketing/home/final-cta"
 import type { PlanCardAction } from "@/components/billing/plan-cards"
 import { PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID, type OfferedPlanId } from "@/lib/billing/plans"
 import { publicPlans } from "@/lib/billing/plan-config"
-import { formatDisplayPrice, signupThenUpgradeHref } from "@/lib/billing/display-currency"
+import { formatDisplayPrice, signupHref } from "@/lib/billing/display-currency"
 import { PlanCurrencySwitcher, usePlanCurrency } from "@/components/billing/plan-currency"
 import { readAuthSnapshot, subscribeAuthSnapshot } from "@/lib/auth/auth-snapshot"
 import { SheetStack } from "./pricing-sheets"
@@ -150,7 +150,7 @@ export function PricingPageClient() {
         loading: upgradeCallbacks.loadingPlan === paid,
       }
     }
-    return { label, href: id === "free" ? "/signup" : signupThenUpgradeHref(id, currency) }
+    return { label, href: id === "free" ? "/signup" : signupHref(id, currency) }
   }
   const compareActions: Record<OfferedPlanId, PlanCardAction> = {
     free: compareAction("free", "Start free"),

@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/admin/payments/payouts", label: "Payouts" },
   { href: "/admin/payments/disputes", label: "Disputes" },
   { href: "/admin/payments/fees", label: "Fees" },
+  { href: "/admin/payments/plans", label: "Plans" },
   { href: "/admin/payments/simulator", label: "Simulator" },
   { href: "/admin/payouts-setup", label: "Setup" },
   { href: "/admin/payments/webhooks", label: "Webhooks" },

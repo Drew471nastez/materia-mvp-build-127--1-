@@ -203,7 +203,8 @@ check(
 )
 check(
   "the old route redirects, so bookmarks and Stripe return URLs still land",
-  /redirect\("\/app\/settings\?tab=billing"\)/.test(read("app/(storelib)/app/settings/billing/page.tsx")),
+  /* Changed on purpose (wave 19): the redirect keeps the few parameters a return from Stripe carries (the Checkout session id), so the tab can ask the server what happened. */
+  /new URLSearchParams\(\{ tab: "billing" \}\)/.test(read("app/(storelib)/app/settings/billing/page.tsx")) && /redirect\(`\/app\/settings\?\$\{out\.toString\(\)\}`\)/.test(read("app/(storelib)/app/settings/billing/page.tsx")),
 )
 check(
   "and it no longer carries a route-level skeleton",

@@ -33,9 +33,10 @@ import { handleMembershipEvent, isMembershipEventType } from "@/lib/memberships/
 import { subscriptionIdOf } from "@/lib/memberships/sync"
 import { timed } from "@/lib/perf/server-timing"
 import { existingSessionOrder, isUniqueViolation } from "@/lib/orders/session-order"
-import { resolveCreatorForSubscription, stripeListForSync, syncFromSubscriptionEvent, WEBHOOK_STRIPE_TIMEOUT_MS, type SyncDeps } from "@/lib/billing/subscription-sync"
+import { resolveCreatorForSubscription, syncFromSubscriptionEvent, type SyncDeps } from "@/lib/billing/subscription-sync"
 import { invalidateBillingRead } from "@/lib/billing/subscription-reader"
-import { recordPaidPlan } from "@/lib/billing/plan-override"
+import { platformSyncDeps, syncCreatorPlanById } from "@/lib/billing/subscription-sync-server"
+import { ignoreForPlanBilling, isPlanCheckoutSession } from "@/lib/billing/webhook-scope"
 import { logEvent } from "@/lib/net/log"
 
 export const runtime = "nodejs"
@@ -75,15 +76,8 @@ async function raiseForCreator(creatorId: string, event: Omit<EmitInput, "userId
 
 /** What the plan sync needs (lib/billing/subscription-sync.ts): the admin database and Stripe, bounded in time. */
 function subscriptionSyncDeps(): SyncDeps {
-  return {
-    db: supabaseAdmin,
-    listSubscriptions: stripeListForSync((params, options) => stripe.subscriptions.list(params, options) as any),
-    clearPendingPlan: async (id, metadata) => {
-      await stripe.subscriptions.update(id, { metadata: { ...metadata, pending_plan_id: "" } }, { timeout: WEBHOOK_STRIPE_TIMEOUT_MS })
-    },
-    recordPaidPlan: (creatorId, planId, status) => recordPaidPlan(supabaseAdmin, creatorId, planId, status),
-    log: (message, detail) => console.log(message, detail ?? ""),
-  }
+  /* The one wiring of the sync, shared with the checkout return and the Billing tab's reconciliation (lib/billing/subscription-sync-server). */
+  return platformSyncDeps(supabaseAdmin)
 }
 
 /**
@@ -452,6 +446,33 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
         }
         return NextResponse.json({ received: true })
       }
+    }
+  }
+
+  /*
+    A STORELIB PLAN CHECKOUT (wave 19, lib/billing/webhook-scope isPlanCheckoutSession). Plans are billed on the
+    platform account, so a session carrying `account` is a seller's own and is left alone. Paid (completed, or a
+    delayed method that succeeded): the plan is synced from what Stripe says now, for the creator the checkout was
+    written for and only on that creator's own customer (lib/billing/subscription-sync customerMatchesCreator).
+    The subscription events sync it too; whichever comes first writes it, the other writes nothing new. A Stripe
+    or database failure answers 500 so Stripe sends it again. Completed then goes on to save the card below.
+  */
+  if (event.type.startsWith("checkout.session.") && isPlanCheckoutSession(event.data.object as Stripe.Checkout.Session)) {
+    const session = event.data.object as Stripe.Checkout.Session
+    if (ignoreForPlanBilling(event)) {
+      console.warn("[Plan checkout] a connected account's session is not a Storelib plan; ignored", session.id)
+      return NextResponse.json({ received: true, ignored: "connected_account" })
+    }
+    const creatorId = String(session.metadata?.creator_id)
+    const customer = typeof session.customer === "string" ? session.customer : session.customer?.id ?? null
+    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+      const synced = await syncCreatorPlanById(creatorId, { db: supabaseAdmin, extraCustomers: [customer], requireCustomer: customer })
+      console.log("[Plan checkout] synced:", { session: session.id, creatorId, outcome: synced?.outcome ?? "not_synced", planId: synced?.planId ?? null, status: synced?.status ?? null })
+      if (event.type === "checkout.session.async_payment_succeeded") return NextResponse.json({ received: true })
+    } else {
+      /* Expired, or a delayed payment that failed: nothing was paid, nothing to grant. The creator sees it on their return (app/api/billing/checkout/status). */
+      console.log("[Plan checkout] not paid:", { session: session.id, creatorId, event: event.type })
+      return NextResponse.json({ received: true })
     }
   }
 
@@ -1106,6 +1127,15 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
     Stripe sends it again. It used to be caught and answered 200, so a failed
     write was never retried.
   */
+  /*
+    A SELLER'S OWN SUBSCRIPTIONS AND INVOICES ARE NOT STORELIB PLANS (wave 19, lib/billing/webhook-scope). Storelib's
+    plans live on the platform account; an event with `account` set is a connected account's, answered 200 and left.
+  */
+  if (ignoreForPlanBilling(event)) {
+    console.log("[Webhook] connected account's", event.type, "is not a Storelib plan; ignored")
+    return NextResponse.json({ received: true, ignored: "connected_account" })
+  }
+
   if (
     event.type === "customer.subscription.created" ||
     event.type === "customer.subscription.updated" ||
@@ -1236,6 +1266,18 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
 
       console.log("[Invoice] Record saved")
 
+      /*
+        THE PLAN FOLLOWS A PAID INVOICE AT ONCE (wave 19): a renewal that recovered from past_due, or the first
+        invoice arriving before customer.subscription.updated. Synced from what Stripe says now, never from this
+        invoice's copy, and only on the creator's own customer. A failure here is left to the subscription events.
+      */
+      {
+        const invoiceCustomer = typeof invoice.customer === "string" ? invoice.customer : (invoice.customer as { id?: string } | null)?.id ?? null
+        await syncCreatorPlanById(subscription.creator_id, { db: supabaseAdmin, extraCustomers: [invoiceCustomer], requireCustomer: invoiceCustomer }).catch((syncError: unknown) => {
+          console.warn("[Invoice] plan not synced after a paid invoice; the subscription events will:", syncError instanceof Error ? syncError.message : syncError)
+        })
+      }
+
       /* A renewal, not the first invoice (that one is subscription.created).
          invoice.paid and invoice.payment_succeeded both arrive for one
          invoice: the key is the invoice. */
@@ -1261,6 +1303,28 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
       return NextResponse.json({ error: "Invoice not recorded yet. Stripe will send this again." }, { status: 500 })
     }
 
+    return NextResponse.json({ received: true })
+  }
+
+  /*
+    THE BANK WANTS TO CONFIRM A PLAN PAYMENT (3-D Secure on a renewal or an upgrade). Nothing changes until it is
+    paid: an upgrade held by pending_if_incomplete stays on the old plan, a renewal goes past_due (the grace) if it
+    is not confirmed. Stripe emails the creator its confirmation link when "Send emails when payment requires
+    action" is on (Dashboard, Billing, Subscriptions and emails). Synced so the Billing tab shows the right status.
+  */
+  if (event.type === "invoice.payment_action_required") {
+    const invoice = event.data.object as Stripe.Invoice
+    const subscriptionId = subscriptionIdOf(invoice)
+    if (!subscriptionId) return NextResponse.json({ received: true, message: "Not a subscription invoice" })
+    const { data: row, error: rowError } = await supabaseAdmin.from("subscriptions").select("id, creator_id").eq("stripe_subscription_id", subscriptionId).maybeSingle()
+    if (rowError) return NextResponse.json({ error: "Not recorded yet. Stripe will send this again." }, { status: 500 })
+    const owner = row ?? (await creatorForInvoice(invoice, subscriptionId))
+    if (!owner) return NextResponse.json({ received: true, message: "No subscription found" })
+    const invoiceCustomer = typeof invoice.customer === "string" ? invoice.customer : (invoice.customer as { id?: string } | null)?.id ?? null
+    await syncCreatorPlanById(owner.creator_id, { db: supabaseAdmin, extraCustomers: [invoiceCustomer], requireCustomer: invoiceCustomer }).catch((e: unknown) => {
+      console.warn("[Invoice] action required; plan not synced:", e instanceof Error ? e.message : e)
+    })
+    logEvent("warn", "stripe_invoice_action_required", { msg: "[Invoice] Payment needs the bank's confirmation", invoice: invoice.id ?? null, eventId: event.id })
     return NextResponse.json({ received: true })
   }
 

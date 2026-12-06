@@ -528,7 +528,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { type: "table", head: ["Plan", "Storelib fee per sale", "Payment processing (Stripe)"], rows: HELP_FEE_PLANS.map(([id, name]) => [name, cardRateLabel(id), "Charged on each sale"]) },
       { type: "p", text: PROCESSING_LINE },
       { type: "p", text: `For example, a $10 download or a $10 product that ships on the Free plan pays a Storelib fee of ${usdFee(1000)}, and a $100 sale ${usdFee(10000)}. Delivery and tax on an order that ships pay the same rate.` },
-      { type: "p", text: "The Grow rate applies while its subscription is active. If you subscribed to an earlier plan, you keep that plan's rate while it stays active. The Payouts page shows the fees taken in any period under Platform Fees, and each sale's panel names the rule its fee came from. See [Plans](/help/account-and-billing/plans) and [Currencies, prices and payouts](/help/orders-and-payouts/currencies-prices-and-payouts)." },
+      { type: "p", text: "A paid plan's rate applies while its subscription is active, including while a failed renewal payment is being retried. If you subscribed to an earlier plan, you keep that plan's price while it stays active. The Payouts page shows the fees taken in any period under Platform Fees, and each sale's panel names the rule its fee came from. See [Plans](/help/account-and-billing/plans) and [Currencies, prices and payouts](/help/orders-and-payouts/currencies-prices-and-payouts)." },
     ],
   },
   {
@@ -561,7 +561,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       ] },
       { type: "h", text: "What does Storelib charge per sale?" },
       { type: "table", head: ["Plan", "Storelib fee per sale", "Payment processing (Stripe)"], rows: HELP_FEE_PLANS.map(([id, name]) => [name, cardRateLabel(id), "Charged on each sale"]) },
-      { type: "p", text: `One rate per plan, in every currency, for every order size, with no fixed part. ${PROCESSING_LINE} A paid plan's rate applies while its subscription is active or trialing; otherwise the Free rate applies.` },
+      { type: "p", text: `One rate per plan, in every currency, for every order size, with no fixed part. ${PROCESSING_LINE} A paid plan's rate applies while its subscription is active or trialing, and while a renewal payment that failed is being retried (past due); once the subscription ends, the Free rate applies.` },
       { type: "h", text: "Where do I see the fee?" },
       { type: "p", text: "In Payouts. Open any sale and the panel shows Paid, the Storelib fee with the rule that produced it (for example \"Free plan · 3%\"), the payment processing (Stripe), and what you receive. Orders shows what the buyer paid, like any shop's order page; fees live in Payouts only." },
       { type: "h", text: "How does the money reach my bank?" },

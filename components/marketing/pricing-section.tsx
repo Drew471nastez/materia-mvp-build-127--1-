@@ -7,7 +7,7 @@ import type { ReactNode } from "react"
 import { AnimateOnScroll } from "./animate-on-scroll"
 import { PlanCards, type PlanCardAction, type PlanFit } from "@/components/billing/plan-cards"
 import { PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID, type OfferedPlanId } from "@/lib/billing/plans"
-import { signupThenUpgradeHref, type PlanCurrency } from "@/lib/billing/display-currency"
+import { signupHref, type PlanCurrency } from "@/lib/billing/currency"
 import { usePlanCurrency } from "@/components/billing/plan-currency"
 
 /** The paid plans a checkout can be started for: Grow (`growth`, $19.90) and Pro (`pro`, $99.90). */
@@ -120,7 +120,7 @@ export function PricingSection({
       }
     }
     /* Signed out. Free is a plain sign up; a paid plan signs up and then lands on the upgrade page with the plan and the currency (wave 19; billing checks both on the server). */
-    return { label: DEFAULT_CTA[id], href: id === "free" ? "/signup" : signupThenUpgradeHref(id, currency) }
+    return { label: DEFAULT_CTA[id], href: id === "free" ? "/signup" : signupHref(id, currency) }
   }
 
   const actions: Record<OfferedPlanId, PlanCardAction> = actionsGiven ?? {

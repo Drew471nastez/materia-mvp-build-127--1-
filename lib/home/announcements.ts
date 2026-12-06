@@ -45,7 +45,7 @@ import type { HomePaymentsState } from "@/lib/payments/stripe/readiness"
 import { groupOrders, isSale, type OrderRow } from "../orders/order-view"
 import { moneyOf } from "../analytics/reports"
 import { cardRateLabel, computeApplicationFee } from "../billing/fee-calculator"
-import { upgradeHref } from "../billing/display-currency"
+import { subscribeHref } from "../billing/currency"
 import { PRO_PRICE_CENTS } from "../billing/plans"
 import { homeProgress, nextSetupStep, type ProgressFacts } from "./progress"
 import { appLocale } from "@/lib/i18n/format"
@@ -395,7 +395,7 @@ export const RULES: readonly Rule[] = [
         title: tt("Grow would have saved you {amount}", { amount: money(proSaving(p)) }),
         line: tt("Fees, 30 days: {amount} on Free, {amount2} on Grow.", { amount: money(feeFreeCents), amount2: money(feeProCents + PRO_PRICE_CENTS) }),
         cta: tt("See Grow"),
-        href: upgradeHref("grow"),
+        href: subscribeHref("grow"),
       }
     },
   },
@@ -489,7 +489,7 @@ export const RULES: readonly Rule[] = [
       title: tt("Put your site on yourname.com"),
       line: tt("Your domain and a {growFee} Storelib fee, not {freeFee}.", { growFee: cardRateLabel("growth"), freeFee: cardRateLabel("free") }),
       cta: tt("See Grow"),
-      href: upgradeHref("grow"),
+      href: subscribeHref("grow"),
     }),
   },
 ]
@@ -505,7 +505,7 @@ const FALLBACK_FREE: Rule = {
     title: tt("Keep more of every sale"),
     line: tt("A {growFee} Storelib fee, not {freeFee}, and your domain.", { growFee: cardRateLabel("growth"), freeFee: cardRateLabel("free") }),
     cta: tt("See Grow"),
-    href: upgradeHref("grow"),
+    href: subscribeHref("grow"),
   }),
 }
 const FALLBACK_PAID: Rule = {

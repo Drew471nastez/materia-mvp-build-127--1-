@@ -8,8 +8,9 @@
  * upgrade link show and send the same currency:
  *
  *   - the visitor's own pick from the switcher (kept in this browser);
- *   - else the region the server reads (/api/public/plan-currency, Vercel's
- *     country header: EU -> EUR, GB -> GBP), asked once a visit;
+ *   - else what the server picks for this visitor (GET /api/billing/currency,
+ *     billing's lib/billing/currency resolvePlanCurrency: their remembered
+ *     pick, their country, their browser's language), asked once a visit;
  *   - else US dollars, which is also what the server's markup shows, so
  *     hydration never mismatches.
  *
@@ -19,10 +20,10 @@
  */
 import * as React from "react"
 import { DEFAULT_PLAN_CURRENCY } from "@/lib/billing/plan-config"
-import { SWITCHER_CURRENCIES, currencyCode, currencySymbol, parsePlanCurrency, type PlanCurrency } from "@/lib/billing/display-currency"
+import { PLAN_CURRENCY_COOKIE, SWITCHER_CURRENCIES, currencyCode, currencySymbol, parsePlanCurrency, type PlanCurrency } from "@/lib/billing/display-currency"
 import { tt } from "@/lib/i18n/text"
 
-const STORE_KEY = "storelib_plan_currency"
+const STORE_KEY = PLAN_CURRENCY_COOKIE
 
 let current: PlanCurrency = DEFAULT_PLAN_CURRENCY
 let started = false
@@ -47,7 +48,7 @@ function start() {
     emit()
     return
   }
-  fetch("/api/public/plan-currency", { credentials: "omit" })
+  fetch("/api/billing/currency", { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : null))
     .then((d: { currency?: unknown } | null) => {
       const region = parsePlanCurrency(d?.currency)
@@ -73,6 +74,8 @@ export function choosePlanCurrency(c: PlanCurrency) {
   } catch {}
   current = c
   emit()
+  /* Remembered on the server too (billing's cookie), so the upgrade page and checkout start in the same currency. */
+  fetch("/api/billing/currency", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currency: c }), credentials: "same-origin" }).catch(() => {})
 }
 
 /** The plan currency right now, outside React (a click handler sending it to checkout). */

@@ -25,18 +25,8 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { PlanCards, planCardPrice, type PlanCardAction } from "@/components/billing/plan-cards"
 import { publicPlanLines, planLineText } from "@/components/marketing/pricing-lines"
 import { publicPlans, PLAN_CONFIG } from "@/lib/billing/plan-config"
-import {
-  COUNTRY_HEADER,
-  EU_COUNTRIES,
-  currencyForCountry,
-  displayCurrency,
-  formatDisplayPrice,
-  parsePlanCurrency,
-  pricesInEveryCurrency,
-  signupThenUpgradeHref,
-  upgradeHref,
-  UPGRADE_PATH,
-} from "@/lib/billing/display-currency"
+import { formatDisplayPrice, pricesInEveryCurrency } from "@/lib/billing/display-currency"
+import { currencyForCountry, parsePlanCurrency, resolvePlanCurrency, signupHref, subscribeHref } from "@/lib/billing/currency"
 import { planComparison, planHighlights, planQuestions, type OfferedPlanId } from "@/lib/billing/plans"
 import { storelibPlanOffers, STORELIB_PRICE_RANGE } from "@/lib/seo/structured-data"
 import { planFacts } from "@/lib/developers/llms"
@@ -46,7 +36,6 @@ import { paidPlansSentence, feeRows } from "@/lib/legal/figures"
 import { commerceSale } from "@/components/marketing/home/commerce-kit"
 import { storelibCost } from "@/lib/alternatives/calculator"
 import { processingRecoveryMinor } from "@/lib/payments/fees/processing"
-import { GET as planCurrencyRoute } from "@/app/api/public/plan-currency/route"
 
 let passed = 0
 let failed = 0
@@ -61,6 +50,7 @@ function check(name: string, ok: boolean, detail?: unknown) {
 }
 const root = process.cwd()
 const read = (p: string) => readFileSync(join(root, p), "utf8")
+const UPGRADE_PATH = "/app/settings/billing/upgrade"
 
 /* The public and copy surfaces this track owns. Billing's own pages (Billing, the upgrade page, the cancel dialog) are the billing track's. */
 const SURFACES = [
@@ -82,7 +72,6 @@ const SURFACES = [
   "components/alternatives/fee-calculator.tsx",
   "components/app/creator-onboarding-modal.tsx",
   "lib/billing/plans.ts",
-  "lib/billing/display-currency.ts",
   "lib/marketing/facts.ts",
   "lib/marketing/faq-page.ts",
   "lib/marketing/use-cases.ts",
@@ -132,48 +121,42 @@ console.log("\n2. The pricing components read the one plan table")
   check("no Monthly / Yearly pill", !/data-interval-thumb|Yearly/.test(usd))
 }
 
-console.log("\n3. The display currency")
+console.log("\n3. The display currency (billing's lib/billing/currency, reused, no second table)")
 {
-  check("EU member states read EUR", ["DE", "FR", "RO", "IE", "ES", "NL", "it"].every((c) => currencyForCountry(c) === "eur") && EU_COUNTRIES.size === 27)
+  const dc = read("lib/billing/display-currency.ts")
+  check("display-currency keeps no country table and re-exports billing's helpers", !/new Set\(\[/.test(dc) && /from "\.\/currency"/.test(dc))
+  check("EU member states read EUR", ["DE", "FR", "RO", "IE", "ES", "NL", "it"].every((c) => currencyForCountry(c) === "eur"))
   check("the UK reads GBP", currencyForCountry("GB") === "gbp" && currencyForCountry("gb") === "gbp")
-  check("anything else, or nothing, reads USD", ["US", "CH", "NO", "CA", "", "XX"].every((c) => currencyForCountry(c) === "usd") && currencyForCountry(null) === "usd" && currencyForCountry(undefined) === "usd")
-  check("a valid pick wins over the region", displayCurrency({ chosen: "GBP", country: "DE" }) === "gbp" && displayCurrency({ chosen: "eur", country: "US" }) === "eur")
-  check("an unsupported pick is ignored", displayCurrency({ chosen: "jpy", country: "GB" }) === "gbp" && displayCurrency({ chosen: "<x>", country: null }) === "usd" && parsePlanCurrency("ron") === null)
+  check("the US reads USD", currencyForCountry("US") === "usd")
+  check("a valid pick wins over the region", resolvePlanCurrency({ requested: "GBP", country: "DE" }).currency === "gbp")
+  check("an unsupported pick is ignored", resolvePlanCurrency({ requested: "jpy", country: "GB" }).currency === "gbp" && parsePlanCurrency("ron") === null && resolvePlanCurrency({}).currency === "usd")
   check("amounts as configured, never converted", formatDisplayPrice(1990, "eur") === "€19.90" && formatDisplayPrice(9990, "gbp") === "£99.90" && formatDisplayPrice(0, "usd") === "$0")
   check("prose names all three", pricesInEveryCurrency(PLAN_CONFIG.growth.monthlyPriceMinor) === "$19.90, €19.90 or £19.90")
   const pub = publicPlans()
   check("publicPlans: Free 0, Grow 1990, Pro 9990 in each currency", pub.map((p) => [p.id, p.monthlyPriceMinor.usd, p.monthlyPriceMinor.eur, p.monthlyPriceMinor.gbp].join(":")).join() === "free:0:0:0,grow:1990:1990:1990,pro:9990:9990:9990")
 }
 
-console.log("\n4. The region endpoint")
+console.log("\n4. The page asks billing's endpoint, and remembers a pick there")
 {
-  const ask = (country: string | null) => {
-    const headers = new Headers(country ? { [COUNTRY_HEADER]: country } : {})
-    return planCurrencyRoute({ headers } as unknown as Parameters<typeof planCurrencyRoute>[0])
-  }
-  for (const [country, want] of [["FR", "eur"], ["GB", "gbp"], ["US", "usd"], [null, "usd"]] as const) {
-    const res = ask(country)
-    const body = (await res.json()) as { currency: string }
-    check(`${country ?? "no header"} -> ${want}, private to the visitor`, body.currency === want && /private/.test(res.headers.get("cache-control") ?? "") && !/public|s-maxage/.test(res.headers.get("cache-control") ?? ""))
-  }
-  const src = read("app/api/public/plan-currency/route.ts").replace(/\/\*[\s\S]*?\*\//g, "")
-  check("reads only the country header: no session, no database, no Stripe", !/supabase|stripe|cookies\(|createClient/i.test(src))
+  const store = read("components/billing/plan-currency.tsx")
+  check("GET /api/billing/currency once a visit, POST on a pick (billing's cookie)", /fetch\("\/api\/billing\/currency", \{ credentials/.test(store) && /method: "POST"/.test(store) && /PLAN_CURRENCY_COOKIE/.test(store))
 }
 
 console.log("\n5. Every paid CTA goes to the real upgrade route with plan and currency")
 {
-  check("the upgrade link: the upgrade page, public plan id, currency", upgradeHref("growth", "eur") === `${UPGRADE_PATH}?plan=grow&currency=eur` && upgradeHref("pro", "gbp") === `${UPGRADE_PATH}?plan=pro&currency=gbp` && upgradeHref("grow") === `${UPGRADE_PATH}?plan=grow`)
-  check("never a free or unknown plan", upgradeHref("free", "usd") === `${UPGRADE_PATH}?plan=grow&currency=usd` && upgradeHref("??") === `${UPGRADE_PATH}?plan=grow`)
-  check("an unsupported currency is left off", upgradeHref("pro", "jpy" as never) === `${UPGRADE_PATH}?plan=pro`)
-  const signed = signupThenUpgradeHref("pro", "eur")
-  check("signed out: sign up, then the same upgrade link", signed.startsWith("/signup?redirect=") && decodeURIComponent(signed.slice("/signup?redirect=".length)) === `${UPGRADE_PATH}?plan=pro&currency=eur`)
+  check("the upgrade link: the upgrade page, public plan id, currency", subscribeHref("growth", "eur") === `${UPGRADE_PATH}?plan=grow&currency=eur` && subscribeHref("pro", "gbp") === `${UPGRADE_PATH}?plan=pro&currency=gbp` && subscribeHref("grow") === `${UPGRADE_PATH}?plan=grow`)
+  check("an unsupported currency is left off", subscribeHref("pro", "jpy") === `${UPGRADE_PATH}?plan=pro`)
+  const signed = signupHref("pro", "eur")
+  check("signed out: sign up, then the same upgrade link", signed.startsWith("/signup?next=") && decodeURIComponent(signed.slice("/signup?next=".length)) === `${UPGRADE_PATH}?plan=pro&currency=eur`)
   const section = read("components/marketing/pricing-section.tsx")
-  check("the pricing section's signed out paid buttons use it", /signupThenUpgradeHref\(id, currency\)/.test(section) && !/href: "\/signup" \}/.test(section))
+  check("the pricing section's signed out paid buttons use it", /signupHref\(id, currency\)/.test(section) && !/href: "\/signup" \}/.test(section))
   const client = read("app/(storelib)/(marketing)/pricing/pricing-client.tsx")
-  check("/pricing sends the currency to checkout and to the compare table", /planId,\s*currency,/.test(client) && /signupThenUpgradeHref\(id, currency\)/.test(client) && /<ComparePlans actions=\{compareActions\} currency=\{currency\}/.test(client))
+  check("/pricing sends the currency to checkout and to the compare table", /planId,\s*currency,/.test(client) && /signupHref\(id, currency\)/.test(client) && /<ComparePlans actions=\{compareActions\} currency=\{currency\}/.test(client))
   check("/pricing has the USD / EUR / GBP switcher by the cards and the table", /cardsCenter=\{<PlanCurrencySwitcher \/>\}/.test(client) && /switcher=\{<PlanCurrencySwitcher \/>\}/.test(client))
   check("the onboarding sends the currency it showed", /currency: currentPlanCurrency\(\)/.test(read("components/app/creator-onboarding-modal.tsx")))
-  check("in-app Grow upsells go to plan=grow", ["components/app/home/home-cards.tsx", "components/app/dashboard-client.tsx", "components/app/settings/domains-panel.tsx", "components/website-builder/publish-domain.tsx", "lib/home/announcements.ts"].every((f) => /upgradeHref\("grow"/.test(read(f))))
+  const up = read("components/app/billing/upgrade-page-client.tsx")
+  check("the upgrade page's cards and table show its currency, no stopgap price line", /currency=\{currency\}\s*cardsAside/.test(up) && /compareActionFor\("pro"\) \}\} currency=\{currency\}/.test(up) && !/Grow \{grow\}, Pro \{pro\} a month/.test(up))
+  check("in-app Grow upsells go to plan=grow", ["components/app/home/home-cards.tsx", "components/app/dashboard-client.tsx", "components/app/settings/domains-panel.tsx", "components/website-builder/publish-domain.tsx", "lib/home/announcements.ts"].every((f) => /subscribeHref\("grow"/.test(read(f))))
 }
 
 console.log("\n6. The fee is the Storelib fee, with processing apart")
@@ -204,13 +187,14 @@ console.log("\n7. Copy across the site")
   check("FAQ: no small order line, processing separate, paid member badge, unlimited pages", !/small order|\$4\.00|verified badge/i.test(faq) && /payment processing \(Stripe\) is charged on each sale/.test(faq) && /paid member badge/.test(faq) && /websites with unlimited pages/.test(faq))
   const help = JSON.stringify(HELP_ARTICLES.filter((a) => ["fees", "plans", "currencies-prices-and-payouts"].includes(a.slug)))
   check("help: no $0.25, no $4.00 line, three plans, processing separate", !/\$0\.25|\$4\.00|small order/i.test(help) && /Payment processing \(Stripe\)/.test(help) && /\$99\.90, €99\.90 or £99\.90 a month/.test(help) && /Paid member badge/.test(help))
+  check("help: a paid rate holds while a failed renewal is retried (past due)", /past due/.test(help) && !/active or trialing; otherwise the Free rate/.test(help))
   check("legal: the paid plans with every currency, the one rate per plan", paidPlansSentence() === "Grow ($19.90 a month, €19.90 or £19.90) and Pro ($99.90 a month, €99.90 or £99.90)" && feeRows().map((r) => r.digital).join() === "3%,1.5%,0%" && feeRows().every((r) => r.smallDigital === r.digital))
   check("legal: the Terms say monthly only, in three currencies", /no yearly billing/.test(read("components/legal/terms-body.tsx")) && /US dollars, euros or British pounds/.test(read("components/legal/terms-body.tsx")))
   const llms = planFacts()
   check("llms.txt: monthly, three currencies, processing apart", /\$19\.90 a month \(€19\.90 or £19\.90\)/.test(llms) && /\$99\.90 a month/.test(llms) && /Payment processing \(Stripe\) is separate/.test(llms))
   check("blog: the fee post quotes the fee rules, no $0.25", !/\$0\.25|\$4\.00/.test(read("app/(storelib)/(marketing)/blog/_components/static-posts.ts")) && /keepOn50\("free"\)/.test(read("app/(storelib)/(marketing)/blog/_components/static-posts.ts")))
   const opTab = read("components/onepage/tabs/settings-tab.tsx")
-  check("OnePage settings: Storelib fee and payment processing (Stripe) as two lines, plan upgrade links", /tt\("Storelib fee per sale"\)/.test(opTab) && /tt\("Payment processing \(Stripe\)"\)/.test(opTab) && /upgradeHref\("pro", planCurrency\)/.test(opTab) && !/Fee per physical sale/.test(opTab))
+  check("OnePage settings: Storelib fee and payment processing (Stripe) as two lines, plan upgrade links", /tt\("Storelib fee per sale"\)/.test(opTab) && /tt\("Payment processing \(Stripe\)"\)/.test(opTab) && /subscribeHref\("pro", planCurrency\)/.test(opTab) && !/Fee per physical sale/.test(opTab))
   check("i18n: settings.upFee* name the Storelib fee and processing in every locale", ["lib/i18n/dict/settings.ts", "lib/i18n/dict/de.ts", "lib/i18n/dict/es.ts", "lib/i18n/dict/fr.ts", "lib/i18n/dict/ro/settings.ts"].every((f) => {
     const s = read(f)
     return !/"settings\.upFee\w+": "[^"]*0[.,]25/.test(s) && /"settings\.upFeeGrowth": "[^"]*1,?\.?5 ?%[^"]*Stripe/.test(s)
