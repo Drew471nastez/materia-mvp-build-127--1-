@@ -50,21 +50,30 @@ export async function loadBillingUsage(db: Db, creatorId: string, plan: { planId
   const effective = effectivePlanForStatus(plan.planId, plan.status)
   const limits = siteLimits(effective as SitePlan)
 
-  const websites = (async () => {
+  /* Each part on its own: one that throws is null, never the whole answer. */
+  const settle = async <T,>(read: () => Promise<T>): Promise<T | null> => {
+    try {
+      return await read()
+    } catch {
+      return null
+    }
+  }
+
+  const websites = settle(async () => {
     const { count, error } = await db.from("sites").select("id", { count: "exact", head: true }).eq("creator_id", creatorId)
     if (error) return null
     return { used: count ?? 0, limit: limits.maxSites }
-  })().catch(() => null)
+  })
 
-  const storage = (async () => {
+  const storage = settle(async () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const usedBytes = await getCreatorStorageUsage(db as any, creatorId)
-    const gf = await storageGrandfatherInput(db, creatorId).catch(() => ({ grandfather: undefined, stripeSubscriptionId: undefined }))
+    const gf = (await settle(() => storageGrandfatherInput(db, creatorId))) ?? { grandfather: undefined, stripeSubscriptionId: undefined }
     const limitBytes = getPlanLimits(effective, { status: plan.status, stripeSubscriptionId: gf.stripeSubscriptionId ?? null, grandfather: gf.grandfather }).storageQuotaBytes
     return { usedBytes, limitBytes, remainingBytes: Math.max(0, limitBytes - usedBytes) }
-  })().catch(() => null)
+  })
 
-  const ai = (async () => {
+  const ai = settle(async () => {
     const { count, error } = await db
       .from("site_agent_runs")
       .select("id", { count: "exact", head: true })
@@ -74,7 +83,7 @@ export async function loadBillingUsage(db: Db, creatorId: string, plan: { planId
     if (error) return null
     const used = count ?? 0
     return { used, limit: limits.aiEditsPerMonth, remaining: Math.max(0, limits.aiEditsPerMonth - used), resetsAt: aiAllowanceResetsAt() }
-  })().catch(() => null)
+  })
 
   const [w, s, a] = await Promise.all([websites, storage, ai])
   return { websites: w, storage: s, ai: a }
