@@ -27,7 +27,7 @@ const RECORDS = "Storelib's own record of something that happened. Kept exactly 
 
 export const BUSINESS_TABLES: Readonly<Record<string, string>> = Object.fromEntries(
   [
-    "ai_memories", "ai_site_job_events", "ai_site_jobs", "analytics_daily_rollups", "analytics_events", "analytics_events_partitioned", "analytics_forward_jobs", "analytics_property_daily", "analytics_report_layouts",
+    "ai_memories", "ai_site_job_events", "ai_usage_ledger", "ai_site_jobs", "analytics_daily_rollups", "analytics_events", "analytics_events_partitioned", "analytics_forward_jobs", "analytics_property_daily", "analytics_report_layouts",
     "campaign_recipients", "cart_uploads", "checkout_attempts", "checkout_starts", "checkout_text_overrides",
     "commerce_checkouts", "commerce_jobs", "commerce_order_events", "commerce_reasons", "commerce_returns", "commerce_settings", "commerce_tax_overrides", "commerce_tax_rates",
     "communities", "community_posts", "coupons", "creator_contacts", "creator_plan_overrides", "custom_domains", "customers", "default_collections_given", "domain_redirects",
@@ -42,7 +42,7 @@ export const BUSINESS_TABLES: Readonly<Record<string, string>> = Object.fromEntr
     "site_contact_messages", "site_customer_codes", "site_customers", "site_lab_tests", "site_live_releases", "site_releases", "site_rum_counters", "site_rum_daily", "site_rum_events", "site_translations", "site_web_vitals",
     "sites", "size_charts", "store_activity_log", "store_builder_configs", "store_credit_notes", "store_currency_changes", "store_invoice_numbers", "store_invoice_series", "store_localization", "store_menus", "store_offers", "store_settings",
     "store_theme_installs", "store_translation_jobs", "subscribers", "support_tickets", "theme_chat_reports", "theme_publish_history", "theme_publish_jobs",
-    "user_notifications", "username_history", "website_address_history", "website_addresses",
+    "user_notifications", "username_history", "website_address_history", "website_addresses", "website_publish_grace",
   ].map((t) => [t, WITH_THE_BUSINESS]),
 )
 
@@ -69,6 +69,7 @@ export const RECORD_TABLES: Readonly<Record<string, string>> = {
   plan_cancellations: "Why the founder once cancelled a plan. Storelib's record of the founder's billing, kept as written and never shown to the new owner.",
   invoices: "The founder's plan invoices. Billing reads them through the business's billing customer, which the handoff detaches, so the new owner never sees them; the rows are kept for the founder's records.",
   business_handoffs: "The handoff itself. The function marks it accepted, with who took it and what was detached, and it stays as the record.",
+  storage_grandfather: "The bigger storage a paying founder kept from before the wave 19 plans (SQL part 478). It holds only while that same Stripe subscription runs, and a handoff is refused until the plan has ended, so the row no longer applies to anyone; it is kept as written.",
   business_limits: "How many businesses a login can have, set by Storelib on a login's first account (SQL part 446). The function reads the recipient's through business_limit_of and changes nothing; a business handed over is never a login's first account, so no row of it is read or moved.",
 }
 
