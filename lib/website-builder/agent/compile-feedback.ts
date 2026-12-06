@@ -27,6 +27,7 @@
 import { checkSectionQuality, describeQuality, qualityErrors, type QualityFinding } from "@/lib/storelib-ai/quality"
 import { checkSectionIntegration } from "@/lib/storelib-ai/integration"
 import { checkRenderedSection } from "@/lib/storelib-ai/structural"
+import { checkFirstClass, type SavedContent } from "@/lib/storelib-ai/first-class"
 import { compileSection } from "@/lib/storelib-theme/storelib/compile"
 import { isCompatSource, splitCompatFile } from "@/lib/storelib-theme/compat/theme"
 import { parseCompat } from "@/lib/storelib-theme/compat/parser"
@@ -92,6 +93,11 @@ export type SourceCheck =
  * value a creator actually set. `sources` is every other file in the theme,
  * so a section that holds theme blocks finds them.
  */
+/** What the creator saved in the placed sections of one type: the content an edit must not strand (lib/storelib-ai/first-class.ts). */
+function savedIn(instances: readonly SectionInstance[] | undefined, type: string): SavedContent[] {
+  return (instances ?? []).filter((i) => i.type === type).map((i) => ({ settings: i.settings as Record<string, unknown>, blocks: (i.blocks ?? []) as SavedContent["blocks"] }))
+}
+
 export function checkSectionSource(input: {
   path: string
   type: string
@@ -119,9 +125,27 @@ export function checkSectionSource(input: {
    * anti-slop rules are about taste, and a taste rule does not refuse or undo what somebody asked for.
    */
   slop?: boolean
+  /** Round 84: "note" where the caller places its sections itself, so a missing preset is said, not refused (lib/storelib-ai/first-class.ts). */
+  preset?: "error" | "note"
 }): SourceCheck {
   /* An imported theme's file is the theme's own template language, not Storelib's: read by the theme engine's parser instead. */
-  if (isCompatSource(input.source)) return checkCompatSource(input.path, input.source)
+  if (isCompatSource(input.source)) {
+    const read = checkCompatSource(input.path, input.source)
+    if (read.ok === false || input.strict !== true || !/^sections\//.test(input.path)) return read
+    /*
+      Round 84: a theme's own Liquid section an agent changed is read for what the theme engine does not check
+      (lib/storelib-ai/first-class.ts): a setting the schema does not declare, an id renamed under saved content.
+      Only what this edit brought in; a note is handed back with the save.
+    */
+    const had = new Set(input.before ? checkFirstClass(input.before).map((f) => f.id) : [])
+    const found = checkFirstClass(input.source, { before: input.before ?? null, saved: savedIn(input.instances, input.type) }).filter((f) => !had.has(f.id))
+    const errors = input.lenient ? [] : found.filter((f) => f.severity === "error")
+    if (errors.length) {
+      return { ok: false, reason: "quality", feedback: `${input.path} reads, but it was not saved because it would be wrong on a real page:\n${describeQuality(errors.slice(0, MAX_FINDINGS))}\n\nFix those and send it again, keeping everything else exactly as it is.` }
+    }
+    const notes = found.filter((f) => f.severity === "warning" || !!input.lenient).slice(0, 4)
+    return notes.length ? { ok: true, notes } : { ok: true }
+  }
   const compiled = compileSection(input.source, { file: input.path, expectType: input.type })
   if (compiled.ok === false) {
     return {
@@ -140,10 +164,15 @@ export function checkSectionSource(input: {
     "structure", which counts toward the file's MAX_CODE_ATTEMPTS.
   */
   if (!input.lenient || input.strict === true) {
-    const findingsOf = (text: string): QualityFinding[] =>
-      qualityErrors(input.strict === false ? checkSectionQuality(text) : [...checkSectionQuality(text), ...checkSectionIntegration(text)]).filter((f) => !input.lenient || HARD.test(f.id))
+    /* Round 84: an agent's file is also held to being a complete section (lib/storelib-ai/first-class.ts); `now` adds what only an edit can do wrong. */
+    const findingsOf = (text: string, now = false): QualityFinding[] =>
+      qualityErrors(
+        input.strict === false
+          ? checkSectionQuality(text)
+          : [...checkSectionQuality(text), ...checkSectionIntegration(text), ...(input.strict === true ? checkFirstClass(text, now ? { before: input.before ?? null, saved: savedIn(input.instances, input.type), preset: input.preset } : { preset: input.preset }) : [])],
+      ).filter((f) => !input.lenient || HARD.test(f.id))
     const had = new Set(input.before ? findingsOf(input.before).map((f) => f.id) : [])
-    const introduced = findingsOf(input.source).filter((f) => !had.has(f.id))
+    const introduced = findingsOf(input.source, true).filter((f) => !had.has(f.id))
     /* Round O: the anti-slop P0 rules an agent's section answers for on its own (./slop-gate.ts). */
     if (input.strict === true && input.slop !== false) introduced.push(...sectionSlopFindings(input.path, input.source, input.before ?? null, { brief: input.brief, lenient: input.lenient }))
     if (introduced.length) {
@@ -156,6 +185,14 @@ export function checkSectionSource(input: {
   }
 
   const overrides = { ...(input.sources ?? {}), [input.path]: input.source }
+  /* Round 84: what a complete section should still have, said with the save (never a refusal): only what this edit brought. */
+  const firstClassNotes = (): QualityFinding[] => {
+    if (input.strict !== true) return []
+    const had = new Set(input.before ? checkFirstClass(input.before).map((f) => f.id) : [])
+    return checkFirstClass(input.source, { before: input.before ?? null, saved: savedIn(input.instances, input.type), preset: input.preset })
+      .filter((f) => !had.has(f.id) && (f.severity === "warning" || !!input.lenient))
+      .slice(0, 5)
+  }
   let notes: QualityFinding[] = []
   let read = false
   for (const instance of input.instances ?? []) {
@@ -189,6 +226,10 @@ export function checkSectionSource(input: {
       }
     }
   }
+  /* A picture with no size is said once: by the file's own reading, or by the drawn page's. */
+  const own = firstClassNotes()
+  if (own.some((n) => n.id === "fc-image-size")) notes = notes.filter((n) => n.id !== "render-image-size")
+  notes = [...own, ...notes]
   return notes.length ? { ok: true, notes } : { ok: true }
 }
 

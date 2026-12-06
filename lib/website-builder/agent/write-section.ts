@@ -60,6 +60,7 @@ import { instanceFromSchema } from "@/lib/website-builder/ai-placement"
 import { checkSectionSource } from "./compile-feedback"
 import { designContractBlock, surfaceRules } from "@/lib/storelib-ai/surfaces"
 import { sectionSlopFindings } from "./slop-gate"
+import { checkFirstClass, describeFirstClass } from "@/lib/storelib-ai/first-class"
 import {
   CREATIVE_RULES,
   DESIGN_CRAFT,
@@ -339,6 +340,20 @@ function gate(text: string, opts: { takenTypes: string[]; takenNames: string[]; 
       final: { error: "The section compiled but would not be correct on a real page." },
     }
   }
+  /*
+    AND IT IS A COMPLETE SECTION (round 84, lib/storelib-ai/first-class.ts): offered in Add section, its repeating
+    content as blocks, links and colours in the controls that hold them. Facts about the file, with the fix written
+    out; the last try of a section the creator asked for is kept and the finding is said instead.
+  */
+  const firstClass = checkFirstClass(text)
+  const incomplete = opts.userAsked && opts.lastTry ? [] : firstClass.filter((f) => f.severity === "error")
+  if (incomplete.length) {
+    return {
+      ok: false,
+      feedback: `${path} compiles, but it is not a complete section yet:\n${describeFirstClass(incomplete)}\n\nFix those and send the whole file again, keeping everything else exactly as it is.`,
+      final: { error: "The section compiled but would not be correct on a real page." },
+    }
+  }
   const name = checked.name
   if (opts.takenNames.some((n) => n.toLowerCase() === name.toLowerCase())) {
     return {
@@ -371,10 +386,12 @@ function gate(text: string, opts: { takenTypes: string[]; takenNames: string[]; 
   }
   /* Worth saying in the review, never a refusal: the drawn section's notes, and the advice the strict gate passed with. */
   const worth = new Set(["advice-rich-heading", "advice-rich-body", "reduced-motion", "img-alt", "advice-colour-settings", "integration-responsive", "integration-button-hover"])
+  const drawnNotes = ((drawn as { notes?: { id: string; message: string }[] }).notes ?? []).filter((n) => !(n.id === "render-image-size" && firstClass.some((f) => f.id === "fc-image-size")))
   const notes = [
-    ...((drawn as { notes?: { message: string }[] }).notes ?? []).map((n) => n.message),
+    ...firstClass.filter((f) => f.severity === "warning" || (opts.userAsked && opts.lastTry)).map((f) => f.message),
+    ...drawnNotes.map((n) => n.message),
     ...((checked as { findings?: { id: string; severity: string; message: string }[] }).findings ?? []).filter((f) => f.severity === "warning" && worth.has(f.id)).map((f) => f.message),
-  ].slice(0, 6)
+  ].slice(0, 8)
   return { ok: true, type, name, path, slots: emptyImageSlots(schema), notes }
 }
 
