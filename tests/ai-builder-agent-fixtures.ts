@@ -33,6 +33,7 @@ export const HEADER = `<template>
       {% for child in link.links %}<a class="ch__sub" href="{{ child.url | url }}">{{ child.title }}</a>{% endfor %}
     {% endfor %}
   </nav>
+  <button class="ch__bag" type="button" data-storelib-cart aria-label="{{ settings.bag_label }}"><span data-storelib-icon="bag" aria-hidden="true"></span><span data-storelib-cart-count></span></button>
   <button class="ch__menu" type="button" data-storelib-menu="{{ settings.menu.handle }}">{{ settings.menu_label }}</button>
 </header>
 </template>
@@ -43,7 +44,7 @@ export const HEADER = `<template>
 .ch__nav { display: none; gap: 22px; }
 .ch__link, .ch__sub { color: inherit; text-decoration: none; font-size: 14px; }
 .ch__link:hover { color: var(--s-accent); }
-.ch__menu { border: 0; background: none; color: inherit; font: inherit; }
+.ch__menu, .ch__bag { border: 0; background: none; color: inherit; font: inherit; }
 @container (min-width: 760px) { .ch__nav { display: flex; } .ch__menu { display: none; } }
 </style>
 
@@ -60,6 +61,7 @@ export const HEADER = `<template>
     { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
     { "type": "text", "id": "nav_label", "label": "Menu description", "default": "Main" },
     { "type": "text", "id": "menu_label", "label": "Menu button", "default": "Menu" },
+    { "type": "text", "id": "bag_label", "label": "Bag button", "default": "Bag" },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "site" }
   ]
 }
@@ -238,6 +240,15 @@ export const BROKEN_HERO = HERO.replace("{{ settings.intro | raw }}</div>{% endi
  * Round P (P5): a programme list is a repeating list, so a placement needs three real items
  * (lib/ai-builder/agent/content-check.ts); one program was "Who it is for" with one block.
  */
+/* Changed on purpose (round 84): a build is held at finish until home and each page it added have a search title and
+   description (site.seo_missing), and a store that sells has a bag in its header (the button above). The scripted
+   builds say them in the turn that adds the pages, as a real run does. */
+export const SEO_CALLS: [string, Record<string, unknown>][] = [
+  ["set_seo", { page: "home", title: "Iron & Chalk: strength coaching in small groups", description: "Small group strength training with a written plan for each lifter. See the programs and book a first session." }],
+  ["set_seo", { page: "programs", title: "Programs at Iron & Chalk", description: "Small group strength, an 8 week barbell block and open gym on Saturday mornings." }],
+  ["set_seo", { page: "about", title: "About Iron & Chalk", description: "Who coaches you at Iron & Chalk, and how a session runs." }],
+]
+
 export const PROGRAM_BLOCKS = [
   { type: "program", settings: { name: "Small group strength", when: "Mon Wed Fri 7am" } },
   { type: "program", settings: { name: "8 week strength block", when: "Tue Thu 6pm" } },

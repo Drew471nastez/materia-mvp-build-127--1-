@@ -37,7 +37,7 @@ import { versionOf } from "@/lib/ai-builder/agent/version"
 import type { AgentDeps, AgentJobInput } from "@/lib/ai-builder/agent/ports"
 import type { ProviderRequest } from "@/lib/sites/agent/types"
 import { AGENT_TOOL_NAMES, DEFAULT_JOB_BUDGET, MAX_CHECKPOINT_BYTES, type AgentEvent, type JobBudget } from "@/lib/ai-builder/types"
-import { ABOUT, BROKEN_HERO, CAPS, CONCEPT, FOOTER, HEADER, HERO, PROGRAMS, scripted, type Step, PROGRAM_BLOCKS } from "./ai-builder-agent-fixtures"
+import { SEO_CALLS, ABOUT, BROKEN_HERO, CAPS, CONCEPT, FOOTER, HEADER, HERO, PROGRAMS, scripted, type Step, PROGRAM_BLOCKS } from "./ai-builder-agent-fixtures"
 import { homeSections, pageSections, sitePlan, templateCalls, writeWholeSite } from "./ai-builder-whole-site-fixtures"
 
 /* Round N (N3): a new website hands in its site plan with the concept, and is a whole site before finish (lib/ai-builder/agent/site-plan.ts). */
@@ -48,7 +48,7 @@ function siteAround(hero: Record<string, unknown>): Step[] {
   return [
     { calls: [["write_file", { path: "sections/ai_coach_header.storelib", content: HEADER }], ["write_file", { path: "sections/ai_program_list.storelib", content: PROGRAMS }], ["write_file", { path: "sections/ai_coach_footer.storelib", content: FOOTER }], ["write_file", { path: "sections/ai_coach_story.storelib", content: ABOUT }]] },
     ...writeWholeSite().map((calls) => ({ calls })),
-    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About" }]] },
+    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About" }], ...SEO_CALLS] },
     {
       calls: [
         ["set_page_sections", { page: "home", sections: homeSections([hero, { type: "ai_program_list" }]) }],
@@ -134,7 +134,7 @@ function fitnessSteps(store: ReturnType<typeof memoryStore>): Step[] {
     /* 3b (round N): the rest of a whole site, the templates' components among them. */
     ...writeWholeSite().map((calls) => ({ calls })),
     /* 4: pages. */
-    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About", seo: { description: "Who coaches you." } }]] },
+    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About", seo: { description: "Who coaches you." } }], ...SEO_CALLS] },
     /* 5: compose. */
     {
       calls: [

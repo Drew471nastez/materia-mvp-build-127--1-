@@ -44,7 +44,7 @@ import type { AgentDeps, AgentJobInput } from "@/lib/ai-builder/agent/ports"
 import type { ProviderRequest } from "@/lib/sites/agent/types"
 import type { SectionInstance, ThemeSettingsValues } from "@/lib/website-builder/types"
 import { DEFAULT_JOB_BUDGET, type AgentEvent, type JobBudget } from "@/lib/ai-builder/types"
-import { ABOUT, CAPS, CONCEPT, FOOTER, HEADER, HERO, PROGRAMS, scripted, type Step } from "./ai-builder-agent-fixtures"
+import { SEO_CALLS, ABOUT, CAPS, CONCEPT, FOOTER, HEADER, HERO, PROGRAMS, scripted, type Step } from "./ai-builder-agent-fixtures"
 import { COLLECTION_PAGE, PRODUCT_PAGE, WHOLE_SITE_FILES, homeSections, pageSections, sitePlan, templateCalls, writeWholeSite } from "./ai-builder-whole-site-fixtures"
 
 let passed = 0
@@ -138,7 +138,7 @@ async function main() {
     { calls: [["report_progress", { phase: "plan", label: "Plan", pages: [{ key: "home", sections: ["hero"] }] }], ["list_pages", {}]] },
     { calls: [["report_progress", { phase: "plan", label: "Plan", pages: sitePlan(["programs", "about"]) }], ["set_tokens", { tokens: TOKENS }]] },
     { calls: CORE },
-    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About" }], ["add_page", { key: "product", title: "Product" }]] },
+    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About" }], ["add_page", { key: "product", title: "Product" }], ...SEO_CALLS] },
     /* A thin site: four sections on home, one on each page, no templates, no footer, and a page nobody links to. */
     {
       calls: [

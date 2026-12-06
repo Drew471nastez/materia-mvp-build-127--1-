@@ -44,7 +44,7 @@ import { extractJson, readReview, runReview, REVIEW_SYSTEM, type ReviewPageInput
 import { allowRequest, browserAvailable, isPublicHost, shootPages } from "@/lib/ai-builder/visual-critic/shoot"
 import { createVisualCritic, type VisualCriticRunner } from "@/lib/ai-builder/visual-critic/critic"
 import { belowTarget, weightedScore, type CriticReport, type CriticScores } from "@/lib/ai-builder/visual-critic/types"
-import { ABOUT, CAPS, CONCEPT, FOOTER, HEADER, HERO, PROGRAMS, scripted, type Step } from "./ai-builder-agent-fixtures"
+import { SEO_CALLS, ABOUT, CAPS, CONCEPT, FOOTER, HEADER, HERO, PROGRAMS, scripted, type Step } from "./ai-builder-agent-fixtures"
 import { homeSections, pageSections, sitePlan, templateCalls, writeWholeSite } from "./ai-builder-whole-site-fixtures"
 
 let passed = 0
@@ -176,7 +176,7 @@ function wholeSite(hero: string): Step[] {
       ],
     },
     ...writeWholeSite().map((calls) => ({ calls })),
-    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About" }]] },
+    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About" }], ...SEO_CALLS] },
     {
       calls: [
         ["set_page_sections", { page: "home", sections: homeSections([{ type: "ai_coach_hero" }, { type: "ai_program_list" }]) }],
