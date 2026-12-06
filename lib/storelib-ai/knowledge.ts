@@ -399,7 +399,10 @@ The store's real data is given to you with ids. A product's name, price, picture
 - FORMS: a published form or booking form is drawn by its id; an email box that collects subscribers is a plain form with a hook.
 - THE BLOG: \`blog\` and, on a post's page, \`article\`. Posts are written in the blog manager.
 - LANGUAGES AND MARKETS: the page is served in the visitor's language and currency. Prices arrive already converted and formatted. A language or currency switch is a hook, never a typed list.
-- PICTURES are image_picker settings holding an address in the creator's media (or a product's own picture, read from the product). Print one with | asset behind {% if %}, with width, height and alt.`
+- PICTURES are image_picker settings holding an address in the creator's media (or a product's own picture, read from the product). Print one with | asset behind {% if %}, with width, height and alt.
+- THE STORE'S OWN PICTURES (its logo, product pictures, collection and post covers, the creator's uploads) are listed with ids (pic_…) and their sizes when recorded. A picture setting set to an id gets that picture. A product, collection or post section shows the real pictures through its binding; a made or stock picture never stands for a product, and never sits beside a person's name as their photograph.
+- A PICTURE YOU MAKE is made from your description exactly as written: the platform adds only the frame's shape and "no lettering, no logos, no real person". Files are 1536x1024 (3:2), 1024x1536 (2:3) or 1024x1024; the frame the section draws crops the rest. A page serves one of the store's files resized to the width it is drawn at, and reserves its shape from the size in the file's name.
+- ONE PICTURE, ONE SPOT. A finished site has no picture in two spots, none of a template's own pictures, alt text in the site's language on every picture that is not decoration, and no empty frame where a picture is missing.`
 }
 
 function pageTemplatesText(): string {
@@ -411,7 +414,7 @@ A template nobody placed sections on still works: the platform draws its plain w
 const ON_A_TEMPLATE = `A SITE ON A STORELIB TEMPLATE
 - Its sections are the template theme's own files (sections/<type>.storelib, read only). You build by placing them and setting them: which sections on which page in which order, each section's settings, its blocks (items) and their settings, and the theme's own settings (fonts, colour schemes, spacing, buttons).
 - Every section and block has a schema: its setting ids, each with a type and, for a choice, its allowed values. Only those ids exist; a value for another id is refused, and so is a choice that is not offered.
-- The template arrives with sample words, sample pictures and sample menus. They belong to no one. The site is finished when every page a visitor can reach says this business's own words, and pages it does not need are removed.
+- The template arrives with sample words, sample pictures and sample menus. They belong to no one. The site is finished when every page a visitor can reach says this business's own words and shows none of the template's pictures (each replaced by one of the store's own or one made for this business, or cleared where the section draws well without), and pages it does not need are removed.
 - What must stay wired: the header's and footer's menu settings (they point at the store's menus), product and collection settings (they point at real products; left empty a product section shows the store's own products), form settings, and the cart, search and account links the header draws. Change what a section says and how it is laid out; do not replace a live binding with typed text.
 - A section of your own (sections/ai_<slug>.storelib) can stand beside the template's sections on any page, and reads the same theme settings.`
 
