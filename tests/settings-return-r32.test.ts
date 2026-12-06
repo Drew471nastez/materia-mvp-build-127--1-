@@ -28,6 +28,8 @@ import {
   previousPath,
   stepsOutOf,
 } from "../lib/navigation/in-app-history"
+import { readFileSync, readdirSync } from "node:fs"
+import { join } from "node:path"
 
 let passed = 0
 let failed = 0
@@ -77,6 +79,46 @@ noteClientNavigation("/app")
 notePopNavigation()
 check("a plain Back after it is one entry again", previousPath() === null)
 check("nothing of the app behind (a link from an email): no steps, so the X replaces the page instead", stepsOutOf(inSettingsFlow) === null)
+
+/*
+  WAVE 20: every way into the plans page and out of Settings, walked in a real browser (a throwaway probe: the real
+  Settings, Plan tab and plans page over a dashboard, with a real history and Next's tree per entry). Already right:
+  dashboard, orders, Settings > Plan > Upgrade, X, the Billing arrow then close. Still wrong, fixed here and pinned:
+*/
+const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8")
+const sheet = read("components/app/settings-sheet.tsx")
+const upgrade = read("components/app/billing/upgrade-page-client.tsx")
+const billing = read("components/app/billing/billing-page-client.tsx")
+
+console.log("\nX ON THE PLANS PAGE (wave 20)")
+const close = upgrade.slice(upgrade.indexOf("const close = "), upgrade.indexOf("const close = ") + 900)
+check("X goes back past every Settings and plans entry in one traversal, else the page the app was last on", /stepsOutOf\(inSettingsFlow\)/.test(close) && /backThen\(\(\) => router\.replace\(target\), undefined, steps\)/.test(close) && /router\.replace\(target\)/.test(close) && /settingsReturnHref\(\)/.test(close))
+check("X never goes to Settings: its link is the dashboard, not Billing", /href="\/app"\s+onClick=\{close\}/.test(upgrade) && !/BILLING_HREF/.test(close))
+
+console.log("\nCLOSING SETTINGS WITH NOTHING OF OURS BEHIND (wave 20)")
+/*
+  Measured before the fix: the plans page back from Stripe Checkout (or from an email), its Billing arrow (a replace
+  to Settings, drawn over the plans), then Settings' close: a Back, out of the app to Checkout or the email.
+*/
+check("Settings over a page the tab landed on closes to the page under it, never a Back out of the app", /if \(window\.history\.length <= 1 \|\| !canReturnInApp\(\)\) return router\.replace\(under\(\)\)/.test(sheet))
+check("and the page under it is never the plans page", /inSettingsFlow\(committedPath\) \? pathOf\(settingsReturnHref\(\)/.test(read("lib/ui/app-navigation.ts")))
+
+console.log("\nUPGRADE LINKS ARE CLIENT NAVIGATIONS (wave 20)")
+/* A whole page load leaves no trail, so X could only guess; the community's domain prompt was the last plain <a>. */
+check("the community domain prompt's Upgrade is a Link", /<Link href=\{subscribeHref\("grow"\)\}/.test(read("components/community/creator/community-domain-panel.tsx")) && !/<a href=\{subscribeHref/.test(read("components/community/creator/community-domain-panel.tsx")))
+
+console.log("\nNO LINE UNDER THE PLANS HEADINGS (wave 20)")
+const header = billing.slice(billing.indexOf("data-plans-header"), billing.indexOf("data-plans-header") + 600)
+check("Settings > Plan: the heading alone", /Plans and pricing/.test(header) && !/<p[ >]/.test(header.slice(0, header.indexOf("</div>"))))
+check("the plans page: no subtitle under Choose a plan", /headingOverride=\{tt\("Choose a plan"\)\}/.test(upgrade) && /\bhideSubtitle\b/.test(upgrade) && !/subtitleOverride=/.test(upgrade))
+
+console.log("\nNO OLD CARD WORDS LEFT IN THE CATALOGS (wave 20)")
+const gone = ["Verified badge", "Rates from 3% + $0.25", "Rates from 1.5% + $0.25", "Lowest rates: 1.5% + $0.25", "Pay yearly", "/month, billed yearly", "per month, billed yearly", "Yearly opens soon", "Start free. Upgrade when you're ready, and change or cancel anytime.", "Grow is {price} a month. Cancel at any time from Billing."]
+for (const f of readdirSync(join(process.cwd(), "lib/i18n/catalog")).filter((f) => f.endsWith(".ts"))) {
+  const cat = read(`lib/i18n/catalog/${f}`)
+  const left = gone.filter((k) => cat.includes(`${JSON.stringify(k)}:`))
+  check(`${f}: none of the pre wave 19 card strings or the old subtitles`, left.length === 0, left)
+}
 
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

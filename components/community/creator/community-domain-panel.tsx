@@ -239,9 +239,10 @@ export function CommunityDomainPanel({ communityId }: { communityId: string }) {
           <p id="community-domain-hint" role="alert" className="mt-2 text-[13px] text-[#b42318]">
             {error}{" "}
             {upgrade ? (
-              <a href={subscribeHref("grow")} className="font-medium text-[#1a1a2e] underline underline-offset-4">
+              /* A client navigation (wave 20), so the plans page's X goes back to this community, where it was, in one step. */
+              <Link href={subscribeHref("grow")} className="font-medium text-[#1a1a2e] underline underline-offset-4">
                 {tt("Upgrade")}
-              </a>
+              </Link>
             ) : null}
           </p>
         ) : (
