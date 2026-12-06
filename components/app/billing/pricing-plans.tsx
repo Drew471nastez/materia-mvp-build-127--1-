@@ -37,12 +37,15 @@ export function PricingPlans({ plans, currentPlanId, onUpgrade }: PricingPlansPr
   }
 
   const formatPrice = (cents: number) => {
-    return `$${(cents / 100).toFixed(0)}`
+    return `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`
   }
 
+  // Wave 19: Storelib's fee is a percentage only; Stripe processing is shown apart.
   const formatFee = (feePercent: number, feeFixedCents: number) => {
-    const percent = (feePercent * 100).toFixed(feePercent >= 0.01 ? 1 : 2)
-    return `${percent}% + $${(feeFixedCents / 100).toFixed(2)}`
+    const percent = Number((feePercent * 100).toFixed(2)).toString()
+    return feeFixedCents > 0
+      ? `${percent}% + $${(feeFixedCents / 100).toFixed(2)}`
+      : `${percent}% Storelib fee`
   }
 
   return (
