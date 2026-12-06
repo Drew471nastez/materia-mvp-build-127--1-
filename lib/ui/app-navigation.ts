@@ -300,7 +300,8 @@ export function forgetCommitted() {
 export function pageUnderSettingsSheet(shown: string): string | null {
   if (pathOf(shown) !== SETTINGS_SHEET_PATH) return null
   if (underSheet) return underSheet
-  if (committedPath && inSettingsFlow(committedPath)) return pathOf(settingsReturnHref().split("?")[0])
+  /* The plans page showing, on the press that opens Settings over it: the page the plans were opened from. A reload of Settings stands on its own. */
+  if (committedPath && committedPath !== SETTINGS_SHEET_PATH && inSettingsFlow(committedPath)) return pathOf(settingsReturnHref().split("?")[0])
   return committedPath && isShellPage(committedPath) ? committedPath : null
 }
 
