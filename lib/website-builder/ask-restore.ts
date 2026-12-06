@@ -25,6 +25,7 @@
 
 import { activityFromOps, questionFromReply, type Activity } from "./ask-activity"
 import { readPictureNote } from "./ask-attach"
+import { readRunRecord } from "./run-record"
 
 /** One row as GET /chat answers it. */
 export interface StoredMessage {
@@ -34,6 +35,9 @@ export interface StoredMessage {
   ops?: unknown[] | null
   error?: string | null
   images?: { id: string; name: string; url: string }[]
+  /** Round 84: what the answer kept of its run's steps (lib/website-builder/run-record.ts). */
+  run?: unknown
+  createdAt?: string
 }
 
 export interface RestoredPicture {
@@ -53,6 +57,13 @@ export interface RestoredExchange {
   images: RestoredPicture[]
   /** Pictures the question was sent with that did not come back. */
   missingImages: number
+  /**
+   * Round 84: the question has no answer after it. The run was cut short (a
+   * reload, a closed tab, a function that died) or, when it was asked only
+   * moments ago, may still be closing on the server (`askedAt`).
+   */
+  unanswered?: boolean
+  askedAt?: string
 }
 
 /** What a question with pictures and no words reads as, live and read back. */
@@ -74,11 +85,14 @@ export function restoreExchanges(messages: StoredMessage[]): RestoredExchange[] 
         activity: activityFromOps([]),
         images: images.map((image) => ({ id: image.id, name: image.name || "Picture", url: image.url })),
         missingImages: Math.max(0, count - images.length),
+        unanswered: true,
+        ...(message.createdAt ? { askedAt: message.createdAt } : {}),
       })
       continue
     }
     const open = restored[restored.length - 1]
     if (!open) continue
+    open.unanswered = false
     open.reply = message.content || undefined
     open.error = message.error ?? undefined
     /**
@@ -86,7 +100,7 @@ export function restoreExchanges(messages: StoredMessage[]): RestoredExchange[] 
      * apply the same edits a second time to a page that already has them:
      * the transcript is a record, not a script.
      */
-    const counted = activityFromOps(Array.isArray(message.ops) ? message.ops : [])
+    const counted = activityFromOps(Array.isArray(message.ops) ? message.ops.filter((op) => !(op && typeof op === "object" && String((op as { kind?: unknown }).kind ?? "").startsWith("~"))) : [], readRunRecord(message.run))
     /* A run that stopped to ask kept its question as text: it is a question again, answered by the message after it. */
     const question = questionFromReply(open.reply, message.id)
     open.activity = question ? { ...counted, question } : counted

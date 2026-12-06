@@ -86,7 +86,7 @@ const probeGlobals = globalThis as unknown as {
    * Every key but home is also a page the install has saved, so it is listed
    * wherever the editor lists pages (scripts/check-page-switcher.mjs).
    */
-  /** A section type, or a whole section (a type of the creator's own from PROBE_FILES, with its blocks: check-block-picker.mjs). */
+  /** A section type, or a whole section (a type of the creator's own from PROBE_FILES, with its blocks: check-block-picker.mjs). "type#n" is the type with the id it would have at place n, so a page that grows keeps its sections' ids (round 84). */
   PROBE_PAGES?: Record<string, (string | SectionInstance)[]>
   PROBE_PAGE_DELAY_MS?: number
   /* The store's products, for the page switcher probe. */
@@ -377,7 +377,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const own = probeGlobals.PROBE_PAGES?.[key]
     if (own) {
       await new Promise((r) => setTimeout(r, probeGlobals.PROBE_PAGE_DELAY_MS ?? 0))
-      return json({ sections: own.map((t, i) => (typeof t === "string" ? instance(t, i) : t)), has_draft: !!(window as unknown as { PROBE_HAS_DRAFT?: boolean }).PROBE_HAS_DRAFT })
+      return json({ sections: own.map((t, i) => (typeof t === "string" ? (t.includes("#") ? instance(t.split("#")[0], Number(t.split("#")[1])) : instance(t, i)) : t)), has_draft: !!(window as unknown as { PROBE_HAS_DRAFT?: boolean }).PROBE_HAS_DRAFT })
     }
     /* PROBE_HAS_DRAFT: the draft is ahead of the live site, so Publish has something to publish (scripts/check-editor-r51.mjs). */
     return json({ sections, has_draft: !!(window as unknown as { PROBE_HAS_DRAFT?: boolean }).PROBE_HAS_DRAFT })

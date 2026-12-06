@@ -94,7 +94,7 @@ import { CREATIVE_BRIEF, DESIGN_RUBRIC, IMAGE_FIDELITY_RULES, editingSubject, ne
 import { MENU_TOOLS, describeMenus, editMenu } from "./menu-edits"
 import { intentGuidance, type Intent } from "./intent"
 import { followUpTarget } from "./follow-up"
-import { DECIDE_AND_ACT, actNote, asksForChange, describeDiff, diffDraft, isVagueAsk, nothingChanged, refusalKind, type Refusal, type RefusalKind } from "./act"
+import { DECIDE_AND_ACT, actNote, asksForChange, describeDiff, diffDraft, diffTargets, isVagueAsk, nothingChanged, refusalKind, type Refusal, type RefusalKind } from "./act"
 import { changeHeadline, describeTarget, targetGuidance, type TargetDecision } from "./targeting"
 import { CHECKPOINT_MAX_SOURCE, RunClock, TIME_UP_NOTE, WRITE_NOW_NOTE, describeCheckpoint, guardCall, type ClockLimits, type RunCheckpoint } from "./run-clock"
 import { themeBrief, themeBriefStats } from "./theme-brief"
@@ -3094,6 +3094,8 @@ export async function* themeAgent(
     yield progress("done", PROGRESS_LABELS.done, {
       detail: firstSentence(message),
       sections: changedSections(state, input.state, touched, schemas),
+      /* Round 84: the sections that differ, with their ids, read off the draft (./act.ts): the summary's way to each. */
+      changed: diffTargets(diff),
     })
   }
 
