@@ -301,6 +301,8 @@ async function askScenarios(w) {
 
     /* 1. An edit to the section on screen, with a router and a route as slow as real ones. */
     await scrollCanvasTo(ed, null)
+    const heroHeight = () => ed.js(() => Math.round(document.getElementById("wb-section-hero_centered-1")?.getBoundingClientRect().height ?? 0))
+    const tall1 = await heroHeight()
     await ask(ed, w, "Shorten the hero heading", { lines: editRun(1, "hero_centered-1", "Centered Hero", "R84 short hero"), gapMs: 160 }, { decideMs: 600, firstMs: 1200, watch: ["R84 short hero"] })
     await sleep(250)
     const c1 = await composer(ed)
@@ -318,7 +320,16 @@ async function askScenarios(w) {
     expect(m1.removed === 0, "an edit to one section redraws no other section", m1.removed)
     expect(m1.canvas.path === 0, "an edit to the section on screen does not scroll the canvas", m1.canvas)
     if (m1.shiftLog.length) note("what moved", m1.shiftLog)
-    expect(m1.shift.canvas <= 0.02, "no layout shift in the canvas", m1.shift)
+    /*
+      THE EDIT'S OWN EFFECT IS NOT A FAULT. At 390 the old heading is two lines and the new one is one, so the section is
+      a line shorter and what is under the heading moves up by that line. That is the change asked for. What is held to
+      the budget is everything else: a shift when the section kept its height, or one larger than the section's change
+      in height accounts for (the share of the screen that moved, by the share of the screen it moved by).
+    */
+    const grew = Math.abs((await heroHeight()) - tall1)
+    const own = grew ? (grew / (phone(w) ? 844 : 900)) * 1.0 : 0
+    out.edit.heroHeightChange = grew
+    expect(m1.shift.canvas <= 0.02 + own, grew ? `no layout shift in the canvas beyond the edit's own (the section is ${grew} px shorter or taller)` : "no layout shift in the canvas", m1.shift)
     expect(out.edit.arrived !== null && out.edit.arrived <= 250, "the change is on the canvas within 250 ms of leaving the server", out.edit.arrived)
     expect(e1?.state === "done" && e1.run === "done", "it ends as done", { state: e1?.state, run: e1?.run })
     expect((e1?.links ?? []).includes("hero_centered-1"), "the summary links the changed section by its id", { changed: e1?.changed, links: e1?.links })
