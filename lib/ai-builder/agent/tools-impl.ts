@@ -390,9 +390,14 @@ export function createToolSet(ctx: ToolContext): ToolSet {
     const set = Array.isArray(input.set) ? input.set.filter((x) => x && typeof x === "object" && typeof (x as { prompt?: unknown }).prompt === "string").slice(0, 12) : []
     if (!set.length) return picture("generate", { text: String(input.prompt ?? ""), aspect: input.aspect, purpose: input.purpose, alt: input.alt, decorative: input.decorative, text_over: input.text_over, place: input.place })
     const shared = typeof input.shared === "string" ? input.shared.replace(/\s+/g, " ").trim().slice(0, 500) : ""
-    const pictures = await Promise.all(
-      set.map((one: PictureAsk & { prompt: string }) =>
-        picture("generate", {
+    /* Three at a time, like several picture calls in one turn (./loop.ts PICTURE_CONCURRENCY), answered in the order asked. */
+    const pictures: AgentImageOutput[] = new Array(set.length)
+    let next = 0
+    const worker = async () => {
+      while (next < set.length) {
+        const at = next++
+        const one = set[at] as PictureAsk & { prompt: string }
+        pictures[at] = await picture("generate", {
           text: [shared.replace(/\.$/, ""), one.prompt.trim()].filter(Boolean).join(". "),
           aspect: one.aspect ?? input.aspect,
           purpose: one.purpose ?? input.purpose,
@@ -400,9 +405,10 @@ export function createToolSet(ctx: ToolContext): ToolSet {
           decorative: one.decorative,
           text_over: one.text_over ?? input.text_over,
           place: one.place,
-        }),
-      ),
-    )
+        })
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(3, set.length) }, worker))
     const any = pictures.some((p) => p.ok)
     const last = pictures[pictures.length - 1] as { left?: number }
     return { ok: any, pictures, ...(typeof last?.left === "number" ? { left: last.left } : {}), ...(any ? {} : { reason: (pictures[0] as { reason?: string }).reason ?? "No picture was made." }) }
@@ -866,6 +872,15 @@ export function createToolSet(ctx: ToolContext): ToolSet {
         }
         const list = key === "home" ? p.sections : p.sections.filter((s) => !s.group)
         const seenTypes = new Set<string>()
+        /* Round 84: the picture in each slot, by its id, with what it shows and its size when known, so the next picture asked for can sit with its neighbours. */
+        const known = new Map(pictureCatalogue(c).map((x) => [x.url, x]))
+        const picturesIn = (values: Record<string, unknown> | undefined, fields: { id: string; type: string }[] | undefined, item?: string) =>
+          (fields ?? [])
+            .filter((f) => (f.type === "image_picker" || f.type === "image") && typeof values?.[f.id] === "string" && known.has(String(values[f.id]).trim()))
+            .map((f) => {
+              const pic = known.get(String(values![f.id]).trim())!
+              return { setting: f.id, ...(item ? { item } : {}), id: pic.id, kind: pic.kind, ...(pic.of ? { of: pic.of } : {}), ...(pic.alt ? { shows: pic.alt } : {}), ...(pic.width && pic.height ? { size: `${pic.width}x${pic.height}` } : {}) }
+            })
         const sections = list.map((s) => {
           const info = schemaInfo(s.type, src)
           const first = !seenTypes.has(s.type)
@@ -877,6 +892,10 @@ export function createToolSet(ctx: ToolContext): ToolSet {
             ...(s.hidden ? { hidden: true } : {}),
             settings: clipValues(s.settings),
             blocks: (s.blocks ?? []).slice(0, 40).map((b) => ({ id: b.id, type: b.type, settings: clipValues(b.settings) })),
+            ...((() => {
+              const pics = [...picturesIn(s.settings, info?.settings), ...(s.blocks ?? []).slice(0, 40).flatMap((b) => picturesIn(b.settings, info?.blocks[b.type], b.id))]
+              return pics.length ? { pictures: pics } : {}
+            })()),
             /* The schema once per type on the page: what may be set, and what each item type may hold. */
             ...(info && first ? { can_set: fieldsText(info.settings) || "(no settings)", ...(Object.keys(info.blocks).length ? { block_types: Object.fromEntries(Object.entries(info.blocks).slice(0, 16).map(([t, f]) => [t, fieldsText(f) || "(no settings)"])) } : {}) } : {}),
           }

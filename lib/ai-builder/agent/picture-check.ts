@@ -132,11 +132,14 @@ export function demoPictureState(name: string, pages: readonly PicturePage[], so
   return { name, samples: [...new Set(all.filter((u) => !keep.has(u.value)).map((u) => hash(u.value)))].slice(0, MAX_DEMO_PICTURES) }
 }
 
+/** Art a theme draws for any business: an icon, a payment mark, a texture. Not somebody else's photograph. */
+const GENERIC_ART = /(?:^|_)(?:icon|texture|pattern|badge|overlay|payment|flag|divider|shape)(?:_|$)/i
+
 /** The template's pictures a visitor would still see. */
 export function demoPicturesLeft(state: DemoPictures | undefined, pages: readonly PicturePage[], sources: Record<string, string>): PictureUse[] {
   if (!state) return []
   const samples = new Set(state.samples)
-  return pictureUses(pages, sources).filter((u) => samples.has(hash(u.value)) || THEME_PICTURE.test(u.value))
+  return pictureUses(pages, sources).filter((u) => !GENERIC_ART.test(u.setting) && (samples.has(hash(u.value)) || THEME_PICTURE.test(u.value)))
 }
 
 export function demoPictureIssues(state: DemoPictures | undefined, pages: readonly PicturePage[], sources: Record<string, string>): ValidationIssue[] {
@@ -222,10 +225,11 @@ export function inventedProofIssues(pages: readonly PicturePage[], sources: Reco
     const priced = Object.entries(u.beside).find(([k, v]) => PRICE_SETTING.test(k) && /\d/.test(words(v)))
     if (bound || priced) {
       out.push({
-        severity: "error",
+        /* Beside a typed price it is an invented product: an error. On a bound item the real picture may be printed too, so it is said, not refused. */
+        severity: priced && !bound ? "error" : "warning",
         code: "truth.product_stand_in",
         message: bound
-          ? `${where(u)} is a made or stock picture on an item bound to the store's ${bound.type.startsWith("collection") ? "collection" : "product"} (${bound.id}). The real picture comes through the binding: print it from the bound ${bound.type.startsWith("collection") ? "collection" : "product"} and clear this setting.`
+          ? `${where(u)} is a made or stock picture on an item bound to the store's ${bound.type.startsWith("collection") ? "collection" : "product"} (${bound.id}). If a visitor would take it for the ${bound.type.startsWith("collection") ? "collection" : "product"} itself, clear it: the real picture comes through the binding.`
           : `${where(u)} is a made or stock picture beside a typed price ("${words(priced![1]).slice(0, 30)}"): a product shown with a picture that is not of it. Show the store's products through a product binding (bind_data), which brings each one's real picture, name and price; or remove the item.`,
         ...target(u),
       })

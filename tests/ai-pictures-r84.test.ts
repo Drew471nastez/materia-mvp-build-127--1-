@@ -195,7 +195,7 @@ async function main() {
     const kinds = pics.map((p) => p.kind)
     check("logo, product pictures, a post cover and an upload are listed, each once", kinds.join() === "logo,product,product,post,upload" && new Set(pics.map((p) => p.url)).size === pics.length, pics.map((p) => `${p.kind}:${p.id}`))
     check("a collection cover that is its first product's picture is not listed twice", pics.filter((p) => p.url === BOWL).length === 1)
-    check("each has a stable id, its size from the name and what it shows when known", pics[1].id === pictureId(BOWL) && pics[1].width === 1280 && pics[1].shape === "portrait" && pics[1].of === "Ash glaze bowl" && pics[4].alt?.startsWith("The studio's kiln room") && pics[4].shape === "landscape", pics)
+    check("each has a stable id, its size from the name and what it shows when known", pics[1].id === pictureId(BOWL) && pics[1].width === 1280 && pics[1].shape === "portrait" && pics[1].of === "Ash glaze bowl" && String(pics[4].alt).startsWith("The studio's kiln room") && pics[4].shape === "landscape", pics)
     const brief = storeDataBrief(caps)
     check("the brief shows them to the model with ids, sizes and what they show", brief.includes(`${pictureId(BOWL)} [product picture of "Ash glaze bowl"; 1280x1600 portrait]`) && brief.includes(`${pictureId(UPLOAD)} [uploaded by the creator; 2400x1600 landscape] shows: The studio's kiln room`) && brief.includes("size not recorded"), brief.split("\n").filter((l) => /pic_/.test(l)))
     check("a store with none is told so plainly", /NO PICTURES OF ITS OWN YET/.test(storePicturesBrief([])) && storePictures({}).length === 0)
@@ -248,6 +248,9 @@ async function main() {
     const prose = await t.set.set_section_settings({ page: "home", sectionId: "hero-1", settings: { photo: "a nice photo of the studio" } })
     check("words in a picture setting are refused", prose.ok === false && (prose.issues ?? []).some((i) => i.code === "image.address"), prose)
     const listed = (await t.set.list_capabilities({})) as RuntimeCapabilities
+    const page = (await t.set.list_pages({ page: "home" } as never)) as unknown as { pages: { sections: { id: string; pictures?: { setting: string; id: string; shows?: string; size?: string }[] }[] }[] }
+    const heroPics = page.pages[0].sections.find((x) => x.id === "hero-1")?.pictures
+    check("list_pages says which picture is in a slot, by id, with what it shows and its size", heroPics?.length === 1 && heroPics[0].setting === "photo" && heroPics[0].id === pictureId(UPLOAD) && heroPics[0].size === "2400x1600" && String(heroPics[0].shows).startsWith("The studio's kiln room"), heroPics)
     check("list_capabilities lists the pictures with their ids", (listed.pictures ?? []).some((p) => p.id === pictureId(BOWL)) && /pictures/.test(TOOL_SPECS.list_capabilities.description))
   }
 
@@ -305,6 +308,8 @@ async function main() {
     const standIn = inventedProofIssues(card, {})
     check("a made picture beside a typed price is a product stand-in", standIn.length === 1 && standIn[0].code === "truth.product_stand_in" && /product binding/.test(standIn[0].message), standIn)
     check("a product's real picture beside a price is fine", inventedProofIssues([{ key: "home", sections: [section("c1", "product-cards", {}, [{ id: "p1", type: "card", settings: { image: BOWL, title: "Ash glaze bowl", price: "$48" } }])] }], {}).length === 0)
+    const boundCard = [{ key: "home", sections: [section("hero-1", "ai_coach_hero", { photo: FACE, cta_url: "/" })] }]
+    check("a made picture alone in a hero is nobody's business", inventedProofIssues(boundCard, FILES).length === 0)
     check("the tools say so too", /never a made face beside a person's name/.test(TOOL_SPECS.generate_image.description) && /never of this store's products, team or customers/.test(TOOL_SPECS.find_photo.description))
   }
 
@@ -376,6 +381,14 @@ async function main() {
     check("a picture with an alt setting left empty is a warning", altIssues([{ key: "home", sections: [section("hero-1", "ai_coach_hero", { photo: UPLOAD, photo_alt: "" })] }], FILES).some((i) => i.code === "image.alt_missing" && i.severity === "warning") && altIssues([{ key: "home", sections: [section("hero-1", "ai_coach_hero", { photo: UPLOAD, photo_alt: "The kiln room" })] }], FILES).length === 0)
     check("the alt is asked for in the site's language", /in the site's language/.test(JSON.stringify(TOOL_SPECS.generate_image.parameters)))
     const wrong = (await t.set.generate_image({ prompt: "A kiln", alt: "A kiln", place: { page: "home", sectionId: "hero-1", setting: "heading" } })) as { ok: boolean; url?: string; not_placed?: string }
+    {
+      let live = 0
+      let peak = 0
+      const slow: ImageService = { ...f.service, generate: async (input) => { live++; peak = Math.max(peak, live); await new Promise((r) => setTimeout(r, 15)); live--; return f.service.generate(input) } }
+      const many = tools({ images: slow })
+      const seven = (await many.set.generate_image({ set: Array.from({ length: 7 }, (_, n) => ({ prompt: `Tile ${n + 1}`, alt: `Tile ${n + 1}` })) })) as { pictures: { alt?: string }[] }
+      check("a set is made three at a time and answered in the order asked", peak === 3 && seven.pictures.map((x) => x.alt).join() === "Tile 1,Tile 2,Tile 3,Tile 4,Tile 5,Tile 6,Tile 7", { peak, alts: seven.pictures.map((x) => x.alt) })
+    }
     check("a place that is not a picture setting: the picture is made and the answer says it was not placed", wrong.ok === true && !!wrong.url && /no picture setting "heading".*photo/.test(String(wrong.not_placed)), wrong)
     check("every use is found through the section's own schema", pictureUses(pages, FILES).length === 4)
   }

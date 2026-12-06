@@ -902,9 +902,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
               const { aiImagePathOf, isAiImagePath } = await import("@/lib/storelib-ai/images/paths")
               const path = aiImagePathOf(/^https?:\/\//.test(url) ? url : `https://storelib.com${url}`)
               if (!path || !isAiImagePath(user.id, path)) return null
+              /* Through the creator's own client, like every read in this route: row-level security decides, and a row it does not show reads as "nothing recorded". */
               const { readImageOrigin } = await import("@/lib/storelib-ai/images/store")
-              const { createAdminClient } = await import("@/lib/supabase/admin")
-              const found = await readImageOrigin(createAdminClient(), creatorId, path)
+              const found = await readImageOrigin(supabase, creatorId, path).catch(() => null)
               return found ? { prompt: found.origin.prompt, aspect: found.origin.aspect, alt: found.alt } : null
             },
           },

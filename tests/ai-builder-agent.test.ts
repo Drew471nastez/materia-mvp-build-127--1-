@@ -389,7 +389,8 @@ async function main() {
     const notChrome = await tools.set_page_sections({ page: "home", sections: [{ type: "ai_mine", group: "header" }] })
     check("a component that is not a header cannot be placed as one", notChrome.ok === false && (notChrome.issues ?? []).some((i) => i.code === "chrome.kind"))
     const placed = await tools.set_page_sections({ page: "home", sections: [{ type: "ai_mine" }] })
-    const bound = await tools.set_page_sections({ page: "home", sections: [{ type: "ai_mine", settings: { photo: "x" } }] })
+    /* Changed on purpose (round 84): a picture setting holds a picture's address or id; a bare word ("x") is refused instead of drawn as a broken picture. */
+    const bound = await tools.set_page_sections({ page: "home", sections: [{ type: "ai_mine", settings: { photo: "/media/store-builder-images/u/files/x.jpg" } }] })
     check("placing works and settings are kept to the schema", placed.ok && bound.ok)
     const missing = await tools.set_page_sections({ page: "pricing", sections: [] })
     check("a page that does not exist is refused", missing.ok === false)
