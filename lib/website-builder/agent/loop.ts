@@ -92,6 +92,7 @@ import { themeSettingsGroupsFor } from "@/lib/storelib-theme/theme-config"
 import type { ThemeSettingsGroup } from "../types"
 import { CREATIVE_BRIEF, DESIGN_RUBRIC, IMAGE_FIDELITY_RULES, editingSubject, newSectionSubject } from "./creative-section"
 import { MENU_TOOLS, describeMenus, editMenu } from "./menu-edits"
+import { MAKE_PICTURE_TOOL, makePicture, type PicturePort } from "./make-picture"
 import { intentGuidance, type Intent } from "./intent"
 import { followUpTarget } from "./follow-up"
 import { DECIDE_AND_ACT, actNote, asksForChange, describeDiff, diffDraft, isVagueAsk, nothingChanged, refusalKind, type Refusal, type RefusalKind } from "./act"
@@ -393,7 +394,7 @@ export function describeSchemaRules(opts: { imported: boolean; settingsSchema: b
   return `SETTINGS IN THE SIDEBAR. A section's panel is its <schema>: to give the creator a new control, add a setting to "settings" (or to a block's "settings") with edit_section_code, with an id, a label and a default; to take one away, remove it; blocks and presets the same way. Keep every existing id, since the creator's content is stored under it. The panel and the page follow as soon as the file is kept.${opts.settingsSchema ? ` The theme settings (the whole site's colours, type, layout) are config/settings_schema.json, Shopify's format: a list of groups { "name", "settings": [ { "type", "id", "label", "default", "min", "max", "step", "unit", "options", "info" } ] }. To add a theme setting, reorder or regroup them, or change a label, default or range, read_theme_settings_schema, then edit_theme_settings_schema. Storelib's own settings keep their id, type and group. A section reads a setting the theme added as theme.settings.<id>. Change a value with update_theme.` : " The theme settings' values change with update_theme."}`
 }
 
-function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts: { memory?: boolean; everywhere?: boolean; forget?: boolean; pages?: boolean; blog?: boolean; settingsSchema?: boolean; themeGroups?: ThemeSettingsGroup[] } = {}): ToolSpec<string>[] {
+function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts: { memory?: boolean; everywhere?: boolean; forget?: boolean; pages?: boolean; blog?: boolean; pictures?: boolean; settingsSchema?: boolean; themeGroups?: ThemeSettingsGroup[] } = {}): ToolSpec<string>[] {
   return [
     {
       name: "read_section",
@@ -780,6 +781,8 @@ function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts:
     ...(opts.pages ? PAGE_TOOLS : []),
     /* The website's blog (lib/site-blog): after the pages, so every tool above keeps its place in the cached prefix. */
     ...(opts.blog ? [READ_BLOG_TOOL] : []),
+    /* Round 84: a new picture for a picture setting (./make-picture.ts), only where the route can make one. After the blog, so every tool above keeps its place in the cached prefix. */
+    ...(opts.pictures ? [MAKE_PICTURE_TOOL] : []),
     /* Last, so every tool above it keeps its place in the cached prefix. */
     ASK_TOOL,
   ]
@@ -1048,6 +1051,11 @@ export interface ThemeAgentInput {
    * describeBlog). Absent, the tool is not offered; null, there is no blog.
    */
   readBlog?: () => Promise<string | null>
+  /**
+   * Round 84: makes a picture for make_picture (./make-picture.ts) and says what an AI picture was made from.
+   * The route gives it to the store's owner under the picture limit and cost cap. Absent, the tool is not offered.
+   */
+  pictures?: PicturePort
   /**
    * THE SITE'S OTHER PAGES (./page-builder-server.ts): list them, and build
    * one that is not open as a draft. Absent (a test, a locked edit), the run
@@ -1797,7 +1805,7 @@ export async function* themeAgent(
     return saved
   }
 
-  const runTools = toolSpecs(addable, schemas, !!input.code, { memory: !!input.memory, everywhere, forget: forgettable, pages: !!input.pages && !locked && !input.codeFocus, blog: !!input.readBlog, settingsSchema: !!input.code?.readSettingsSchema && !locked, themeGroups: themeGroupsNow() })
+  const runTools = toolSpecs(addable, schemas, !!input.code, { memory: !!input.memory, everywhere, forget: forgettable, pages: !!input.pages && !locked && !input.codeFocus, blog: !!input.readBlog, pictures: !!input.pictures && !input.codeFocus, settingsSchema: !!input.code?.readSettingsSchema && !locked, themeGroups: themeGroupsNow() })
   /* Several parts: the tool that ticks one off (./task-list.ts), added once, so the list is still the same every turn. */
   if (tasks.length) runTools.push(TASK_TOOL)
 
@@ -2365,6 +2373,33 @@ export async function* themeAgent(
           if (edited.ops?.length) done.push("Changed the menu")
           forget("read_section:")
           yield { type: "step", id: call.id, label: stepLabel, state: edited.failed ? "failed" : "done" }
+          continue
+        }
+
+        /*
+          A NEW PICTURE FOR A SLOT (./make-picture.ts, round 84). Server work
+          (an image model and the creator's files), so handled here. The
+          picture's address goes into the slot as an ordinary operation: the
+          canvas draws it and the run's difference (./act.ts diffDraft) holds
+          the changed setting, so a picture change is a change.
+        */
+        if (call.name === "make_picture") {
+          const said = trail.next(progress("writing", "Making the picture"))
+          if (said) yield said
+          const made = await makePicture(call.argumentsJson, state, schemas, input.pictures, locked)
+          results.push({ id: call.id, output: made.output })
+          if (made.op) {
+            const label = "Made a new picture"
+            state = applyOp(state, made.op, schemas)
+            ops.push(made.op)
+            if (made.sectionId) touched.add(made.sectionId)
+            done.push(label)
+            forget("read_section:")
+            yield { type: "op", op: made.op, label }
+          }
+          if (made.failed) refusedWrite(call.name, made.output)
+          trace("tool", { name: call.name, ok: !!made.op })
+          yield { type: "step", id: call.id, label: stepLabel, state: made.failed ? "failed" : "done" }
           continue
         }
 

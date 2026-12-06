@@ -46,6 +46,7 @@ import {
 } from "@/lib/storelib-theme/compat/schema-sync"
 import { customAddableSections, customSectionSchemas } from "@/lib/website-builder/storelib-schemas"
 import { agentRateLimit, limitStatus, themeAgentLimit } from "@/lib/sites/rate-limit"
+import { LIMITS, rateLimit } from "@/lib/api/rate-limit"
 import { themeAgent, type ThemeAgentEvent } from "@/lib/website-builder/agent/loop"
 import { readDesignContract } from "@/lib/storelib-ai/design-contract-server"
 import { ADDABLE_SECTIONS, SECTION_SCHEMAS } from "@/lib/website-builder/section-schemas"
@@ -881,6 +882,32 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
                 const { describeBlog } = await import("@/lib/website-builder/blog-page")
                 return describeBlog(await blogFor(creatorId).catch(() => null))
               },
+          /*
+            Round 84: A NEW PICTURE from Ask AI ("change this picture", "make the hero image warmer"), for the tool
+            make_picture (lib/website-builder/agent/make-picture.ts). The caller is the store's owner (the creator row
+            above is theirs by user id), held to the same limit as the editor's Regenerate (LIMITS.aiImage) and the
+            same cost cap per picture (AI_IMAGE_REGENERATE_MAX_USD). The description goes through the safety filter
+            in generateImage. A new file each time; the old one stays in Files.
+          */
+          pictures: {
+            make: async (ask) => {
+              const limited = await rateLimit({ bucket: "ai-image", subjects: [creatorId], windows: LIMITS.aiImage, message: "That is a lot of new pictures in a short time." })
+              if (limited) return { ok: false as const, reason: "That is a lot of new pictures in a short time. Try again later." }
+              const { generateImage } = await import("@/lib/storelib-ai/images/generate")
+              const { regenerateMaxUsd } = await import("@/lib/storelib-ai/images/regenerate")
+              const out = await generateImage({ prompt: ask.prompt, aspect: ask.aspect, alt: ask.alt, textOver: ask.textOver, creatorId, ownerUserId: user.id, jobId: null, purpose: "ask ai", maxUsd: regenerateMaxUsd() })
+              return out.ok === true ? { ok: true as const, url: out.url, alt: out.alt, width: out.width, height: out.height } : { ok: false as const, reason: out.reason }
+            },
+            describe: async (url) => {
+              const { aiImagePathOf, isAiImagePath } = await import("@/lib/storelib-ai/images/paths")
+              const path = aiImagePathOf(/^https?:\/\//.test(url) ? url : `https://storelib.com${url}`)
+              if (!path || !isAiImagePath(user.id, path)) return null
+              const { readImageOrigin } = await import("@/lib/storelib-ai/images/store")
+              const { createAdminClient } = await import("@/lib/supabase/admin")
+              const found = await readImageOrigin(createAdminClient(), creatorId, path)
+              return found ? { prompt: found.origin.prompt, aspect: found.origin.aspect, alt: found.alt } : null
+            },
+          },
           history,
           // Groups this theme's requests for the provider's prompt cache. A
           // theme id, never anything about the person.
