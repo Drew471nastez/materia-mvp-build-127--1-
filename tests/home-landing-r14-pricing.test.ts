@@ -146,7 +146,7 @@ console.log("\n3b. Compare all features, at the top right of the cards")
 console.log("\n3c. The order, and the bento a plain section")
 {
   const client = code(read(`${DIR}/pricing-client.tsx`))
-  check("one sheet stack: the plans, then compare rising over them", /sheets=\{\[\s*\{\s*id: "plans"[\s\S]*?\},\s*\{ id: "compare", tone: "light", node: <ComparePlans actions=\{compareActions\} \/> \},\s*\]\}/.test(client))
+  check("one sheet stack: the plans, then compare rising over them", /sheets=\{\[\s*\{\s*id: "plans"[\s\S]*?\},\s*\{ id: "compare", tone: "light", node: <ComparePlans actions=\{compareActions\} currency=\{currency\} switcher=\{<PlanCurrencySwitcher \/>\} \/> \},\s*\]\}/.test(client)) /* Changed on purpose (wave 19): the compare table shows the page's currency and its switcher. */
   check("then the bento in the page's flow, the questions, and the home closing call", /\]\}\s*\/>(\s|\{\})*<PricingBento \/>(\s|\{\})*<FaqSection editorial \/>(\s|\{\})*<div className="pz-close" data-pz-close="">\s*<FinalCta \/>/.test(client) && !/id: "included"|id: "faq"/.test(client))
   check("\"Turn your ideas into income\" is gone (CtaSection)", !/CtaSection/.test(client))
   check("the bento's heading is not about your store", BENTO_HEADING === "What you get with Storelib." && !/your store/i.test(BENTO_HEADING))

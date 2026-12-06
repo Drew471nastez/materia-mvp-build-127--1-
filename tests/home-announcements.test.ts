@@ -132,14 +132,15 @@ function main() {
 
   console.log("\nwhat Pro would have saved")
   const selling = state({ ...SETUP, orders: Array.from({ length: 60 }, (_, i) => order(1 + (i % 29), 4500)) })
-  check("60 sales of $45 in 30 days: $150 in fees on Free, $96 on Pro", selling.sales.last30.feeFreeCents === 15000 && selling.sales.last30.feeProCents === 9600, selling.sales.last30)
+  /* Changed on purpose (wave 19): one Storelib fee per plan, Free 3% and Grow 1.5% (per order, rounded), Grow $19.90. */ check("60 sales of $45 in 30 days: $81 in fees on Free, $40.80 on Grow", selling.sales.last30.feeFreeCents === 8100 && selling.sales.last30.feeProCents === 4080, selling.sales.last30)
   /* Changed on purpose (pricing round 5): the $29 plan is named Grow. */
   /* Changed on purpose (pricing: Grow $14, physical rates). */
-  /* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ check("so Grow would have saved $35, the $19 paid", proSaving(selling) === 3500 && find(selling, "upgrade-saving")?.title === "Grow would have saved you $35", find(selling, "upgrade-saving")?.title)
-  check("the line gives both sides, the plan's price inside Grow's", find(selling, "upgrade-saving")?.line === "Fees, 30 days: $150 on Free, $115 on Grow.", find(selling, "upgrade-saving")?.line)
+  /* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ /* Changed on purpose (wave 19): one Storelib fee per plan, Free 3% and Grow 1.5% (per order, rounded), Grow $19.90. */ check("so Grow would have saved $20.30, the $19.90 paid", proSaving(selling) === 2030 && find(selling, "upgrade-saving")?.title === "Grow would have saved you $20.30", find(selling, "upgrade-saving")?.title)
+  check("the line gives both sides, the plan's price inside Grow's", find(selling, "upgrade-saving")?.line === "Fees, 30 days: $81 on Free, $60.70 on Grow." /* Changed on purpose (wave 19): the new fees and $19.90. */, find(selling, "upgrade-saving")?.line)
   check("and a second Pro slide about the domain is left out", !ids(selling).includes("domain-pro"), ids(selling))
   /* Changed on purpose (pricing: Grow $14, physical rates). */ /* Twenty sales now: at $14 forty sales already save $22. */ /* Round 73: at $19 twenty sales save nothing; twenty two save $0.80. */
-  const close = state({ ...SETUP, orders: Array.from({ length: 22 }, (_, i) => order(1 + (i % 29), 4500)) })
+  /* Changed on purpose (wave 19): one Storelib fee per plan, Free 3% and Grow 1.5% (per order, rounded), Grow $19.90. */ /* A $45 sale saves 67c at 1.5 points less: thirty one sales save $0.87. */
+  const close = state({ ...SETUP, orders: Array.from({ length: 31 }, (_, i) => order(1 + (i % 29), 4500)) })
   check(`a saving under ${money(REAL_SAVING_CENTS)} is not worth saying`, proSaving(close) > 0 && proSaving(close) < REAL_SAVING_CENTS && !ids(close).includes("upgrade-saving"), proSaving(close))
   check("sales older than 30 days do not count", state({ ...SETUP, orders: Array.from({ length: 60 }, (_, i) => order(31 + i, 4500)) }).sales.last30.count === 0)
   check("on Pro it never shows", !ids(state({ ...SETUP, plan: "growth", orders: Array.from({ length: 80 }, (_, i) => order(1 + (i % 29), 9900)) })).includes("upgrade-saving"))

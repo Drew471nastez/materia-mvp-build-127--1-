@@ -112,7 +112,8 @@ section("The Try Pro strip: in the rounded top, the violet band it was")
   const bar = dash.slice(dash.indexOf("const AnnouncementBar = memo("), dash.indexOf("export function DashboardClient("))
   check("Home's rotating strip wears the same tint and the same button on every slide",
     /data-page-strip="" className=\{STRIP_TINT\}/.test(bar) && (bar.match(/className=\{STRIP_ACTION\}/g) ?? []).length === 3)
-  check("and keeps its links and its clock", /href="\/app\/settings\/billing\/upgrade"/.test(bar) && /href="\/app\/settings\?tab=payments"/.test(bar) && /onClick=\{bumpGettingStarted\}/.test(bar) && /announce-progress/.test(bar))
+  /* Changed on purpose (wave 19): the strip's Upgrade goes to the upgrade page with the plan (upgradeHref("grow") -> /app/settings/billing/upgrade?plan=grow). */
+  check("and keeps its links and its clock", /href=\{upgradeHref\("grow"\)\}/.test(bar) && /href="\/app\/settings\?tab=payments"/.test(bar) && /onClick=\{bumpGettingStarted\}/.test(bar) && /announce-progress/.test(bar))
   check("with no gradient or sweep, and the sparkle only on Upgrade", !/gradient|laser-sweep/.test(bar) && (bar.match(/<Sparkles /g) ?? []).length === 1)
   check("and the sweep's keyframes went with it", !/@keyframes laser-sweep/.test(dash))
 }

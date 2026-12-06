@@ -188,7 +188,6 @@ function proFeatures(): string[] {
   if (pro.removeBranding) lines.push(tt("Hide Storelib branding"))
   lines.push(websitesLine(PRO_CHECKOUT_PLAN_ID), storageLine(PRO_CHECKOUT_PLAN_ID), aiEditsLine(PRO_CHECKOUT_PLAN_ID))
   if (PLAN_CONFIG.growth.paidBadge) lines.push(tt("Paid member badge"))
-  if (pro.premiumTemplates) lines.push(tt("Premium templates"))
   return lines
 }
 

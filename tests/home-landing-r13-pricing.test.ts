@@ -142,7 +142,8 @@ check("Start free and Get Pro stay dark with the arrow", (cards.match(/data-plan
 console.log("\nCopy")
 const all = [bentoWords, words(cmp), BENTO_CARDS.map((c) => `${c.lead} ${c.rest}`).join(" ")].join(" ")
 check("no banned words, no em dashes", !/\b(unlock|elevate|seamless|powerful|effortless(ly)?|supercharge|transform)\b/i.test(all) && !/—/.test(all))
-check("no memberships, no Shopify", !/memberships|Shopify|Liquid/i.test(all) && !/memberships/.test(read("components/marketing/faq-section.tsx")))
+/* Changed on purpose (wave 19): the owner's plan list names "unlimited products, courses, memberships and services" (memberships are sold: lib/memberships), so the compare table says it; Shopify still never. */
+check("no Shopify, and memberships only in the owner's plan line", !/Shopify|Liquid/i.test(all) && !/memberships/.test(all.replace(/Products, courses, memberships and services/g, "")) && !/memberships/.test(read("components/marketing/faq-section.tsx")))
 
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

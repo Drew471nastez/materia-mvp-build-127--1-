@@ -160,7 +160,8 @@ async function main() {
     check("Files and how buyers receive them says the policy's limit", articleText(files).includes(`Each file can be up to ${limit}.`) && !/5 GB/.test(articleText(files)))
     check("the marketing facts use the same number", PRODUCT_FILE_LIMIT === limit)
     check("  and no copy types its own number for it", !/each file up to 10 GB|each up to 10 GB|can be up to 10 GB/.test(code("lib/marketing/facts.ts") + code("lib/marketing/use-cases.ts")))
-    const allHelp = HELP_CATEGORIES.flatMap((c) => helpArticlesIn(c.slug)).map(articleText).join("\n")
+    /* Changed on purpose (wave 19): Free's storage is 5 GB now, said in the Plans article's table; no other article says 5 GB (the old per-file limit). */
+    const allHelp = HELP_CATEGORIES.flatMap((c) => helpArticlesIn(c.slug)).filter((a) => a.slug !== "plans").map(articleText).join("\n")
     check("no help article says 5 GB", !/\b5 GB\b/.test(allHelp))
   }
 

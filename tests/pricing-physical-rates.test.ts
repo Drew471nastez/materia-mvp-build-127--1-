@@ -182,7 +182,7 @@ console.log("\n4. The card lines and the comparison")
   const processing = selling.find((r) => r.label === "Payment processing (Stripe)")
   check("the comparison lists the Storelib fee per plan and processing on its own row", !!storelib && !!processing && storelib.free === "3%" && storelib.pro === "1.5%" && storelib.scale === "0%", { storelib, processing })
   const fees = planQuestions().find((q) => q.q === "What fees are taken from a sale?")!.a
-  check("the fee question names the Storelib fee on every plan and processing apart", /Storelib's fee for your plan: 3% on Free, 1\.5% on Grow, 0% on Pro\. And payment processing \(Stripe\)/.test(fees), fees)
+  check("the fee question names the Storelib fee on every plan and processing apart", /Storelib's fee for your plan: 3% on Free, 1\.5% on Grow, 0% on Pro\. And, separately, payment processing \(Stripe\), charged on each sale/.test(fees) /* Changed on purpose (wave 19): processing said as charged on each sale, never "at cost". */, fees)
   check("facts carry the labels", PLANS.free.physicalFeeLabel === "3%" && PLANS.pro.physicalFeeLabel === "1.5%" && saleBreakdown(1000, "free", "USD", "physical").storelibFeeCents === 30)
 }
 
