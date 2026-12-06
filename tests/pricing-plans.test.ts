@@ -206,7 +206,7 @@ function main() {
   check("under the price: no fee, or per month", freePlan.priceNote === "No monthly fee" && proPlan.priceNote === "per month")
   check(
     "Free's small print: no card, because Free never reaches a checkout",
-    freePlan.note === "No card needed" && /return \{ label: DEFAULT_CTA\[id\], href: "\/signup" \}/.test(readCode("components/marketing/pricing-section.tsx")),
+    /* Changed on purpose (wave 19): Free still signs up with no checkout; a paid plan signs up and then goes on to the upgrade page with its plan and currency (signupHref). */ freePlan.note === "No card needed" && /href: id === "free" \? "\/signup" : signupHref\(id, currency\)/.test(readCode("components/marketing/pricing-section.tsx")),
   )
   check(
     "Pro's small print: monthly, and cancelled from Billing, which a route does",
