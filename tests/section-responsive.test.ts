@@ -3169,9 +3169,10 @@ check(
   // counter could say "5/3" — not a count anybody reads as a count.
   /* A count of websites against the limit, with the rule behind it, and
      never "5 of 3" for a library from before the limit. */
-  /slotsUsed > THEME_INSTALL_LIMIT \? `\$\{slotsUsed\} websites` : `\$\{slotsUsed\} of \$\{THEME_INSTALL_LIMIT\} websites`/.test(wbPage) &&
+  /* Changed on purpose (wave 19): the limit is the plan's (Free 2, Grow 5, Pro 10, websiteLimit), and a library over it says the plan's number in words. */
+  /slotsUsed > websiteLimit \? `\$\{slotsUsed\} websites, \$\{websiteLimit\} on your plan` : `\$\{slotsUsed\} of \$\{websiteLimit\} websites`/.test(wbPage) &&
     /title=\{LIBRARY_RULE_TITLE\}/.test(wbPage) && !/two drafts/.test(wbPage) &&
-    !/\{slotsUsed\}\/\{THEME_INSTALL_LIMIT\}/.test(wbPage),
+    !/\{slotsUsed\}\/\{(THEME_INSTALL_LIMIT|websiteLimit)\}/.test(wbPage),
 )
 
 check(

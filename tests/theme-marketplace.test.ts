@@ -117,7 +117,8 @@ async function main() {
   /* Round 50: routeUser (lib/auth/route-user) is Auth's own answer, with a 503 when Auth did not answer. */
   const asks = add.indexOf("auth.getUser()") > 0 ? add.indexOf("auth.getUser()") : add.indexOf("await routeUser()")
   check("the add route asks who is signed in before anything else", asks > 0 && asks < add.indexOf("listingRowBySlug(slug"))
-  check("  checks Pro on the server with the plan every check reads", /creatorSitePlan\(creator\.id/.test(add) && /addVerdict\(listing, plan === "growth" \|\| plan === "pro"\)/.test(add))
+  /* Changed on purpose (wave 19): the plan table decides who adds a Pro theme (siteLimits(plan).premiumTemplates: Grow and Pro, past_due keeping it), not a list of plan ids in the route. */
+  check("  checks Pro on the server with the plan every check reads", /creatorSitePlan\(creator\.id/.test(add) && /addVerdict\(listing, siteLimits\(plan\)\.premiumTemplates\)/.test(add))
   /* Changed on purpose (templates round 16): Storelib's own are templates composed on the server and imported; the registry add is not called from here. */
   /* Changed on purpose (theme releases): a theme with published releases is added at the newest one (tests/theme-releases.test.ts); without, the code's template as before. */
   /* Changed on purpose (round 27, the owner: adding a theme takes too long): a template's files go straight to the import's own conversion and writes (convertTemplateFiles, storeImportedTheme), no zip and no second request; an uploaded zip still goes through the import pipeline. */
