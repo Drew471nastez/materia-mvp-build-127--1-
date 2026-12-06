@@ -84,7 +84,7 @@ export const builderRo: Record<string, string> = {
   "builder.sidebar.tabThemePresets": "Presetări temă",
   "builder.sidebar.tabSocialMedia": "Rețele sociale",
   "builder.sidebar.tabSeo": "SEO",
-  "builder.sidebar.tabVerifiedBadge": "Insignă de verificare",
+  "builder.sidebar.tabVerifiedBadge": "Insignă de membru",
   "builder.sidebar.tabCustomDomain": "Domeniu personalizat",
   "builder.sidebar.themeProductTooltip": "Stilurile temei pentru paginile de produs se aplică doar paginilor de produs",
 
@@ -136,8 +136,8 @@ export const builderRo: Record<string, string> = {
   // Verified badge
   "builder.sidebar.verifiedBadge": "Insignă de verificare",
   "builder.sidebar.verifiedBadgeDesc": "Afișează o insignă de verificare lângă numele tău",
-  "builder.sidebar.enableVerifiedBadge": "Activează insigna de verificare",
-  "builder.sidebar.enableVerifiedBadgeDesc": "Afișează o bifă albastră lângă numele paginii tale",
+  "builder.sidebar.enableVerifiedBadge": "Afișează insigna de membru",
+  "builder.sidebar.enableVerifiedBadgeDesc": "Arată planul tău (membru Grow sau Pro) lângă numele paginii. Nu este o verificare a identității.",
   "builder.sidebar.badgeType": "Tip insignă",
   "builder.sidebar.badgeTypeHelp": "Acest text apare când treci cu mouse-ul peste insignă",
   "builder.sidebar.badgeHoverHelp": "Treci cu mouse-ul peste insignă pentru a vedea indiciul",

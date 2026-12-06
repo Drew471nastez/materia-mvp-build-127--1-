@@ -90,7 +90,7 @@ export const builderEn: Record<string, string> = {
     "builder.sidebar.tabThemePresets": "Theme Presets",
     "builder.sidebar.tabSocialMedia": "Social Media",
     "builder.sidebar.tabSeo": "SEO",
-    "builder.sidebar.tabVerifiedBadge": "Verified Badge",
+    "builder.sidebar.tabVerifiedBadge": "Membership Badge",
     "builder.sidebar.tabCustomDomain": "Custom Domain",
     "builder.sidebar.themeProductTooltip": "The theme styles for the product pages apply only for product pages",
 
@@ -142,8 +142,8 @@ export const builderEn: Record<string, string> = {
     // Verified badge
     "builder.sidebar.verifiedBadge": "Verified Badge",
     "builder.sidebar.verifiedBadgeDesc": "Show a verification badge next to your name",
-    "builder.sidebar.enableVerifiedBadge": "Enable Verified Badge",
-    "builder.sidebar.enableVerifiedBadgeDesc": "Display a blue checkmark next to your page name",
+    "builder.sidebar.enableVerifiedBadge": "Show the membership badge",
+    "builder.sidebar.enableVerifiedBadgeDesc": "Shows your plan (Grow member or Pro member) next to your page name. It is not identity verification.",
     "builder.sidebar.badgeType": "Badge Type",
     "builder.sidebar.badgeTypeHelp": "This text appears when hovering over the badge",
     "builder.sidebar.badgeHoverHelp": "Hover over the badge to see the tooltip",

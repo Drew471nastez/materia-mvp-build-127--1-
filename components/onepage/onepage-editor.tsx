@@ -1038,7 +1038,7 @@ function EditorLayout() {
   const hasProFeaturesEnabled = useCallback(() => {
     if (!onepage) return false
     // Hide branding is a Pro feature - check if show_branding is false (meaning branding is hidden)
-    // Verified badge is also a Pro feature
+    // The membership badge is also a paid plan feature
     return onepage.settings.show_branding === false || (onepage.settings as any).verified_badge_enabled === true
   }, [onepage])
 
