@@ -11979,6 +11979,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
   const agentRefresh = useRef<{ timer: ReturnType<typeof setTimeout> | null; firstAt: number; lastAt: number; events: AgentEvent[]; running: boolean; again: boolean; finished: boolean }>({ timer: null, firstAt: 0, lastAt: 0, events: [], running: false, again: false, finished: false })
   /* What was on the page before a read of the agent's drafts: the sections after it that are new arrive (the effect below). */
   const agentArrival = useRef<{ before: string[]; reveal: boolean; at: number } | null>(null)
+  /* Round 84: the build has ended and its last read (which opens Home) has not landed yet. The footer keeps its room until it has. */
+  const [buildSettling, setBuildSettling] = useState(false)
   const agentDraftsChanged = useCallback((finished: boolean, events: AgentEvent[] = []) => {
     const box = agentRefresh.current
     const read = async () => {
@@ -12018,6 +12020,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
         }
       } finally {
         box.running = false
+        /* Let go a moment after Home is asked for: the page is put in one frame once it is drawn (canvas-still), which is after this read returns. */
+        if (ended) window.setTimeout(() => setBuildSettling(false), 1_500)
         if (box.again) {
           box.again = false
           void read()
@@ -12031,6 +12035,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     if (box.timer) clearTimeout(box.timer)
     if (finished) {
       box.finished = true
+      setBuildSettling(true)
       void read()
       return
     }
@@ -13894,6 +13899,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
                 sections={drawnWithAdded}
                 storefrontData={canvasData}
                 arrivedId={arrivedId}
+                buildReserve={buildLive || buildSettling}
                 arrival={arrivalRef}
                 inspectorEnabled={canvasInspecting && !fullSettled}
                 selectedSectionId={added.last ?? shownSectionId}
@@ -14834,6 +14840,7 @@ const EditorCanvasPage = memo(function EditorCanvasPage({
   theme: committedTheme,
   sections,
   arrivedId,
+  buildReserve,
   arrival,
   sources,
   pageTemplate,
@@ -14863,6 +14870,13 @@ const EditorCanvasPage = memo(function EditorCanvasPage({
   sections: SectionInstance[]
   /** A section Ask AI has just put on the page, which arrives rather than appears. */
   arrivedId?: string | null
+  /**
+   * Round 84: a build is filling this page. The footer is held a screen below the last section (`.wb-build-reserve`,
+   * app/globals.css), so a section arriving lands in empty room and never shoves the footer through what is being
+   * watched. Measured: layout shift in the canvas over a build 0.62 at 1280 and 0.69 at 390 before, every entry of it
+   * the footer moving.
+   */
+  buildReserve?: boolean
   /**
    * A section just added from the library, with where the page's sections
    * were before it went in. Played by the canvas in the commit that draws it
@@ -15173,7 +15187,7 @@ const EditorCanvasPage = memo(function EditorCanvasPage({
             key={section.id}
             {...shared}
             wrapperId={`wb-section-${section.id}`}
-            boxClassName={section.id === arrivedId ? "wb-section-arrive" : undefined}
+            boxClassName={cn(section.id === arrivedId && "wb-section-arrive", buildReserve && role === "footer" && "wb-build-reserve") || undefined}
             canvasRoundedBottomPx={
               role === "footer" && device !== "desktop" ? 16 : undefined
             }

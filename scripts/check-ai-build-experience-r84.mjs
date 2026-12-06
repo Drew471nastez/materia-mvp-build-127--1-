@@ -69,21 +69,23 @@ const CONVERSATION = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
 /* ── in the editor's document, from before it opens ───────────────────── */
 const WATCH = String.raw`
 (function () {
-  var R = window.__r84 = { on: false, t0: 0, shifts: [], removed: 0, cy: [], ty: [], sendAt: 0, had: 0, firstExchange: 0, firstPaint: 0, firstStep: 0, watch: {}, seen: {}, first: {}, born: performance.now(), card: [] }
+  var R = window.__r84 = { on: false, t0: 0, shifts: [], removed: 0, cy: [], ty: [], sendAt: 0, had: 0, firstExchange: 0, firstPaint: 0, firstStep: 0, watch: {}, seen: {}, first: {}, born: performance.now(), card: [], pages: [] }
   try {
     new PerformanceObserver(function (l) {
       l.getEntries().forEach(function (e) {
         if (!R.on) return
-        var where = "other"
+        var where = "other", who = []
         ;(e.sources || []).forEach(function (s) {
           var n = s.node
           if (n && n.nodeType !== 1) n = n.parentElement
           if (!n || !n.closest) return
+          var named = n.closest("[id],[data-section-box],[data-ask-exchange],[data-building-canvas]")
+          who.push((n.tagName || "").toLowerCase() + (n.id ? "#" + n.id : "") + (named && named !== n ? " in " + (named.id || named.tagName.toLowerCase()) : "") + " " + Math.round(s.previousRect.top) + ">" + Math.round(s.currentRect.top) + " h" + Math.round(s.previousRect.height) + ">" + Math.round(s.currentRect.height))
           if (n.closest("#wb-preview-root")) where = "canvas"
           else if (where !== "canvas" && n.closest("[data-ask-dock],[data-ask-sheet]")) where = "chat"
           else if (where === "other" && n.closest("[data-generation-dock]")) where = "card"
         })
-        R.shifts.push({ t: Math.round(e.startTime - R.t0), v: e.value, input: e.hadRecentInput, where: where })
+        R.shifts.push({ t: Math.round(e.startTime - R.t0), v: e.value, input: e.hadRecentInput, where: where, who: who })
       })
     }).observe({ type: "layout-shift" })
   } catch (e) {}
@@ -123,6 +125,8 @@ const WATCH = String.raw`
     if (R.on) {
       var c = window.__r84Canvas(), th = window.__r84Thread()
       R.cy.push(c ? c.scrollTop : 0)
+      var ids = Array.prototype.map.call(document.querySelectorAll("#wb-preview-root [data-section-box]"), function (b) { return b.id.replace("wb-section-", "") }).join(",") + (document.querySelector("[data-building-canvas]") ? " (building)" : "")
+      if (!R.pages.length || R.pages[R.pages.length - 1].ids !== ids) R.pages.push({ t: Math.round(performance.now() - R.t0), ids: ids })
       R.ty.push(th ? Math.round(th.scrollHeight - th.scrollTop - th.clientHeight) : 0)
       var root = document.getElementById("wb-preview-root")
       for (var k in R.watch) if (!R.seen[k]) { var el = document.getElementById(k); if (el || (root && root.textContent.indexOf(k) >= 0)) R.seen[k] = performance.now() }
@@ -133,7 +137,7 @@ const WATCH = String.raw`
   }
   requestAnimationFrame(tick)
   window.__r84Start = function (watch) {
-    R.shifts = []; R.removed = 0; R.cy = []; R.ty = []; R.watch = {}; R.seen = {}; R.card = []; R.t0 = performance.now()
+    R.shifts = []; R.removed = 0; R.cy = []; R.ty = []; R.watch = {}; R.seen = {}; R.card = []; R.pages = []; R.t0 = performance.now()
     ;(watch || []).forEach(function (k) { R.watch[k] = 1 })
     document.querySelectorAll("#wb-preview-root [data-section-box]").forEach(function (b) { b.__r84 = 1 })
     R.on = true
@@ -151,7 +155,8 @@ const WATCH = String.raw`
       canvas: { from: Math.round(R.cy[0] || 0), to: Math.round(R.cy[R.cy.length - 1] || 0), moves: moves, path: Math.round(path), biggest: Math.round(biggest) },
       threadGapAtEnd: R.ty.length ? R.ty[R.ty.length - 1] : null,
       shift: { canvas: sum("canvas"), chat: sum("chat"), card: sum("card"), other: sum("other") },
-      seen: R.seen, t0: R.t0, card: R.card,
+      seen: R.seen, t0: R.t0, card: R.card, pages: R.pages.map(function (p) { return p.t + "ms " + p.ids }),
+      shiftLog: R.shifts.filter(function (s) { return !s.input && s.v >= 0.004 }).map(function (s) { return s.t + "ms " + s.where + " " + (Math.round(s.v * 10000) / 10000) + ": " + s.who.slice(0, 3).join(" | ") }),
     }
   }
 })()
@@ -299,6 +304,7 @@ async function askScenarios(w) {
     expect(!!c1 && c1.value === "" && c1.focused, "the box is empty and still has the caret", c1)
     expect(m1.removed === 0, "an edit to one section redraws no other section", m1.removed)
     expect(m1.canvas.path === 0, "an edit to the section on screen does not scroll the canvas", m1.canvas)
+    if (m1.shiftLog.length) note("what moved", m1.shiftLog)
     expect(m1.shift.canvas <= 0.02, "no layout shift in the canvas", m1.shift)
     expect(out.edit.arrived !== null && out.edit.arrived <= 250, "the change is on the canvas within 250 ms of leaving the server", out.edit.arrived)
     expect(e1?.state === "done" && e1.run === "done", "it ends as done", { state: e1?.state, run: e1?.run })
@@ -578,6 +584,10 @@ async function buildScenario(w) {
     out.removed = { whileHomeFilled: removedOnHome, wholeBuild: m.removed }
     out.canvas = m.canvas
     out.shift = m.shift
+    out.shiftLog = m.shiftLog
+    out.pages = m.pages
+    note("what the canvas held, and when", m.pages)
+    note("what moved in the canvas, and when", m.shiftLog)
     out.card = m.card
     out.end = end
     out.polls = job.asks
