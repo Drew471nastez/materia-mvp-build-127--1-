@@ -478,21 +478,28 @@ async function askScenarios(w) {
     await sleep(1500)
     if (!phone(w)) await ed.js(() => { const t = document.querySelector("[data-ask-dock] textarea"); t?.focus(); t?.click() })
     await sleep(800)
-    const back = await ed.js(() => [...document.querySelectorAll("[data-ask-exchange]")].map((e) => ({
+    const readBack = () => ed.js(() => [...document.querySelectorAll("[data-ask-exchange]")].map((e) => ({
       state: e.getAttribute("data-ask-exchange"),
       prompt: (e.querySelector("[data-ask-prompt]")?.textContent ?? "").trim(),
       steps: e.querySelectorAll("[data-run-step]").length,
-      interrupted: !!e.querySelector("[data-ask-interrupted]"),
+      links: [...e.querySelectorAll("[data-ask-count] button")].length,
+      interrupted: e.querySelector("[data-ask-interrupted]")?.getAttribute("data-ask-interrupted") ?? null,
       words: (e.querySelector("[data-ask-interrupted]")?.textContent ?? "").replace(/\s+/g, " ").trim(),
       buttons: [...e.querySelectorAll("button")].map((b) => (b.getAttribute("aria-label") ?? b.textContent ?? "").replace(/\s+/g, " ").trim()).filter(Boolean),
     })))
-    out.reload = { midway: midway?.steps, back }
-    const cut = back[back.length - 1]
+    const back = await readBack()
+    await shot(ed, `${tag}-9-after-reload`)
+    /* Asked a moment ago, so the chat looks for the answer twice more (3 s, then 7 s) before it says the run was cut short. */
+    await sleep(15_000)
+    const later = await readBack()
+    out.reload = { midway: midway?.steps, back, later }
+    const cut = later[later.length - 1]
     expect(back.length === 2, "after a reload the thread is read back", back.map((b) => b.prompt))
     expect((back[0]?.steps ?? 0) >= 3, "a finished run still has its steps after a reload", back[0]?.steps)
-    expect(!!cut?.interrupted, "the run the reload cut short says so", cut)
+    expect(!!back[back.length - 1]?.interrupted, "the run the reload cut short is not left as silence", back[back.length - 1])
+    expect(cut?.interrupted === "cut", "and, the answer not having come, says it did not finish", cut)
     expect((cut?.buttons ?? []).some((b) => /try again/i.test(b)), "and can be sent again", cut?.buttons)
-    await shot(ed, `${tag}-9-after-reload`)
+    await shot(ed, `${tag}-9-cut-short`)
 
     expect(ed.errors.length === 0, "nothing thrown", ed.errors)
   } finally {
@@ -537,8 +544,11 @@ async function buildScenario(w) {
     let ended = null
     const shots = { 4200: "2-first-section", 7400: "3-three-sections", 9000: "4-second-page" }
     const t0 = Date.now()
+    /* Sections taken off the canvas while the home page fills in. Read before the agent goes on to the About page: following it there swaps the page, which is not a redraw. */
+    let removedOnHome = null
     for (let i = 0; i < 200 && !ended; i++) {
       await sleep(200)
+      if (removedOnHome === null && Date.now() - t0 > 6600) removedOnHome = await ed.js(() => window.__r84.removed)
       for (const [at, name] of Object.entries(shots)) {
         if (Date.now() - t0 > Number(at)) { await shot(ed, `${tag}-${name}`); delete shots[at] }
       }
@@ -565,7 +575,7 @@ async function buildScenario(w) {
     const lag = Object.fromEntries(Object.entries(due).map(([k, at]) => [k.replace("wb-section-", ""), m.seen[k] ? Math.round(m.seen[k] - job.t0 - at) : null]))
     out.first = first
     out.lag = lag
-    out.removed = m.removed
+    out.removed = { whileHomeFilled: removedOnHome, wholeBuild: m.removed }
     out.canvas = m.canvas
     out.shift = m.shift
     out.card = m.card
@@ -575,12 +585,12 @@ async function buildScenario(w) {
     note("what the card said, and how many sections the canvas had then", m.card.map((c) => `${c.t}ms [${c.boxes}] ${c.say}`).slice(0, 24))
     expect((first.building ?? first.card ?? 9e9) - (first.app ?? 0) <= 100, "the build is the first thing the editor draws, within 100 ms of its first frame", first)
     expect(Object.values(lag).every((v) => v !== null && v <= 2500), "each section is on the canvas within 2.5 s of the agent placing it", lag)
-    expect(m.removed <= 1, "sections already on the canvas are not redrawn as more arrive", m.removed)
+    expect(removedOnHome !== null && removedOnHome <= 1, "sections already on the canvas are not redrawn as more arrive", out.removed)
     expect(m.shift.canvas <= 0.25, "sections arriving shift the canvas little", m.shift)
     expect(end.state === "complete", "the card ends as complete", end.state)
     expect(/home/i.test(end.page ?? ""), "the build ends on the home page", end.page)
     expect(end.boxes.length >= 4, "with the home page's sections on the canvas", end.boxes)
-    expect(end.buttons.some((b) => /ask|change/i.test(b)) && end.buttons.some((b) => /publish|done|edit/i.test(b)), "and says what to do next", end.buttons)
+    expect(end.buttons.some((b) => /ask for a change/i.test(b)) && end.buttons.some((b) => /publish/i.test(b)) && end.buttons.some((b) => /edit website/i.test(b)), "and says what to do next: ask for a change, publish, edit", end.buttons)
     expect(ed.errors.length === 0, "nothing thrown", ed.errors)
     await shot(ed, `${tag}-5-ended`)
   } finally {

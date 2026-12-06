@@ -31,6 +31,7 @@ import { tt } from "@/lib/i18n/text"
 import type { JobView } from "@/lib/website-builder/ai-site/job"
 import { classicRun, type ClassicStage } from "@/lib/website-builder/ai-site/classic-run"
 import { RunSteps } from "@/components/website-builder/run-steps"
+import { NEXT_ACTION } from "@/components/website-builder/ai-generation/agent-progress-panel"
 
 export type GenerationMode = "job" | "inline"
 export type GenerationPhase = "working" | "complete" | "partial" | "stopped"
@@ -189,7 +190,7 @@ export function GenerationPanel({
         </ul>
       )}
 
-      <div className="flex flex-wrap items-center justify-end gap-2 px-4 pb-4 pt-3">
+      <div className={`flex items-center justify-end gap-2 px-4 pb-4 pt-3 ${phase === "complete" ? "flex-nowrap" : "flex-wrap"}`}>
         {phase === "stopped" && (
           <>
             <button type="button" className={SECONDARY} onClick={onAskFix}>
@@ -213,15 +214,15 @@ export function GenerationPanel({
         )}
         {phase === "complete" && (
           <>
-            <button type="button" className={SECONDARY} onClick={onAskFix} data-generation-ask="">
+            <button type="button" className={`${SECONDARY} ${NEXT_ACTION}`} onClick={onAskFix} data-generation-ask="">
               {tt("Ask for a change")}
             </button>
             {onPublish && (
-              <button type="button" className={SECONDARY} onClick={onPublish} data-generation-publish="">
+              <button type="button" className={`${SECONDARY} ${NEXT_ACTION}`} onClick={onPublish} data-generation-publish="">
                 {tt("Publish")}
               </button>
             )}
-            <button type="button" className={PRIMARY} onClick={onClose} data-generation-done="">
+            <button type="button" className={`${PRIMARY} ${NEXT_ACTION}`} onClick={onClose} data-generation-done="">
               {tt("Edit website")}
             </button>
           </>

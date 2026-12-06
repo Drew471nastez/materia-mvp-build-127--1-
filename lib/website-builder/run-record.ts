@@ -244,4 +244,4 @@ export function unanswered(askedAt: string | null | undefined, now: number): { r
 }
 
 /** How long to wait before looking again for the answer of a run that may still be closing: twice, then it is said to be cut short. */
-export const RECHECK_MS: readonly number[] = [4_000, 12_000]
+export const RECHECK_MS: readonly number[] = [3_000, 7_000]
