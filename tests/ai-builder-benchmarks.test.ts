@@ -52,7 +52,9 @@ function wholeDesign(d: Design, prefix?: string, link?: string, chrome?: { heade
   const body = home.filter((x) => !x.group)
   /* A one section design reaches ten with its band twice, each with its own line. */
   const pad = body.length + kit.home.length < 10 ? [{ ...kit.home.find((x) => String(x.type).endsWith("_band"))!, settings: { ...(kit.home.find((x) => String(x.type).endsWith("_band"))!.settings as object), line: "Write to me" } }] : []
-  const compose: Design["compose"] = { home: [...header, ...body, ...kit.home, ...pad, ...footer] }
+  /* Changed on purpose (round 31): the store sells, so a home with no product section of its own lists the store's products (lib/ai-builder/agent/store-check.ts site.home_products). */
+  const shop = body.some((x) => x.type === "ai_program_list") ? [] : [{ type: kit.collection }]
+  const compose: Design["compose"] = { home: [...header, ...body, ...kit.home, ...pad, ...shop, ...footer] }
   for (const [key, list] of Object.entries(d.compose)) if (key !== "home") compose[key] = [...list, ...kit.page]
   compose.product = [{ type: kit.product }]
   compose.collection = [{ type: kit.collection }]

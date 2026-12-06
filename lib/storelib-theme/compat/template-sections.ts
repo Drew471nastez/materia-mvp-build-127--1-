@@ -46,6 +46,8 @@ export const TEMPLATE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   artbooks: ["artbooks-diptych", "artbooks-editorial", "artbooks-spreads"],
   course2: ["course2-contact", "course2-cta", "course2-curriculum", "course2-offer", "course2-teacher"],
   creator: ["creator-hello", "creator-help", "creator-letter", "creator-shelf", "creator-story"],
+  /* Templates round 31: Link in bio. */
+  linkbio: ["linkbio-profile"],
   merch: ["merch-categories", "merch-features", "merch-gallery", "merch-hero", "merch-image-text", "merch-look", "merch-offer-bar", "merch-reviews"],
   newleaf: ["newleaf-action", "newleaf-buy-band", "newleaf-hero", "newleaf-inside", "newleaf-intro", "newleaf-product-band", "newleaf-shelf", "newleaf-steps", "newleaf-wordmark"],
   notionpage: ["notionpage-cards", "notionpage-hero"],
@@ -63,6 +65,8 @@ export const TEMPLATE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   takeone: ["takeone-hero", "takeone-weeks"],
   vsl: ["vsl-cards", "vsl-cta", "vsl-faq", "vsl-fit", "vsl-footer", "vsl-header", "vsl-hero", "vsl-logos", "vsl-offer", "vsl-reviews", "vsl-split", "vsl-stats"],
   vslfunnel: ["vslfunnel-video"],
+  /* Templates round 31: High ticket VSL. */
+  vslhigh: ["vslhigh-player", "vslhigh-stack", "vslhigh-sticky"],
   workspace: ["workspace-creator", "workspace-hero", "workspace-reviews", "workspace-tour"],
   xpshop: ["xpshop-desktop", "xpshop-footer", "xpshop-help", "xpshop-reviews", "xpshop-shop", "xpshop-tiles", "xpshop-window"],
 }
