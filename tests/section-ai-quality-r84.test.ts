@@ -45,6 +45,8 @@ import { themeAgent, type ThemeAgentEvent, type ThemeAgentInput, type ThemeAgent
 import { applyOp, type ThemeOp, type ThemeState } from "@/lib/website-builder/agent/operations"
 import { classifyIntent } from "@/lib/website-builder/agent/intent"
 import { ADDABLE_SECTIONS } from "@/lib/website-builder/section-schemas"
+import { AUTO_STRONG_MODEL, autoModel } from "@/lib/website-builder/ask-engines"
+import { roleKind } from "@/lib/ai-builder/agent/model-routing"
 import type { AgentProvider, ProviderRequest, ProviderTurn, ToolCall } from "@/lib/sites/agent/types"
 import type { SectionInstance, ThemeSettingsValues } from "@/lib/website-builder/types"
 
@@ -331,7 +333,7 @@ async function main() {
     check("the edit that renames a setting id is refused in the loop, with the id", /is gone and/.test(second) && /title_text/.test(second) && writes.length === 1, `${writes.length} writes`)
     check("the next edit is kept", result.status === "succeeded" && writes[0] === better, `${result.status} ${result.error ?? ""}`)
     check("the reply says what changed, read off the draft", /code/i.test(result.changed ?? ""), result.changed ?? "none")
-    const after = (result.ops as ThemeOp[]).reduce((st, op) => applyOp(st, op, {} as never), state)
+    const after = (result.ops as ThemeOp[]).reduce((st, op) => applyOp(st, op), state)
     const kept = after.sections.find((x) => x.id === placed.id)
     check("and what the creator typed is still in the section", kept?.settings.heading === "Our Tuesday class" && kept?.settings.button_label === "Book a place")
   }
@@ -494,6 +496,18 @@ async function main() {
     check("where no browser can start, the result says it was not measured", !!nv && nv.selfCheck?.measured === false && /Not measured in a browser/.test(nv.selfCheck.note), nv?.selfCheck)
     check("a writer given no self check claims nothing", (await writeSection({ provider: scripted([plan, GOOD]), model: "m", prompt: "a list", takenTypes: [], takenNames: [], review: false, userAsked: true }).then((r) => (r.ok ? r.value.selfCheck : "failed"))) === undefined)
     check("nothing remaining is an empty sentence", remainingSentence(clean) === "" && remainingSentence(null) === "")
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  section("Which model writes a section (unchanged this round, pinned here)")
+  // ═══════════════════════════════════════════════════════════════════════
+  {
+    const kindOf = (prompt: string, selected: boolean) => classifyIntent(prompt, { selected, bodySections: 3 }).kind
+    const open = ["make this section better", "improve this section", "polish this section"]
+    check("an open ended ask about a section is not a small edit, so Auto runs it on the stronger model", open.every((p) => autoModel({ kind: kindOf(p, true) }) === AUTO_STRONG_MODEL), open.map((p) => kindOf(p, true)))
+    check("so does a change to a section's code, and a new section", autoModel({ kind: "LOCAL_EDIT", codeFocus: true }) === AUTO_STRONG_MODEL && autoModel({ kind: "LOCAL_EDIT", code: true }) === AUTO_STRONG_MODEL)
+    check("a reworded heading stays on the smaller one: no cost was added to small edits", autoModel({ kind: kindOf("change the heading to Summer drop", true) }) !== AUTO_STRONG_MODEL)
+    check("the site generator writes and repairs its sections on its write model", roleKind("build") === "write" && roleKind("repair") === "write")
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)
