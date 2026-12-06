@@ -186,12 +186,12 @@ export const THEME_SEO_CATEGORIES: readonly ThemeSeoCategory[] = [
     slug: "courses",
     name: "Courses",
     title: "Website Templates for Course Creators | Storelib",
-    description: "Seven Storelib templates for selling online courses: a course school, a one page course site, a sales page, two funnels and two video sales letters.",
+    description: "Nine Storelib templates for selling online courses: a course school, one page course sites, a sales page, funnels, video sales letters and a live cohort.",
     h1: "Website templates for course creators",
-    intro: "Seven ways to sell a course. Course is a small school, Online course puts one course on one long page, Course landing is a sales letter for one offer, Digital Renaissance is a funnel with bonuses and a guarantee, and Video sales letter (dark) and VSL funnel (light) lead with a video. Challenge funnel sells a five day challenge with an order bump and a one time offer.",
+    intro: "Nine ways to sell a course. Course is a small school, Online course puts one course on one long page, Course landing is a sales letter for one offer, Digital Renaissance is a funnel with bonuses and a guarantee, and Video sales letter (dark) and VSL funnel (light) lead with a video. Challenge funnel sells a five day challenge with an order bump and a one time offer. Cohort course sells a live cohort with dates and seats, and Self paced course is a calm page with a syllabus and one price.",
     primaryKeyword: "course creator website template",
     secondaryKeywords: ["online course templates", "course website design", "sell online courses website"],
-    members: ["landing-page", "online-course", "course-landing", "digital-renaissance", "vsl-course", "vsl-funnel", "challenge-funnel"],
+    members: ["landing-page", "online-course", "course-landing", "digital-renaissance", "vsl-course", "vsl-funnel", "challenge-funnel", "cohort-course", "self-paced-course"],
     faqs: [
       { q: "Which course template fits me?", a: "Selling several courses: Course. One course with a curriculum and price tiers on one page: Online course. One offer you want to sell hard: Course landing. A launch with editions, bonuses and a guarantee: Digital Renaissance. A sales video you already have: Video sales letter on a dark page, or VSL funnel on a light one with modules and prices." },
       { q: "Are the courses hosted on Storelib?", a: "Yes. You build the course in Storelib and the template links to it. Students sign in to watch after they buy." },
@@ -207,7 +207,7 @@ export const THEME_SEO_CATEGORIES: readonly ThemeSeoCategory[] = [
     /* Round 30: the search people make is "coach website template"; consultant stays beside it. */
     primaryKeyword: "coach website template",
     secondaryKeywords: ["consultant website template", "coach website design", "life coach website"],
-    members: ["coach", "personal-trainer", "coach-creator", "fitness", "creator-landing", "vsl-course"],
+    members: ["coach", "personal-trainer", "coach-creator", "fitness", "creator-landing", "vsl-course", "high-ticket-vsl"],
     faqs: [
       { q: "Can clients book a call from the site?", a: "Coach and Video sales letter include a book a call page, and you put your booking link or calendar on it." },
       { q: "Can I sell programmes as well as sessions?", a: "Yes. Programmes, guides and courses are Storelib products, and each template has sections that list them with their prices." },
@@ -222,7 +222,7 @@ export const THEME_SEO_CATEGORIES: readonly ThemeSeoCategory[] = [
     intro: "Templates built around one thing to sell or one person to introduce. Each is a long single page that walks a visitor from the headline to the buy button, with the rest of the site behind it.",
     primaryKeyword: "landing page template",
     secondaryKeywords: ["sales page template", "single product landing page", "creator landing page"],
-    members: ["ebooks", "author-book", "notion-sales-page", "course-landing", "digital-renaissance", "vsl-course", "vsl-funnel", "creator-landing", "online-course", "coach", "challenge-funnel"],
+    members: ["ebooks", "author-book", "notion-sales-page", "course-landing", "digital-renaissance", "vsl-course", "vsl-funnel", "creator-landing", "online-course", "coach", "challenge-funnel", "high-ticket-vsl", "link-in-bio"],
     faqs: [
       { q: "Is a landing page template a whole website?", a: "Yes. The home page is the landing page, and the template also has product, about, contact and FAQ pages you can keep or hide." },
       { q: "Can I use my own domain?", a: "Yes. A Storelib website can be published on a domain you own." },
@@ -237,7 +237,7 @@ export const THEME_SEO_CATEGORIES: readonly ThemeSeoCategory[] = [
     intro: "Templates for people with an audience who sell what they make: merch, music, prints, books or themselves. Each has room for your story beside the products.",
     primaryKeyword: "creator website template",
     secondaryKeywords: ["website for content creators", "influencer website template", "artist store template"],
-    members: ["content-creator", "creator-landing", "coach-creator", "merch", "xp-merch", "sample-packs", "art-books", "posters", "retro-merch"],
+    members: ["content-creator", "creator-landing", "coach-creator", "merch", "xp-merch", "sample-packs", "art-books", "posters", "retro-merch", "link-in-bio"],
     faqs: [
       { q: "Do I need my own domain to start?", a: "No. A Storelib website is live on a storelib.com address as soon as you publish, and you can connect your own domain later." },
       { q: "Can I tell my own story on these templates?", a: "Yes. Each one has an about page, and you can add a story or image with text section to the home page in the editor." },
@@ -861,6 +861,78 @@ export const THEME_SEO: readonly ThemeSeo[] = [
     faqs: [
       { q: "How does the order bump work?", a: "The order step is the challenge's own product page. Under the price, a box offers a second product with a tick: ticked, both go to checkout together. You pick the product in the editor." },
       { q: "Can I change every colour and font?", a: "Yes. Every section reads the theme's four colour schemes and its fonts, so changing a scheme or a font in the theme settings changes the whole funnel." },
+    ],
+  },
+  /* Templates round 31: Cohort course (Take One, six weeks of publishing YouTube videos with Idris Lund), a live cohort sold with dates, seats and two ways to join. */
+  {
+    slug: "cohort-course",
+    title: "Cohort Course Website Template | Storelib",
+    description: "A cohort course template in black and yellow: a hero with dates and seats, the weeks as a rail of cards, free lessons, two ways to join, a refund and FAQ.",
+    h1: "Cohort course website template",
+    intro: "Cohort course sells a live course that runs on fixed dates, shown as Take One, six weeks of publishing YouTube videos. The hero carries the start date and the seats, the weeks scroll as a rail of cards, and four free lessons, two ways to join and a refund through week two close the page.",
+    primaryCategory: "courses",
+    primaryKeyword: "cohort course template",
+    secondaryKeywords: ["live cohort landing page", "cohort based course website", "bootcamp website template"],
+    bestFor: ["Teachers who run a live group a few times a year", "Creators teaching video, writing or design in weekly steps", "Bootcamps with a start date and a set number of seats"],
+    features: ["video", "reviews", "faq", "pricing"],
+    extraPages: [],
+    faqs: [
+      { q: "Where do the dates and seats go?", a: "In the bar above the header, the hero's label and its three facts, and the last banner. Each is a text setting, so a new cohort means changing a few lines." },
+      { q: "Can the weeks be modules instead?", a: "Yes. Each card on the rail is a block with a label, a title, a few lines and two rows you name yourself. Add, remove or reorder them in the editor." },
+    ],
+  },
+  /* Templates round 31: Self paced course (Plainwork, freelancing for designers and illustrators with Naomi Arai), one course with a syllabus, a free lesson and one price. */
+  {
+    slug: "self-paced-course",
+    title: "Self Paced Course Website Template | Storelib",
+    description: "A calm self paced course template: a hero with the course facts, a syllabus that opens module by module, a free lesson, one price, a 30 day refund and FAQ.",
+    h1: "Self paced course website template",
+    intro: "Self paced course sells one course people take in their own time, shown as Plainwork, a course on freelancing for designers. A quiet serif page gives the course facts, a syllabus that opens module by module with free previews marked, one whole lesson to watch, a single price and a 30 day refund.",
+    primaryCategory: "courses",
+    primaryKeyword: "self paced course template",
+    secondaryKeywords: ["evergreen course sales page", "course syllabus page template", "premium online course website"],
+    bestFor: ["Teachers with one finished course that is always open", "Designers, writers and consultants teaching their craft", "Courses sold at one price with a free lesson up front"],
+    features: ["video", "reviews", "faq", "signup"],
+    extraPages: [],
+    faqs: [
+      { q: "How do I write the syllabus?", a: "Each module is a block with a title, a line and a list of lessons, one per line: the lesson, its length and the word preview if it is free. The counts beside each module add themselves up." },
+      { q: "Can I sell more than one edition?", a: "Yes. The offer shows the course product with its options, so an edition with a review or a call is a second option on the same product." },
+    ],
+  },
+  /* Templates round 31 (FUNNEL): High ticket VSL (Offhours, an eight week automation build for service businesses with Renee Carter), one offer sold with a video, a statement of work and one button. */
+  {
+    slug: "high-ticket-vsl",
+    title: "High Ticket VSL Landing Page Template | Storelib",
+    description: "A high ticket VSL template: the offer in the headline, a video player with chapters, who it is for and not for, the offer as a statement of work, a refund and FAQ.",
+    h1: "High ticket VSL landing page template",
+    intro: "High ticket VSL sells one expensive service with a video, shown as Offhours, an eight week automation build for service businesses. The headline states the offer, the video has chapters, and the offer is written as a statement of work with one price, a refund and one button that follows a phone.",
+    primaryCategory: "coaching",
+    primaryKeyword: "high ticket vsl template",
+    secondaryKeywords: ["high ticket sales page template", "consulting offer landing page", "done for you service sales page"],
+    bestFor: ["Consultants and agencies selling one fixed price engagement", "Service businesses that explain the offer in a video first", "Offers that start with a short fit call before the sale"],
+    features: ["video", "reviews", "faq"],
+    extraPages: [{ handle: "fit-call", label: "Fit call" }],
+    faqs: [
+      { q: "Where does the video go?", a: "In the first section. Upload a file or paste a YouTube or Vimeo link, add a cover picture, and write the chapters as blocks with a time and a title. Pressing a chapter jumps the video to that time." },
+      { q: "Can the button go to a call instead of a checkout?", a: "Yes. Every button is a link setting. Point them at the fit call page or your booking link, and the bar at the bottom of a phone follows the same link." },
+    ],
+  },
+  /* Templates round 31 (FUNNEL): Link in bio (Robin Vale, an outdoor photographer), the one page a creator links from a profile: links, films, a shop, a letter, a members' group and brand partners. */
+  {
+    slug: "link-in-bio",
+    title: "Link in Bio Website Template for Creators | Storelib",
+    description: "A link in bio template with a shop behind it: a portrait, where to follow, a list of links, latest videos, products, a newsletter and brand partners.",
+    h1: "Link in bio website template",
+    intro: "Link in bio is the one page a creator puts in a profile, shown as Robin Vale, an outdoor photographer. A portrait sits beside the handle and a list of links that can each open a product, with the latest films, a shop, the newsletter, a members' group and brand partners below.",
+    primaryCategory: "creators",
+    primaryKeyword: "link in bio template",
+    secondaryKeywords: ["link in bio website with shop", "creator landing page template", "photographer link page"],
+    bestFor: ["Creators who want one link that also sells", "Photographers and filmmakers with presets, prints or a course", "Anyone replacing a list of links with a page of their own"],
+    features: ["video", "signup"],
+    extraPages: [{ handle: "newsletter", label: "Newsletter" }, { handle: "work-with-me", label: "Work with me" }],
+    faqs: [
+      { q: "How do I change the links?", a: "Each link is a block with a title, a line under it, a small picture and a tag. Give it an address, or pick a product and it opens that product and shows its price." },
+      { q: "Can I show brands I have worked with?", a: "Yes. The partners section takes a logo for each brand, and the work with me page has the same row above a form for briefs." },
     ],
   },
 ]

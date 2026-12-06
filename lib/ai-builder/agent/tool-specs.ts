@@ -138,7 +138,7 @@ export const TOOL_SPECS: Record<AgentToolName, ToolSpec<AgentToolName>> = {
       menus: { type: "object", description: "By menu handle, the whole list of that menu's links: { \"main-menu\": [{ \"title\": \"Shop\", \"url\": \"/products\", \"links\": [...] }] }.", additionalProperties: MENU_LINKS },
     }),
   },
-  list_capabilities: { name: "list_capabilities", description: "This store's real data, in full: products (with price, picture, description, variants and Buy now links), collections, communities, published forms, pages with their addresses, menus with their links, reviews and switched-on features, all with ids. Bind only these ids.", parameters: obj({}) },
+  list_capabilities: { name: "list_capabilities", description: "This store's real data, in full: products (with price, picture, description, variants and Buy now links), collections, communities, published forms, pages with their addresses, menus with their links, reviews and switched-on features, all with ids. Bind only these ids. `pictures` is every picture the store already has (its logo, product pictures, collection and post covers, the creator's uploads) and the ones this job made, each with an id (pic_…), what it is of and its size when recorded: a picture setting set to an id gets that picture. `made_in_this_job` says what each made picture was asked to show and where it went.", parameters: obj({}) },
   bind_data: { name: "bind_data", description: "Point a binding setting (product, products, collection, collections, community, page, menu, form) of a placed section at real ids from the store.", parameters: obj({ page: { type: "string" }, sectionId: { type: "string" }, prop: { type: "string" }, kind: { type: "string", enum: ["product", "products", "collection", "collections", "community", "page", "menu", "form"] }, ids: { type: "array", items: { type: "string" } }, blockId: { type: "string", description: "Bind a setting of one item of the section (a row with its own product)." } }, ["page", "sectionId", "prop", "kind", "ids"]) },
   search_knowledge: SEARCH_KNOWLEDGE_TOOL as ToolSpec<AgentToolName>,
   validate: { name: "validate", description: "Check one file, or (no path) every file you touched and every page: compile, schema, remote imports, bindings, links.", parameters: obj({ path: { type: "string" } }) },
@@ -149,30 +149,61 @@ export const TOOL_SPECS: Record<AgentToolName, ToolSpec<AgentToolName>> = {
       "Your plan and your progress. With phase \"plan\": `pages` (the pages the finished site will have, with their sections) and `tasks` (your steps, in order); on a new website the site can be changed once `pages` is in. Later: `tasks` set to the steps still open, so the list is always what is left; finish reminds you of any still open. `design` is optional: your own notes on the look you decided, kept and shown to you again if the job resumes.",
     parameters: obj({ phase: { type: "string", enum: PHASES }, label: str("A few plain words for the progress view: what you are doing now."), design: str("Optional. Your own notes on the look and structure you decided."), tasks: { type: "array", items: { type: "string" } }, pages: SITE_PLAN, skip: { type: "array", description: "Parts this store's site would need (the brief lists them by id) that you decided it should not have, each with why. The creator is told.", items: obj({ need: str("The need's id from the brief, e.g. search, cart, sell:course, theme."), reason: str("Why this site should not have it, in a sentence.") }, ["need", "reason"]) } }, ["phase", "label"]),
   },
-  /* Round P (P1): pictures (lib/storelib-ai/images). Several in one turn are made side by side. */
+  /*
+    Round P (P1): pictures (lib/storelib-ai/images). Several in one turn are made side by side.
+    Changed on purpose (round 84): the description is sent to the image model as written. Nothing about the look is
+    added (no style, lens, light, palette or mood), so the tool says what is sent and which facts the model has to
+    give; `style` is no longer offered; a set can be asked in one call; a picture can be placed by the tool.
+  */
   generate_image: {
     name: "generate_image",
-    description: "Make an original picture for the site and keep it in the creator's files. Answers { url, alt, width, height }: put the url in an image_picker setting (a component's default or a placed section's settings) and the alt in its alt setting. Describe what the picture shows. No words, logos, brands or real people in a picture. Limited per site. Refused or failed: the answer says why.",
+    description:
+      "Make an original picture for the site and keep it in the creator's files. Your description is sent to the image model as you write it: only the frame's shape and the rule below are added, nothing about the look. So say everything the picture needs yourself: what it shows, the medium (photograph, illustration, render), the light, the colours (your palette is the one you set with set_tokens), the framing, and where it stays plain if words sit over it. " +
+      "The file is made at 1536x1024 (landscape, 3:2), 1024x1536 (portrait, 2:3) or 1024x1024 (square): pick the one nearest the frame the slot draws (its aspect-ratio or ratio setting), since the frame crops the rest. A page serves it resized to the width it is drawn at. " +
+      "Never in a picture: words, letters, logos, brands, a real person's likeness. Never a made picture of a product the store sells (its real pictures come through the product binding), and never a made face beside a person's name. " +
+      "Answers { id, url, alt, width, height }. With `place`, the tool writes the url and the alt into that slot itself; otherwise set the picture setting to the url or the id. " +
+      "For pictures that belong together (a gallery, a row of cards), send `set`: each picture's own description, with `shared` holding what they all have in common in your words; they are made side by side and answered in order. list_capabilities \"made_in_this_job\" shows what earlier pictures were asked to show. Limited per site. Refused or failed: the answer says why.",
     parameters: obj(
       {
-        prompt: str("What the picture shows: who or what, where, doing what."),
-        aspect: { type: "string", enum: ["landscape", "portrait", "square"], description: "landscape 3:2 (default), portrait 2:3, square." },
+        prompt: str("The whole description of one picture, as the image model should read it."),
+        aspect: { type: "string", enum: ["landscape", "portrait", "square"], description: "landscape 3:2 (default), portrait 2:3, square 1:1." },
         purpose: str("What it is for, in a word or two (shown in the progress view)."),
-        alt: str("Alt text for the page: what it shows, under 125 characters."),
-        style: { type: "string", enum: ["photo", "studio", "editorial", "illustration", "render"], description: "photo (default)." },
+        alt: str("Alt text for the page, in the site's language: what the picture shows, under 125 characters."),
+        decorative: { type: "boolean", description: "true: the picture is decoration and gets an empty alt." },
+        text_over: { type: "boolean", description: "true: words are laid over this picture on the page. Said to the image model as a fact." },
+        place: obj({ page: { type: "string" }, sectionId: { type: "string" }, setting: str("The picture setting's id."), blockId: str("For an item of the section: its block id.") }, ["page", "sectionId", "setting"]),
+        shared: str("With `set`: what every picture of the set has in common, in your words. Put before each description."),
+        set: {
+          type: "array",
+          description: "Several pictures of one set in one call (at most 12). Each has its own prompt and may have aspect, purpose, alt, decorative, text_over and place.",
+          items: obj(
+            {
+              prompt: str("This picture's own description."),
+              aspect: { type: "string", enum: ["landscape", "portrait", "square"] },
+              purpose: { type: "string" },
+              alt: { type: "string" },
+              decorative: { type: "boolean" },
+              text_over: { type: "boolean" },
+              place: obj({ page: { type: "string" }, sectionId: { type: "string" }, setting: { type: "string" }, blockId: { type: "string" } }, ["page", "sectionId", "setting"]),
+            },
+            ["prompt"],
+          ),
+        },
       },
-      ["prompt"],
+      [],
     ),
   },
   find_photo: {
     name: "find_photo",
-    description: "Find a licensed stock photo (Pexels) and keep it in the creator's files with the photographer's credit. Answers { url, alt, width, height }. Counts toward the same limit as generate_image.",
+    description: "Find a licensed stock photo (Pexels) and keep it in the creator's files with the photographer's credit. Answers { id, url, alt, width, height }; with `place` the tool writes it into that slot. A stock photo is of somebody else's place, people and things: never of this store's products, team or customers. Counts toward the same limit as generate_image.",
     parameters: obj(
       {
         query: str("A few search words: the subject."),
         aspect: { type: "string", enum: ["landscape", "portrait", "square"] },
         purpose: str("What it is for, in a word or two."),
-        alt: str("Alt text for the page."),
+        alt: str("Alt text for the page, in the site's language."),
+        decorative: { type: "boolean", description: "true: decoration, with an empty alt." },
+        place: obj({ page: { type: "string" }, sectionId: { type: "string" }, setting: { type: "string" }, blockId: { type: "string" } }, ["page", "sectionId", "setting"]),
       },
       ["query"],
     ),

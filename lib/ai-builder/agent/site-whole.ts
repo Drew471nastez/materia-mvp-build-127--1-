@@ -32,6 +32,7 @@
 import { createHash } from "node:crypto"
 import { pagePath } from "@/lib/website-builder/site-pages"
 import { POLICY_PAGE_KEYS } from "@/lib/website-builder/policy-pages"
+import { SEARCH_FROM } from "./store-check"
 import { drawsTheProduct } from "@/lib/website-builder/storelib-runtime"
 import type { SectionInstance } from "@/lib/website-builder/types"
 import type { RuntimeCapabilities } from "../runtime-contract"
@@ -112,7 +113,8 @@ export function siteNeeds(caps: RuntimeCapabilities | null, ctx: NeedContext): S
   if (f.communities) needs.push({ id: "community", what: "a way into the community", why: `the store has ${plural(f.communities, "public community")}` })
   if (f.posts) needs.push({ id: "blog", what: "a link to the blog", why: `the blog has ${plural(f.posts, "post")}` })
   if (own && f.products) needs.push({ id: "cart", what: "a bag in the header", why: "the store sells, and a blank site draws no built-in header" })
-  if (own && f.products + f.posts > 1) needs.push({ id: "search", what: "search in the header or footer", why: `there are ${plural(f.products, "product")}${f.posts ? ` and ${plural(f.posts, "post")}` : ""} to find` })
+  /* From SEARCH_FROM things to find (round 31's measure): below it the menu and the shop page do. */
+  if (own && f.products + f.posts >= SEARCH_FROM) needs.push({ id: "search", what: "search in the header or footer", why: `there are ${plural(f.products, "product")}${f.posts ? ` and ${plural(f.posts, "post")}` : ""} to find` })
   if (own && f.kinds.some((k) => NEEDS_ACCOUNT.has(k.kind))) needs.push({ id: "account", what: "a link to the customer's account", why: "buyers sign in to reach what they bought (downloads, lessons, their membership)" })
   if (own) needs.push({ id: "mobile-menu", what: "a menu that opens on a phone", why: "a blank site draws no built-in header or menu drawer" })
   if (own && f.products && (ctx.pageKeys ?? []).some((k) => POLICY_PAGE_KEYS.includes(k))) needs.push({ id: "policies", what: "links to the policy pages", why: "the site has policy pages and sells" })
@@ -214,6 +216,8 @@ export interface WholeSiteInput {
   isTemplateKey: (key: string) => boolean
 }
 
+/** Page keys a converted theme carries that are its templates, beyond the platform's own template keys. */
+const THEME_TEMPLATE_KEYS = new Set(["page", "blog", "article", "password", "list-collections", "collections", "cart", "404"])
 const CHROME = new Set(["header", "footer", "overlay"])
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
 const normPath = (href: string) => href.trim().split(/[?#]/)[0].replace(/\/+$/, "") || "/"
@@ -348,6 +352,8 @@ export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
   const ctx: NeedContext = { mode: input.mode, materia: input.materia, pageKeys: input.pages.map((p) => p.key) }
   const facts = storeFacts(input.caps)
   const reach = siteReach(input)
+  /* A template's generic page layout and its blog index come over under their theme names ("page", "blog"): they are the theme's templates, not pages a visitor is sent to by key. Found on round 31's four templates, each refused for them. */
+  const mainPage = (key: string) => input.isMainPage(key) && !(input.materia && THEME_TEMPLATE_KEYS.has(key))
   const left = new Set((input.leftOut ?? []).map((l) => l.need))
   const byKey = new Map(input.pages.map((p) => [p.key, p.sections]))
   const skipNote = (id: string) => ` If this site should not have it, say so: report_progress with "skip": [{ "need": "${id}", "reason": "why" }].`
@@ -370,9 +376,9 @@ export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
     } else if (need.id === "blog") {
       met = reach.readsBlog || [...reach.links].some((l) => l === "/blogs" || l.startsWith("/blogs/")) || bodyOf(byKey.get("home") ?? []).some((s) => /blog/i.test(s.type))
     } else if (need.id === "cart") {
-      met = has(/data-storelib-cart(?![-\w])/, reach.frameMarkup) || reach.frameLinks.has("/cart")
+      met = has(/data-storelib-cart(?![-\w])|routes\.cart_url/, reach.frameMarkup) || reach.frameLinks.has("/cart")
     } else if (need.id === "search") {
-      met = has(/data-storelib-search(?![-\w])/, reach.frameMarkup) || reach.frameLinks.has("/search")
+      met = has(/data-storelib-search(?![-\w])|routes\.search_url|action\s*=\s*["']\/search(?:["'/?#])/, reach.frameMarkup) || reach.frameLinks.has("/search")
     } else if (need.id === "account") {
       met = [...reach.links].some((l) => l === "/account" || l.startsWith("/account/"))
     } else if (need.id === "mobile-menu") {
@@ -394,7 +400,7 @@ export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
     const text = (v: unknown) => typeof v === "string" && v.trim().length > 0
     const missing: string[] = []
     if (!text(input.settings.seo_title) || !text(input.settings.seo_description)) missing.push("home")
-    for (const p of input.pages) if (input.isMainPage(p.key) && bodyOf(p.sections).length && !(text(seo[p.key]?.title) && text(seo[p.key]?.description))) missing.push(p.key)
+    for (const p of input.pages) if (mainPage(p.key) && bodyOf(p.sections).length && !(text(seo[p.key]?.title) && text(seo[p.key]?.description))) missing.push(p.key)
     if (missing.length) err("site.seo_missing", `${missing.length === 1 ? "This page has" : "These pages have"} no search title and description, so a search result and a shared link show a bare name: ${missing.join(", ")}. For each: set_seo { "page": "<key>", "title": "under 70 characters", "description": "under 160 characters" }, in this business's own words.`)
   }
 
@@ -433,12 +439,12 @@ export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
   /* A template site: a page that is exactly as the template installed it, and a page nobody can reach. */
   if (input.materia) {
     if (input.start) {
-      const same = input.pages.filter((p) => (p.key === "home" || input.isMainPage(p.key)) && input.start!.pages[p.key] !== undefined && input.start!.pages[p.key] === hash(ownOf(p)))
+      const same = input.pages.filter((p) => (p.key === "home" || mainPage(p.key)) && input.start!.pages[p.key] !== undefined && input.start!.pages[p.key] === hash(ownOf(p)))
       if (same.length) err("site.page_untouched", `${same.length === 1 ? "This page is" : "These pages are"} exactly as the template installed ${same.length === 1 ? "it" : "them"}, sample words and all: ${same.map((p) => p.key).join(", ")}. For each: read it with list_pages "page": "<key>" and rewrite it for this business (set_section_settings, set_section_blocks, set_page_sections), or take it off the site with remove_page.`)
     }
     /* A template site's header draws the STORE's menus. When they could not be read, what a visitor can reach is not known, and nothing is claimed. */
     for (const p of input.menus ? input.pages : []) {
-      if (!input.isMainPage(p.key) || !bodyOf(p.sections).length) continue
+      if (!mainPage(p.key) || !bodyOf(p.sections).length) continue
       if (!reach.links.has(`/pages/${p.key}`) && !reach.links.has(pagePath(p.key))) err("site.unreachable", `${p.key} (/pages/${p.key}) is not linked from a menu or from any button, so a visitor cannot get to it. Link it: set_menu { "handle": "main-menu", "add": [{ "title": "...", "url": "/pages/${p.key}" }] }; or remove the page with remove_page.`)
     }
   }
@@ -498,7 +504,8 @@ export function wiringIssues(input: WiringInput): ValidationIssue[] {
   if (input.page === "home") {
     const frame = [...html.matchAll(/<(header|nav|footer)\b[\s\S]*?<\/\1>/gi)].map((m) => m[0]).join("\n")
     const cartOpener = /data-storelib-cart(?![-\w])|href\s*=\s*["'][^"']*\/cart\/?["']|<cart-(?:drawer|icon|count)\b|data-cart-(?:toggle|open|drawer)/i
-    if (facts.products > 0 && !left.has("cart") && (input.materia || input.mode === "blank") && frame && !cartOpener.test(html)) {
+    /* A site of its own components is held to the bag by site.need_cart (read from its header's file); here only a template's drawn header is, so the gap is refused once. */
+    if (facts.products > 0 && !left.has("cart") && input.materia && frame && !cartOpener.test(html)) {
       err("wiring.cart_opener", input.materia ? `The drawn header has no cart button or link to /cart, and the store sells. list_pages "page": "home" shows the header's settings: switch its cart on with set_section_settings.` : `The drawn header has no cart button, and the store sells. In your header component add <button type="button" data-storelib-cart aria-label="Cart"><span data-storelib-cart-count></span></button> (edit_file).`)
     }
     const bad = new Map<string, string>()

@@ -16,6 +16,7 @@
 import type { RuntimeCapabilities, RuntimeForm } from "./runtime-contract"
 import type { ProductCard } from "@/lib/website-builder/shop-products"
 import type { StorefrontCollection, StorefrontForm } from "@/lib/storelib-theme/types"
+import { storePictures } from "@/lib/storelib-ai/images/store-pictures"
 
 type Db = { from: (table: string) => any } // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -42,6 +43,10 @@ export interface CapabilityInput {
   localization?: { defaultLanguage: string; languages: string[]; currencies: string[]; markets: string[] } | null
   /** Round 84: the site's own identity settings (logo, favicon, name, brand colours). */
   brand?: { name: string | null; logo: string | null; favicon: string | null; colors: Record<string, string> } | null
+  /** Round 84: the media library's pictures, newest first (lib/files/library.ts), with the alt text written for each. */
+  uploads?: { url: string; alt?: string | null; name?: string; made?: boolean }[]
+  /** Round 84: published posts' cover pictures. */
+  postCovers?: { title?: string; image?: string; alt?: string }[]
 }
 
 const isAddress = (v: unknown): v is string => typeof v === "string" && /^(https:\/\/|\/(?!\/))\S{1,600}$/.test(v.trim())
@@ -83,6 +88,8 @@ export function runtimeCapabilities(input: CapabilityInput): RuntimeCapabilities
     /* Round 83: what the product looks like and says, so the site is planned from the real thing. Public shop data only. */
     ...(typeof p.settings.image === "string" && /^(https:\/\/|\/(?!\/))/.test(p.settings.image) ? { image: p.settings.image.slice(0, 400) } : {}),
     ...(p.settings.description_html ? { description: clip(String(p.settings.description_html).replace(/<[^>]*>/g, " "), 200) } : {}),
+    /* Round 31: the real "was" price, so a site may say it and the finish check knows it is true (agent/store-check.ts truth.price). */
+    ...(typeof (p.settings as { compare_price?: unknown }).compare_price === "string" && (p.settings as { compare_price?: string }).compare_price ? { compare_price: clip((p.settings as { compare_price?: string }).compare_price, 30) } : {}),
     ...(p.settings.category ? { category: clip(p.settings.category, 60) } : {}),
     ...(p.settings.slug ? { slug: clip(p.settings.slug, 120) } : {}),
   }))
@@ -126,6 +133,14 @@ export function runtimeCapabilities(input: CapabilityInput): RuntimeCapabilities
     features,
     ...(input.localization ? { localization: { defaultLanguage: input.localization.defaultLanguage, languages: input.localization.languages.slice(0, 20), currencies: input.localization.currencies.slice(0, 20), markets: input.localization.markets.slice(0, 20).map((m) => clip(m, 60)) } } : {}),
     ...(input.brand ? { brand: input.brand } : {}),
+    /* Round 84: every picture the store already has, each with an id an image setting takes (lib/storelib-ai/images/store-pictures.ts). */
+    pictures: storePictures({
+      logo: input.store.brandImage,
+      products: input.products.slice(0, L.products).map((p) => ({ title: clip(p.settings.title, 120), image: p.settings.image, images: p.settings.images })),
+      collections: Object.values(input.collections ?? {}).slice(0, L.collections).map((c) => ({ title: clip(c.title, 120), image: c.image })),
+      posts: input.postCovers,
+      uploads: input.uploads,
+    }),
   }
 }
 
@@ -178,7 +193,7 @@ export async function readRuntimeCapabilities(db: Db, input: { creatorId: string
     import("@/lib/website-builder/site-pages"),
   ])
   const owner = input.ownerUserId ?? (await creatorUserId(db, creatorId))
-  const [install, products, collections, communities, forms, profile, creatorRow, posts, markets] = await Promise.all([
+  const [install, products, collections, communities, forms, profile, creatorRow, posts, markets, uploads, postCovers] = await Promise.all([
     quiet(async () => {
       const { data } = await db.from("store_theme_installs").select("id, creator_id, store_theme_settings ( settings, draft_settings ), store_theme_pages ( page_key )").eq("id", installId).eq("creator_id", creatorId).maybeSingle()
       return (data ?? null) as { store_theme_settings?: unknown; store_theme_pages?: { page_key: string }[] } | null
@@ -210,6 +225,21 @@ export async function readRuntimeCapabilities(db: Db, input: { creatorId: string
       const { data } = await readLocalizationRow(db as never, creatorId)
       return data ?? null
     }, null as { default_language: string; languages: unknown; markets: unknown } | null),
+    /* Round 84: the creator's own uploads, as Files lists them, with the alt text written for each. Product photos are left out here: they come with their products. */
+    quiet(async () => {
+      if (!owner || !(db as { storage?: unknown }).storage) return []
+      const { listLibrary } = await import("@/lib/files/library")
+      const files = (await listLibrary(db as never, { userId: owner, creatorId }, "image")).filter((f) => f.bucket === "store-builder-images" && f.source !== "Product photos").slice(0, 60)
+      const alts = new Map<string, string>()
+      const { data } = await db.from("file_details").select("bucket, path, alt_text").eq("creator_id", creatorId).not("alt_text", "is", null).limit(2000)
+      for (const row of (data ?? []) as { bucket: string; path: string; alt_text: string | null }[]) if (row.alt_text) alts.set(`${row.bucket}:${row.path}`, row.alt_text)
+      return files.map((f) => ({ url: f.url, name: f.name, alt: alts.get(f.id) ?? null, made: f.source === "AI" }))
+    }, [] as { url: string; alt?: string | null; name?: string; made?: boolean }[]),
+    quiet(async () => {
+      const { data, error } = await db.from("site_blog_posts").select("title, cover_image_url, cover_alt, published_at").eq("creator_id", creatorId).eq("status", "published").not("cover_image_url", "is", null).order("published_at", { ascending: false }).limit(12)
+      if (error) return []
+      return ((data ?? []) as { title?: string | null; cover_image_url?: string | null; cover_alt?: string | null }[]).map((r) => ({ title: r.title ?? "", image: r.cover_image_url ?? "", alt: r.cover_alt ?? "" }))
+    }, [] as { title?: string; image?: string; alt?: string }[]),
   ])
   const settingsRow = Array.isArray(install?.store_theme_settings) ? install?.store_theme_settings[0] : install?.store_theme_settings
   const theme = ((settingsRow as { draft_settings?: unknown; settings?: unknown } | null)?.draft_settings ?? (settingsRow as { settings?: unknown } | null)?.settings ?? {}) as Record<string, unknown>
@@ -235,5 +265,7 @@ export async function readRuntimeCapabilities(db: Db, input: { creatorId: string
     brand: brandOf(theme),
     mainDomain: getMainDomain(),
     social: siteSameAs(theme),
+    uploads,
+    postCovers,
   })
 }

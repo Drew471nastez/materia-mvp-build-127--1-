@@ -20,9 +20,8 @@ export function isImageAspect(value: unknown): value is ImageAspect {
 export type ImageProviderId = "openai" | "gemini" | "pexels"
 
 /**
- * The art direction a picture is made to: from the job's concept and chosen
- * direction (DESIGN.md), so every picture on a site shares one light and one
- * palette. Every field is optional; empty means a plain, natural photograph.
+ * What pictures made before round 84 were steered by (a concept's imagery brief, mood, palette). No longer sent
+ * to an image model; the shape stays so their media rows still read.
  */
 export interface ImageDirection {
   /** The concept's imagery brief, e.g. "real training in the real gym, hard side light". */
@@ -37,18 +36,21 @@ export interface ImageDirection {
 }
 
 export interface GenerateImageInput {
-  /** What the picture shows, in plain words. Checked (./safety.ts) and shaped (./prompt.ts). */
+  /** The description, sent as written. Checked (./safety.ts); only the frame and the fixed rule are added (./prompt.ts). */
   prompt: string
   aspect?: ImageAspect
-  /** "photo" (default), "studio", "editorial", "illustration": how it is made. */
+  /** Kept for older callers and stored origins. Adds nothing to the request (round 84): the description says how the picture is made. */
   style?: string
+  /** Words are laid over this picture on the page: said to the image model as a fact about the slot. */
+  textOver?: boolean
   creatorId: string
   /** The agent job that asked, for the media row and the spend. Null from the editor. */
   jobId?: string | null
-  /** What the picture is for: "hero", "product", "portrait", "gallery", "background"... Steers composition and the progress words. */
+  /** What it is for, in the caller's words: the progress view's words and the media row. Never part of the request (round 84). */
   purpose?: string
   /** The alt text the page will use. Made from the prompt when absent. */
   alt?: string
+  /** Kept on the media row for older pictures. Adds nothing to the request (round 84). */
   direction?: ImageDirection
   /** The store owner's auth user id (the media library's folder). Looked up from the creator when absent. */
   ownerUserId?: string | null
@@ -101,11 +103,13 @@ export interface ImageOrigin {
   aspect: ImageAspect
   style?: string
   purpose?: string
+  /** Words sit over it on the page (round 84), so Regenerate says so again. */
+  textOver?: boolean
   jobId?: string | null
   width: number
   height: number
   credit?: StockCredit
-  /** The direction it was made to, so Regenerate makes the next one in the same light. */
+  /** On pictures made before round 84 only. Not sent anywhere. */
   direction?: ImageDirection
   createdAt: string
 }

@@ -1,0 +1,177 @@
+{%- comment -%}
+  High ticket VSL: the offer, written as a statement of work. A heading and a
+  short text on one side; on the other a sheet with a title and a reference,
+  one numbered line for everything included (a block each), the price, one
+  button and the guarantee in a line. Colours come from the colour scheme and
+  the button from the theme's button settings.
+{%- endcomment -%}
+{%- liquid
+  assign st = section.settings
+  assign sid = section.id
+  assign offer = st.product
+  assign href = st.button_link | default: routes.all_products_collection_url | default: '/collections/all'
+  if offer != blank and offer.url != blank
+    assign href = offer.url
+  endif
+  assign price = st.price
+  if price == blank and offer != blank and offer.price != blank
+    assign price = offer.price | money
+  endif
+-%}
+<style>
+  #shopify-section-{{ sid }} .vhs { padding: {{ st.padding_top }}px 0 {{ st.padding_bottom }}px; background: var(--color-background); color: var(--color-text); }
+  #shopify-section-{{ sid }} .vhs *, #shopify-section-{{ sid }} .vhs *::before, #shopify-section-{{ sid }} .vhs *::after { box-sizing: border-box; }
+  #shopify-section-{{ sid }} .vhs__anchor { position: relative; top: -90px; display: block; height: 0; }
+  #shopify-section-{{ sid }} .vhs__in { max-width: 1248px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: start; }
+  #shopify-section-{{ sid }} .vhs__lead { position: sticky; top: 110px; }
+  #shopify-section-{{ sid }} .vhs__kicker { margin: 0 0 16px; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .02em; color: var(--color-primary); }
+  #shopify-section-{{ sid }} .vhs__title { margin: 0; font-family: var(--heading-font); font-weight: var(--heading-weight, 700); color: var(--color-heading); font-size: {{ st.heading_size }}px; line-height: 1.16; letter-spacing: -.012em; text-wrap: balance; }
+  #shopify-section-{{ sid }} .vhs__text { margin-top: 18px; font-size: 17px; line-height: 1.65; max-width: 460px; }
+  #shopify-section-{{ sid }} .vhs__text p { margin: 0 0 12px; }
+  #shopify-section-{{ sid }} .vhs__text p:last-child { margin-bottom: 0; }
+  #shopify-section-{{ sid }} .vhs__sheet { background: {{ st.sheet_color }}; color: {{ st.sheet_text }}; border: 1px solid color-mix(in srgb, {{ st.sheet_text }} 14%, transparent); border-radius: {{ st.radius }}px; box-shadow: 0 1px 0 rgba(16, 23, 38, .04), 0 28px 56px -32px rgba(16, 23, 38, .35); }
+  #shopify-section-{{ sid }} .vhs__top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 22px 28px; border-bottom: 1px solid color-mix(in srgb, {{ st.sheet_text }} 14%, transparent); font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; }
+  #shopify-section-{{ sid }} .vhs__top span:last-child { opacity: .7; text-align: right; }
+  #shopify-section-{{ sid }} .vhs__items { margin: 0; padding: 0 28px; list-style: none; counter-reset: vhs; }
+  #shopify-section-{{ sid }} .vhs__item { counter-increment: vhs; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 14px; padding: 20px 0; border-bottom: 1px solid color-mix(in srgb, {{ st.sheet_text }} 10%, transparent); }
+  #shopify-section-{{ sid }} .vhs__item::before { content: counter(vhs, decimal-leading-zero); font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; line-height: 26px; opacity: .6; }
+  #shopify-section-{{ sid }} .vhs__item h3 { margin: 0; font-family: var(--body-font, inherit); font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: 0; color: {{ st.sheet_text }}; text-transform: none; }
+  #shopify-section-{{ sid }} .vhs__item p { grid-column: 2 / -1; margin: 0; font-size: 15.5px; line-height: 1.55; opacity: .82; }
+  #shopify-section-{{ sid }} .vhs__tag { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 26px; white-space: nowrap; opacity: .7; }
+  #shopify-section-{{ sid }} .vhs__total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 24px; padding: 24px 28px 6px; }
+  #shopify-section-{{ sid }} .vhs__total-label { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; opacity: .7; }
+  #shopify-section-{{ sid }} .vhs__price { font-family: var(--heading-font); font-weight: var(--heading-weight, 700); font-size: 44px; line-height: 1; letter-spacing: -.02em; color: {{ st.sheet_text }}; }
+  #shopify-section-{{ sid }} .vhs__price-note { flex-basis: 100%; margin: 0; text-align: right; font-size: 14.5px; opacity: .8; }
+  #shopify-section-{{ sid }} .vhs__buy { padding: 20px 28px 28px; }
+  #shopify-section-{{ sid }} .vhs__btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; padding: 0 28px; border-radius: var(--btn-radius, 8px); border: 1px solid var(--btn-primary-border-color, transparent); background: var(--btn-primary-bg-color); color: var(--btn-primary-color); font-family: var(--btn-font, inherit); font-size: 17px; font-weight: var(--btn-font-weight, 600); text-decoration: none; transition: background-color .22s ease, color .22s ease, border-color .22s ease; }
+  #shopify-section-{{ sid }} .vhs__btn svg { width: 18px; height: 18px; transition: transform .22s ease; }
+  #shopify-section-{{ sid }} .vhs__btn:hover { background: var(--btn-primary-hover-bg-color); color: var(--btn-primary-hover-color); border-color: var(--btn-primary-hover-border-color, transparent); }
+  #shopify-section-{{ sid }} .vhs__btn:hover svg { transform: translateX(3px); }
+  #shopify-section-{{ sid }} .vhs__btn:focus-visible { outline: 2px solid {{ st.sheet_text }}; outline-offset: 3px; }
+  #shopify-section-{{ sid }} .vhs__promise { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 0; font-size: 14.5px; line-height: 1.5; }
+  #shopify-section-{{ sid }} .vhs__promise svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+  #shopify-section-{{ sid }} .vhs__fine { margin: 14px 0 0; font-size: 13px; line-height: 1.5; opacity: .7; }
+  @media (max-width: 989px) {
+    #shopify-section-{{ sid }} .vhs__in { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    #shopify-section-{{ sid }} .vhs__lead { position: static; }
+    #shopify-section-{{ sid }} .vhs__text { max-width: 620px; }
+  }
+  @media (max-width: 749px) {
+    #shopify-section-{{ sid }} .vhs { padding: {{ st.padding_top_mobile }}px 0 {{ st.padding_bottom_mobile }}px; }
+    #shopify-section-{{ sid }} .vhs__in { padding: 0 16px; gap: 26px; }
+    #shopify-section-{{ sid }} .vhs__title { font-size: {{ st.heading_size_mobile }}px; }
+    #shopify-section-{{ sid }} .vhs__text { font-size: 16px; }
+    #shopify-section-{{ sid }} .vhs__top { padding: 16px 18px; font-size: 12px; }
+    #shopify-section-{{ sid }} .vhs__items { padding: 0 18px; }
+    #shopify-section-{{ sid }} .vhs__item { grid-template-columns: 28px minmax(0, 1fr); padding: 16px 0; }
+    #shopify-section-{{ sid }} .vhs__item h3 { font-size: 17px; line-height: 24px; }
+    #shopify-section-{{ sid }} .vhs__item::before { line-height: 24px; }
+    #shopify-section-{{ sid }} .vhs__tag { grid-column: 2; grid-row: 3; line-height: 1.4; margin-top: 4px; }
+    #shopify-section-{{ sid }} .vhs__item p { grid-column: 2; font-size: 15px; }
+    #shopify-section-{{ sid }} .vhs__total { padding: 20px 18px 4px; }
+    #shopify-section-{{ sid }} .vhs__price { font-size: 38px; }
+    #shopify-section-{{ sid }} .vhs__buy { padding: 16px 18px 20px; }
+    #shopify-section-{{ sid }} .vhs__btn { min-height: 54px; font-size: 16px; padding: 0 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ sid }} .vhs__btn, #shopify-section-{{ sid }} .vhs__btn svg { transition: none; }
+  }
+</style>
+
+<div class="vhs color-{{ st.color_scheme }} gradient">
+  {%- if st.anchor != blank -%}<span class="vhs__anchor" id="{{ st.anchor | handleize }}"></span>{%- endif -%}
+  <div class="vhs__in">
+    <div class="vhs__lead">
+      {%- if st.kicker != blank -%}<p class="vhs__kicker">{{ st.kicker | escape }}</p>{%- endif -%}
+      {%- if st.heading != blank -%}<h2 class="vhs__title">{{ st.heading | escape }}</h2>{%- endif -%}
+      {%- if st.text != blank -%}<div class="vhs__text">{{ st.text }}</div>{%- endif -%}
+    </div>
+    <div class="vhs__sheet">
+      {%- if st.sheet_title != blank or st.sheet_ref != blank -%}
+        <div class="vhs__top"><span>{{ st.sheet_title | escape }}</span><span>{{ st.sheet_ref | escape }}</span></div>
+      {%- endif -%}
+      {%- if section.blocks.size > 0 -%}
+        <ol class="vhs__items">
+          {%- for block in section.blocks -%}
+            <li class="vhs__item" {{ block.shopify_attributes }}>
+              <h3>{{ block.settings.title | escape }}</h3>
+              {%- if block.settings.tag != blank -%}<span class="vhs__tag">{{ block.settings.tag | escape }}</span>{%- endif -%}
+              {%- if block.settings.detail != blank -%}<p>{{ block.settings.detail | escape }}</p>{%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ol>
+      {%- endif -%}
+      {%- if price != blank -%}
+        <div class="vhs__total">
+          <span class="vhs__total-label">{{ st.price_label | escape }}</span>
+          <span class="vhs__price">{{ price | escape }}</span>
+          {%- if st.price_note != blank -%}<p class="vhs__price-note">{{ st.price_note | escape }}</p>{%- endif -%}
+        </div>
+      {%- endif -%}
+      <div class="vhs__buy">
+        {%- if st.button_label != blank -%}<a class="vhs__btn" href="{{ href }}">{{ st.button_label | escape }}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>{%- endif -%}
+        {%- if st.promise != blank -%}<p class="vhs__promise"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 2.5l6 2.2v4.6c0 3.7-2.5 6.9-6 8.2-3.5-1.3-6-4.5-6-8.2V4.7z"/><path d="M7.2 10.1l2 2 3.7-4"/></svg><span>{{ st.promise | escape }}</span></p>{%- endif -%}
+        {%- if st.fine_print != blank -%}<p class="vhs__fine">{{ st.fine_print | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Offer as a statement of work",
+  "tag": "section",
+  "class": "vslhigh-stack-section",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "default" },
+    { "type": "text", "id": "anchor", "label": "Name for links to this section", "info": "A button linking to /#offer scrolls here.", "default": "offer" },
+    { "type": "text", "id": "kicker", "label": "Small line above", "default": "The offer" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Everything included, on one page" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 24, "max": 60, "step": 1, "unit": "px", "default": 40 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size on phones", "min": 20, "max": 44, "step": 1, "unit": "px", "default": 28 },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>One price for the whole job. Nothing is sold on top of it later.</p>" },
+    { "type": "header", "content": "Sheet" },
+    { "type": "text", "id": "sheet_title", "label": "Sheet title", "default": "Statement of work" },
+    { "type": "text", "id": "sheet_ref", "label": "Reference", "default": "Next start: first Monday of the month" },
+    { "type": "color", "id": "sheet_color", "label": "Sheet colour", "default": "#ffffff" },
+    { "type": "color", "id": "sheet_text", "label": "Sheet text", "default": "#101726" },
+    { "type": "range", "id": "radius", "label": "Sheet corners", "min": 0, "max": 24, "step": 2, "unit": "px", "default": 10 },
+    { "type": "header", "content": "Price and button" },
+    { "type": "product", "id": "product", "label": "Product", "info": "The button opens this product's page. Without one it follows the button link." },
+    { "type": "text", "id": "price_label", "label": "Price label", "default": "Fixed price" },
+    { "type": "text", "id": "price", "label": "Price", "info": "Leave empty to show the product's own price.", "default": "$4,800" },
+    { "type": "text", "id": "price_note", "label": "Line under the price", "default": "Or three monthly payments of $1,650" },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Reserve your place" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Used when no product is chosen." },
+    { "type": "text", "id": "promise", "label": "Guarantee line", "default": "Full refund within 30 days if it is not for you." },
+    { "type": "text", "id": "fine_print", "label": "Small print" },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_top", "label": "Top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 96 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 96 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top on phones", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 52 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom on phones", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 52 }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Included line",
+      "settings": [
+        { "type": "text", "id": "title", "label": "What it is", "default": "Something they get" },
+        { "type": "text", "id": "tag", "label": "When or how much", "default": "Week 1" },
+        { "type": "textarea", "id": "detail", "label": "One or two sentences", "default": "What it is and what they can do with it." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Offer as a statement of work",
+      "blocks": [
+        { "type": "item", "settings": { "title": "The first thing they get", "tag": "Week 1" } },
+        { "type": "item", "settings": { "title": "The main piece of work", "tag": "Weeks 2 to 6" } },
+        { "type": "item", "settings": { "title": "Support afterwards", "tag": "60 days" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

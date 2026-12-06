@@ -85,9 +85,14 @@ export interface AgentToolInputs {
    * `prompt` is the subject in plain words; the site's art direction, light and palette are added for it.
    * `purpose`: hero, product, portrait, people, place, detail, gallery, background... `style`: photo (default), studio, editorial, illustration, render.
    */
-  generate_image: { prompt: string; aspect?: "square" | "landscape" | "portrait"; purpose?: string; alt?: string; style?: string }
+  /*
+    Round 84: the description is sent as written (only the frame and the fixed "no lettering, no real person" rule are
+    added). `text_over`: words sit over it on the page. `decorative`: its alt is empty on purpose. `place`: the slot it
+    goes in, written by the tool with its alt. `set` with `shared`: several pictures of one set in one call.
+  */
+  generate_image: PictureAsk & { prompt?: string; style?: string; shared?: string; set?: (PictureAsk & { prompt: string })[] }
   /** Round P (P1): a licensed stock photo (Pexels), kept in the creator's files with its photographer's credit. */
-  find_photo: { query: string; aspect?: "square" | "landscape" | "portrait"; purpose?: string; alt?: string }
+  find_photo: PictureAsk & { query: string }
   /** Round 84: one menu, replaced (`links`) or changed in place (`add`, `remove` by url or title). */
   set_menu: { handle: string; links?: unknown; add?: unknown; remove?: string[]; title?: string }
   /** Round 84: a page's search title and description. Home's are the site's own. */
@@ -96,10 +101,29 @@ export interface AgentToolInputs {
   set_section_blocks: { page: string; sectionId: string; blocks?: unknown; add?: unknown; remove?: string[]; order?: string[]; parentBlockId?: string }
 }
 
+/** Where a picture goes: an image setting of a placed section, or of one of its items. */
+export interface PicturePlace {
+  page: string
+  sectionId: string
+  setting: string
+  blockId?: string
+}
+
+export interface PictureAsk {
+  aspect?: "square" | "landscape" | "portrait"
+  purpose?: string
+  alt?: string
+  decorative?: boolean
+  text_over?: boolean
+  place?: PicturePlace
+}
+
 /** What generate_image and find_photo answer: the picture to put in an image_picker setting, or why there is none. */
 export type AgentImageOutput =
-  | { ok: true; url: string; alt: string; width: number; height: number; mediaId: string; source: "ai" | "stock"; credit?: string; left: number }
+  | { ok: true; url: string; alt: string; width: number; height: number; mediaId: string; source: "ai" | "stock"; credit?: string; left: number; id?: string; placed?: string; not_placed?: string }
   | { ok: false; reason: string; left?: number }
+  /* Round 84: a set asked in one call answers each picture in the order asked. `ok` is whether any was made. */
+  | { ok: boolean; pictures: AgentImageOutput[]; left?: number; reason?: string }
 
 export interface AgentToolOutputs {
   list_files: { files: Pick<ProjectFile, "path" | "updatedAt">[] }

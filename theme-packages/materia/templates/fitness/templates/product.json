@@ -81,30 +81,30 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Replace these with words from your own clients.</p>"
+            "text": "<p>Sample words to show the layout. Replace them with quotes from your own clients, with their permission.</p>"
           }
         },
         "testimonial_4": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>Write what this customer said about your product.</p>",
-            "name": "Client name",
+            "quote": "<p>I had never touched a barbell. By week six I was deadlifting my own bodyweight, and I knew why each session was in the plan.</p>",
+            "name": "Sample client",
             "role": ""
           }
         },
         "testimonial_5": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>Write what this customer said about your product.</p>",
-            "name": "Client name",
+            "quote": "<p>Three sessions a week is what I can do with two kids. The plan never asked for a fourth.</p>",
+            "name": "Sample client",
             "role": ""
           }
         },
         "testimonial_6": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>Write what this customer said about your product.</p>",
-            "name": "Client name",
+            "quote": "<p>The form check on my squat fixed in one message what a year of guessing had not.</p>",
+            "name": "Sample client",
             "role": ""
           }
         }

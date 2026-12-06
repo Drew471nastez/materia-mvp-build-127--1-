@@ -1,0 +1,53 @@
+/* Templates round 31: Plainwork, a self paced course on freelancing for designers and illustrators, taught by Naomi Arai (a made up teacher). */
+{
+  "sections": {
+    "main": {
+      "type": "page-default",
+      "settings": {
+        "text_width": 760,
+        "padding_top": 48,
+        "reset_spacing": true,
+        "section_width": "container",
+        "padding_bottom": 72
+      }
+    },
+    "chapter": {
+      "type": "newsletter-split",
+      "settings": {
+        "color_scheme": "scheme-3f6b2d18-5c7e-4a90-b2d4-8e1f0a6c9b35",
+        "image": "shopify://shop_images/plainwork-frame.webp",
+        "image_alt": "Naomi Arai holding a framed print up to the light",
+        "image_position": "left",
+        "image_ratio": "landscape",
+        "image_width": 50,
+        "form_layout": "horizontal",
+        "btn_text": "Send me the lesson",
+        "email_placeholder": "Your email",
+        "note": "One email. Leave whenever you like.",
+        "success_text": "Done. The lesson is on its way to your inbox."
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Take one lesson by email"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>What a client reads first, from the portfolio module. Eleven minutes, with its checklist. No other emails unless you ask.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "chapter"
+  ]
+}

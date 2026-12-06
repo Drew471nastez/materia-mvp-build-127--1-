@@ -335,6 +335,26 @@ export function describePattern(p: DesignPattern): string {
   return `${p.id}: ${p.label}. ${p.purpose}\n  Built in: ${built}\n  Your own: ${p.custom}`
 }
 
+/**
+ * Round 84: the pattern ids a plan may name, and the built-in section types that draw each. An index, not advice:
+ * the plan's "pattern" is one of these ids, and its "use" may be one of these types.
+ */
+export function patternIndex(): string {
+  return DESIGN_PATTERNS.map((p) => `${p.id}: ${p.label}${p.builtIn.length ? `. Built in: ${p.builtIn.map((b) => b.type).join(", ")}` : ""}`).join("\n")
+}
+
+/**
+ * Round 84, by the owner's decision (the AI designs by its own judgement): what a build is held to that is not a
+ * look. Pictures and people are real or absent, text can be read, motion can stop, a phone fits it, and an empty
+ * slot breaks nothing. It replaces DESIGN_DEFAULTS in everything Storelib's own AI is sent.
+ */
+export const BUILD_FACTS = `WHAT HOLDS WHATEVER THE DESIGN IS:
+- Images: real slots the creator fills (image_picker with an in editor placeholder of the right shape) or the store's own product pictures. Never stock addresses, never invented people.
+- Text at 4.5:1 or better against what is behind it.
+- Motion stops under reduced motion.
+- Phone: reading order when stacked, 44px tap targets, no sideways scroll.
+- Empty states: a section that needs a picture or a product the creator has not added yet shows a quiet placeholder in the editor and nothing broken on the live site.`
+
 /** The whole library, or the named patterns, as text. */
 export function describePatterns(ids?: string[]): string {
   const chosen = ids?.length ? DESIGN_PATTERNS.filter((p) => ids.includes(p.id)) : DESIGN_PATTERNS

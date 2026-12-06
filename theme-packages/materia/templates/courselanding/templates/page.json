@@ -3,6 +3,7 @@
     "main": {
       "type": "page-default",
       "settings": {
+        "text_width": 760,
         "padding_top": 48,
         "reset_spacing": true,
         "section_width": "container",

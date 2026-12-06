@@ -47,7 +47,7 @@ import {
   MAX_REPAIR_ATTEMPTS,
   knowledgeBlock,
   validateSection,
-  writeSectionRules,
+  sectionWriterRules,
 } from "@/lib/storelib-ai"
 import { themeBrief, type ThemeBriefInput } from "./theme-brief"
 import { writerReference } from "@/lib/storelib-ai/reference"
@@ -58,11 +58,12 @@ import { compileSection } from "@/lib/storelib-theme/storelib/compile"
 import { failureKind } from "@/lib/sites/agent/plain-errors"
 import { instanceFromSchema } from "@/lib/website-builder/ai-placement"
 import { checkSectionSource } from "./compile-feedback"
-import { designContractBlock, surfaceRules } from "@/lib/storelib-ai/surfaces"
+import { designContractBlock } from "@/lib/storelib-ai/surfaces"
 import { sectionSlopFindings } from "./slop-gate"
+import { checkFirstClass, describeFirstClass } from "@/lib/storelib-ai/first-class"
+import { remainingSentence, selfCheckFeedback, type SelfCheckReport } from "./section-self-check"
 import {
   CREATIVE_RULES,
-  DESIGN_CRAFT,
   IMAGE_FIDELITY_RULES,
   emptyImageSlots,
   newSectionSubject,
@@ -119,13 +120,16 @@ async function waitOrAbort(ms: number, signal?: AbortSignal): Promise<void> {
 export function writeSectionSystem(): string {
   return [
     "You write one Storelib section and nothing else.",
-    writeSectionRules(),
-    /* Round O: the design rules every Storelib AI carries (lib/storelib-ai/surfaces.ts). Stable, like the rest of the prefix. */
-    surfaceRules("section_writer"),
+    /*
+      Changed on purpose (round 84), by the owner's decision in round 83 ("it does not use any filter rules of design,
+      it uses its own judgement, no references"): the anti-slop list, the priority, avoid and "what good looks like"
+      rules and the craft numbers with their worked examples are no longer sent. What stays is the format, the
+      contract, data, phones, access and truth.
+    */
+    sectionWriterRules(),
     INTEGRATION_CONTRACT,
     "PADDING AND SPACING ARE SETTINGS (a range, in px), not fixed numbers in the CSS.",
     CREATIVE_RULES,
-    DESIGN_CRAFT,
     IMAGE_FIDELITY_RULES,
     writerReference(),
     [
@@ -134,10 +138,18 @@ export function writeSectionSystem(): string {
       "The first characters of your answer are `{#` or `<template>`.",
     ].join("\n"),
     [
-      "THE ONE EXCEPTION. If the message is not a description of a section to build (a greeting, a question, a request",
-      "to change something already on the page, or too vague to design from), do not write a file. Answer with `REPLY:`",
-      "followed by one to three plain sentences: answer the question, or say what you need to know, with one example of",
-      "a request that would work (\"A pricing section with three plans and a monthly or yearly switch\").",
+      "THE ONE EXCEPTION. If the message is not a request for a section (a greeting, a question, or a request to",
+      "change something already on the page), do not write a file. Answer with `REPLY:` followed by one to three plain",
+      "sentences that answer it.",
+      /*
+        Changed on purpose (round 31). "Too vague to design from" was a reason to answer instead of build, so "code a
+        new section" and "a cool section for my sample pack" came back as a question in prose with nothing to tap and
+        nothing built. An open request is the creator leaving the choice to the writer.
+      */
+      "A SHORT OR OPEN REQUEST IS STILL A REQUEST (\"a new section\", \"something cool for my store\", \"a section for",
+      "my sample pack\"). Never answer one with a question and never ask what they mean. Decide what this page most",
+      "lacks for this business, from THE STORE and THE PAGE given with the request, and build that one section,",
+      "complete. Your plan's NAME says what you chose.",
     ].join("\n"),
   ].join("\n\n")
 }
@@ -153,6 +165,19 @@ export function takenNote(existingNames: string[], existingTypes: string[]): str
   ]
     .filter(Boolean)
     .join("\n")
+}
+
+/**
+ * Round 31: the store, for the writer. The words are about THIS business; what it sells is read live, never typed.
+ * Per store, so it is part of the request, not the cached prefix.
+ */
+export function storeNote(store: string): string {
+  return [
+    "THE STORE THIS SECTION IS FOR (real data, read just now)",
+    store,
+    "WRITE FOR THIS STORE. The defaults are final copy about this business: its name where a name belongs, what it really sells, in the words a buyer of it would use. Never a headline that would fit any shop.",
+    "Products, prices and product pictures are never typed into a default: a section that shows them reads them live, through a product_picker, product_list or collection_picker setting or a loop over products, with a buy link to checkout_url. With no reviews listed above, the section has no testimonial, rating, customer count or logo row.",
+  ].join("\n")
 }
 
 /** What the writer is doing, for a panel that wants to say so while it waits. */
@@ -195,6 +220,11 @@ export interface WrittenSection {
   reviewed?: "ok" | "refined" | "kept" | "skipped"
   /** Picture settings it leaves for the creator to fill, which the chat offers to upload. */
   imageSlots?: { setting: string; label: string }[]
+  /**
+   * Round 84: what the measured self check found and what its one repair round left. Absent when no check was
+   * asked for. `measured` false: no browser drew it, and `reason` says why, so nothing is claimed about how it draws.
+   */
+  selfCheck?: { measured: boolean; reason?: string; widths: number[]; found: number; remaining: string[]; note: string }
 }
 
 export type WriteResult =
@@ -339,6 +369,20 @@ function gate(text: string, opts: { takenTypes: string[]; takenNames: string[]; 
       final: { error: "The section compiled but would not be correct on a real page." },
     }
   }
+  /*
+    AND IT IS A COMPLETE SECTION (round 84, lib/storelib-ai/first-class.ts): offered in Add section, its repeating
+    content as blocks, links and colours in the controls that hold them. Facts about the file, with the fix written
+    out; the last try of a section the creator asked for is kept and the finding is said instead.
+  */
+  const firstClass = checkFirstClass(text)
+  const incomplete = opts.userAsked && opts.lastTry ? [] : firstClass.filter((f) => f.severity === "error")
+  if (incomplete.length) {
+    return {
+      ok: false,
+      feedback: `${path} compiles, but it is not a complete section yet:\n${describeFirstClass(incomplete)}\n\nFix those and send the whole file again, keeping everything else exactly as it is.`,
+      final: { error: "The section compiled but would not be correct on a real page." },
+    }
+  }
   const name = checked.name
   if (opts.takenNames.some((n) => n.toLowerCase() === name.toLowerCase())) {
     return {
@@ -371,10 +415,12 @@ function gate(text: string, opts: { takenTypes: string[]; takenNames: string[]; 
   }
   /* Worth saying in the review, never a refusal: the drawn section's notes, and the advice the strict gate passed with. */
   const worth = new Set(["advice-rich-heading", "advice-rich-body", "reduced-motion", "img-alt", "advice-colour-settings", "integration-responsive", "integration-button-hover"])
+  const drawnNotes = ((drawn as { notes?: { id: string; message: string }[] }).notes ?? []).filter((n) => !(n.id === "render-image-size" && firstClass.some((f) => f.id === "fc-image-size")))
   const notes = [
-    ...((drawn as { notes?: { message: string }[] }).notes ?? []).map((n) => n.message),
+    ...firstClass.filter((f) => f.severity === "warning" || (opts.userAsked && opts.lastTry)).map((f) => f.message),
+    ...drawnNotes.map((n) => n.message),
     ...((checked as { findings?: { id: string; severity: string; message: string }[] }).findings ?? []).filter((f) => f.severity === "warning" && worth.has(f.id)).map((f) => f.message),
-  ].slice(0, 6)
+  ].slice(0, 8)
   return { ok: true, type, name, path, slots: emptyImageSlots(schema), notes }
 }
 
@@ -423,11 +469,24 @@ export async function writeSection(opts: {
   /** Round AH: the website runs a theme imported from Shopify, which draws a Storelib section without its script. */
   importedTheme?: boolean
   /**
+   * Round 31: THE STORE THIS SECTION IS FOR, as the page assistant reads it (./operations.ts describeStore): its name,
+   * its products with prices and addresses, its collections and its reviews. The writer had none of it, so a section
+   * "for my sample pack" could only be written about a sample pack in general. Left out by a caller with no store.
+   */
+  store?: string
+  /**
    * Round O: the section is for an EXISTING site (Code a section, Ask for a change): its DESIGN.md when it has one
    * (lib/storelib-ai/design-contract-server.ts), null when it has none. Either way the writer keeps the site's brand
    * tokens unless asked (spec I.5). Left out by the classic job's coder, which writes a new site to its own plan.
    */
   designContract?: { path: string; text: string } | null
+  /**
+   * Round 84: THE MEASURED SELF CHECK (./section-self-check.ts). Given the file that passed, it draws it with its
+   * preset and measures it at 390 and 1280. What it finds goes to the model once, with the review; the file that
+   * comes back is measured again and what is still wrong is returned in `selfCheck.remaining`. Injected, so the
+   * writer itself starts no browser; absent, nothing is measured and nothing is claimed.
+   */
+  selfCheck?: (file: { path: string; type: string; source: string }) => Promise<SelfCheckReport | null>
   /**
    * Round 83: THE CREATOR ASKED FOR THIS SECTION in the editor (Ask Storelib, a new section). The anti-slop rules do
    * not refuse it, and its last try is held to compiling, the quality facts and drawing. Left out by the site
@@ -454,6 +513,7 @@ export async function writeSection(opts: {
      */
     opts.theme ? themeBrief({ ...opts.theme, for: "writer" }).text : "",
     opts.importedTheme ? importedThemeNote(opts.theme?.settings as Record<string, unknown> | null | undefined) : "",
+    opts.store ? storeNote(opts.store) : "",
     opts.designContract !== undefined ? designContractBlock(opts.designContract, { editing: true }) : "",
     opts.memoryText !== undefined ? opts.memoryText : describeAccountMemory(opts.accountMemory ?? []),
     describeImages(images, asked.length > 0, {
@@ -600,13 +660,27 @@ export async function writeSection(opts: {
   if (!kept) return { ok: false, ...lastFailure }
   if (!plan?.name) emit({ type: "subject", text: newSectionSubject(kept.gate.name) })
 
+  /* ── MEASURED: drawn with its preset at a phone's width and a laptop's (round 84) ── */
+  const measure = async (file: { text: string; gate: Extract<Gate, { ok: true }> }): Promise<SelfCheckReport | null> => {
+    if (!opts.selfCheck || opts.signal?.aborted) return null
+    return opts.selfCheck({ path: file.gate.path, type: file.gate.type, source: file.text }).catch(() => null)
+  }
+  let measured: SelfCheckReport | null = null
+  if (opts.selfCheck) {
+    step("measure", "Measuring it on a phone and a laptop", "running")
+    measured = await measure(kept)
+    step("measure", "Measuring it on a phone and a laptop", measured ? "done" : "failed")
+  }
+  const found = measured?.facts.length ?? 0
+  const facts = measured ? selfCheckFeedback(measured) : ""
+
   /* ── 4 and 5. REVIEW, AND REFINE ONCE ─────────────────────────────── */
   let reviewed: WrittenSection["reviewed"] = "skipped"
   const room = opts.deadlineAt === undefined || Date.now() < opts.deadlineAt - REVIEW_RESERVE_MS
   if (opts.review !== false && room && !opts.signal?.aborted) {
     const reviewLabel = hasImages ? "Comparing it with your picture" : "Checking every part you asked for"
     step("review", reviewLabel, "running")
-    turns.push({ role: "user", content: reviewRequest(plan, hasImages, kept.gate.notes) })
+    turns.push({ role: "user", content: reviewRequest(plan, hasImages, kept.gate.notes, facts) })
     try {
       const turn = await call(turns, 16_000)
       const answer = turn.stop === "length" || turn.stop === "refusal" ? ({ kind: "unclear" } as const) : readReview(unfence(turn.text ?? ""))
@@ -625,9 +699,18 @@ export async function writeSection(opts: {
         }
         const refined = gate(answer.source, own)
         if (refined.ok && !opts.takenTypes.includes(refined.type)) {
-          kept = { text: answer.source, gate: refined }
-          reviewed = "refined"
-          step("refine", refineLabel, "done")
+          /* Measured again: the repair is kept unless it measures worse than the file it replaces. */
+          const candidate = { text: answer.source, gate: refined }
+          const again = found > 0 ? await measure(candidate) : null
+          if (found > 0 && again && again.facts.length > found) {
+            reviewed = "kept"
+            step("refine", refineLabel, "failed")
+          } else {
+            kept = candidate
+            if (found > 0) measured = again ?? (measured ? { ...measured, measured: false, reason: "the repaired file could not be measured again" } : measured)
+            reviewed = "refined"
+            step("refine", refineLabel, "done")
+          }
         } else {
           /* The first file passed and stands: a review never costs the creator a working section. */
           reviewed = "kept"
@@ -654,6 +737,19 @@ export async function writeSection(opts: {
       ...(plan ? { plan } : {}),
       reviewed,
       imageSlots: kept.gate.slots,
+      ...(measured
+        ? {
+            selfCheck: {
+              measured: measured.measured,
+              ...(measured.reason ? { reason: measured.reason } : {}),
+              widths: measured.widths,
+              found,
+              remaining: measured.facts.map((f) => f.message),
+              /* Said plainly to the creator: what is still wrong, or that it was not measured. */
+              note: remainingSentence(measured) || (measured.measured ? "" : `Not measured in a browser: ${measured.reason ?? "no browser was available"}.`),
+            },
+          }
+        : {}),
     },
   }
 }

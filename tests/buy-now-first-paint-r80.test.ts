@@ -85,7 +85,7 @@ function buttons(html: string) {
     const t = CODE_TEMPLATES.find((x) => x.slug === slug)!
     const imp = await importTemplate(`materia/${t.template}`)
     const built = auditSite(imp, t.template, false, { own: true })
-    const product = (built.site.products[0] as { settings: { slug: string } }).settings.slug
+    const product = (built.site.products[0] as unknown as { settings: { slug: string } }).settings.slug
     const html = String((await answer(built.site, { method: "GET", path: `/products/${product}`, query: new URLSearchParams(), body: null, cart: [] })).body)
     const found = buttons(html)
     seen += found.filter((b) => b.kind === "buy").length
@@ -119,7 +119,7 @@ function buttons(html: string) {
       }
     })
     const built = auditSite(imp, "merch", false, { own: true })
-    const product = (built.site.products[0] as { settings: { slug: string } }).settings.slug
+    const product = (built.site.products[0] as unknown as { settings: { slug: string } }).settings.slug
     const html = String((await answer(built.site, { method: "GET", path: `/products/${product}`, query: new URLSearchParams(), body: null, cart: [] })).body)
     const found = buttons(html)
     const want = block === "theme" ? secondary : block

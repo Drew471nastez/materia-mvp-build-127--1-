@@ -279,7 +279,10 @@ async function main() {
     /* System 14,800 since wave 5 (aifix): proof and prices are never invented, real reviews and products or honest hidden placeholders instead, about 90 cached tokens. */
     /* System 15,100 since round O (O6): designRulesFor("ask_edit"), the compact design rules for an edit (fit the business, keep the site's own direction, no defaults, no instructions to the creator on the page), about 260 cached tokens (lib/storelib-ai/surfaces.ts). */
     /* Tools 7,175 since round O (O5, merged here): update_theme lists the new Motion feel setting (motion_tier), about 25 tokens. */
-    check("the first request stays inside its budget", tokens(first.system) <= 15_100 && tokens(JSON.stringify(first.tools)) <= 7_175 && tokens(turn.content) <= 2_000, `system ${tokens(first.system)}, tools ${tokens(JSON.stringify(first.tools))}, turn ${tokens(turn.content)}`)
+    /* Tools 7,200 since round 84: read_storelib_docs says it also gives the schema reference and one whole example file, about 25 tokens. */
+    /* Changed on purpose (round 31). Tools 7,230: ask_creator says what a question is refused for (what the store answers, taste, the brief handed back, permission) and that the card has its own "You decide", about 50 cached tokens. A refused question costs a whole turn; the line costs less. */
+    /* Both rounds together: 7,255. */
+    check("the first request stays inside its budget", tokens(first.system) <= 15_100 && tokens(JSON.stringify(first.tools)) <= 7_255 && tokens(turn.content) <= 2_000, `system ${tokens(first.system)}, tools ${tokens(JSON.stringify(first.tools))}, turn ${tokens(turn.content)}`)
     check("every request carries a cache breakpoint on its last block, so the transcript is read back cheaply", sent.every((r) => {
       const msgs = requestMessages(r.turns) as Array<{ content: unknown }>
       const last = msgs[msgs.length - 1].content as Array<{ cache_control?: unknown }>

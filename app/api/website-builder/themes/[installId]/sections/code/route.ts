@@ -25,6 +25,7 @@ import { createClient } from "@/lib/supabase/server"
 import { resolveForCreator } from "@/lib/sites/agent/provider"
 import { plainRunError } from "@/lib/sites/agent/plain-errors"
 import { writeSection, type WriteEvent, type WriteStage } from "@/lib/website-builder/agent/write-section"
+import { selfCheckSection } from "@/lib/website-builder/agent/section-self-check"
 import { readDesignContract } from "@/lib/storelib-ai/design-contract-server"
 import { EFFORT } from "@/lib/website-builder/ask-engines"
 import { completeThemeExchange, openThemeConversation, startThemeExchange } from "@/lib/website-builder/agent/chat"
@@ -38,6 +39,8 @@ import { isCompatInstall } from "@/lib/website-builder/compat-site"
 import { LIMITS as RATE_LIMITS, rateLimit } from "@/lib/api/rate-limit"
 import { loopDeadlineMs } from "@/lib/website-builder/agent/limits"
 import { limitStatus, themeAgentLimit } from "@/lib/sites/rate-limit"
+import { readStoreFacts } from "@/lib/website-builder/agent/store-facts-server"
+import { describeStore } from "@/lib/website-builder/agent/operations"
 import { authUnavailableResponse, routeUser } from "@/lib/auth/route-user"
 import { fileCols, resolveRefs } from "@/lib/website-builder/theme-file-refs"
 
@@ -215,6 +218,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
   const memory = await memoriesForSite(supabase as unknown as MemoryDb, (creator as { id: string }).id, installId)
   /* Round AH: an imported theme draws a Storelib section without its script (lib/storelib-theme/compat/theme.ts renderNative). */
   const importedTheme = await isCompatInstall(installId).catch(() => false)
+  /*
+    Round 31: THE STORE, read once, the way the page assistant reads it. The writer was the one Storelib AI that wrote
+    a section for a business it had been told nothing about. A read that fails writes the section as before.
+  */
+  const storeFacts = await readStoreFacts(supabase, (creator as { id: string }).id).catch(() => null)
   const run = async (
     onStage?: (stage: WriteStage, attempt: number) => void,
     onEvent?: (event: WriteEvent) => void,
@@ -234,8 +242,15 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
       takenTypes,
       takenNames,
       importedTheme,
+      store: storeFacts ? describeStore(storeFacts) : undefined,
       /* Round 83: asked for by the creator, so no taste rule refuses it (lib/website-builder/agent/write-section.ts). */
       userAsked: true,
+      /*
+        Round 84: the file that passed is drawn with its preset and this site's theme and measured at 390 and 1280
+        (lib/website-builder/agent/section-self-check.ts). The writer repairs what was measured once; what is left
+        is said below. Where no browser can start it says so, and nothing is claimed.
+      */
+      selfCheck: (file) => selfCheckSection({ path: file.path, type: file.type, source: file.source, sources, theme: (parsed.data.settings ?? null) as Record<string, unknown> | null }, { timeoutMs: 25_000 }),
       /* Round O: the site's DESIGN.md and the keep-the-brand rule (lib/storelib-ai/surfaces.ts). */
       designContract,
       theme: {
@@ -287,7 +302,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
       void mirrorToGitHub(installId, change)
     }
 
-    await record(`Added ${written.value.name} to the page.`, null)
+    /* What the measured check left, said plainly in the transcript too (round 84). */
+    const checkNote = written.value.selfCheck?.remaining.length ? ` ${written.value.selfCheck.note}` : ""
+    await record(`Added ${written.value.name} to the page.${checkNote}`, null)
     return {
       status: 200,
       body: {
@@ -299,6 +316,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
         imageSlots: written.value.imageSlots ?? [],
         /* What the self check did. */
         reviewed: written.value.reviewed,
+        /* Round 84: what was measured at 390 and 1280, and what one repair round left. Absent on an older client's reading, which ignores it. */
+        selfCheck: written.value.selfCheck,
         /**
          * An attachment that was refused is named rather than dropped in
          * silence: otherwise the section comes back written from a picture the

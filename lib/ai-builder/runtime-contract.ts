@@ -118,7 +118,7 @@ export interface RuntimeCapabilities {
   store: { name: string; currency: string; brandImage: string | null; tagline: string | null }
   /** Published products, newest first (at most 60). Courses and memberships are products of that kind. */
   /* Changed on purpose (round 83): each product comes with its picture, a short plain description and its category, so the plan is made from what the store really sells. */
-  products: (Pick<RuntimeProduct, "id" | "title" | "kind" | "price" | "url" | "checkout_url" | "available"> & { variants: Pick<RuntimeVariant, "id" | "name" | "price" | "checkout_url">[]; image?: string; description?: string; category?: string; slug?: string })[]
+  products: (Pick<RuntimeProduct, "id" | "title" | "kind" | "price" | "url" | "checkout_url" | "available"> & { variants: Pick<RuntimeVariant, "id" | "name" | "price" | "checkout_url">[]; image?: string; description?: string; category?: string; slug?: string; compare_price?: string })[]
   collections: Pick<RuntimeCollection, "id" | "title" | "url" | "products_count">[]
   communities: Pick<RuntimeCommunity, "id" | "name" | "url">[]
   /** Published forms; `booking: true` are booking forms. */
@@ -138,6 +138,8 @@ export interface RuntimeCapabilities {
   localization?: { defaultLanguage: string; languages: string[]; currencies: string[]; markets: string[] }
   /** Round 84: what the site's own settings hold for its identity: logo, favicon, name, and brand colours when set. */
   brand?: { name: string | null; logo: string | null; favicon: string | null; colors: Record<string, string> }
+  /** Round 84: every picture the store already has (logo, product pictures, collection and post covers, uploads), each with an id an image setting takes. */
+  pictures?: import("@/lib/storelib-ai/images/store-pictures").StorePicture[]
 }
 
 /* ── 2. host hooks ────────────────────────────────────────────────────── */

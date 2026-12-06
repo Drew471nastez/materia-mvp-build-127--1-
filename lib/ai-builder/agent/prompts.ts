@@ -29,6 +29,9 @@
  * their pictures and descriptions), and the site as it stands, with the words
  * each section says now.
  */
+import { storeKindFor } from "@/lib/storelib-ai/archetypes"
+import { askedLines } from "./store-check"
+import { storePicturesBrief } from "@/lib/storelib-ai/images/store-pictures"
 import { AGENT_DEFAULT_CAPABILITIES, type RuntimeCapabilities } from "../runtime-contract"
 import { storelibKnowledge } from "@/lib/storelib-ai/knowledge"
 import type { AgentJobInput, StoredFile, StoredPage } from "./ports"
@@ -59,10 +62,12 @@ export const SITE_CHECKS = `WHAT THE SITE IS CHECKED FOR AT FINISH (finish is re
 - No placeholder text, and on a site that started from a template, none of the template's sample words left on a page a visitor navigates to.
 - Every page your plan named exists and holds the sections the plan gave it, and every page you added is linked from the header or footer.
 - On a blank site: a header and a footer of your own.
-- What THIS store's site needs, which the brief lists from the store's data, each by an id: every kind of product it sells can be bought somewhere a visitor can reach (a bound section, a link to the product, or the shop's list), bookings, the community and the blog are reachable, a blank site's header has the bag, search, the account link and a menu that opens on a phone, a template site's theme settings were set for this business and none of its pages is still exactly as installed. One you decide the site should not have: report_progress "skip" with its id and why.
+- What THIS store's site needs, which the brief lists from the store's data, each by an id: every kind of product it sells can be bought somewhere a visitor can reach (a bound section, a link to the product, or the shop's list), bookings, the community and the blog are reachable, a blank site's header has the bag, search from 12 products or posts up, the account link and a menu that opens on a phone, a template site's theme settings were set for this business and none of its pages is still exactly as installed. One you decide the site should not have: report_progress "skip" with its id and why.
 - Home and every page you added have a search title and description (set_seo).
 - On a blank site that sells, the product, list and search templates are in your plan (designed, or kept as the platform's layout with a reason). A product template you design reads the product and has a way to buy; a list or search template you design loops the products.
 - The drawn pages are wired: the product page has an add to cart button, buy form or Buy now link naming a real product; a cart, search or menu panel of your own has its parts and something that opens it; a search form submits to /search with a field named q; every link in the drawn header and footer goes to an address the site has.
+- No price, star rating, review count or number of customers that is not the store's own or in the creator's words.
+- When the store sells: home shows its products with a way to buy or open one, and no product setting of yours is left empty. A page the creator asked for exists.
 - When a browser is available, each page is drawn at 1440 and 390 wide and measured: nothing scrolls sideways, text can be read against what is behind it, pictures load, the first call to action goes somewhere.`
 
 export const TOOLS_GUIDE = `THE TOOLS, AND WHEN EACH IS THE RIGHT ONE
@@ -127,7 +132,7 @@ function kindCounts(c: RuntimeCapabilities): string {
 export function storeDataBrief(c: RuntimeCapabilities | null): string {
   if (!c) return "THE STORE: its data could not be read. Bind nothing; leave product and collection settings empty for the creator. Call list_capabilities to try again."
   const product = (p: RuntimeCapabilities["products"][number]) =>
-    `- ${p.title} [${p.kind}${p.category ? `, ${p.category}` : ""}; ${p.price || "free"}${p.available === false ? "; sold out" : ""}; id ${p.id}; ${p.url}]${p.variants.length ? ` options: ${p.variants.slice(0, 6).map((v) => `${v.name} ${v.price}`).join(", ")}` : ""}${p.image ? `\n  picture: ${p.image}` : ""}${p.description ? `\n  says: ${clip(p.description, 160)}` : ""}`
+    `- ${p.title} [${p.kind}${p.category ? `, ${p.category}` : ""}; ${p.price || "free"}${p.compare_price ? ` (was ${p.compare_price})` : ""}${p.available === false ? "; sold out" : ""}; id ${p.id}; ${p.url}]${p.variants.length ? ` options: ${p.variants.slice(0, 6).map((v) => `${v.name} ${v.price}`).join(", ")}` : ""}${p.image ? `\n  picture: ${p.image}` : ""}${p.description ? `\n  says: ${clip(p.description, 160)}` : ""}`
   const shown = c.products.slice(0, 24)
   const lines = [
     `THE STORE (real data; ids are exact)`,
@@ -146,6 +151,8 @@ export function storeDataBrief(c: RuntimeCapabilities | null): string {
     c.localization
       ? `LANGUAGES AND MARKETS: ${c.localization.languages.length > 1 ? `${c.localization.languages.length} languages (${c.localization.languages.join(", ")}; ${c.localization.defaultLanguage} is the one you write in, the others are translated by the platform)` : `one language (${c.localization.defaultLanguage})`}; ${c.localization.currencies.length > 1 ? `prices in ${c.localization.currencies.join(", ")} by market${c.localization.markets.length ? ` (${c.localization.markets.join(", ")})` : ""}` : `one currency (${c.localization.currencies[0] ?? c.store.currency})`}. ${c.localization.languages.length > 1 || c.localization.currencies.length > 1 ? "A site of your own components gives the visitor the switch with the locale and currency hooks; a template's header and footer have theirs." : "No language or currency switch is needed."}`
       : "",
+    /* Round 84: every picture the store already has, with ids (lib/storelib-ai/images/store-pictures.ts). */
+    storePicturesBrief(c.pictures),
   ]
   return lines.filter(Boolean).join("\n")
 }
@@ -199,8 +206,12 @@ export function siteNowBrief(pages: readonly StoredPage[], budget = 7_000): stri
 
 /** Which picture tools this job has, plainly. */
 export function picturesBrief(a: { generate: string | null; stock: boolean; maxImages: number } | null): string {
-  if (!a || (!a.generate && !a.stock)) return "PICTURES: no picture service is available in this job, so generate_image and find_photo will refuse. Use the pictures the store and the site already have (product pictures, the creator's media). A picture setting left empty must draw nothing: no empty frame."
-  return `PICTURES: ${a.generate ? "generate_image makes an original picture" : "generate_image is not set up here"}${a.stock ? `${a.generate ? "; " : "; "}find_photo finds a licensed stock photo` : ""}. Up to ${a.maxImages} for this site. Each answers a url and an alt to put in a picture setting. Several asked in one turn are made side by side. The store's own product pictures are already in the data above.`
+  /* Round 84: the facts about pictures, whichever tools exist. Not how a picture should look. */
+  const facts =
+    "The store's own pictures come first: they are listed above with ids, and a picture setting set to an id gets that picture. A product, collection or post section shows the real pictures through its binding. " +
+    "A finished site holds none of the template's own pictures, no picture in two spots, no made or stock picture of the store's products, and no made or stock face beside a person's name; finish checks each. Every picture has alt text in the site's language unless it is decoration."
+  if (!a || (!a.generate && !a.stock)) return `PICTURES: no picture service is available in this job, so generate_image and find_photo will refuse. ${facts} Where the store has no picture for a spot, the spot draws well with none: no empty frame, no grey box, no placeholder words. In your finish summary, say which pictures the site is missing, so the creator knows what to add.`
+  return `PICTURES: ${a.generate ? "generate_image makes an original picture; your description is sent as you write it, with nothing about the look added" : "generate_image is not set up here"}${a.stock ? "; find_photo finds a licensed stock photo" : ""}. Up to ${a.maxImages} for this site. ${facts} A picture that is refused or fails leaves its spot drawing well with none; the summary says which were not made.`
 }
 
 export interface BriefInput {
@@ -219,6 +230,22 @@ export interface BriefInput {
   materiaInstall?: boolean
   /** Round 84: what this store's site needs to be whole (./site-whole.ts needsBrief). */
   needs?: string
+}
+
+/**
+ * What the finished site must let a visitor do, in ONE block: the needs read from the store's data (round 84,
+ * ./site-whole.ts needsBrief, each with the id finish names it by), then the kind of store and what the creator's
+ * words ask for (round 31, ./store-check.ts askedLines). Nothing is said twice.
+ */
+export function storeNeedsBrief(caps: RuntimeCapabilities | null, prompt: string, needs?: string): string {
+  const kind = caps ? storeKindFor(prompt, caps.store.name, caps.products) : null
+  const asked = askedLines(caps, prompt)
+  if (!needs && !kind && !asked.length) return ""
+  return [
+    needs || "WHAT THIS SITE HAS TO DO (from the store's data and the request; checked at finish. Which sections, how many and how they look are yours)",
+    kind ? `Kind of store: ${kind.label.toLowerCase()}. A fact about what it sells, not a design to follow.` : "",
+    ...asked.map((n) => `- ${n}`),
+  ].filter(Boolean).join("\n")
 }
 
 /** The first user turn of a job. */
@@ -248,7 +275,8 @@ export function briefMessage(input: BriefInput): string {
     choices ? `WHAT THEY CHOSE:\n${choices}` : "",
     mode,
     storeDataBrief(input.caps),
-    input.needs ?? "",
+    /* Round 31 and round 84, one block: what the store's data and the request ask of the site, said before the plan. Facts; how it looks stays the model's. */
+    job.edit || job.redesign ? "" : storeNeedsBrief(input.caps, job.prompt, input.needs),
     siteNowBrief(input.pages),
     input.menus ?? "",
     own.length ? `COMPONENT FILES OF YOURS ALREADY HERE: ${own.join(", ")}` : "",

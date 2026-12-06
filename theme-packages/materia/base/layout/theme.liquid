@@ -75,6 +75,10 @@
 
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
       {%- render 'product-size-chart-data', product: product -%}
+      {%- comment -%} Every page has one main heading for search engines and screen readers. A page that opens with a form, a list of questions or a picture band draws its title as an h2, so it had none (100 of 1124 sample pages, round 31): it gets its title here, read but not seen, and nothing on the page moves. {%- endcomment -%}
+      {%- unless content_for_layout contains '<h1' -%}
+        <h1 class="visually-hidden" data-page-title>{{ page_title | escape }}</h1>
+      {%- endunless -%}
       {{ content_for_layout }}
       <span id="mt-page-ready" hidden></span>
     </main>

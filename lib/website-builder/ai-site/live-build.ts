@@ -29,7 +29,8 @@ import { componentName } from "./agent-progress"
 /* ── reading the drafts again while the agent writes ───────────────────── */
 
 /** Quiet time after the last change before the canvas reads the drafts again. */
-export const LIVE_QUIET_MS = 900
+/* Round 84: 400 ms, was 900. A poll hands over a batch already, so the wait only added to the time between a section being placed and being seen; a burst over realtime is still read once. */
+export const LIVE_QUIET_MS = 400
 /** The longest a change waits while changes keep coming: the canvas never starves. */
 export const LIVE_MAX_WAIT_MS = 3_000
 

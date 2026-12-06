@@ -64,6 +64,8 @@ import { LIMITS, MAX_BLOCK_DEPTH } from "@/lib/storelib-theme/types"
 import { describeFindings, reviewSections } from "./review"
 import { blockCatalogFor, nameOf as typeName, schemaMapFor, schemaOf, type SchemaMap } from "./schemas"
 import { ASK_TOOL, questionText, readAsk } from "./ask"
+import { isSkipAnswer, skippedNote } from "./question-policy"
+import { classifyRequest } from "./ambition"
 import { applySourceEdits } from "./code-edits"
 import { lenientSettings, repairArguments } from "./lenient-json"
 import { readSelection, selectedShapeOf, selectionGuidance } from "./selection-intent"
@@ -81,6 +83,7 @@ import { failureKind, isContextOverflow, plainRunError } from "@/lib/sites/agent
 import { THEME_TRANSCRIPT_BUDGET, shortenTurns, transcriptSize } from "./run-repair"
 import { COMPILE_CHECK_LABEL, fileLabel, toolStepLabel, type StepNames } from "./step-labels"
 import { MAX_CODE_ATTEMPTS, checkSectionSource, outOfAttempts } from "./compile-feedback"
+import { asksForRename } from "@/lib/storelib-ai/first-class"
 import { importedSourceProblem, isImportedTheme } from "./imported-write"
 import { importedThemeNote } from "./write-section"
 import { AGENT_LIMITS, WRAP_UP_NOTE, nearCeiling, overCeiling, runSpend, stoppedSentence, type RunLimits } from "./limits"
@@ -90,26 +93,27 @@ import { kindOfSource } from "@/lib/storelib-theme/section-groups"
 import { isCompatSource } from "@/lib/storelib-theme/compat/theme"
 import { themeSettingsGroupsFor } from "@/lib/storelib-theme/theme-config"
 import type { ThemeSettingsGroup } from "../types"
-import { CREATIVE_BRIEF, DESIGN_RUBRIC, IMAGE_FIDELITY_RULES, editingSubject, newSectionSubject } from "./creative-section"
+import { CREATIVE_BRIEF, IMAGE_FIDELITY_RULES, SECTION_FACT_CHECK, editingSubject, newSectionSubject } from "./creative-section"
 import { MENU_TOOLS, describeMenus, editMenu } from "./menu-edits"
+import { MAKE_PICTURE_TOOL, makePicture, type PicturePort } from "./make-picture"
 import { intentGuidance, type Intent } from "./intent"
 import { followUpTarget } from "./follow-up"
-import { DECIDE_AND_ACT, actNote, asksForChange, describeDiff, diffDraft, isVagueAsk, nothingChanged, refusalKind, type Refusal, type RefusalKind } from "./act"
+import { DECIDE_AND_ACT, actNote, asksForChange, describeDiff, diffDraft, diffTargets, isVagueAsk, nothingChanged, refusalKind, type Refusal, type RefusalKind } from "./act"
 import { changeHeadline, describeTarget, targetGuidance, type TargetDecision } from "./targeting"
 import { CHECKPOINT_MAX_SOURCE, RunClock, TIME_UP_NOTE, WRITE_NOW_NOTE, describeCheckpoint, guardCall, type ClockLimits, type RunCheckpoint } from "./run-clock"
 import { themeBrief, themeBriefStats } from "./theme-brief"
-import { designContractBlock, findDesignContract, surfaceRules } from "@/lib/storelib-ai/surfaces"
-import { PLANNER_SYSTEM, describeCreativePlan, extractJson, planForCreator, planTurn, readCreativePlan, archetypesFor, type CreativePlan } from "./creative-plan"
+import { designContractBlock, findDesignContract } from "@/lib/storelib-ai/surfaces"
+import { PLANNER_SYSTEM, describeCreativePlan, extractJson, planForCreator, planTurn, readCreativePlan, type CreativePlan } from "./creative-plan"
 import { BRIEF_KEY, briefOp, describeProject, readBrief, updateBrief } from "./project-state"
 import { describeAccountMemory } from "@/lib/ai-memory/store"
 import { THEME_FINDING, checkProject } from "./project-check"
 import { applyPlan, describeApplied, type PlanApplied } from "./plan-apply"
 import { SET_COLOR_SCHEME_TOOL, setColorScheme } from "./scheme-edit"
-import { DESIGN_DEFAULTS, describePatterns, patternById } from "@/lib/storelib-ai/patterns"
-import { archetypeById, describeArchetype } from "@/lib/storelib-ai/archetypes"
+import { BUILD_FACTS, describePatterns, patternById } from "@/lib/storelib-ai/patterns"
 import { knowledgeBlock, topicsById } from "@/lib/storelib-ai/knowledge"
+import { formatExampleText, sectionSchemaSpec } from "@/lib/storelib-ai/section-format"
 import type { SitePageTools } from "./page-builder"
-import { describeArchetypePages, matchArchetypes } from "@/lib/storelib-ai/archetypes"
+import { describeArchetypePages, matchArchetypesForStore } from "@/lib/storelib-ai/archetypes"
 import { OFFERED_FAMILIES } from "../font-link"
 import type {
   AgentProvider,
@@ -361,9 +365,7 @@ WORKED EXAMPLES, request then the calls that do it:
 - "Show my bestsellers here with their prices": the STORE (or read_store); the product section's source "chosen" with those products' ids. Never a typed price.
 - "Make the whole site feel more editorial": update_theme (fonts, type scale, buttons); set_color_scheme; each section's colour scheme. Content and order stay.
 - "Make the cards slide in on scroll", a section open: edit_section_code with a CSS reveal that stops under prefers-reduced-motion.
-DESIGN LATITUDE. Inside the theme's colours, fonts and spacing you decide layout, proportion, type scale, rhythm and motion: one clear idea per section, a real hierarchy, generous but consistent spacing, and nothing decorative that says nothing about this business.
-
-${surfaceRules("ask_edit")}
+DESIGN LATITUDE. Inside the theme's colours, fonts and spacing you decide layout, proportion, type scale, rhythm and motion. The design is your own judgement.
 
 ${CREATIVE_BRIEF}
 
@@ -393,7 +395,7 @@ export function describeSchemaRules(opts: { imported: boolean; settingsSchema: b
   return `SETTINGS IN THE SIDEBAR. A section's panel is its <schema>: to give the creator a new control, add a setting to "settings" (or to a block's "settings") with edit_section_code, with an id, a label and a default; to take one away, remove it; blocks and presets the same way. Keep every existing id, since the creator's content is stored under it. The panel and the page follow as soon as the file is kept.${opts.settingsSchema ? ` The theme settings (the whole site's colours, type, layout) are config/settings_schema.json, Shopify's format: a list of groups { "name", "settings": [ { "type", "id", "label", "default", "min", "max", "step", "unit", "options", "info" } ] }. To add a theme setting, reorder or regroup them, or change a label, default or range, read_theme_settings_schema, then edit_theme_settings_schema. Storelib's own settings keep their id, type and group. A section reads a setting the theme added as theme.settings.<id>. Change a value with update_theme.` : " The theme settings' values change with update_theme."}`
 }
 
-function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts: { memory?: boolean; everywhere?: boolean; forget?: boolean; pages?: boolean; blog?: boolean; settingsSchema?: boolean; themeGroups?: ThemeSettingsGroup[] } = {}): ToolSpec<string>[] {
+function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts: { memory?: boolean; everywhere?: boolean; forget?: boolean; pages?: boolean; blog?: boolean; pictures?: boolean; settingsSchema?: boolean; themeGroups?: ThemeSettingsGroup[] } = {}): ToolSpec<string>[] {
   return [
     {
       name: "read_section",
@@ -719,10 +721,10 @@ function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts:
     {
       name: "read_design_patterns",
       description:
-        "Read design knowledge: a pattern id (hero_immersive, marquee, event_spotlight, schedule, gallery, team, tickets, before_after, stats, venue, menu, cta_final...), a kind of site (nightlife, course, photographer, apparel, luxury_fashion, ecommerce, creator, coach, restaurant, saas, digital_products, music, community), \"defaults\", or \"\" for every pattern.",
+        "Read what the built-in sections can draw: a pattern id (hero_immersive, marquee, event_spotlight, schedule, gallery, team, tickets, before_after, stats, venue, menu, cta_final...) for the built-in types that draw it and how to write it yourself, or \"\" for every pattern.",
       parameters: {
         type: "object",
-        properties: { topic: { type: "string", description: "A pattern id, a kind of site, \"defaults\", or \"\"." } },
+        properties: { topic: { type: "string", description: "A pattern id, or \"\"." } },
         required: ["topic"],
         additionalProperties: false,
       },
@@ -730,7 +732,7 @@ function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts:
     {
       name: "read_storelib_docs",
       description:
-        "Read the section format on one subject before code that depends on it: blocks, colour schemes, typography, CSS scoping, responsive, scripts, forms, embeds, animation, assets, settings.",
+        "Read the section format on one subject before code that depends on it: blocks, colour schemes, typography, CSS scoping, responsive, scripts, forms, embeds, animation, assets, settings. \"schema\" gives every schema key and setting type and what a finished section has; \"example\" gives one whole section file that passes every check.",
       parameters: {
         type: "object",
         properties: { topic: { type: "string", description: 'e.g. "animation", "script and countdown", "colour scheme"' } },
@@ -780,6 +782,8 @@ function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts:
     ...(opts.pages ? PAGE_TOOLS : []),
     /* The website's blog (lib/site-blog): after the pages, so every tool above keeps its place in the cached prefix. */
     ...(opts.blog ? [READ_BLOG_TOOL] : []),
+    /* Round 84: a new picture for a picture setting (./make-picture.ts), only where the route can make one. After the blog, so every tool above keeps its place in the cached prefix. */
+    ...(opts.pictures ? [MAKE_PICTURE_TOOL] : []),
     /* Last, so every tool above it keeps its place in the cached prefix. */
     ASK_TOOL,
   ]
@@ -1048,6 +1052,11 @@ export interface ThemeAgentInput {
    * describeBlog). Absent, the tool is not offered; null, there is no blog.
    */
   readBlog?: () => Promise<string | null>
+  /**
+   * Round 84: makes a picture for make_picture (./make-picture.ts) and says what an AI picture was made from.
+   * The route gives it to the store's owner under the picture limit and cost cap. Absent, the tool is not offered.
+   */
+  pictures?: PicturePort
   /**
    * THE SITE'S OTHER PAGES (./page-builder-server.ts): list them, and build
    * one that is not open as a draft. Absent (a test, a locked edit), the run
@@ -1330,7 +1339,13 @@ export async function* themeAgent(
     ASKED TO CHANGE SOMETHING (./act.ts, round 83): the draft is compared before and after, and a run that closes with
     nothing different is not a finished one. Files are compared from what each said the first time this run wrote it.
   */
-  const mustAct = input.mustAct === true || (input.mustAct === "auto" && asksForChange(prompt, intent, { images: images.length, aim: input.selectionAim?.kind ?? null }))
+  /*
+    ROUND 31: "YOU DECIDE" UNDER A QUESTION IS AN ANSWER (./question-policy.ts). The work asked for before the question
+    is still owed, the model is told the decision is its own, and it may not ask again in this run.
+  */
+  const skippedQuestion = lastQuestion(history)
+  const skipped = !!skippedQuestion && isSkipAnswer(prompt)
+  const mustAct = input.mustAct === true || (input.mustAct === "auto" && (skipped || asksForChange(prompt, intent, { images: images.length, aim: input.selectionAim?.kind ?? null })))
   const vague = mustAct && isVagueAsk(prompt)
   const fileStart = new Map<string, string | null>()
   const startOf = (path: string, before: string | null) => {
@@ -1473,7 +1488,27 @@ export async function* themeAgent(
   }
 
   let store: StoreFacts | null | undefined
-  const aboutTheBusiness = STORE_WORDS.test(prompt) || images.length > 0 || !!input.ambitious
+  /*
+    ROUND 31: AND WHEN THE RUN WILL WRITE WORDS FOR THE BUSINESS WITHOUT NAMING IT. "Make this section better" was
+    told to choose changes "for this business" and shown nothing of the business: no store name, no product, no price
+    (measured on six stores, scratchpad r31 probe2: 0 of 12 first turns held the store's name). So was a redesign, a
+    rewrite and a new section whose words did not happen to say "product". A change to the look alone still reads nothing.
+  */
+  const writesForTheBusiness =
+    mustAct &&
+    !intent?.lookOnly &&
+    /* One named change to one thing ("make the heading red") is not writing for the business (./ambition.ts). */
+    (vague || skipped || classifyRequest(prompt).scope !== "tweak") &&
+    (vague ||
+      skipped ||
+      input.selectionAim?.kind === "new" ||
+      input.selectionAim?.kind === "replace" ||
+      intent?.kind === "SECTION_REDESIGN" ||
+      intent?.kind === "CONTENT_CHANGE" ||
+      intent?.kind === "PAGE_REDESIGN" ||
+      intent?.kind === "NEW_SITE_GENERATION" ||
+      intent?.kind === "FULL_SITE_REDESIGN")
+  const aboutTheBusiness = STORE_WORDS.test(prompt) || images.length > 0 || !!input.ambitious || writesForTheBusiness
   if (aboutTheBusiness && input.readStore) {
     const said = trail.next(progress("products", PROGRESS_LABELS.products))
     if (said) yield said
@@ -1576,18 +1611,8 @@ export async function* themeAgent(
     }
     trace("plan-applied", { ops: applied.ops.length, placed: applied.placed, toWrite: applied.toWrite.map((w) => w.type), skipped: applied.skipped })
   }
-  /* Without a plan, a big request still gets the knowledge for its kind of business. */
-  const fallbackKnowledge =
-    bigIntent && !plan
-      ? [
-          archetypesFor(prompt, store ? describeStore(store) : "", brief ? JSON.stringify(brief) : "")
-            .map(describeArchetype)
-            .join("\n\n"),
-          DESIGN_DEFAULTS,
-        ]
-          .filter(Boolean)
-          .join("\n\n")
-      : ""
+  /* Changed on purpose (round 84): a big request without a plan used to be sent what its kind of site should look like and the design defaults. It is sent neither; the design is the model's own. */
+  const fallbackKnowledge = ""
 
   /**
    * THE OPEN SECTION'S FILE, SENT WITH THE REQUEST when the change is plainly
@@ -1599,7 +1624,12 @@ export async function* themeAgent(
    * of it is answered with a note.
    */
   const codeAsk = !!intent && (intent.kind === "FUNCTIONAL_CHANGE" || intent.also.includes("FUNCTIONAL_CHANGE") || (intent.kind === "SECTION_REDESIGN" && !intent.rebuild))
-  const openSource = input.code && selected && selectedContext?.origin === "own" && (input.codeFocus || codeAsk) ? input.code.read(selected.type) : null
+  /*
+    Round 84: and for an open ended ask ("make this section better") about the creator's own section. Deciding what
+    would improve it needs its markup, CSS and schema, not only its settings; it used to start with settings alone
+    and often stopped at a reworded heading.
+  */
+  const openSource = input.code && selected && selectedContext?.origin === "own" && (input.codeFocus || codeAsk || vague) ? input.code.read(selected.type) : null
   const attachSource = openSource !== null && openSource.length <= OPEN_SOURCE_MAX
   if (attachSource && selected) reads.set(`read_section_code:${selected.type}`, ATTACHED)
   /*
@@ -1708,6 +1738,7 @@ export async function* themeAgent(
                 selectionRead ?? { aim: "edit", reason: "" },
                 selectedShapeOf(state.sections, selected.id, blockTypesOf) ?? { id: selected.id, type: selected.type, name: selected.name ?? selected.type, position: 0, total: 0 },
                 `${describeSection(selected, schemas)}${selectedContext ? `\n\n${describeSelectedCode(selectedContext)}` : ""}`,
+                { open: vague },
               )
             : "",
         /* Round 69: nothing open, and the box said "New section at the top of the page" (or the end): there. */
@@ -1718,6 +1749,9 @@ export async function* themeAgent(
           ? attachSource
             ? "THE CREATOR CHOSE CODE A SECTION. Make this change in this section's CODE. Its whole file is below as it is now: change it with edit_section_code, exact find and replace for only the lines that change (write_section_code only for a new layout). Do not read it again. Keep every setting id and block it has, and give anything new a setting."
             : "THE CREATOR CHOSE CODE A SECTION. Make this change in this section's CODE: read_section_code on its type, then edit_section_code (write_section_code only for a new layout). If it is Storelib's built in section, call copy_section_to_code on it first WITHOUT asking: choosing Code a section is their agreement. Keep every setting id and block it has, and give anything new a setting."
+          : "",
+        attachSource && selected && vague && !input.codeFocus
+          ? "ITS WHOLE FILE IS BELOW, with its settings above, the page around it and the theme's settings. Read them before deciding. Change settings and blocks with update_section where they cover it, and the file with edit_section_code where they do not (markup, layout, CSS, a setting or a block type it should have and lacks). Keep every setting id and block type it has: what the creator saved is stored under them. Give anything you add its own setting with a default. In your reply, list each thing you changed."
           : "",
         attachSource && selected ? `THE OPEN SECTION'S FILE, the whole of sections/${selected.type}.storelib as it is now (read for you; change it with edit_section_code):\n\n${openSource}` : "",
         attachTarget && codeTarget ? `THE TARGET SECTION'S FILE, the whole of sections/${codeTarget.type}.storelib as it is now (read for you under TARGET; change it with edit_section_code):\n\n${targetSource}` : "",
@@ -1738,12 +1772,14 @@ export async function* themeAgent(
          * prefix that changes per request is a prefix neither provider
          * caches, and the cached prefix is most of what a run costs.
          */
-        skillContext(prompt, { images: images.length > 0 }),
+        skillContext(prompt, { images: images.length > 0, editing: !!selected && (!!locked || !!input.codeFocus || !selectionRead || selectionRead.aim === "edit") }),
         fallbackKnowledge,
         /* Right beside the request: what kind of request it is, and the plan it is built to. */
-        intent ? intentGuidance(intent) : "",
+        intent ? intentGuidance(intent, { inPlace: !!selected && (!selectionRead || selectionRead.aim === "edit") }) : "",
         /* "Make this better": the model decides what and does it, and is never held back by a rule about taste (./act.ts). */
         vague ? DECIDE_AND_ACT : "",
+        /* Round 31: the creator pressed "You decide" under the last question (./question-policy.ts). */
+        skipped && skippedQuestion ? skippedNote(skippedQuestion) : "",
         /* WHICH SECTION, OR WHAT TO ADD WHERE, decided before the run (./targeting.ts), with the section read for it. */
         input.target && !locked && !input.codeFocus
           ? targetGuidance(input.target, {
@@ -1760,7 +1796,7 @@ export async function* themeAgent(
         plan ? describeCreativePlan(plan, state, schemas, applied?.placed) : "",
         /* A whole site is more than its home page: the pages it needs, built with build_page and linked (./page-builder-server.ts). */
         intent && input.pages && !locked && (intent.kind === "NEW_SITE_GENERATION" || intent.kind === "FULL_SITE_REDESIGN")
-          ? wholeSiteGuidance(plan?.archetype ?? matchArchetypes(`${prompt}\n${store ? describeStore(store) : ""}`, 1)[0]?.id ?? null, page)
+          ? wholeSiteGuidance(plan?.archetype ?? matchArchetypesForStore(prompt, store ? describeStore(store) : "", "", 1)[0]?.id ?? null, page)
           : "",
         plan && applied ? describeApplied(applied, plan, schemas) : "",
         tasks.length ? taskGuidance(tasks) : "",
@@ -1797,7 +1833,7 @@ export async function* themeAgent(
     return saved
   }
 
-  const runTools = toolSpecs(addable, schemas, !!input.code, { memory: !!input.memory, everywhere, forget: forgettable, pages: !!input.pages && !locked && !input.codeFocus, blog: !!input.readBlog, settingsSchema: !!input.code?.readSettingsSchema && !locked, themeGroups: themeGroupsNow() })
+  const runTools = toolSpecs(addable, schemas, !!input.code, { memory: !!input.memory, everywhere, forget: forgettable, pages: !!input.pages && !locked && !input.codeFocus, blog: !!input.readBlog, pictures: !!input.pictures && !input.codeFocus, settingsSchema: !!input.code?.readSettingsSchema && !locked, themeGroups: themeGroupsNow() })
   /* Several parts: the tool that ticks one off (./task-list.ts), added once, so the list is still the same every turn. */
   if (tasks.length) runTools.push(TASK_TOOL)
 
@@ -2208,13 +2244,33 @@ export async function* themeAgent(
             yield { type: "step", id: call.id, label: stepLabel, state: "failed" }
             continue
           }
+          /*
+            ROUND 31: THE STORE IS READ BEFORE A QUESTION GOES OUT (./question-policy.ts). "What is your business
+            called?" reached a creator whose store has a name, because a run that had not read the store had nothing to
+            check the question against. One database read; a refusal that leans on it hands the store over with it.
+          */
+          let storeReadForAsk = false
+          if (store === undefined && input.readStore && !pictureAsk) {
+            store = await input.readStore().catch(() => null)
+            storeReadForAsk = !!store
+          }
           const read = readAsk(call.argumentsJson, call.id, {
             products: store ? store.publishedProducts : null,
             previousQuestion: lastQuestion(history),
             asked: asked ? 1 : 0,
+            skipped,
+            facts: {
+              prompt,
+              store: store ? { storeName: store.storeName, publishedProducts: store.publishedProducts, currency: store.currency, products: store.products.filter((p) => p.published).map((p) => ({ title: p.title, priceCents: p.priceCents })), reviews: store.reviews ? { count: store.reviews.count } : null } : null,
+              selected: selected ? selected.name?.trim() || typeName(schemas, selected.type) : null,
+            },
           })
           if ("refused" in read) {
-            results.push({ id: call.id, output: read.refused })
+            results.push({ id: call.id, output: storeReadForAsk && store ? `${read.refused}
+
+STORE, read for you just now:
+${describeStore(store)}` : read.refused })
+            trace("ask-refused", { why: read.kind ?? "policy" })
             yield { type: "step", id: call.id, label: stepLabel, state: "failed" }
             continue
           }
@@ -2369,6 +2425,33 @@ export async function* themeAgent(
         }
 
         /*
+          A NEW PICTURE FOR A SLOT (./make-picture.ts, round 84). Server work
+          (an image model and the creator's files), so handled here. The
+          picture's address goes into the slot as an ordinary operation: the
+          canvas draws it and the run's difference (./act.ts diffDraft) holds
+          the changed setting, so a picture change is a change.
+        */
+        if (call.name === "make_picture") {
+          const said = trail.next(progress("writing", "Making the picture"))
+          if (said) yield said
+          const made = await makePicture(call.argumentsJson, state, schemas, input.pictures, locked)
+          results.push({ id: call.id, output: made.output })
+          if (made.op) {
+            const label = "Made a new picture"
+            state = applyOp(state, made.op, schemas)
+            ops.push(made.op)
+            if (made.sectionId) touched.add(made.sectionId)
+            done.push(label)
+            forget("read_section:")
+            yield { type: "op", op: made.op, label }
+          }
+          if (made.failed) refusedWrite(call.name, made.output)
+          trace("tool", { name: call.name, ok: !!made.op })
+          yield { type: "step", id: call.id, label: stepLabel, state: made.failed ? "failed" : "done" }
+          continue
+        }
+
+        /*
           THE SITE'S PALETTE (./scheme-edit). A whole-site change, so the
           lock refuses it like update_theme. Checked for contrast before it
           is applied; a refusal says the ratios.
@@ -2407,17 +2490,18 @@ export async function* themeAgent(
           const key = topic.toLowerCase().replace(/[\s-]+/g, "_")
           let output: string
           if (call.name === "read_design_patterns") {
+            /* Changed on purpose (round 84): no "how this kind of site looks" and no design defaults from this tool; what the built-ins draw, and the facts a build is held to. */
             const pattern = patternById(key)
-            const archetype = archetypeById(key)
-            output = pattern
-              ? describePatterns([pattern.id])
-              : archetype
-                ? describeArchetype(archetype)
-                : key === "defaults"
-                  ? DESIGN_DEFAULTS
-                  : `${describePatterns()}\n\n${DESIGN_DEFAULTS}`
+            output = pattern ? describePatterns([pattern.id]) : `${describePatterns()}\n\n${BUILD_FACTS}`
           } else {
-            output = knowledgeBlock(topic, { limit: 3 }) || topicsById(["color-scheme", "responsive", "animation"])
+            /* Round 84: the schema written out, and one whole file for where each part goes, on request. */
+            const wantsExample = /example|sample|whole file|skeleton|complete (?:section|file)/i.test(topic)
+            const wantsSchema = /schema|setting types?|preset|block types?|complete section/i.test(topic)
+            output = wantsExample
+              ? formatExampleText()
+              : wantsSchema
+                ? sectionSchemaSpec()
+                : knowledgeBlock(topic, { limit: 3 }) || topicsById(["color-scheme", "responsive", "animation"])
           }
           results.push({ id: call.id, output })
           yield { type: "step", id: call.id, label: stepLabel, state: "done" }
@@ -2709,6 +2793,8 @@ export async function* themeAgent(
             strict: true,
             /* Round 83: no taste rule refuses an edit the creator asked for; the facts (compile, schema, draw) still do. */
             slop: false,
+            /* Round 84: a renamed setting id strands what was saved under it, so it is refused, unless renaming is what was asked for. */
+            renames: asksForRename(prompt) ? "note" : "error",
             /* Sent back twice over quality already: the third goes through with the finding reported. */
             lenient: qualitySent >= QUALITY_REFUSALS,
           })
@@ -3094,6 +3180,8 @@ export async function* themeAgent(
     yield progress("done", PROGRESS_LABELS.done, {
       detail: firstSentence(message),
       sections: changedSections(state, input.state, touched, schemas),
+      /* Round 84: the sections that differ, with their ids, read off the draft (./act.ts): the summary's way to each. */
+      changed: diffTargets(diff),
     })
   }
 
@@ -3225,8 +3313,8 @@ export function selfCheckNote(withPicture: boolean, designed = false): string {
     "List to yourself every element the creator named" + (withPicture ? ", and every part of the picture: its layout, spacing, colours, type, imagery and words" : "") + ". For each, it is on the page now, in the section it belongs to, looking as asked.",
     "If anything is missing, plainer than asked, or different, fix it now with the tools. If everything is there, reply with your one closing sentence saying what you changed and where.",
   ].join(" ")
-  /* A section built or coded this run is also scored as a design (./creative-section.ts). */
-  return designed ? `${read}\n\n${DESIGN_RUBRIC}` : read
+  /* Changed on purpose (round 84): a section built or coded this run is read against facts, not a look rubric (./creative-section.ts). */
+  return designed ? `${read}\n\n${SECTION_FACT_CHECK}` : read
 }
 
 /** The tools that only read. A second identical read in a run is answered from the first. */

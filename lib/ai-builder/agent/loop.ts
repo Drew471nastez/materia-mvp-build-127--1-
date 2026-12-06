@@ -43,11 +43,13 @@ import { newCheckpoint, type CriticState, type LoopCheckpoint } from "./state"
 import { defectLine, type CriticReport, type Defect, type DefectKind } from "../visual-critic/types"
 import { createToolSet, renderPage, validateAll, siteAddresses, type EventDraft } from "./tools-impl"
 import { brokenRoute, errorsOf } from "./validate"
-import { completenessIssues } from "./site-plan"
+import { storeIssues, storeFloorIssues } from "./store-check"
+import { chromeLinks, completenessIssues } from "./site-plan"
 import { needsBrief, startState, wiringIssues } from "./site-whole"
 import { roleFor } from "./model-routing"
 import { blockIssues, imageSlotIssues } from "./content-check"
 import { demoIssues, demoState } from "./demo-content"
+import { demoPictureState, pictureIssues, skippedPicturesNote } from "./picture-check"
 import { brokenMenuLinks, materiaMenusToStart, menusText, type Menus } from "./site-menus"
 import { makingWords } from "@/lib/storelib-ai/images/prompt"
 import { DEFAULT_MAX_IMAGES } from "./tools-impl"
@@ -196,6 +198,12 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
     if (!job.edit && !job.redesign && theme.install && job.mode !== "blank") cp.demo = demoState(theme.name ?? "template", pages)
     /* Round 84: and how it arrived (hashes), so finish can tell a page or the theme's settings nobody touched (./site-whole.ts). */
     if (!job.edit && !job.redesign && theme.install && job.mode !== "blank") cp.start = startState(pages, settings)
+    /* Round 84: and the pictures it arrived with. A picture that is the store's own (the creator already put it there) is never the template's. */
+    if (!job.edit && !job.redesign && theme.install && job.mode !== "blank") {
+      const src: Record<string, string> = {}
+      for (const f of files) if (f.text.trim()) src[f.path] = f.text
+      cp.demoPictures = demoPictureState(theme.name ?? "template", pages, src, new Set((caps?.pictures ?? []).map((p) => p.url)))
+    }
     const menus = await currentMenus(deps, theme.install, settings, pages.map((p) => p.key)).catch(() => null)
     const pictures = await (deps.images?.available() ?? Promise.resolve({ generate: null, stock: false })).catch(() => ({ generate: null, stock: false }))
     cp.turns.push({
@@ -262,7 +270,8 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       const open = cp.openTasks.length ? ` Not done from the plan: ${cp.openTasks.slice(0, 6).join("; ")}.` : ""
       /* Round 84: what the site was built without on purpose is said, so the creator can add it. */
       const without = cp.leftOut?.length && !job.edit ? ` Left out on purpose: ${cp.leftOut.slice(0, 8).map((l) => `${l.need.replace(/^sell:/, "selling ").replace(/-/g, " ")} (${l.reason})`).join("; ")}.` : ""
-      const said = `${String(input.summary ?? "").slice(0, 1_000) || "The website is ready to review."}${open}${without}`
+      const said = `${String(input.summary ?? "").slice(0, 1_000) || "The website is ready to review."}${open}${without}${skippedPicturesNote(cp.images)}`
+      /* Round 84: which pictures were asked for and not made, and why, said plainly whatever the model wrote. */
       if (look.partial) {
         done.r = finished("partial", `${said} ${look.partial}`.trim(), look.failing ?? [], undefined, undefined, true)
         return { ok: false, reason: "The browser check still finds problems that must be fixed, and its rounds are used up. The job ends as partial and says so." }
@@ -270,14 +279,15 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       done.r = finished("complete", `${said}${criticNote(cp.critic)}`, [], undefined, undefined, true)
       return { ok: true }
     }
-    const failing = [...new Set(errors.map((e) => e.path ?? (e.sectionId ? `section ${e.sectionId}` : e.code)))]
+    /* Round 31: a site wide fact is named in words in the summary the creator reads, not by its code. */
+    const failing = [...new Set(errors.map((e) => e.path ?? (e.sectionId ? `section ${e.sectionId}` : SITE_FACT_WORDS[e.code] ?? (e.code.startsWith("site.need_sell_") ? "a way to buy what the store sells" : e.code))))]
     const repairable = errors.some((e) => !e.path || (cp.repairs[e.path] ?? 0) < job.budget.maxRepairsPerFile)
     if (cp.verifyCycles < job.budget.maxVerifyCycles && repairable) {
       cp.verifyCycles += 1
       setPhase("repair", `Fixing ${failing.length} thing${failing.length === 1 ? "" : "s"}`)
       return { ok: false, reason: `Not finished: ${errors.length} problem${errors.length === 1 ? "" : "s"} to fix first (round ${cp.verifyCycles} of ${job.budget.maxVerifyCycles}). Fix only these, then call finish again:\n${errors.slice(0, 20).map((e, i) => `${i + 1}. (${e.code}) ${e.path ? `${e.path}: ` : e.sectionId ? `[${e.sectionId}] ` : ""}${e.message.slice(0, 1_600)}`).join("\n")}${errors.length > 20 ? `\nand ${errors.length - 20} more, shown once these are fixed.` : ""}` }
     }
-    const summary = `${String(input.summary ?? "").slice(0, 600)} Not everything passed its checks, so this is a partial website: ${failing.slice(0, 8).join(", ")} still ${failing.length === 1 ? "has a problem" : "have problems"} (${errors.slice(0, 3).map((e) => e.code).join(", ")}). Everything is a draft; nothing is live.`.trim()
+    const summary = `${String(input.summary ?? "").slice(0, 600)}${skippedPicturesNote(cp.images)} Not everything passed its checks, so this is a partial website: ${failing.slice(0, 8).join(", ")} still ${failing.length === 1 ? "has a problem" : "have problems"} (${errors.slice(0, 3).map((e) => e.code).join(", ")}). Everything is a draft; nothing is live.`.trim()
     done.r = finished("partial", summary, failing, undefined, undefined, true)
     return { ok: false, reason: "The checks still fail and the repair rounds are used up. The job ends as partial and says so." }
   }
@@ -509,6 +519,9 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
   return end && final ? result(final.status, final.summary, cp.stopped, end.error) : result("running")
 }
 
+/** Round 31: what a site wide check is called in the summary a creator reads. */
+const SITE_FACT_WORDS: Record<string, string> = { "site.need_cart": "the way to the cart", "site.need_search": "search", "site.home_products": "showing the products on home", "site.home_buy": "the way to buy from home", "site.need_blog": "the link to the blog", "site.asked_page": "a page you asked for", "site.need_policies": "the links to the policy pages", "site.need_account": "the link to the account", "site.need_mobile_menu": "the menu on a phone", "site.need_book": "the way to book", "site.need_community": "the way into the community", "site.need_theme": "the theme's settings", "site.seo_missing": "the search titles", "site.page_untouched": "pages still as the template installed them", "site.unreachable": "a page nothing links to", "site.template_undecided": "the shop's templates" }
+
 /* ── the design review's words (round O, O4) ─────────────────────────── */
 
 /** Which pages the review looks at: home first on a new site, then the pages the job made or whose components it wrote. */
@@ -682,6 +695,21 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
     const placed = scoped ? stored.filter((p) => cp.pagesTouched.includes(p.key)).map((p) => ({ ...p, sections: p.sections.filter((s) => touchedTypes.has(s.type)) })) : stored
     issues.push(...blockIssues({ pages: placed, sources: src, caps: cp.caps ?? null }))
     issues.push(...imageSlotIssues({ pages: placed, sources: src, picturesAvailable: await picturesAvailable(deps) }))
+  }
+  /*
+    Round 84: the pictures, as facts (./picture-check.ts): none of the template's own left, no picture in two spots,
+    no made or stock face beside a name, no made picture standing in for a product, no broken address, alt text.
+    An edit answers for the pages it touched, with warnings for repeats it may have inherited.
+  */
+  issues.push(...pictureIssues({ pages: scoped ? stored.filter((p) => cp.pagesTouched.includes(p.key)) : stored, sources: src, demo: cp.demoPictures, scoped: !!scoped }))
+  /* Round 31: no price, rating or count of customers nobody gave, no placeholder words (./store-check.ts). The way to the cart and search is a need of ./site-whole.ts, checked above. */
+  if (!job.edit && !job.redesign) issues.push(...storeIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, prompt: job.prompt }))
+  /* Round 31, third pass: what the store's data and the request imply the site has (products on home that can be bought, no empty product section, a page asked for). The blog and the policies are needs of ./site-whole.ts. */
+  if (!job.edit && !job.redesign) {
+    const homeNow = stored.find((p) => p.key === "home")?.sections ?? []
+    /* Home showing the products (round 31) and each kind being buyable somewhere a visitor can reach (round 84) are two gaps: a shop link in the menu closes the second and not the first, so both are said in the same round. A kind left out on purpose is not asked for on home. */
+    const skipHomeProducts = (cp.leftOut ?? []).some((l) => l.need.startsWith("sell:"))
+    issues.push(...storeFloorIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, prompt: job.prompt, frameLinks: chromeLinks(homeNow, src, settings), materia, refusedBindings: cp.refusedBindings, skipHomeProducts }))
   }
   /* A site that started from a template says none of the template's sample words (./demo-content.ts). */
   if (!job.edit && !job.redesign && cp.demo) issues.push(...demoIssues(cp.demo, stored))

@@ -7262,6 +7262,10 @@ html.with-page-account {
 .wb-section-arrive {
   animation: wb-section-arrive 520ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
 }
+/* Round 84: while a build fills the page the footer waits a screen below the last section, so a section arriving
+   lands in empty room and nothing on screen is shoved down. Only the first box of the footer group takes the room. */
+.wb-build-reserve { margin-top: 100vh !important; }
+.wb-build-reserve ~ .wb-build-reserve { margin-top: 0 !important; }
 @keyframes wb-section-arrive {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }

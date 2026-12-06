@@ -49,9 +49,11 @@ import { versionOf } from "./version"
 import { presetParts } from "./content-check"
 import { makingWords } from "@/lib/storelib-ai/images/prompt"
 import { isImageAspect, type ImageAspect, type ImageDirection, type ImageOutcome } from "@/lib/storelib-ai/images/types"
-import type { AgentImageOutput } from "../agent-tools"
 import { OFFERED_FAMILIES } from "@/lib/website-builder/font-link"
 import { siteNeeds } from "./site-whole"
+import { isPictureId, pictureId, shapeOf, type StorePicture } from "@/lib/storelib-ai/images/store-pictures"
+import { altSettingFor } from "./picture-check"
+import type { AgentImageOutput, PictureAsk, PicturePlace } from "../agent-tools"
 
 /** Whether form bindings are drawn by the editor: what the job says, else whether the control registry has form_picker (L4). */
 export function formPickerOn(deps: Pick<AgentDeps, "features">): boolean {
@@ -301,8 +303,9 @@ export interface ToolContext {
 export const DEFAULT_MAX_IMAGES = 16
 
 /**
- * What pictures are made to: only what the model itself wrote down as its concept, when it gave one in that shape.
- * Changed on purpose (round 83): no art direction chosen by the engine is added to a picture's prompt.
+ * The model's own concept, in the shape pictures were once steered by.
+ * Changed on purpose (round 84): no longer sent with a picture request at all. The description the model writes for
+ * a picture is the whole request (lib/storelib-ai/images/prompt.ts); kept for callers that read it.
  */
 export function imageDirectionOf(cp: Pick<LoopCheckpoint, "concept">): ImageDirection | undefined {
   const c = cp.concept
@@ -372,29 +375,81 @@ export function createToolSet(ctx: ToolContext): ToolSet {
 
   /* Pictures started in this slice and not yet answered: they hold their place under the limit while several run side by side. */
   let picturesInFlight = 0
+  let placeQueue: Promise<{ placed?: string; not_placed?: string }> = Promise.resolve({})
   const pictureLimit = () => Math.max(0, deps.images?.maxImages ?? job.budget.maxImages ?? DEFAULT_MAX_IMAGES)
 
-  async function picture(kind: "generate" | "find", input: { text: string; aspect?: unknown; purpose?: unknown; alt?: unknown; style?: unknown }): Promise<AgentImageOutput> {
+  /** The pictures an image setting can take by id: the store's own, then the ones this job made or found. */
+  function pictureCatalogue(c: RuntimeCapabilities): StorePicture[] {
+    const made: StorePicture[] = (cp.images?.list ?? []).map((m) => ({ id: m.id, url: m.url, kind: "made" as const, alt: m.alt, width: m.width, height: m.height, ...(shapeOf(m.width, m.height) ? { shape: shapeOf(m.width, m.height) } : {}) }))
+    const seen = new Set(made.map((m) => m.url))
+    return [...(c.pictures ?? []).filter((p) => !seen.has(p.url)), ...made]
+  }
+
+  /** What was asked for and not made, kept for the summary: the creator is told plainly which pictures are missing and why. */
+  function skip(st: NonNullable<LoopCheckpoint["images"]>, what: string | undefined, why: string) {
+    const entry = { what: (what || "a picture").slice(0, 60), why: why.replace(/\s+/g, " ").replace(/ ?Design (this|the remaining) spots? without (a picture|one|pictures)\.?/i, "").trim().slice(0, 160) }
+    st.skipped = [...(st.skipped ?? []), entry].slice(-24)
+  }
+
+  /** The made picture written into the slot the model named, with its alt text. Says where it went, or why it did not go. */
+  async function placePicture(place: unknown, url: string, alt: string): Promise<{ placed?: string; not_placed?: string }> {
+    const pl = (place ?? null) as Partial<PicturePlace> | null
+    if (!pl || typeof pl !== "object") return {}
+    if (typeof pl.page !== "string" || typeof pl.sectionId !== "string" || typeof pl.setting !== "string") return { not_placed: "place needs page, sectionId and setting (and blockId for an item). The picture was made: put its url in the setting yourself." }
+    const blockId = typeof pl.blockId === "string" && pl.blockId ? pl.blockId : undefined
+    const setting = pl.setting
+    const r = await updateSection(
+      pl.page,
+      pl.sectionId,
+      (s, info) => {
+        const field = info.settings.find((f) => f.id === setting)
+        if (!field || (field.type !== "image_picker" && field.type !== "image")) {
+          const pictures = info.settings.filter((f) => f.type === "image_picker" || f.type === "image").map((f) => f.id)
+          return { issues: [{ severity: "error", code: "image.place", message: `${s.type} has no picture setting "${setting}".${pictures.length ? ` Its picture settings: ${pictures.join(", ")}.` : " It has no picture setting."}` }] }
+        }
+        const altId = altSettingFor(setting, info.settings.map((f) => f.id))
+        return { settings: { [setting]: url, ...(altId ? { [altId]: alt } : {}) }, issues: [] }
+      },
+      blockId,
+    )
+    if (r.ok) return { placed: `${pl.page} › ${pl.sectionId}${blockId ? ` item ${blockId}` : ""} › ${setting}` }
+    return { not_placed: `${(r.issues ?? []).map((i) => i.message).join(" ").slice(0, 400) || "The slot could not be written."} The picture was made: its url is in this answer.` }
+  }
+
+  async function picture(kind: "generate" | "find", input: { text: string; aspect?: unknown; purpose?: unknown; alt?: unknown; decorative?: unknown; text_over?: unknown; place?: unknown }): Promise<AgentImageOutput> {
     const service = deps.images
-    if (!service) return { ok: false, reason: "No picture service is set up here. Design this spot without a picture (type, colour, shape), never a grey box or placeholder words." }
     const st = (cp.images ??= { made: 0, failed: 0, usd: 0, urls: [] })
+    const purpose = typeof input.purpose === "string" ? input.purpose.slice(0, 60) : undefined
+    if (!service) {
+      skip(st, purpose, "no picture service is set up")
+      return { ok: false, reason: "No picture service is set up here. Use one of the store's own pictures (list_capabilities \"pictures\"), or design this spot so it draws well with no picture: no empty frame, no placeholder words." }
+    }
     const limit = pictureLimit()
     const left = () => Math.max(0, limit - st.made - picturesInFlight)
-    if (left() <= 0) return { ok: false, reason: `This site has used its ${limit} pictures. Reuse one you made (its url), or design this spot without a picture.`, left: 0 }
+    if (left() <= 0) {
+      skip(st, purpose, `the site's limit of ${limit} pictures was reached`)
+      return { ok: false, reason: `This site has used its ${limit} pictures. Use one of the store's own, or design this spot without a picture.`, left: 0 }
+    }
     /* Tries that keep failing stop too: a refused prompt rewritten forever is not a plan. */
-    if (st.failed >= limit) return { ok: false, reason: "Too many pictures were refused or failed in this job. Design the remaining spots without pictures.", left: left() }
+    if (st.failed >= limit) {
+      skip(st, purpose, "too many pictures were refused or failed")
+      return { ok: false, reason: "Too many pictures were refused or failed in this job. Design the remaining spots without pictures.", left: left() }
+    }
     const aspect: ImageAspect = isImageAspect(input.aspect) ? input.aspect : "landscape"
     const room = ctx.spendLeft?.() ?? Infinity
-    if (kind === "generate" && room < service.ceiling(aspect)) return { ok: false, reason: "Not enough of this job's spending is left for a picture. Design this spot without one.", left: left() }
-    const purpose = typeof input.purpose === "string" ? input.purpose.slice(0, 60) : undefined
-    const alt = typeof input.alt === "string" ? input.alt.slice(0, 200) : undefined
+    if (kind === "generate" && room < service.ceiling(aspect)) {
+      skip(st, purpose, "the job's spending limit was reached")
+      return { ok: false, reason: "Not enough of this job's spending is left for a picture. Design this spot without one.", left: left() }
+    }
+    const decorative = input.decorative === true
+    const alt = decorative ? undefined : typeof input.alt === "string" ? input.alt.slice(0, 200) : undefined
     picturesInFlight += 1
     ctx.emit({ kind: "note", text: makingWords(purpose ?? (kind === "find" ? "stock" : undefined)) })
     let out: ImageOutcome
     try {
       out =
         kind === "generate"
-          ? await service.generate({ prompt: input.text, aspect, purpose, alt, style: typeof input.style === "string" ? input.style : undefined, direction: imageDirectionOf(cp), maxUsd: room })
+          ? await service.generate({ prompt: input.text, aspect, purpose, alt, ...(input.text_over === true ? { textOver: true } : {}), maxUsd: room })
           : await service.find({ query: input.text, aspect, purpose, alt })
     } catch {
       out = { ok: false, code: "failed", reason: "The picture service failed. Design this spot without a picture.", usd: 0 }
@@ -408,21 +463,61 @@ export function createToolSet(ctx: ToolContext): ToolSet {
     }
     if (out.ok === false) {
       st.failed += 1
+      skip(st, purpose, out.reason)
       return { ok: false, reason: out.reason, left: left() }
     }
     st.made += 1
     st.urls = [...st.urls, out.url].slice(-40)
+    /* A decorative picture carries no alt text: the page marks it as decoration. */
+    const finalAlt = decorative ? "" : out.alt
+    const url = out.url
+    const id = pictureId(url)
+    /* One placement at a time: pictures of a set finish side by side, and each write reads the page it changes. */
+    const placing = (placeQueue = placeQueue.then(() => placePicture(input.place, url, finalAlt)).catch(() => ({ not_placed: "The slot could not be written. The picture was made: its url is in this answer." })))
+    const where = await placing
+    st.list = [...(st.list ?? []), { id, url: out.url, alt: finalAlt, width: out.width, height: out.height, aspect, asked: input.text.replace(/\s+/g, " ").trim().slice(0, 240), source: out.source, ...("placed" in where && where.placed ? { placed: where.placed } : {}) }].slice(-60)
     return {
       ok: true,
+      id,
       url: out.url,
-      alt: out.alt,
+      alt: finalAlt,
       width: out.width,
       height: out.height,
       mediaId: out.mediaId,
       source: out.source,
       ...(out.credit ? { credit: `Photo by ${out.credit.photographer} on Pexels` } : {}),
+      ...where,
       left: left(),
     }
+  }
+
+  /** generate_image: one picture, or (round 84) a set asked in one call, made side by side, each from `shared` plus its own description. */
+  async function generate(input: AgentToolInputs["generate_image"]): Promise<AgentImageOutput> {
+    const set = Array.isArray(input.set) ? input.set.filter((x) => x && typeof x === "object" && typeof (x as { prompt?: unknown }).prompt === "string").slice(0, 12) : []
+    if (!set.length) return picture("generate", { text: String(input.prompt ?? ""), aspect: input.aspect, purpose: input.purpose, alt: input.alt, decorative: input.decorative, text_over: input.text_over, place: input.place })
+    const shared = typeof input.shared === "string" ? input.shared.replace(/\s+/g, " ").trim().slice(0, 500) : ""
+    /* Three at a time, like several picture calls in one turn (./loop.ts PICTURE_CONCURRENCY), answered in the order asked. */
+    const pictures: AgentImageOutput[] = new Array(set.length)
+    let next = 0
+    const worker = async () => {
+      while (next < set.length) {
+        const at = next++
+        const one = set[at] as PictureAsk & { prompt: string }
+        pictures[at] = await picture("generate", {
+          text: [shared.replace(/\.$/, ""), one.prompt.trim()].filter(Boolean).join(". "),
+          aspect: one.aspect ?? input.aspect,
+          purpose: one.purpose ?? input.purpose,
+          alt: one.alt,
+          decorative: one.decorative,
+          text_over: one.text_over ?? input.text_over,
+          place: one.place,
+        })
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(3, set.length) }, worker))
+    const any = pictures.some((p) => p.ok)
+    const last = pictures[pictures.length - 1] as { left?: number }
+    return { ok: any, pictures, ...(typeof last?.left === "number" ? { left: last.left } : {}), ...(any ? {} : { reason: (pictures[0] as { reason?: string }).reason ?? "No picture was made." }) }
   }
 
   /* ── files ─────────────────────────────────────────────────────────── */
@@ -508,6 +603,29 @@ export function createToolSet(ctx: ToolContext): ToolSet {
       if (control === "form_picker" && !formPickerOn(deps)) {
         issues.push({ severity: "error", code: "binding.form_unavailable", message: `${where}: forms cannot be bound yet. Link to the form's page instead.` })
         continue
+      }
+      /*
+        Round 84: A PICTURE BY ITS ID. "pic_…" (list_capabilities "pictures", or a picture this job made) becomes the
+        picture's address, and the alt setting beside it is filled from the picture's own alt text when the call
+        sends none. A value that cannot be a picture's address is refused here, not drawn as a broken picture.
+      */
+      if ((control === "image_picker" || control === "image") && typeof v === "string" && v.trim()) {
+        const value = v.trim()
+        if (isPictureId(value)) {
+          const found = pictureCatalogue(c).find((p) => p.id === value)
+          if (!found) {
+            issues.push({ severity: "error", code: "image.unknown_id", message: `${where}: "${k}" names the picture ${value}, which this store does not have. list_capabilities "pictures" lists the ids.` })
+            continue
+          }
+          settings[k] = found.url
+          const altId = altSettingFor(k, fields.map((f) => f.id))
+          if (altId && found.alt && (given ?? {})[altId] === undefined) settings[altId] = found.alt
+          continue
+        }
+        if (/\s/.test(value) || !/[./:]/.test(value)) {
+          issues.push({ severity: "error", code: "image.address", message: `${where}: "${k}" is a picture setting and cannot hold "${value.slice(0, 60)}". It takes a picture's id ("pic_…" from list_capabilities), the url generate_image or find_photo answered, or "" for none.` })
+          continue
+        }
       }
       const bad = unknownBindingIds(control, v, c, pageKeys, menus)
       if (bad.length) {
@@ -1069,6 +1187,15 @@ export function createToolSet(ctx: ToolContext): ToolSet {
           })
         const list = key === "home" ? p.sections : p.sections.filter((s) => !s.group)
         const seenTypes = new Set<string>()
+        /* Round 84: the picture in each slot, by its id, with what it shows and its size when known, so the next picture asked for can sit with its neighbours. */
+        const known = new Map(pictureCatalogue(c).map((x) => [x.url, x]))
+        const picturesIn = (values: Record<string, unknown> | undefined, fields: { id: string; type: string }[] | undefined, item?: string) =>
+          (fields ?? [])
+            .filter((f) => (f.type === "image_picker" || f.type === "image") && typeof values?.[f.id] === "string" && known.has(String(values[f.id]).trim()))
+            .map((f) => {
+              const pic = known.get(String(values![f.id]).trim())!
+              return { setting: f.id, ...(item ? { item } : {}), id: pic.id, kind: pic.kind, ...(pic.of ? { of: pic.of } : {}), ...(pic.alt ? { shows: pic.alt } : {}), ...(pic.width && pic.height ? { size: `${pic.width}x${pic.height}` } : {}) }
+            })
         const sections = list.map((s) => {
           const info = schemaInfo(s.type, src)
           const first = !seenTypes.has(s.type)
@@ -1081,6 +1208,10 @@ export function createToolSet(ctx: ToolContext): ToolSet {
             settings: clipValues(s.settings),
             /* Round 84: items inside items too (a theme block in a group), each by its path, which blockId takes. */
             blocks: showBlocks(s.blocks),
+            ...((() => {
+              const pics = [...picturesIn(s.settings, info?.settings), ...(s.blocks ?? []).slice(0, 40).flatMap((b) => picturesIn(b.settings, info?.blocks[b.type], b.id))]
+              return pics.length ? { pictures: pics } : {}
+            })()),
             /* The schema once per type on the page: what may be set, and what each item type may hold. */
             ...(info && first ? { can_set: fieldsText(info.settings) || "(no settings)", ...(Object.keys(info.blocks).length ? { block_types: Object.fromEntries(Object.entries(info.blocks).slice(0, 16).map(([t, f]) => [t, fieldsText(f) || "(no settings)"])) } : {}) } : {}),
           }
@@ -1280,6 +1411,9 @@ export function createToolSet(ctx: ToolContext): ToolSet {
         forms: formPickerOn(deps) ? c.forms : [],
         pages: pages.map((p) => ({ key: p.key, title: seo[p.key]?.title || pageTitleFromKey(p.key), url: materia && p.key !== "home" && !isTemplateKey(p.key) ? materiaPagePath(p.key) : pagePath(p.key) })),
         menus,
+        /* Round 84: every picture an image setting can take by id: the store's own, and the ones this job made, each with what it was asked to show and where it went. */
+        pictures: pictureCatalogue(c),
+        ...(cp.images?.list?.length ? { made_in_this_job: cp.images.list.map((m) => ({ id: m.id, shows: m.alt || "(decoration)", asked: m.asked, size: `${m.width}x${m.height}`, source: m.source, ...(m.placed ? { placed: m.placed } : {}) })) } : {}),
       }
     },
 
@@ -1298,8 +1432,11 @@ export function createToolSet(ctx: ToolContext): ToolSet {
         const bad = unknownBindingIds(control, list, c, pageKeys, menus)
         if (bad.length) {
           const real = kind.startsWith("product") ? c.products.map((p) => `${p.id} (${p.title})`) : kind.startsWith("collection") ? c.collections.map((x) => `${x.id} (${x.title})`) : kind === "community" ? c.communities.map((x) => `${x.id} (${x.name})`) : kind === "form" ? c.forms.map((f) => `${f.id} (${f.title})`) : kind === "page" ? pageKeys : menus
+          /* Round 31: a refused product binding is remembered until it is made good; finish is refused while the setting is still empty (./store-check.ts). */
+          if (kind === "product" || kind === "products") cp.refusedBindings = [...new Set([...(cp.refusedBindings ?? []), `${page}:${sectionId}:${prop}`])]
           return { issues: [{ severity: "error", code: "binding.unknown_id", message: `${bad.join(", ")} ${bad.length === 1 ? "is" : "are"} not in this store. ${real.length ? `The real ones: ${real.slice(0, 30).join(", ")}.` : `The store has no ${kind.replace(/s$/, "")} to bind, so leave this setting empty.`}` }] }
         }
+        if (cp.refusedBindings?.length) cp.refusedBindings = cp.refusedBindings.filter((k) => k !== `${page}:${sectionId}:${prop}`)
         return { settings: { [prop]: single ? list[0] : list }, issues: [] }
       }, typeof blockId === "string" && blockId ? blockId : undefined)
     },
@@ -1410,8 +1547,8 @@ export function createToolSet(ctx: ToolContext): ToolSet {
     set_seo: seoTool,
     set_section_blocks: blocksTool,
 
-    generate_image: ({ prompt, aspect, purpose, alt, style }) => picture("generate", { text: String(prompt ?? ""), aspect, purpose, alt, style }),
-    find_photo: ({ query, aspect, purpose, alt }) => picture("find", { text: String(query ?? ""), aspect, purpose, alt }),
+    generate_image: (input) => generate(input ?? ({} as AgentToolInputs["generate_image"])),
+    find_photo: ({ query, aspect, purpose, alt, decorative, place }) => picture("find", { text: String(query ?? ""), aspect, purpose, alt, decorative, place }),
   }
 }
 

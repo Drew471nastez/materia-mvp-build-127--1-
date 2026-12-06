@@ -101,13 +101,19 @@ const surfaces: Record<string, { prompt: string; rules: string }> = {}
 {
   /* Changed on purpose (round 83): the website agent, the classic planner and the classic copy filler carry no design rules any more; the design is the model's own. The surfaces below still do. */
   const freed: Record<string, string> = { "website agent (system)": AGENT_SYSTEM, "classic planner (system)": sitePlannerSystem({}), "classic planner with a coder (system)": sitePlannerSystem({ free: true }) }
-  surfaces["section writer (system)"] = { prompt: writeSectionSystem(), rules: designRulesFor("section_writer") }
-  surfaces["Ask for a change: creative planner (system)"] = { prompt: PLANNER_SYSTEM, rules: designRulesFor("site_agent") }
+  /* Changed on purpose (round 84): the Ask AI section writer joins them; the owner's round 83 decision covers it. It keeps the format, the contract and the facts. */
+  freed["section writer (system)"] = writeSectionSystem()
+  check("section writer (system) carries no anti-slop list, craft numbers or look rubric", !writeSectionSystem().includes(designRulesFor("section_writer")) && !/CRAFT, IN NUMBERS|AVOID THE THINGS THAT MAKE A PAGE READ AS MACHINE-MADE|WHAT GOOD LOOKS LIKE HERE|SCORE IT BEFORE YOU ANSWER/.test(writeSectionSystem()))
+  check("and still carries how a phone is laid out, what a setting is and that content is true", /MOBILE IS DESIGNED, NOT SHRUNK/.test(writeSectionSystem()) && /SETTINGS ARE MERCHANT CHOICES/.test(writeSectionSystem()) && /TRUE OR ABSENT/.test(writeSectionSystem()))
+  /* Changed on purpose (round 84): the Ask for a change planner and the Ask loop itself carry no design rules either; the same decision covers them. */
+  freed["Ask for a change: creative planner (system)"] = PLANNER_SYSTEM
   const site = { brand: { name: "Iron and Chalk", tagline: "" }, voice: { tone: "direct", use: [], avoid: [] }, audience: "busy people", conversion: "book a consultation", imagery: "real sessions", pages: [{ key: "home", title: "Home", purpose: "the offer" }] }
   freed["classic copy filler (system)"] = fillSystem({ site: site as never, caps: {} as never, capsText: "", prompt: "A trainer", links: [], defaultLink: "/contact" })
   for (const [name, text] of Object.entries(freed)) check(`${name} carries no design rules`, !text.includes(designRulesFor("site_agent")) && !text.includes(designRulesFor("classic")) && !/HOW THIS STUDIO DESIGNS/.test(text))
-  surfaces["Storelib Sites agent, new site (system)"] = { prompt: buildSystemPrompt(null), rules: designRulesFor("sites_agent") }
-  surfaces["Storelib Sites agent, existing site (system)"] = { prompt: buildSystemPrompt({ manifest: "", facts: "src/App.tsx, 4 pages", intent: "change the hero" } as never), rules: designRulesFor("sites_agent") }
+  /* Changed on purpose (round 84): the Storelib Sites agent builds a creator's website too, so it carries no design rules; it still says content is true. */
+  freed["Storelib Sites agent, new site (system)"] = buildSystemPrompt(null)
+  freed["Storelib Sites agent, existing site (system)"] = buildSystemPrompt({ manifest: "", facts: "src/App.tsx, 4 pages", intent: "change the hero" } as never)
+  check("the Storelib Sites agent carries no anti-slop list or brief design rules, and still says content is true", !buildSystemPrompt(null).includes(designRulesFor("sites_agent")) && !/AVOID THE THINGS THAT MAKE A PAGE READ AS MACHINE-MADE/.test(buildSystemPrompt(null)) && /TRUE OR ABSENT/.test(buildSystemPrompt(null)))
 
   /* The Ask for a change agent's system prompt, as the provider receives it. */
   const ask = recording({ text: "Hello." })
@@ -118,7 +124,9 @@ const surfaces: Record<string, { prompt: string; rules: string }> = {}
   }
   check("the Ask for a change agent was asked at least once", ask.seen.length >= 1, ask.seen.length)
   if (ask.seen[0]) {
-    surfaces["Ask for a change agent (system, as sent)"] = { prompt: ask.seen[0].system, rules: designRulesFor("ask_edit") }
+    /* Changed on purpose (round 84): no anti-slop list, no brief design rules; it still says content is true. */
+    check("Ask for a change agent (system, as sent) carries no design rules", !ask.seen[0].system.includes(designRulesFor("ask_edit")) && !/ANTI-AI-SLOP RULES|AVOID THE THINGS THAT MAKE A PAGE READ AS MACHINE-MADE|WHAT GOOD LOOKS LIKE HERE|SCORE IT BEFORE YOU ANSWER/.test(ask.seen[0].system))
+    check("and still carries that content is true, and what a section's code needs on a phone", /TRUE OR ABSENT/.test(ask.seen[0].system) && /one column on a phone with the wide layout inside @container/.test(ask.seen[0].system))
     surfaces["Ask for a change agent (first turn)"] = { prompt: firstText(ask.seen[0]), rules: KEEP_BRAND_TOKENS }
   }
 

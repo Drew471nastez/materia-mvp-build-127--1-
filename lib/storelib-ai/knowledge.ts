@@ -32,6 +32,8 @@ import { TYPE_STYLE_KEYS, FONT_ROLES } from "@/lib/storelib-theme/typography"
 /* Round 83: the storefront hooks and the motion islands, read from their registries for storelibKnowledge below. */
 import { HEADLESS_HOOK_GUIDE, STORELIB_HOOKS } from "@/lib/ai-builder/runtime-contract"
 import { MAX_GL_ISLANDS, MOTION_ISLANDS, MOTION_ISLAND_KINDS, type ParamSpec } from "@/lib/storelib-theme/motion-islands"
+/* Round 84: the schema written out from the registries, and one whole file for where each part goes. */
+import { formatExampleText, sectionSchemaSpec } from "./section-format"
 
 export interface Topic {
   id: string
@@ -399,7 +401,10 @@ The store's real data is given to you with ids. A product's name, price, picture
 - FORMS: a published form or booking form is drawn by its id; an email box that collects subscribers is a plain form with a hook.
 - THE BLOG: \`blog\` and, on a post's page, \`article\`. Posts are written in the blog manager.
 - LANGUAGES AND MARKETS: the page is served in the visitor's language and currency. Prices arrive already converted and formatted. A language or currency switch is a hook, never a typed list.
-- PICTURES are image_picker settings holding an address in the creator's media (or a product's own picture, read from the product). Print one with | asset behind {% if %}, with width, height and alt.`
+- PICTURES are image_picker settings holding an address in the creator's media (or a product's own picture, read from the product). Print one with | asset behind {% if %}, with width, height and alt.
+- THE STORE'S OWN PICTURES (its logo, product pictures, collection and post covers, the creator's uploads) are listed with ids (pic_…) and their sizes when recorded. A picture setting set to an id gets that picture. A product, collection or post section shows the real pictures through its binding; a made or stock picture never stands for a product, and never sits beside a person's name as their photograph.
+- A PICTURE YOU MAKE is made from your description exactly as written: the platform adds only the frame's shape and "no lettering, no logos, no real person". Files are 1536x1024 (3:2), 1024x1536 (2:3) or 1024x1024; the frame the section draws crops the rest. A page serves one of the store's files resized to the width it is drawn at, and reserves its shape from the size in the file's name.
+- ONE PICTURE, ONE SPOT. A finished site has no picture in two spots, none of a template's own pictures, alt text in the site's language on every picture that is not decoration, and no empty frame where a picture is missing.`
 }
 
 function pageTemplatesText(): string {
@@ -460,7 +465,7 @@ LANGUAGES AND MARKETS: write in the store's default language; the platform serve
 const ON_A_TEMPLATE = `A SITE ON A STORELIB TEMPLATE
 - Its sections are the template theme's own files (sections/<type>.storelib, read only). You build by placing them and setting them: which sections on which page in which order, each section's settings, its blocks (items) and their settings, and the theme's own settings (fonts, colour schemes, spacing, buttons).
 - Every section and block has a schema: its setting ids, each with a type and, for a choice, its allowed values. Only those ids exist; a value for another id is refused, and so is a choice that is not offered.
-- The template arrives with sample words, sample pictures and sample menus. They belong to no one. The site is finished when every page a visitor can reach says this business's own words, and pages it does not need are removed.
+- The template arrives with sample words, sample pictures and sample menus. They belong to no one. The site is finished when every page a visitor can reach says this business's own words and shows none of the template's pictures (each replaced by one of the store's own or one made for this business, or cleared where the section draws well without), and pages it does not need are removed.
 - What must stay wired: the header's and footer's menu settings (they point at the store's menus), product and collection settings (they point at real products; left empty a product section shows the store's own products), form settings, and the cart, search and account links the header draws. Change what a section says and how it is laid out; do not replace a live binding with typed text.
 - A section of your own (sections/ai_<slug>.storelib) can stand beside the template's sections on any page, and reads the same theme settings.`
 
@@ -488,6 +493,8 @@ export function storelibKnowledge(opts: StorelibKnowledgeOptions = {}): string {
   if (opts.hooks !== false) parts.push(hooksText())
   if (opts.format !== false) {
     parts.push(`THE SECTION FILE FORMAT\n${CORE_FORMAT}`)
+    /* Round 84: every schema key, every setting type with what the template reads from it, and what a finished section has. The whole example file is looked up (search_knowledge "section example"). */
+    parts.push(`${sectionSchemaSpec()}\n  search_knowledge "section example" gives one whole file that passes every check, for where each part goes.`)
     const topics = topicsById([...(opts.topics ?? SITE_TOPICS)])
     if (topics) parts.push(topics)
   }
@@ -502,8 +509,12 @@ export function storelibKnowledgeSearch(query: string, limit = 4): { id: string;
   const title = (text: string) => text.split(/[.:\n]/)[0].slice(0, 90)
   const named = TOPICS.filter((t) => q.toLowerCase().includes(t.id) || q.toLowerCase().includes(t.id.replace(/-/g, " ")))
   const matched = TOPICS.filter((t) => !named.includes(t) && t.triggers.test(q))
-  const out = [...named, ...matched].map((t) => ({ id: t.id, title: title(t.text), body: t.text }))
+  const topics = [...named, ...matched].map((t) => ({ id: t.id, title: title(t.text), body: t.text }))
+  const out: { id: string; title: string; body: string }[] = []
   const extra: { id: string; title: string; body: string; when: RegExp }[] = [
+    /* Round 84: first, so a question about the format is answered with the format itself. */
+    { id: "section-example", title: "One whole section file, for where each part goes", body: formatExampleText(), when: /example|sample|whole file|complete (?:section|file)|format example|skeleton|boilerplate|starter/i },
+    { id: "section-schema", title: "The section schema: keys, setting types, what a finished section has", body: sectionSchemaSpec(), when: /schema|setting types?|control|preset|block types?|range|select|picker|richtext|what (?:does|can) a setting|complete section/i },
     { id: "store-data", title: "Store data and bindings", body: storeDataText(), when: /data|bind|product|collection|price|variant|review|customer|account|market|language|currency|cart|checkout/i },
     { id: "page-templates", title: "Page templates", body: pageTemplatesText(), when: /template|product page|collection page|search|404|cart page|blog/i },
     { id: "whole-site", title: "A whole site: its pages and working parts", body: wholeSiteText("both"), when: /whole|complete|drawer|search|predictive|quick ?view|wishlist|account|login|market|language|currenc|favicon|logo|seo|route|address|empty store|no products|membership|booking/i },
@@ -513,6 +524,9 @@ export function storelibKnowledgeSearch(query: string, limit = 4): { id: string;
     { id: "hooks", title: "Storefront hooks", body: hooksText(), when: /hook|drawer|data-storelib|switch|locale|currency|sticky|icon|wishlist/i },
     { id: "storelib", title: "What Storelib is", body: `${WHAT_STORELIB_IS}\n\n${HOW_A_SITE_IS_STORED}`, when: /storelib|store|site|page|menu|creator|what is/i },
   ]
-  for (const e of extra) if (e.when.test(q)) out.push({ id: e.id, title: e.title, body: e.body })
+  /* The two format entries answer first when the question is about the format; the topics, then the rest, as before. */
+  for (const e of extra.slice(0, 2)) if (e.when.test(q)) out.push({ id: e.id, title: e.title, body: e.body })
+  out.push(...topics)
+  for (const e of extra.slice(2)) if (e.when.test(q)) out.push({ id: e.id, title: e.title, body: e.body })
   return out.slice(0, Math.max(1, limit))
 }

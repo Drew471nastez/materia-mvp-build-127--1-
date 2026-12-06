@@ -454,8 +454,9 @@ async function main() {
     const act = codeActivity([{ kind: "code", name: "Header" }, { kind: "code", name: "Programs" }, { kind: "coded", name: "Header" }, { kind: "code", name: "Footer" }, { kind: "skipped", name: "Footer" }])
     check("what is being coded comes first, then what was just coded; a file left out is not shown as working", act.length === 2 && act[0].kind === "code" && act[0].name === "Programs" && act[1].kind === "coded" && act[1].name === "Header", act)
     const html = renderToStaticMarkup(createElement(GenerationPanel, { view: { status: "running", step: "code", progress: 30, error: null, notes: [], findings: [], activity: [{ kind: "code", name: "Programs and prices" }] }, mode: "job", onContinue: () => {}, onAskFix: () => {}, onClose: () => {} }))
-    check("the progress view shows the Code step and the section being coded", html.includes("Coding your sections") && html.includes("Coding Programs and prices") && html.includes("data-generation-activity"))
-    check("five steps in one row", /data-generation-steps/.test(html) && (html.match(/<li /g) ?? []).length >= 5)
+    /* Changed on purpose (round 84): the classic card draws the shared list of steps (lib/website-builder/ai-site/classic-run.ts), so what is coded is a line under the Coding step and not a list of its own. */
+    check("the progress view shows the Code step and the section being coded", html.includes("Coding your sections") && html.includes("Coding Programs and prices") && html.includes("Coding the sections"))
+    check("five steps in one list", /data-generation-steps/.test(html) && (html.match(/<li /g) ?? []).length >= 5)
 
     const t0 = Date.parse("2026-11-09T10:00:00Z")
     const rows = [{ id: "a", saved_at: new Date(t0).toISOString() }]

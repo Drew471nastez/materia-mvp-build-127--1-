@@ -71,10 +71,10 @@ const MASTHEAD = component({
   <a class="mh__name" href="/">{{ settings.brand }}</a>
   <nav class="mh__nav" aria-label="{{ settings.nav_label }}">
     {% for link in settings.menu.links %}<a class="mh__link" href="{{ link.url | url }}">{{ link.title }}</a>{% endfor %}
+    <a class="mh__link" href="{{ routes.cart_url }}">{{ settings.cart_label }}</a>
   </nav>
   <div class="mh__nav">
     <button class="mh__link mh__btn" type="button" data-storelib-menu="{{ settings.menu.handle }}">{{ settings.menu_label }}</button>
-    <button class="mh__link mh__btn" type="button" data-storelib-cart>{{ settings.bag_label }}</button>
   </div>
 </header>`,
   style: `.mh { display: grid; justify-items: center; gap: 10px; padding: 28px var(--theme-padding-x, 24px) 14px; background: var(--s-bg); color: var(--s-text); border-bottom: 1px solid var(--s-border); }
@@ -88,9 +88,10 @@ const MASTHEAD = component({
     { type: "text", id: "issue_line", label: "Line above the title", default: "Autumn edit" },
     { type: "link_list", id: "menu", label: "Menu", default: "main-menu" },
     { type: "text", id: "nav_label", label: "Menu description", default: "Sections" },
-    /* Changed on purpose (round 84): a store that sells needs a bag in its own header, and a blank site a menu that opens on a phone. */
+    /* Changed on purpose (round 31): the store sells, so its own header links to the cart. */
+    { type: "text", id: "cart_label", label: "Cart link", default: "Bag" },
+    /* Changed on purpose (round 84): a blank site's header needs a menu that opens on a phone. */
     { type: "text", id: "menu_label", label: "Menu button", default: "Menu" },
-    { type: "text", id: "bag_label", label: "Bag button", default: "Bag" },
   ],
 })
 

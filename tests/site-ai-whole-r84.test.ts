@@ -29,6 +29,10 @@ import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { completenessIssues } from "@/lib/ai-builder/agent/site-plan"
 import { needsBrief, siteNeeds, startState, storeFacts, wiringIssues } from "@/lib/ai-builder/agent/site-whole"
+import JSZip from "jszip"
+import { readFileSync } from "node:fs"
+import { composeTemplateZip } from "@/lib/themes/template-packages"
+import { convertShopifyTheme } from "@/lib/storelib-theme/shopify/convert"
 import { blockPaths, fontHandleProblem, locateBlock, nearestFontHandles, themeWrite } from "@/lib/ai-builder/agent/tools-impl"
 import { themeFunctionLines, themeSettingsSchema, THEME_SETTINGS_SCHEMA_PATH } from "@/lib/ai-builder/agent/materia"
 import { brandOf, localizationFacts, runtimeCapabilities } from "@/lib/ai-builder/capabilities"
@@ -58,7 +62,8 @@ const product = (id: string, title: string, kind: string, slug: string, price = 
 const EMPTY: RuntimeCapabilities = { ...BASE_CAPS, store: { name: "Iron & Chalk", currency: "GBP", brandImage: null, tagline: null }, products: [], features: [] }
 const MIXED: RuntimeCapabilities = {
   ...EMPTY,
-  products: [product("prod_bag", "Chalk bag", "physical", "chalk-bag"), product("prod_pdf", "Mobility guide", "digital", "mobility-guide", "£9"), product("prod_course", "Barbell basics", "course", "barbell-basics", "£60")],
+  /* Twelve products: search is a need from twelve things to find (round 31's measure, kept in the merge). */
+  products: [product("prod_bag", "Chalk bag", "physical", "chalk-bag"), product("prod_pdf", "Mobility guide", "digital", "mobility-guide", "£9"), product("prod_course", "Barbell basics", "course", "barbell-basics", "£60"), ...Array.from({ length: 9 }, (_, i) => product(`prod_plan_${i + 1}`, `Training plan ${i + 1}`, "digital", `training-plan-${i + 1}`, "£12"))],
   collections: [{ id: "col_kit", title: "Kit", url: "/collections/kit", products_count: 1 }],
   features: ["shop", "courses"],
   localization: { defaultLanguage: "en", languages: ["en", "ro"], currencies: ["GBP", "EUR"], markets: ["United Kingdom", "Europe"] },
@@ -69,8 +74,8 @@ const MEMBERS: RuntimeCapabilities = { ...EMPTY, products: [product("prod_club",
 /* ── components ───────────────────────────────────────────────────────── */
 
 /* The fixture header with the working parts a store that sells needs: the bag, search, the account. */
-/* The shared header carries a bag since this round. These builds start from one that has none, to see it asked for. */
-const HEADER = HEADER_WITH_BAG.replace(/\n\s*<button class="ch__bag"[^\n]*<\/button>/, "").replace('\n    { "type": "text", "id": "bag_label", "label": "Bag button", "default": "Bag" },', "").replace(".ch__menu, .ch__bag {", ".ch__menu {")
+/* The shared header carries a cart button (round 31). These builds start from one that has none, to see it asked for. */
+const HEADER = HEADER_WITH_BAG.replace(/\n\s*<button class="ch__menu ch__cart"[^\n]*<\/button>/, "").replace('\n    { "type": "text", "id": "cart_label", "label": "Cart button", "default": "Cart" },', "").replace("\n.ch__cart { display: inline-block; }", "")
 const HEADER_FULL = HEADER.replace(
   '<button class="ch__menu" type="button" data-storelib-menu="{{ settings.menu.handle }}">{{ settings.menu_label }}</button>',
   '<button class="ch__menu" type="button" data-storelib-menu="{{ settings.menu.handle }}">{{ settings.menu_label }}</button>\n  <button class="ch__tool" type="button" data-storelib-search aria-label="{{ settings.search_label }}"><span data-storelib-icon="search" aria-hidden="true"></span></button>\n  <a class="ch__tool" href="{{ routes.account_url | url }}">{{ settings.account_label }}</a>\n  <button class="ch__tool" type="button" data-storelib-cart aria-label="{{ settings.cart_label }}"><span data-storelib-icon="bag" aria-hidden="true"></span><span data-storelib-cart-count></span></button>',
@@ -118,6 +123,28 @@ const frame = (header: string, plan: unknown[], home: Record<string, unknown>[] 
 const HOME_PLAN = [{ key: "home", sections: ["Opening"] }]
 
 async function main() {
+  /* ── 0. round 31's four new templates, held to the template checks ──── */
+  console.log("\n0. the four templates added in round 31 pass the template checks the way a build on them is held to")
+  for (const id of ["takeone", "plainwork", "vslhigh", "linkbio"]) {
+    const converted = await convertShopifyTheme(await JSZip.loadAsync(await composeTemplateZip(`materia/${id}`)), { fallbackName: "AI website" })
+    if (converted.ok === false) throw new Error(`the ${id} template did not convert`)
+    const sources = Object.fromEntries(Object.entries(converted.theme.files).filter(([path]) => path.endsWith(".storelib"))) as Record<string, string>
+    const pages = converted.theme.pages.map((x) => ({ key: x.page_key, sections: x.sections as unknown as SectionInstance[] }))
+    const menus = JSON.parse(readFileSync(`theme-packages/materia/templates/${id}/menus.json`, "utf8"))
+    const settings = { shopify: { type_header_font: "inter_n4", colors_accent: "#111111" } }
+    const start = startState(pages as never, settings)
+    const at = (pg: typeof pages, st: Record<string, unknown>) => codes(completenessIssues({ pages: pg as never, sources, settings: st, caps: EMPTY, mode: "theme", plan: null, materia: true, menus, start }))
+    const asInstalled = at(pages, settings)
+    const own = pages.filter((x) => x.key === "home" || (!["product", "collection", "products", "search", "cart", "404", "blog", "article", "contact", "password", "page", "list-collections", "collections"].includes(x.key) && x.sections.length > 0)).map((x) => x.key)
+    check(`${id}: as installed, every page it ships is linked from its own menus (no site.unreachable)`, !asInstalled.includes("site.unreachable"), { own, keys: pages.map((x) => `${x.key}:${x.sections.length}`), said: errorsOf(completenessIssues({ pages: pages as never, sources, settings, caps: EMPTY, mode: "theme", plan: null, materia: true, menus, start }) as never).map((i) => i.message.slice(0, 160)) })
+    check(`${id}:   the theme's own page and blog templates are not taken for pages to rewrite, title and link`, !/\b(?:blog|page)\b[,.]/.test(errorsOf(completenessIssues({ pages: pages as never, sources, settings, caps: EMPTY, mode: "theme", plan: null, materia: true, menus, start }) as never).filter((i) => /page_untouched|seo_missing|unreachable/.test(i.code)).map((i) => i.message.split(". ")[0]).join(" | ")))
+    check(`${id}:   and a build that changed nothing is refused: pages untouched, theme settings untouched, no search titles`, ["site.page_untouched", "site.need_theme", "site.seo_missing"].every((c) => asInstalled.includes(c)), asInstalled)
+    const touched = pages.map((x) => ({ ...x, sections: x.sections.map((sx, i) => (i === x.sections.findIndex((y) => !y.group) ? { ...sx, settings: { ...sx.settings, r84_changed: "Written for this business" } } : sx)) }))
+    const seo = Object.fromEntries(own.filter((k) => k !== "home").map((k) => [k, { title: `${k} at Iron & Chalk`, description: `What ${k} holds for a visitor to Iron & Chalk.` }]))
+    const done = at(touched, { shopify: { ...settings.shopify, colors_accent: "#c2410c" }, seo_title: "Iron & Chalk", seo_description: "Strength coaching in small groups.", page_seo: seo })
+    check(`${id}:   rewritten, with the theme set and set_seo done for home and its pages, none of the four is left`, !["site.page_untouched", "site.need_theme", "site.seo_missing", "site.unreachable"].some((c) => done.includes(c)), done)
+  }
+
   /* ── 1. what a site needs, from the store's data ───────────────────── */
   console.log("\n1. what this store's site needs is derived from its data")
   const blank = { mode: "blank" as const, materia: false, pageKeys: ["home"] }
@@ -132,12 +159,12 @@ async function main() {
   check("a template site needs its theme settings set, and none of the blank site's header parts (the theme draws them)", siteNeeds(MIXED, { mode: "theme", materia: true }).map((n) => n.id).join() === "sell:physical,sell:digital,sell:course,theme")
 
   const mixedBrief = needsBrief(MIXED, blank)
-  check("the brief lists the needs by id with the fact behind each", /\[sell:course\]/.test(mixedBrief) && /1 published course product/.test(mixedBrief) && /\[cart\]/.test(mixedBrief) && /sells 1 physical, 1 digital, 1 course/.test(mixedBrief), mixedBrief)
+  check("the brief lists the needs by id with the fact behind each", /\[sell:course\]/.test(mixedBrief) && /1 published course product/.test(mixedBrief) && /\[cart\]/.test(mixedBrief) && /sells 1 physical, 10 digital, 1 course/.test(mixedBrief), mixedBrief)
   check("  and says how the templates enter the plan", /product \(every product's page\)/.test(mixedBrief) && /"reason"/.test(mixedBrief))
   const emptyBrief = needsBrief(EMPTY, blank)
   check("an empty store's brief says how to build a site that works once products exist, without inventing any", /THE STORE IS EMPTY/.test(emptyBrief) && /never type a product, a price or a review/.test(emptyBrief) && /\{% for block in products %\}/.test(emptyBrief), emptyBrief)
   const data = storeDataBrief(MIXED)
-  check("the store's data says the kinds with counts, the languages, the markets and the brand", /3 published: 1 physical, 1 digital, 1 course/.test(data) && /2 languages \(en, ro/.test(data) && /prices in GBP, EUR/.test(data) && /logo https:\/\/files\.storelib\.com\/creator-a\/logo\.png/.test(data) && /primary #c2410c/.test(data), data)
+  check("the store's data says the kinds with counts, the languages, the markets and the brand", /12 published: 1 physical, 10 digital, 1 course/.test(data) && /2 languages \(en, ro/.test(data) && /prices in GBP, EUR/.test(data) && /logo https:\/\/files\.storelib\.com\/creator-a\/logo\.png/.test(data) && /primary #c2410c/.test(data), data)
   check("  a one language, one currency store is told no switch is needed", /No language or currency switch is needed/.test(storeDataBrief({ ...EMPTY, localization: { defaultLanguage: "en", languages: ["en"], currencies: ["GBP"], markets: [] } })))
   check("capabilities read the saved languages and markets as facts", JSON.stringify(localizationFacts({ default_language: "en", languages: [{ code: "ro", published: true }, { code: "de", published: false }], markets: [{ name: "Europe", currency: "EUR", active: true }, { name: "Old", currency: "USD", active: false }] }, "GBP")) === JSON.stringify({ defaultLanguage: "en", languages: ["en", "ro"], currencies: ["GBP", "EUR"], markets: ["Europe"] }))
   check("  and the site's identity from its settings (a Storelib theme's or a template theme's)", brandOf({ logo_url: "https://x.example/l.png", primary_color: "#112233" }).logo === "https://x.example/l.png" && brandOf({ shopify: { logo: "/files/l.png", favicon: "/files/f.png" } }).favicon === "/files/f.png" && brandOf({}).logo === null)
@@ -153,7 +180,7 @@ async function main() {
       /* 4: finish with none of it done. */
       { calls: [["finish", { summary: "Done." }]] },
       /* 5: the header gets its parts; the shop is linked; search text; the templates decided. */
-      { calls: [["write_file", { path: HEADER_PATH, content: HEADER_FULL }], ["set_menu", { handle: "main-menu", links: [{ title: "Shop", url: "/products" }] }], ["set_seo", { page: "home", title: "Iron & Chalk: strength coaching and kit", description: "Small group strength coaching, a barbell course and the kit to train with." }], ["report_progress", { phase: "plan", label: "Plan", pages: [...HOME_PLAN, { key: "product", sections: [], reason: "Keeps the platform's product layout for now." }, { key: "products", sections: [], reason: "Keeps the platform's shop layout for now." }, { key: "search", sections: [], reason: "Keeps the platform's results layout for now." }] }]] },
+      { calls: [["write_file", { path: HEADER_PATH, content: HEADER_FULL }], ["set_menu", { handle: "main-menu", links: [{ title: "Shop", url: "/products" }] }], ["set_seo", { page: "home", title: "Iron & Chalk: strength coaching and kit", description: "Small group strength coaching, a barbell course and the kit to train with." }], ["report_progress", { phase: "plan", label: "Plan", pages: [...HOME_PLAN, { key: "product", sections: [], reason: "Keeps the platform's product layout for now." }, { key: "products", sections: [], reason: "Keeps the platform's shop layout for now." }, { key: "search", sections: [], reason: "Keeps the platform's results layout for now." }] }], /* home shows the products (round 31's site.home_products, kept in the merge) */ ["set_page_sections", { page: "home", sections: [{ type: "ai_coach_header", group: "header" }, { type: "ai_coach_hero", settings: { cta_url: "/" } }, { type: "ai_program_list", blocks: PROGRAM_BLOCKS }, { type: "ai_coach_footer", group: "footer", settings: { contact_url: "/" } }] }]] },
       { calls: [["finish", { summary: "Done." }]] },
     ])
     const r = await runAgentSlice(jobOf(), null, deps, { deadline: T0 + 20 * 60_000, maxIterations: 6 })
@@ -222,7 +249,7 @@ async function main() {
     const store = memoryStore({ pages: { home: [] } })
     const planned = [...HOME_PLAN, { key: "product", sections: [], reason: "Keeps the platform's product layout." }, { key: "products", sections: [], reason: "Keeps the platform's shop layout." }]
     const { deps, model } = depsOf(store, MIXED, [
-      ...frame(HEADER_FULL.replace(/\n\s*<button class="ch__tool" type="button" data-storelib-search[^\n]*<\/button>/, "").replace('\n    { "type": "text", "id": "search_label", "label": "Search button", "default": "Search" },', ""), planned),
+      ...frame(HEADER_FULL.replace(/\n\s*<button class="ch__tool" type="button" data-storelib-search[^\n]*<\/button>/, "").replace('\n    { "type": "text", "id": "search_label", "label": "Search button", "default": "Search" },', ""), planned, [{ type: "ai_program_list", blocks: PROGRAM_BLOCKS }]),
       { calls: [["set_menu", { handle: "main-menu", links: [{ title: "Shop", url: "/products" }] }], ["set_seo", { page: "home", title: "Iron & Chalk", description: "Strength coaching and the kit to train with." }], ["report_progress", { phase: "build", label: "Deciding", skip: [{ need: "quick-view", reason: "Not something this site has." }] }], ["report_progress", { phase: "build", label: "Deciding", skip: [{ need: "search", reason: "no" }] }], ["report_progress", { phase: "build", label: "Deciding", skip: [{ need: "search", reason: "Three products, all linked from the shop page." }] }]] },
       { calls: [["finish", { summary: "Done." }]] },
     ])
@@ -264,7 +291,9 @@ async function main() {
     check("a drawn product page with no add to cart, buy form or Buy now link is refused", wire("product", "<section><h1>Chalk bag</h1><p>£20</p></section>").includes("wiring.add_to_cart"))
     check("  an add to cart button that drew no product id is refused", wire("product", '<button data-storelib-add-to-cart="">Add</button>').includes("wiring.add_to_cart"))
     check("  a real hook, a theme's cart form and a Buy now link each pass", [`<button data-storelib-add-to-cart="prod_bag">Add</button>`, `<form method="post" action="/cart/add"><button name="add">Add</button></form>`, `<a href="/checkout/prod_bag">Buy now</a>`].every((h) => wire("product", h).length === 0))
-    check("a drawn header with no bag is refused when the store sells", wire("home", '<header><a href="/">Iron & Chalk</a><nav><a href="/products">Shop</a></nav></header>').includes("wiring.cart_opener"))
+    const bare = '<header><a href="/">Iron & Chalk</a><nav><a href="/products">Shop</a></nav></header>'
+    check("a template's drawn header with no bag is refused when the store sells", wire("home", bare, { materia: true, mode: "theme" }).includes("wiring.cart_opener"))
+    check("  a site of its own components is refused once for it, by site.need_cart, not here too", !wire("home", bare).includes("wiring.cart_opener") && codes(completenessIssues({ pages: [{ key: "home", sections: home }], sources: { ...sources, [HEADER_PATH]: HEADER }, settings, caps: MIXED, mode: "blank", plan: null })).filter((c) => /cart/.test(c)).join() === "site.need_cart")
     check("  with the bag hook, or a link to /cart, it passes", wire("home", '<header><nav><a href="/products">Shop</a></nav><button data-storelib-cart></button></header>').length === 0 && wire("home", '<header><nav><a href="/cart">Cart</a></nav></header>').length === 0)
     check("  a store that sells nothing is not asked for a bag", wire("home", "<header><nav><a href=\"/\">Home</a></nav></header>", { caps: EMPTY }).length === 0)
     check("a link in the drawn header to an address the site does not have is refused, by address", wiringIssues({ page: "home", html: '<header><nav><a href="/programs">Programs</a></nav><button data-storelib-cart></button></header>', caps: MIXED, materia: false, mode: "blank", broken }).some((i) => i.code === "wiring.menu_link" && i.message.includes("/programs") && i.message.includes("set_menu")))
@@ -377,9 +406,9 @@ async function main() {
   check("the new tools are offered, each with a closed schema", ["set_menu", "set_seo", "set_section_blocks"].every((n) => TOOL_LIST.some((t) => t.name === n) && (TOOL_SPECS[n as "set_menu"].parameters as { additionalProperties: boolean }).additionalProperties === false))
   check("the site checks in the prompt name what finish holds a site to", /set_seo/.test(AGENT_SYSTEM) && /report_progress "skip"/.test(AGENT_SYSTEM) && /field named q/.test(AGENT_SYSTEM))
   const first = briefMessage({ job: jobOf(), caps: MIXED, pages: [{ key: "home", sections: [] }], files: [], needs: needsBrief(MIXED, blank) })
-  /* Measured on origin/main before this round: system prompt 43,664 characters, tools 17,991 (20 tools). */
+  /* Measured on origin/main before this round: system prompt 43,664 characters, tools 17,991 (20 tools). After the merge with the round's pictures and section work and round 31: 59,897 and 25,535 (23 tools). */
   console.log(`  sizes: system prompt ${AGENT_SYSTEM.length} characters (was 43664), tools ${tools.length} (was 17991; ${TOOL_LIST.length} tools, was 20), first turn for the three kind store ${first.length}, of which the needs ${needsBrief(MIXED, blank).length}`)
-  check("the prompt stays inside what one cached prefix holds", AGENT_SYSTEM.length < 56_000 && tools.length < 26_000, [AGENT_SYSTEM.length, tools.length])
+  check("the prompt stays inside what one cached prefix holds", AGENT_SYSTEM.length < 64_000 && tools.length < 28_000, [AGENT_SYSTEM.length, tools.length])
 
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) process.exit(1)

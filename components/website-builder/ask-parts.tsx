@@ -31,6 +31,7 @@ import { ArrowUpDown, X } from "lucide-react"
 import { ClaudeMark, OpenAIMark } from "@/components/website-builder/connection-marks"
 import { chosenOption, type AskQuestion } from "@/lib/website-builder/ask-activity"
 import { optionAction, readImageUrl, type QuestionAction } from "@/lib/sites/agent/questions"
+import { SKIP_ANSWER, isSkipAnswer } from "@/lib/website-builder/agent/question-policy"
 import { cn } from "@/lib/utils"
 import { tt } from "@/lib/i18n/text"
 
@@ -134,6 +135,13 @@ export function SuggestionChips({
  * the next message in this conversation; the box below takes any other
  * answer. `answer` is that next message once there is one: the choices stay
  * as a record, the one sent filled like a message of yours.
+ *
+ * Round 31: "You decide" stands after the answers, in the same row and the
+ * same height, without a border: it is not one of the choices, it hands the
+ * choice back. A question had no way past it but to pick or to type; now one
+ * tap sends it on, and the run that reads it decides and does not ask again
+ * (lib/website-builder/agent/question-policy.ts). Not under an offer, which
+ * waits on nobody.
  */
 export function QuestionChoices({
   question,
@@ -159,6 +167,9 @@ export function QuestionChoices({
 }) {
   const answered = answer !== undefined
   const chosen = chosenOption(question, answer)
+  /* Handed back: by the button, or in their own words ("up to you"). */
+  const skipped = answered && !chosen && isSkipAnswer(answer ?? "")
+  const canSkip = !question.offer && (!answered || skipped)
   /* "Upload image" and "Paste image URL" act, when the question names where the picture goes. */
   const acts = !!question.target && !!onImage
   const [urlOpen, setUrlOpen] = React.useState<string | null>(null)
@@ -195,7 +206,7 @@ export function QuestionChoices({
           {question.why}
         </p>
       )}
-      {question.options.length > 0 && (
+      {(question.options.length > 0 || canSkip) && (
         /* `items-start`: an answer that wraps inside itself is taller, and the others on its row keep their own height. */
         <div role="group" aria-label={question.question} className={cn("flex min-w-0 flex-wrap items-start", phone ? "mt-3 gap-2" : "mt-2.5 gap-1.5")}>
           {question.options.map((option) => {
@@ -223,6 +234,27 @@ export function QuestionChoices({
               </button>
             )
           })}
+          {canSkip && (
+            <button
+              type="button"
+              data-ask-skip=""
+              data-picked={skipped ? "" : undefined}
+              disabled={answered || !canAnswer || uploading}
+              aria-pressed={answered ? skipped : undefined}
+              onClick={() => {
+                setProblem(null)
+                setUrlOpen(null)
+                onAnswer(SKIP_ANSWER)
+              }}
+              className={cn(
+                "min-w-0 max-w-full rounded-[22px] border text-left transition-colors duration-150",
+                phone ? "min-h-[44px] px-3 py-[10px] text-[15px] leading-[22px]" : "min-h-8 px-2.5 py-[5px] text-[13px] leading-5",
+                skipped ? "border-transparent bg-[#f1f2f4] font-medium text-[#1a1a2e]" : "border-transparent bg-transparent text-[#6b7280] hover:bg-black/[0.05] hover:text-[#1a1a2e] active:bg-black/[0.08]",
+              )}
+            >
+              {tt("You decide")}
+            </button>
+          )}
         </div>
       )}
       {acts && (

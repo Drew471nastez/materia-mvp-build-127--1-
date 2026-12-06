@@ -3,6 +3,7 @@
     "main": {
       "type": "page-default",
       "settings": {
+        "text_width": 760,
         "color_scheme": "default",
         "section_width": "container",
         "padding_top": 56,

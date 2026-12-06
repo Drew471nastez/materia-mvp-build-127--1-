@@ -1,0 +1,61 @@
+{
+  "main-menu": {
+    "title": "Main menu",
+    "links": [
+      {
+        "title": "The offer",
+        "url": "/#offer"
+      },
+      {
+        "title": "About",
+        "url": "/pages/about"
+      },
+      {
+        "title": "Fit call",
+        "url": "/pages/fit-call"
+      },
+      {
+        "title": "Notes",
+        "url": "/blogs/news"
+      },
+      {
+        "title": "Questions",
+        "url": "/pages/faqs"
+      }
+    ]
+  },
+  "footer-course": {
+    "title": "The build",
+    "links": [
+      {
+        "title": "Reserve a build slot",
+        "url": "/collections/all"
+      },
+      {
+        "title": "Book a fit call",
+        "url": "/pages/fit-call"
+      },
+      {
+        "title": "Questions",
+        "url": "/pages/faqs"
+      }
+    ]
+  },
+  "footer": {
+    "title": "Offhours",
+    "links": [
+      {
+        "title": "About Renee",
+        "url": "/pages/about"
+      },
+      {
+        "title": "Notes",
+        "url": "/blogs/news"
+      },
+      {
+        "title": "Contact",
+        "url": "/pages/contact"
+      }
+    ]
+  }
+}

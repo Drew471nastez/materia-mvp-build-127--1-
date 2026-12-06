@@ -312,6 +312,27 @@ export function diffDraft(opts: {
   return { added, removed, moved, changed, theme, files, any }
 }
 
+/* ── the sections it changed, by id ───────────────────────────────────── */
+
+/**
+ * THE SECTIONS THE DIFFERENCE NAMES THAT ARE STILL ON THE PAGE, each with
+ * its id (round 84): the ones added, the ones changed, the ones only moved.
+ * The chat's summary makes each a way to its section, and a name alone does
+ * not find it when two sections share one, when the creator renamed it, or
+ * when the name the run used is the type's and the sidebar's is not. At most
+ * `max`; a section removed has nowhere to go and is left out.
+ */
+export function diffTargets(diff: DraftDiff, max = 8): { id: string; name: string }[] {
+  const out: { id: string; name: string }[] = []
+  const take = (id: string, name: string) => {
+    if (id && name && !out.some((t) => t.id === id)) out.push({ id, name })
+  }
+  for (const a of diff.added) take(a.id, a.name)
+  for (const c of diff.changed) take(c.id, c.name)
+  for (const m of diff.moved) take(m.id, m.name)
+  return out.slice(0, max)
+}
+
 /* ── the difference, in a few plain words ─────────────────────────────── */
 
 const list = (items: string[], max = 4): string => {

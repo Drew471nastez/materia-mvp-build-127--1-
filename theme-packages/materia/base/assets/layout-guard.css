@@ -78,3 +78,37 @@ countdown-timer[data-minutes-left] .countdown--container > :first-child { displa
   html body .product-item :is(button[name="add"], .product__add-cart, .product-item__button-submit) * { transition: none !important; }
   body :where(.btn, .btn-primary, .btn-outline, .btn-white, .btn-secondary, [data-sl-button]):active { transform: none; }
 }
+/* Round 31. White words on a picture need the picture dark enough behind
+   them whatever the picture is: at the 38% the page heading ships with,
+   white on a pale photo measured 2.6 to 1. With light text chosen, the
+   darkening never goes under 54%, which holds 4.5 to 1 on a white picture.
+   A creator's higher setting is kept; dark text is left alone. */
+.sec__page-heading.ph-on-image--light .overlay-bg::after { opacity: max(var(--overlay-opacity, 0%), 54%) !important; }
+/* The blog's side picture link: its words are white and sit at the bottom,
+   and "Darken picture" at 30% left them at 1.4 to 1 on a pale photo. The
+   words carry their own shade, fading out above them. */
+.mb-promo .mb-promo__body { padding-top: 72px !important; background: linear-gradient(to top, rgba(0, 0, 0, .58) 0, rgba(0, 0, 0, .56) calc(100% - 72px), rgba(0, 0, 0, .3) calc(100% - 36px), rgba(0, 0, 0, 0) 100%); }
+/* A policy or a plain page is one title and running text. Its inner headings
+   took the theme's section heading size (35px under a 39px title), so the
+   title did not read as the title. Inside the page's text they step down. */
+.page-default .rte h2 { font-size: 26px; line-height: 1.25; margin-top: 1.6em; margin-bottom: .5em; }
+.page-default .rte h3 { font-size: 20px; line-height: 1.3; margin-top: 1.5em; margin-bottom: .4em; }
+.page-default .rte h4 { font-size: 17px; line-height: 1.35; margin-top: 1.4em; margin-bottom: .4em; }
+@media (max-width: 767px) {
+  .page-default .rte h2 { font-size: 22px; }
+  .page-default .rte h3 { font-size: 18px; }
+}
+/* A grey panel gives its fields a white ground (.grey-bg sets --input-bg to
+   white). On a dark colour scheme the panel is dark and the text light, and
+   the country and province pickers of the cart's shipping estimate were
+   white boxes with white words (1.06 to 1). They take the scheme's own
+   background, as the cart's text fields beside them already do. */
+.grey-bg .mcp .mcp-trigger { background: var(--color-background, #ffffff); color: var(--color-heading, var(--color-text, #111111)); }
+/* Pricing cards: the small grey lines (the note under a price, the price
+   struck through, the line above the heading and under the cards) were the
+   text colour at 66 to 74%, which measured 3.3 to 4.4 to 1 on the light and
+   the dark schemes of the samples. At 86% every one clears 4.5. */
+.pcards.pcards :is(.pcard__note, .pcard__compare, .pcards__eyebrow, .pcards__foot, .pcard__desc, .pcard__features li[data-off]) { color: rgba(var(--color-text-rgb), .86); }
+/* Pricing table: the notes under a column name and a row name were the text
+   colour at 65 and 70% (2.95 to 3.26 to 1 on a tinted scheme). */
+.ptab.ptab :is(.ptab__note, .ptab__label-note) { color: rgba(var(--color-text-rgb), .88); }

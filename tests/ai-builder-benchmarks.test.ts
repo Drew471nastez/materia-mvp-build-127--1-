@@ -52,7 +52,9 @@ function wholeDesign(d: Design, prefix?: string, link?: string, chrome?: { heade
   const body = home.filter((x) => !x.group)
   /* A one section design reaches ten with its band twice, each with its own line. */
   const pad = body.length + kit.home.length < 10 ? [{ ...kit.home.find((x) => String(x.type).endsWith("_band"))!, settings: { ...(kit.home.find((x) => String(x.type).endsWith("_band"))!.settings as object), line: "Write to me" } }] : []
-  const compose: Design["compose"] = { home: [...header, ...body, ...kit.home, ...pad, ...footer] }
+  /* Changed on purpose (round 31): the store sells, so a home with no product section of its own lists the store's products (lib/ai-builder/agent/store-check.ts site.home_products). */
+  const shop = body.some((x) => x.type === "ai_program_list") ? [] : [{ type: kit.collection }]
+  const compose: Design["compose"] = { home: [...header, ...body, ...kit.home, ...pad, ...shop, ...footer] }
   for (const [key, list] of Object.entries(d.compose)) if (key !== "home") compose[key] = [...list, ...kit.page]
   compose.product = [{ type: kit.product }]
   compose.collection = [{ type: kit.collection }]
@@ -222,7 +224,8 @@ async function main() {
   /* Changed on purpose (round N, N3): every one also has its product and collection templates. */
   const TEMPLATE_KEYS = ["product", "collection", "products", "search"]
   check("A: three pages; B: two; C: two; D: home only (each with its product and collection templates)", ["programs", "about"].every((k) => k in installPages(w, bA.installId)) && "journal" in installPages(w, bB.installId) && "beats" in installPages(w, bC.installId) && Object.keys(installPages(w, bD.installId)).filter((k) => !TEMPLATE_KEYS.includes(k)).join() === "home" && built.slice(0, 4).every((b) => TEMPLATE_KEYS.every((k) => (installPages(w, b.installId)[k]?.draft ?? []).some((x: { type: string; group?: string }) => !x.group && x.type.startsWith("ai_")))))
-  check("  every home has ten sections of its own between its header and footer", built.slice(0, 4).every((b) => b.homeTypes.length === 12), built.slice(0, 4).map((b) => b.homeTypes.length))
+  /* Changed on purpose (round 31): a home with no product section of its own (B, C, D) has one more, the store's products listed. */
+  check("  every home has ten sections of its own between its header and footer, and one more where it lists the store's products", built.slice(0, 4).map((b) => b.homeTypes.length).join() === "12,13,13,13", built.slice(0, 4).map((b) => b.homeTypes.length))
   check("B's header and footer are its own design, not A's", bB.homeTypes[0] === "ai_masthead" && bB.homeTypes[bB.homeTypes.length - 1] === "ai_colophon" && /<header class="mh"/.test(bB.html) && !/<header class="ch"/.test(bB.html) && /<footer class="cp" data-scheme="site_inverse"/.test(bB.html), bB.html.match(/<(header|footer)[^>]*>/g))
   const cStore = (installPages(w, bC.installId).home?.draft ?? []).find((s: { type: string }) => s.type === "ai_beat_store")
   check("C's beat store is bound to the store's two products and draws them with add to cart", JSON.stringify(cStore?.settings?.beats) === JSON.stringify([c.productId, cProduct2]) && bC.html.includes(`data-storelib-add-to-cart="${c.productId}"`) && bC.html.includes("Tape hiss (lease)"), { beats: cStore?.settings?.beats, html: bC.html.match(/<li class="bs__row"[\s\S]{0,300}/)?.[0] })
