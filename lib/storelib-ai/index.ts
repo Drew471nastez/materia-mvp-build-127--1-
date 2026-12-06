@@ -21,7 +21,7 @@
  * request, so: rules here, facts about THIS site there.
  */
 
-import { DESIGN_RULES, DESIGN_RULES_BRIEF, SECTION_FACT_RULES } from "./design"
+import { DESIGN_RULES, DESIGN_RULES_BRIEF, SECTION_FACT_RULES, TRUTH } from "./design"
 import { FOLLOW_UP_RULES, INTENT_RULES } from "./intent"
 import { AUTHORING_ESSENTIALS, CORE_FORMAT } from "./knowledge"
 import { MINIMAL_EDIT_RULES, SOURCE_EDITING_RULES } from "./source-editing"
@@ -58,7 +58,8 @@ export const SECTION_CONTRACT = `BEFORE YOU CALL A SECTION FINISHED, it must: co
  * is paid for on every request and read as two rules.
  */
 export function pageAgentRules(): string {
-  return [INTENT_RULES, FOLLOW_UP_RULES, SOURCE_EDITING_RULES, DESIGN_RULES_BRIEF].join("\n\n")
+  /* Changed on purpose (round 84): the brief design rules are gone, by the owner's decision; that content is true stays, as one line. */
+  return [INTENT_RULES, FOLLOW_UP_RULES, SOURCE_EDITING_RULES, TRUTH].join("\n\n")
 }
 
 /**

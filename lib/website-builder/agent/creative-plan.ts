@@ -29,8 +29,6 @@
 
 import { DESIGN_DEFAULTS, DESIGN_PATTERNS, describePatterns, patternById } from "@/lib/storelib-ai/patterns"
 import { archetypeById, describeArchetype, matchArchetypes, type Archetype } from "@/lib/storelib-ai/archetypes"
-import { DESIGN_RULES_BRIEF } from "@/lib/storelib-ai"
-import { surfaceRules } from "@/lib/storelib-ai/surfaces"
 import { OFFERED_FAMILIES } from "../font-link"
 import { SECTION_TYPE } from "./selected-section"
 import { schemaOf, nameOf, type SchemaMap } from "./schemas"
@@ -101,10 +99,6 @@ Rules for the plan:
 - Real content only: names, prices and products from the store; testimonials only from the store's real reviews and numbers only if they exist. Never invent a customer, a quote, a rating, a statistic, a client logo or a price. With none to use, leave the proof section out of the plan (or plan it as one the creator fills, said in its "why").
 
 ${DESIGN_DEFAULTS}
-
-${DESIGN_RULES_BRIEF}
-
-${surfaceRules("site_agent")}
 
 Answer with ONE JSON object and nothing else, in exactly this shape:
 {

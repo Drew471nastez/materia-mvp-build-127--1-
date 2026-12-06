@@ -91,7 +91,7 @@ import { kindOfSource } from "@/lib/storelib-theme/section-groups"
 import { isCompatSource } from "@/lib/storelib-theme/compat/theme"
 import { themeSettingsGroupsFor } from "@/lib/storelib-theme/theme-config"
 import type { ThemeSettingsGroup } from "../types"
-import { CREATIVE_BRIEF, DESIGN_RUBRIC, IMAGE_FIDELITY_RULES, editingSubject, newSectionSubject } from "./creative-section"
+import { CREATIVE_BRIEF, IMAGE_FIDELITY_RULES, SECTION_FACT_CHECK, editingSubject, newSectionSubject } from "./creative-section"
 import { MENU_TOOLS, describeMenus, editMenu } from "./menu-edits"
 import { intentGuidance, type Intent } from "./intent"
 import { followUpTarget } from "./follow-up"
@@ -99,7 +99,7 @@ import { DECIDE_AND_ACT, actNote, asksForChange, describeDiff, diffDraft, isVagu
 import { changeHeadline, describeTarget, targetGuidance, type TargetDecision } from "./targeting"
 import { CHECKPOINT_MAX_SOURCE, RunClock, TIME_UP_NOTE, WRITE_NOW_NOTE, describeCheckpoint, guardCall, type ClockLimits, type RunCheckpoint } from "./run-clock"
 import { themeBrief, themeBriefStats } from "./theme-brief"
-import { designContractBlock, findDesignContract, surfaceRules } from "@/lib/storelib-ai/surfaces"
+import { designContractBlock, findDesignContract } from "@/lib/storelib-ai/surfaces"
 import { PLANNER_SYSTEM, describeCreativePlan, extractJson, planForCreator, planTurn, readCreativePlan, archetypesFor, type CreativePlan } from "./creative-plan"
 import { BRIEF_KEY, briefOp, describeProject, readBrief, updateBrief } from "./project-state"
 import { describeAccountMemory } from "@/lib/ai-memory/store"
@@ -363,9 +363,7 @@ WORKED EXAMPLES, request then the calls that do it:
 - "Show my bestsellers here with their prices": the STORE (or read_store); the product section's source "chosen" with those products' ids. Never a typed price.
 - "Make the whole site feel more editorial": update_theme (fonts, type scale, buttons); set_color_scheme; each section's colour scheme. Content and order stay.
 - "Make the cards slide in on scroll", a section open: edit_section_code with a CSS reveal that stops under prefers-reduced-motion.
-DESIGN LATITUDE. Inside the theme's colours, fonts and spacing you decide layout, proportion, type scale, rhythm and motion: one clear idea per section, a real hierarchy, generous but consistent spacing, and nothing decorative that says nothing about this business.
-
-${surfaceRules("ask_edit")}
+DESIGN LATITUDE. Inside the theme's colours, fonts and spacing you decide layout, proportion, type scale, rhythm and motion. The design is your own judgement.
 
 ${CREATIVE_BRIEF}
 
@@ -3244,8 +3242,8 @@ export function selfCheckNote(withPicture: boolean, designed = false): string {
     "List to yourself every element the creator named" + (withPicture ? ", and every part of the picture: its layout, spacing, colours, type, imagery and words" : "") + ". For each, it is on the page now, in the section it belongs to, looking as asked.",
     "If anything is missing, plainer than asked, or different, fix it now with the tools. If everything is there, reply with your one closing sentence saying what you changed and where.",
   ].join(" ")
-  /* A section built or coded this run is also scored as a design (./creative-section.ts). */
-  return designed ? `${read}\n\n${DESIGN_RUBRIC}` : read
+  /* Changed on purpose (round 84): a section built or coded this run is read against facts, not a look rubric (./creative-section.ts). */
+  return designed ? `${read}\n\n${SECTION_FACT_CHECK}` : read
 }
 
 /** The tools that only read. A second identical read in a run is answered from the first. */
