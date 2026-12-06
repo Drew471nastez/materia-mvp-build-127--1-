@@ -319,7 +319,7 @@ export async function renderSite(
   const { site } = found
   const template = templateForPage(pageKey)
   /* The website and whose it is, once, on the front page. */
-  const [structured, language, localizer, currency, badge] = await Promise.all([pageKey === "home" ? homeStructuredData(site, username) : null, languageChoice(site.creatorId, locale, market), siteLocalizer(site.creatorId, locale, market).catch(() => null), cachedStoreCurrency(site.creatorId), siteBadgeHtml(site.creatorId, site.themeSettings as Record<string, unknown> | null)])
+  const [structured, language, localizer, badge, currency] = await Promise.all([pageKey === "home" ? homeStructuredData(site, username) : null, languageChoice(site.creatorId, locale, market), siteLocalizer(site.creatorId, locale, market).catch(() => null), siteBadgeHtml(site.creatorId, site.themeSettings as Record<string, unknown> | null), cachedStoreCurrency(site.creatorId)])
   return (
     <StorelibSourcesProvider prerendered={site.prerendered} page={{ template }}>
       {structured && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />}

@@ -144,19 +144,24 @@ export function toView(row: DomainRow, schema: Schema): DomainView {
  * says whether the community columns are there (part 185): until they are,
  * the rows are read as before and no domain can be a community's.
  */
-export async function listCreatorDomains(admin: Admin, creatorId: string): Promise<{ rows: DomainRow[]; schema: Schema; error?: string; targets?: boolean }> {
-  const withTargets = await admin.from("custom_domains").select(TARGET_COLUMNS).eq("creator_id", creatorId).order("created_at", { ascending: false })
-  if (!withTargets.error) return { rows: (withTargets.data ?? []) as DomainRow[], schema: "current", targets: true }
+export async function listCreatorDomains(admin: Admin, creatorId: string, opts: { ownerPlan?: boolean } = {}): Promise<{ rows: DomainRow[]; schema: Schema; error?: string; targets?: boolean }> {
+  /* `ownerPlan`: each row also carries its owner's plan (wave 19, ./plan-gate.ts), embedded on custom_domains.creator_id so the gate costs no round trip of its own. */
+  const owner = opts.ownerPlan ? OWNER_PLAN_EMBED : ""
+  const withTargets = await admin.from("custom_domains").select(`${TARGET_COLUMNS}${owner}`).eq("creator_id", creatorId).order("created_at", { ascending: false })
+  if (!withTargets.error) return { rows: (withTargets.data ?? []) as unknown as DomainRow[], schema: "current", targets: true }
   if (isMissingTable(withTargets.error)) return { rows: [], schema: "legacy", error: "missing_table" }
   if (!isMissingColumn(withTargets.error)) return { rows: [], schema: "current", error: withTargets.error.message }
-  const current = await admin.from("custom_domains").select(CURRENT_COLUMNS).eq("creator_id", creatorId).order("created_at", { ascending: false })
-  if (!current.error) return { rows: (current.data ?? []) as DomainRow[], schema: "current" }
+  const current = await admin.from("custom_domains").select(`${CURRENT_COLUMNS}${owner}`).eq("creator_id", creatorId).order("created_at", { ascending: false })
+  if (!current.error) return { rows: (current.data ?? []) as unknown as DomainRow[], schema: "current" }
   if (isMissingTable(current.error)) return { rows: [], schema: "legacy", error: "missing_table" }
   if (!isMissingColumn(current.error)) return { rows: [], schema: "current", error: current.error.message }
-  const legacy = await admin.from("custom_domains").select(LEGACY_COLUMNS).eq("creator_id", creatorId).order("created_at", { ascending: false })
+  const legacy = await admin.from("custom_domains").select(`${LEGACY_COLUMNS}${owner}`).eq("creator_id", creatorId).order("created_at", { ascending: false })
   if (legacy.error) return { rows: [], schema: "legacy", error: legacy.error.message }
-  return { rows: (legacy.data ?? []) as DomainRow[], schema: "legacy" }
+  return { rows: (legacy.data ?? []) as unknown as DomainRow[], schema: "legacy" }
 }
+
+/** The owner's plan, embedded on a domain row (listCreatorDomains ownerPlan). */
+const OWNER_PLAN_EMBED = ", owner:creators ( subscription_plan_id, subscription_status )"
 
 /** The host a purpose is served at for good: its primary domain, once it is active. */
 export function primaryHostOf(rows: DomainRow[], purpose: DomainPurpose, schema: Schema): string | null {
@@ -189,11 +194,16 @@ export async function primaryHostFor(creatorId: string | null | undefined, purpo
   return unstable_cache(
     async () => {
       try {
-        const admin = createAdminClient()
-        /* Wave 19: a plan that no longer serves a custom domain names the Storelib address (lib/custom-domains/plan-gate.ts); a read that failed keeps the domain. */
-        const { data: owner, error: ownerErr } = await admin.from("creators").select("subscription_plan_id, subscription_status").eq("id", creatorId).maybeSingle()
-        if (!ownerErr && !domainServedForPlan((owner as DomainOwnerPlan | null) ?? null)) return null
-        const { rows, schema } = await listCreatorDomains(admin, creatorId)
+        const { rows, schema, error } = await listCreatorDomains(createAdminClient(), creatorId, { ownerPlan: true })
+        if (error) return null
+        /*
+          Wave 19: a plan that no longer serves a custom domain names the Storelib address
+          (lib/custom-domains/plan-gate.ts). The plan rides on the domain read itself (one round
+          trip, as before); an owner that was not read keeps the domain.
+        */
+        const owner = (rows[0] as { owner?: DomainOwnerPlan | DomainOwnerPlan[] | null } | undefined)?.owner
+        const plan = Array.isArray(owner) ? owner[0] : owner
+        if (rows.length > 0 && !domainServedForPlan(plan ?? undefined)) return null
         return primaryHostOf(rows, purpose, schema)
       } catch {
         return null

@@ -92,7 +92,8 @@ function siteRows(who: typeof SITE | typeof OTHER, marker: string | null) {
   const items: Row[] = collections.flatMap((c, ci) => products.slice(ci * 5, ci * 5 + 8).map((p, k) => ({ collection_id: c.id, product_id: p.id, position: k })))
   return {
     profile: { id: who.userId, email_verified: true, role: "seller", account_type: "seller", username: who.username, display_name: tag(`${who.username} display`), avatar_url: `https://fixture.supabase.co/storage/v1/object/public/avatars/${who.username}.jpg`, email: `${who.username}@${PRIVATE_MARKER}.test`, bio: tag("bio") },
-    creator: { id: who.creatorId, user_id: who.userId, slug: who.username, display_name: tag(who.username), headline: tag("Designer"), bio: tag("I make things"), stripe_account_id: `acct_${PRIVATE_MARKER}`, banned_at: null, niche_tags: ["design"], onboarding_completed: true },
+    /* Changed on purpose (wave 19): both stores serve a connected custom domain, which only a paid plan does now (lib/custom-domains/plan-gate.ts), so both are on Grow. */
+    creator: { id: who.creatorId, user_id: who.userId, slug: who.username, display_name: tag(who.username), headline: tag("Designer"), bio: tag("I make things"), stripe_account_id: `acct_${PRIVATE_MARKER}`, banned_at: null, niche_tags: ["design"], onboarding_completed: true, subscription_plan_id: "growth", subscription_status: "active" },
     install: { id: who.installId, creator_id: who.creatorId, theme_id: starter.install.theme_id, name: starter.install.name, status: "published", is_custom: false, sort_order: 0, preview_token: `token-${who.username}` },
     settings: { id: uuid(who === SITE ? "91" : "92", 1), install_id: who.installId, settings, draft_settings: draftSettings },
     pages: [

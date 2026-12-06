@@ -116,8 +116,9 @@ console.log("\nThe canonical is the domain once it is connected")
 console.log("\nproxy.ts serves a community domain")
 {
   const proxy = code("proxy.ts")
+  /* Changed on purpose (wave 19): each read's creator embed also carries the owner's plan, for the custom domain plan gate (lib/custom-domains/plan-gate.ts), with no extra read. */
   check("asks for what the domain serves, then without those columns, then the old way",
-    /\.select\("creator_id, status, purpose, is_primary, target_type, target_id, creator:creators \( user_id \)"\)/.test(proxy) && /\.select\("creator_id, status, purpose, is_primary, creator:creators \( user_id \)"\)/.test(proxy) && /\.select\("creator_id, status, creator:creators \( user_id \)"\)/.test(proxy))
+    /\.select\("creator_id, status, purpose, is_primary, target_type, target_id, creator:creators \( user_id, subscription_plan_id, subscription_status \)"\)/.test(proxy) && /\.select\("creator_id, status, purpose, is_primary, creator:creators \( user_id, subscription_plan_id, subscription_status \)"\)/.test(proxy) && /\.select\("creator_id, status, creator:creators \( user_id, subscription_plan_id, subscription_status \)"\)/.test(proxy))
   check("only once verified (active or ssl_provisioning), only while the owner's", /const verified = row\.status === "active" \|\| row\.status === "ssl_provisioning"/.test(proxy) && /if \(communityServable\(row, c\)\) communitySlug = c!\.slug/.test(proxy))
   check("the community is read by its id, so a renamed one keeps its domain", /\.from\("communities"\)\s*\.select\("slug, creator_id, deleted_at"\)\s*\.eq\("id", communityId\)/.test(proxy))
   check("unverified: nobody's pages, never indexed", /if \(!slug\) \{[\s\S]{0,400}DOMAIN_NOT_CONNECTED, \{ status: 404/.test(proxy))
