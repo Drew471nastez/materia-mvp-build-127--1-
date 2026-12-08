@@ -45,6 +45,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { keyedAs } from "./last-good"
 import { blobGroups, buildManifest, filesOf, readManifest, releaseList, RELEASES_KEPT, rollbackFailure, sha256Hex, type ReleaseListItem, type ReleaseManifest, type ReleasePage, type RollbackFailure } from "./site-releases"
 import { logEvent } from "@/lib/net/log"
+import { createGate } from "@/lib/net/gate"
 import { refsOn, resolveRefs, withRefColumn } from "./theme-file-refs"
 
 type DbError = { code?: string; message?: string } | null
@@ -200,6 +201,10 @@ export async function releaseManifest(releaseId: string): Promise<ReleaseManifes
 
 const BLOB_READ_CHUNK = 60
 
+/** Groups of blobs read from the database at once on this server, whichever release asked (releaseFiles): the eight a batch used to be. */
+export const BLOB_DB_READS = 8
+const BLOB_DB_GATE = createGate(BLOB_DB_READS)
+
 /** Blobs by sha256, every one or a throw: a group held with a blob missing would be a theme with a file missing, for good. */
 export async function readBlobs(db: Db, shas: string[]): Promise<Record<string, string>> {
   const out: Record<string, string> = {}
@@ -265,14 +270,23 @@ export async function releaseFiles(manifest: ReleaseManifest): Promise<Record<st
   const groups = blobGroups(manifest.files)
   const blobs = new Map<string, string>()
   try {
-    /* A few groups at a time: a large theme is up to 256 of them. */
-    for (let i = 0; i < groups.length; i += 8) {
-      const read = await Promise.all(groups.slice(i, i + 8).map((g) =>
-        /* Named by what they hold (their sha256s) and by a fixed label, not the function's minified text, so a deploy does not send every server back to the database for every theme (EVD-1). */
-        unstable_cache(keyedAs("theme-blobs:v2", async () => packHeld(await readBlobs(createAdminClient(), g.shas))), ["theme-blobs", "v2", g.key], { revalidate: false })().then((held) => unpackHeld<Record<string, string>>(held) ?? {}),
-      ))
-      for (const part of read) for (const [sha, text] of Object.entries(part)) blobs.set(sha, text)
-    }
+    /*
+      EVERY GROUP ASKED OF THE DATA CACHE AT ONCE, THE DATABASE STILL A FEW AT
+      A TIME. A Materia theme is about 32 MB of text, 64 groups. They were
+      asked eight at a time, each eight waiting for the slowest of the eight
+      before the next began: eight cache round trips in a row on every server
+      that had not drawn the site yet, which is most of the 3 to 4 seconds
+      production's Server-Timing says ("read") a cold page waits. A hit is a
+      small read of the cache, so they all go together now; a group the cache
+      does not have is read from the database inside its entry, and those
+      reads pass BLOB_DB_GATE, so the database sees no more at once than
+      before (readBlobs, eight groups at a time per server).
+    */
+    const read = await Promise.all(groups.map((g) =>
+      /* Named by what they hold (their sha256s) and by a fixed label, not the function's minified text, so a deploy does not send every server back to the database for every theme (EVD-1). */
+      unstable_cache(keyedAs("theme-blobs:v2", async () => packHeld(await BLOB_DB_GATE(() => readBlobs(createAdminClient(), g.shas)))), ["theme-blobs", "v2", g.key], { revalidate: false })().then((held) => unpackHeld<Record<string, string>>(held) ?? {}),
+    ))
+    for (const part of read) for (const [sha, text] of Object.entries(part)) blobs.set(sha, text)
   } catch (e) {
     console.error("[site-releases] a release's files could not be read, drawing from the rows:", e instanceof Error ? e.message : e)
     return null

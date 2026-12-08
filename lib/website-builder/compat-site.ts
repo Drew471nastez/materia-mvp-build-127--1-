@@ -719,19 +719,67 @@ async function compatSiteFresh(name: string, host: string, previewToken: string 
       })
   /* Every product's size chart, for a featured product and a card: read for this creator only, held under the shop's tag like the catalogue (its own, else its collection's or category's: lib/size-charts/storefront.ts). */
   const readSizeCharts = () => import("@/lib/size-charts/storefront").then((m) => m.sizeChartsForStore(admin as never, creator.creatorId)).catch(() => ({}))
-  const [pageRows, products, catalog, collections, menus, , store, sizeCharts] = await Promise.all([
-    (draft || release ? readPages() : heldUnless(["compat-pages", row.id, version], siteTags, SITE_HOLD_S, readPages, (v) => v === null, "compat-pages:v1")).then((data) => ({ data })),
-    /* A failed read is no longer held as an empty shop (it throws); this page draws [] for this request only, as it did, and says so (partial). */
+  /* A failed read is no longer held as an empty shop (it throws); this page draws [] for this request only, as it did, and says so (partial). */
+  const productsAsked = quiet(
     live
       ? part("products", siteCatalogue(creator.creatorId, { cached: true }), [] as Awaited<ReturnType<typeof siteCatalogue>>, SITE_SHOP_MS)
       : siteCatalogue(creator.creatorId, { cached: !draft }).catch(() => [] as Awaited<ReturnType<typeof siteCatalogue>>),
-    /* What a featured product may be picked from, as in the builder: memberships and tiers too. */
+  )
+  /* What a featured product may be picked from, as in the builder: memberships and tiers too. */
+  const catalogAsked = quiet(
     draft
       ? readCatalog()
       : part("catalog", heldUnless(["compat-catalog", creator.creatorId], [creatorShopTag(creator.creatorId)], SHOP_HOLD_S, readCatalog, (v) => v.length === 0 || catalogShort), [] as Awaited<ReturnType<typeof readCatalog>>, SITE_SHOP_MS).then((v) => {
           if (catalogShort && !partial.includes("catalog") && !partial.includes("offers")) partial.push("catalog")
           return v
         }),
+  )
+  /*
+    UNITS SOLD, VERIFIED (round 25, lib/products/sold-counts-server.ts): each
+    product's count from paid order lines, held a minute under the shop's
+    tag, laid on every card as settings.sold_count, which a theme reads as
+    product.metafields.custom.sold_count. Not for a preview's draft, which
+    reads it fresh. A count that could not be read whole is not given.
+
+    Asked as soon as the products and the catalogue are in, beside the
+    theme's files, not after them: it was one more round trip in a row on
+    every page a cold server drew. The same ids, the same read.
+  */
+  const soldAsked = quiet(
+    Promise.all([productsAsked, catalogAsked]).then(([products, catalog]) => {
+      const soldIds = [...new Set([...products, ...catalog].map((c) => c.id))]
+      const readSold = () => import("@/lib/products/sold-counts-server").then((m) => m.soldCountsWithWindows(admin as never, soldIds)).then((m) => (m ? Object.fromEntries(m) : null)).catch(() => null)
+      return soldIds.length === 0 ? null : draft ? readSold() : part("sold", heldUnless(["compat-sold", creator.creatorId], [creatorShopTag(creator.creatorId)], SHOP_HOLD_S, readSold, (v) => v === null), null)
+    }),
+  )
+  /* Website settings › Commerce: the free shipping banner and the cart's returns line, put on the theme's own pages (lib/storelib-theme/compat/site-commerce-markup.ts). Read only when one is on. */
+  const onSite = siteCommerce(settings as Record<string, unknown>)
+  const readFacts = () => shopFacts(admin, creator.creatorId)
+  /* Settings › Taxes, prices include tax: Shopify's cart.taxes_included, which a theme's cart words its tax line by. */
+  const readTaxesIncluded = async (): Promise<boolean> => {
+    const { data } = await admin.from("commerce_settings").select("tax_mode, prices_include_tax").eq("creator_id", creator.creatorId).maybeSingle()
+    const row = data as { tax_mode?: string | null; prices_include_tax?: boolean | null } | null
+    return !!row && (row.tax_mode ?? "none") !== "none" && row.prices_include_tax === true
+  }
+  /* Both need only the settings and whether physical goods are on: asked now, beside the files, not after them (one round trip fewer in a row on a cold draw). */
+  const factsAsked = quiet(
+    physicalAsked.then((physical) =>
+      physical && (onSite.freeShippingBar || onSite.cartReturnsNote)
+        ? (draft ? readFacts() : part("shop facts", heldUnless(["compat-shop-facts", creator.creatorId], [creatorShopTag(creator.creatorId)], SHOP_HOLD_S, readFacts, () => false), null))
+        : null,
+    ),
+  )
+  const taxesAsked = quiet(
+    physicalAsked.then((physical) =>
+      physical
+        ? part("taxes", (draft ? readTaxesIncluded() : heldUnless(["compat-taxes-included", creator.creatorId], [creatorShopTag(creator.creatorId)], SHOP_HOLD_S, readTaxesIncluded, () => false)).catch(() => false), false)
+        : false,
+    ),
+  )
+  const [pageRows, products, catalog, collections, menus, , store, sizeCharts] = await Promise.all([
+    (draft || release ? readPages() : heldUnless(["compat-pages", row.id, version], siteTags, SITE_HOLD_S, readPages, (v) => v === null, "compat-pages:v1")).then((data) => ({ data })),
+    productsAsked,
+    catalogAsked,
     part("collections", collectionsOf(creator.creatorId), [] as CollectionLike[], SITE_SHOP_MS),
     draft
       ? storeMenusOrNull(admin, creator.creatorId)
@@ -747,16 +795,6 @@ async function compatSiteFresh(name: string, host: string, previewToken: string 
     part("store", storeOf(creator.creatorId), { name: null, email: null }),
     part("size charts", (draft ? readSizeCharts() : heldUnless(["compat-size-charts", creator.creatorId], [creatorShopTag(creator.creatorId)], SHOP_HOLD_S, readSizeCharts, () => false)).catch(() => ({})), {} as Awaited<ReturnType<typeof readSizeCharts>>),
   ])
-  /*
-    UNITS SOLD, VERIFIED (round 25, lib/products/sold-counts-server.ts): each
-    product's count from paid order lines, held a minute under the shop's
-    tag, laid on every card as settings.sold_count, which a theme reads as
-    product.metafields.custom.sold_count. Not for a preview's draft, which
-    reads it fresh. A count that could not be read whole is not given.
-  */
-  const soldIds = [...new Set([...products, ...catalog].map((c) => c.id))]
-  const readSold = () => import("@/lib/products/sold-counts-server").then((m) => m.soldCountsWithWindows(admin as never, soldIds)).then((m) => (m ? Object.fromEntries(m) : null)).catch(() => null)
-  const soldAsked = soldIds.length === 0 ? Promise.resolve(null) : draft ? readSold() : part("sold", heldUnless(["compat-sold", creator.creatorId], [creatorShopTag(creator.creatorId)], SHOP_HOLD_S, readSold, (v) => v === null), null)
   const physical = await physicalAsked
   if (!rows) return { kind: "missing" }
   if (!draft) {
@@ -768,25 +806,8 @@ async function compatSiteFresh(name: string, host: string, previewToken: string 
     const list = pageSections<StoredSection[]>(p as never, draft)
     if (Array.isArray(list) && list.length) pages[p.page_key] = list
   }
-  /* Website settings › Commerce: the free shipping banner and the cart's returns line, put on the theme's own pages (lib/storelib-theme/compat/site-commerce-markup.ts). Read only when one is on. */
-  const onSite = siteCommerce(settings as Record<string, unknown>)
-  const readFacts = () => shopFacts(admin, creator.creatorId)
-  /* Settings › Taxes, prices include tax: Shopify's cart.taxes_included, which a theme's cart words its tax line by. */
-  const readTaxesIncluded = async (): Promise<boolean> => {
-    const { data } = await admin.from("commerce_settings").select("tax_mode, prices_include_tax").eq("creator_id", creator.creatorId).maybeSingle()
-    const row = data as { tax_mode?: string | null; prices_include_tax?: boolean | null } | null
-    return !!row && (row.tax_mode ?? "none") !== "none" && row.prices_include_tax === true
-  }
   /* The refund policy closes with what the store's return settings say today (Settings › Returns and refunds); both read together. */
-  const [returnFacts, facts, taxesIncluded] = await Promise.all([
-    part("return facts", returnFactsAsked, ""),
-    physical && (onSite.freeShippingBar || onSite.cartReturnsNote)
-      ? (draft ? readFacts() : part("shop facts", heldUnless(["compat-shop-facts", creator.creatorId], [creatorShopTag(creator.creatorId)], SHOP_HOLD_S, readFacts, () => false), null))
-      : null,
-    physical
-      ? part("taxes", (draft ? readTaxesIncluded() : heldUnless(["compat-taxes-included", creator.creatorId], [creatorShopTag(creator.creatorId)], SHOP_HOLD_S, readTaxesIncluded, () => false)).catch(() => false), false)
-      : false,
-  ])
+  const [returnFacts, facts, taxesIncluded] = await Promise.all([part("return facts", returnFactsAsked, ""), factsAsked, taxesAsked])
   /* The creator's policies (Website settings), as the theme's shop.policies and /policies/<handle> (lib/storelib-theme/compat/site.ts). */
   const policies = POLICY_HANDLES.flatMap((handle) => {
     const body = policyBodyOf((pages[handle] ?? []) as never)
