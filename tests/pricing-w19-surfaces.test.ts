@@ -87,7 +87,8 @@ const SURFACES = [
 console.log("\n1. Banned words on every surface")
 {
   const rules: [string, RegExp][] = [
-    ["a monthly / yearly toggle or yearly price", /Monthly \/ Yearly|[Mm]onthly\/yearly toggle|"Pay yearly"|Storelib[^.\n]{0,40}billed yearly|\/yr\b|[Ss]ave \d+%[^.\n]{0,20}year|yearlyPrice/],
+    /* Changed on purpose (the owner, 2026-12): the Monthly / Yearly switch is back, at ten months, on only while yearly is sold (tests/plan-prices-r33). What stays banned is a yearly offer in words no switch decides. */
+    ["a yearly offer in words", /[Mm]onthly\/yearly toggle|"Pay yearly"|Storelib[^.\n]{0,40}billed yearly|\/yr\b|[Ss]ave \d+%[^.\n]{0,20}year/],
     ["a fixed $0.25", /\$0\.25|0,25 \$|\$0,25/],
     ["a small-order or micro rate", /small[- ]order rate|small order line|orders under \$4|\$4\.00|\bmicro rate/i],
     ["a Verified badge", /Verified badge|verified badge/],
@@ -106,9 +107,10 @@ console.log("\n1. Banned words on every surface")
 
 console.log("\n2. The pricing components read the one plan table")
 {
-  check("the plan cards read publicPlans()", /publicPlans\(\)/.test(read("components/billing/plan-cards.tsx")) && /planCardPrice\(plan\.id, currency\)/.test(read("components/billing/plan-cards.tsx")))
+  check("the plan cards read publicPlans()", /publicPlans\(\)/.test(read("components/billing/plan-cards.tsx")) && /planCardPrice\(plan\.id, currency, perYear \? "year" : "month"\)/.test(read("components/billing/plan-cards.tsx")))
   check("the compare table reads them through planCardPrice", /planCardPrice\(p\.id, currency\)/.test(read("app/(storelib)/(marketing)/pricing/compare-plans.tsx")))
-  check("/pricing reads publicPlans() for its upgrade line", /publicPlans\(\)/.test(read("app/(storelib)/(marketing)/pricing/pricing-client.tsx")))
+  /* Changed on purpose (the owner, 2026-12): no line under "Choose a plan" on /pricing?source=upgrade either, so no price is typed there at all. */
+  check("/pricing has no upgrade line to price", /hideSubtitle=\{isUpgradeMode\}/.test(read("app/(storelib)/(marketing)/pricing/pricing-client.tsx")) && !/subtitleOverride=/.test(read("app/(storelib)/(marketing)/pricing/pricing-client.tsx")))
   check("the JSON-LD and llms.txt read publicPlans()", /publicPlans\(\)/.test(read("lib/seo/structured-data.ts")) && /publicPlans\(\)/.test(read("lib/developers/llms.ts")))
   const actions: Record<OfferedPlanId, PlanCardAction> = { free: { label: "Start free", href: "/signup" }, growth: { label: "Get Grow", href: "/x" }, pro: { label: "Get Pro", href: "/y" } }
   for (const [cur, grow, pro] of [["usd", "$19.90", "$99.90"], ["eur", "€19.90", "€99.90"], ["gbp", "£19.90", "£99.90"]] as const) {
@@ -149,13 +151,14 @@ console.log("\n5. Every paid CTA goes to the real upgrade route with plan and cu
   const signed = signupHref("pro", "eur")
   check("signed out: sign up, then the same upgrade link", signed.startsWith("/signup?next=") && decodeURIComponent(signed.slice("/signup?next=".length)) === `${UPGRADE_PATH}?plan=pro&currency=eur`)
   const section = read("components/marketing/pricing-section.tsx")
-  check("the pricing section's signed out paid buttons use it", /signupHref\(id, currency\)/.test(section) && !/href: "\/signup" \}/.test(section))
+  check("the pricing section's signed out paid buttons use it", /signupHref\(id, currency, interval\)/.test(section) && !/href: "\/signup" \}/.test(section))
   const client = read("app/(storelib)/(marketing)/pricing/pricing-client.tsx")
-  check("/pricing sends the currency to checkout and to the compare table", /planId,\s*currency,/.test(client) && /signupHref\(id, currency\)/.test(client) && /<ComparePlans actions=\{compareActions\} currency=\{currency\}/.test(client))
-  check("/pricing has the USD / EUR / GBP switcher by the cards and the table", /cardsCenter=\{<PlanCurrencySwitcher \/>\}/.test(client) && /switcher=\{<PlanCurrencySwitcher \/>\}/.test(client))
+  check("/pricing sends the currency to checkout and to the compare table", /planId,\s*currency,/.test(client) && /signupHref\(id, currency, interval\)/.test(client) && /<ComparePlans actions=\{compareActions\} currency=\{currency\}/.test(client))
+  /* Changed on purpose (the owner, 2026-12): no USD / EUR / GBP switcher; the currency is the visitor's country's. Monthly / Yearly sits there instead. */
+  check("/pricing has Monthly / Yearly by the cards and the table, no currency switcher", /cardsCenter=\{<PlanIntervalSwitch \/>\}/.test(client) && /switcher=\{<PlanIntervalSwitch \/>\}/.test(client) && !/PlanCurrencySwitcher/.test(client))
   check("the onboarding sends the currency it showed", /currency: currentPlanCurrency\(\)/.test(read("components/app/creator-onboarding-modal.tsx")))
   const up = read("components/app/billing/upgrade-page-client.tsx")
-  check("the upgrade page's cards and table show its currency, no stopgap price line", /currency=\{currency\}\s*cardsAside/.test(up) && /compareActionFor\("pro"\) \}\} currency=\{currency\}/.test(up) && !/Grow \{grow\}, Pro \{pro\} a month/.test(up))
+  check("the upgrade page's cards and table show its currency, no stopgap price line", /currency=\{currency\}\s*cardsCenter=\{hasActiveSubscription \? undefined : <PlanIntervalSwitch \/>\}\s*cardsAside/.test(up) && /compareActionFor\("pro"\) \}\} currency=\{currency\}/.test(up) && !/Grow \{grow\}, Pro \{pro\} a month/.test(up))
   check("in-app Grow upsells go to plan=grow", ["components/app/home/home-cards.tsx", "components/app/dashboard-client.tsx", "components/app/settings/domains-panel.tsx", "components/website-builder/publish-domain.tsx", "lib/home/announcements.ts"].every((f) => /subscribeHref\("grow"/.test(read(f))))
 }
 
@@ -167,7 +170,8 @@ console.log("\n6. The fee is the Storelib fee, with processing apart")
   check("read as text, processing is said apart", planLineText(rate("growth")) === "Storelib fee: 1.5%, plus payment processing (Stripe), charged on each sale")
   check("Grow's card has the paid member badge and optional branding", lines.growth.some((l) => l.text === "Paid member badge") && lines.growth.some((l) => l.text === "Hide Storelib branding"))
   const tip = read("components/billing/card-rates-tip.tsx")
-  check("the tip: Storelib fee, then payment processing (Stripe) charged on each sale, no rate promised", /tt\("Payment processing \(Stripe\)"\)/.test(tip) && /tt\("Charged on each sale"\)/.test(tip) && !/tt\("At cost"\)/.test(tip))
+  /* Changed on purpose (the owner, 2026-12: "too much text"): two short lines, Stripe's apart, nothing said twice. */
+  check("the tip: Storelib fee, then Stripe's card fee apart, no rate promised", /tt\("Stripe"\)/.test(tip) && /tt\("Card fee, separate"\)/.test(tip) && !/tt\("At cost"\)/.test(tip))
   const rows = planComparison().flatMap((s) => s.rows)
   const row = (label: string) => rows.find((r) => r.label === label)
   check("compare: Storelib fee per sale 3% / 1.5% / 0%", JSON.stringify(row("Storelib fee per sale")) === JSON.stringify({ label: "Storelib fee per sale", free: "3%", pro: "1.5%", scale: "0%" }))

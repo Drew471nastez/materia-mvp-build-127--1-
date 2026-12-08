@@ -9,8 +9,9 @@ import { PlanCards, type PlanCardAction, type PlanFit } from "@/components/billi
 import { PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID, type OfferedPlanId } from "@/lib/billing/plans"
 import { signupHref, type PlanCurrency } from "@/lib/billing/currency"
 import { usePlanCurrency } from "@/components/billing/plan-currency"
+import { usePlanInterval } from "@/components/billing/plan-interval"
 
-/** The paid plans a checkout can be started for: Grow (`growth`, $19.90) and Pro (`pro`, $99.90). */
+/** The paid plans a checkout can be started for: Grow (`growth`) and Pro (`pro`), priced from lib/billing/plan-config. */
 export type PaidCheckoutPlanId = typeof PRO_CHECKOUT_PLAN_ID | typeof SCALE_CHECKOUT_PLAN_ID
 
 /**
@@ -55,7 +56,7 @@ export function PricingSection({
    * pick, else their region, else USD).
    */
   currency?: PlanCurrency
-  /** Centred above the cards, level with cardsAside (/pricing: the USD / EUR / GBP switcher). */
+  /** Centred above the cards, level with cardsAside (/pricing and the plans page: Monthly / Yearly, while yearly is sold). */
   cardsCenter?: ReactNode
   /** Round 60: the cards laid out by the row's own width (components/billing/plan-cards FIT); the plans page in the app passes "page". /pricing passes nothing. */
   fit?: PlanFit
@@ -90,6 +91,7 @@ export function PricingSection({
   }
 } = {}) {
   const pageCurrency = usePlanCurrency()
+  const interval = usePlanInterval()
   /*
     A page that decides its own buttons (`actions`, the in-app upgrade page)
     shows the currency it hands in, and US dollars until it does, so a card
@@ -123,7 +125,7 @@ export function PricingSection({
       }
     }
     /* Signed out. Free is a plain sign up; a paid plan signs up and then lands on the upgrade page with the plan and the currency (wave 19; billing checks both on the server). */
-    return { label: DEFAULT_CTA[id], href: id === "free" ? "/signup" : signupHref(id, currency) }
+    return { label: DEFAULT_CTA[id], href: id === "free" ? "/signup" : signupHref(id, currency, interval) }
   }
 
   const actions: Record<OfferedPlanId, PlanCardAction> = actionsGiven ?? {

@@ -13933,7 +13933,11 @@ const words: Record<string, string> = {
  "Coding the sections": "Codage des sections",
  "Writing the pages": "Rédaction des pages",
  "Adding photos": "Ajout des photos",
- "Checking the pages": "Vérification des pages"
+ "Checking the pages": "Vérification des pages",
+ "/year": "/an",
+ "{name}, {amount}/year": "{name}, {amount}/an",
+ ", then {name} at {amount}/year": ", puis {name} à {amount}/an",
+ "Continue with {name} at {amount} a year.": "Continuer avec {name} à {amount} par an."
 }
 
 export default words

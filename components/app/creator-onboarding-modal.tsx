@@ -52,7 +52,8 @@ function suggestedJoinHandle(name: string): string {
 }
 import { askPushPermission, inNativeApp, nativePlatform, phoneSettingsPath, type PushPermission } from "@/lib/native-push"
 import { msg, tt } from "@/lib/i18n/text"
-import { PlanCurrencySwitcher, currentPlanCurrency } from "@/components/billing/plan-currency"
+import { currentPlanCurrency } from "@/components/billing/plan-currency"
+import { PlanIntervalSwitch, currentPlanInterval } from "@/components/billing/plan-interval"
 
 /*
   ONE CLOCK FOR EVERY MOVE IN THE ONBOARDING. A step change is a crossfade:
@@ -1462,6 +1463,8 @@ export function CreatorOnboardingModal({ open, onClose, resumeFromStripe, switch
           planId,
           /* Wave 19: the currency the cards showed (the visitor's pick or region); billing validates it on the server. */
           currency: currentPlanCurrency(),
+          /* Monthly or yearly, as the cards showed (the owner, 2026-12; always monthly while yearly is not sold). */
+          interval: currentPlanInterval(),
           /* Back to /sell, the one door into seller onboarding, which reopens the setup and finishes it. */
           successUrl: `${origin}/sell?stripe_success=1&tier=${planId}`,
           cancelUrl: `${origin}/sell`,
@@ -2699,8 +2702,8 @@ export function CreatorOnboardingModal({ open, onClose, resumeFromStripe, switch
                   <div className="min-w-0">
                     <h1 className={cn(VIEW_TITLE, "text-left")}>{tt("Choose your plan")}</h1>
                     <p className="mt-2 text-[15px] leading-[22px] text-white/70 sm:text-[16px] sm:leading-6">{tt("Start free and upgrade when you need to.")}</p>
-                    {/* Wave 19: the paid plans in USD, EUR or GBP, the same amount in each; the pick goes to checkout. */}
-                    <PlanCurrencySwitcher className="mt-3" />
+                    {/* The owner, 2026-12: the currency is the visitor's own, chosen by where they are; the only choice here is monthly or yearly, while yearly is sold. */}
+                    <PlanIntervalSwitch className="mt-3" />
                   </div>
                 </div>
               }

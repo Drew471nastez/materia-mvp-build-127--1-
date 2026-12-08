@@ -26,7 +26,7 @@
  * it is this creator's (metadata and customer), and syncs the plan from what
  * Stripe says (lib/billing/subscription-sync). A URL alone grants nothing.
  */
-import { PLAN_CURRENCIES, isPlanCurrency, toStoredPlanId, type PaidStoredPlanId, type PlanCurrency } from "./plan-config"
+import { PLAN_CURRENCIES, isPlanCurrency, toStoredPlanId, yearlyOn, type BillingInterval, type PaidStoredPlanId, type PlanCurrency } from "./plan-config"
 import { parsePlanCurrency } from "./currency"
 import { billingPlatformOrigin, trustedReturnUrl } from "./return-url"
 import type { PriceCheck } from "./price-guard"
@@ -46,12 +46,13 @@ export const CHECKOUT_CANCEL_PATH = "/app/settings/billing/upgrade?checkout=canc
 export const PLAN_CHECKOUT_KIND = "storelib_plan"
 
 export type PlanCheckoutBody =
-  | { ok: true; planId: PaidStoredPlanId; currency: PlanCurrency | null; successUrl: unknown; cancelUrl: unknown }
-  | { ok: false; error: string; code: "invalid_plan" | "unsupported_currency" }
+  | { ok: true; planId: PaidStoredPlanId; currency: PlanCurrency | null; interval: BillingInterval; successUrl: unknown; cancelUrl: unknown }
+  | { ok: false; error: string; code: "invalid_plan" | "unsupported_currency" | "unsupported_interval" }
 
 /**
  * What a checkout request asks for. Only `planId` (or `plan`), `currency`,
- * `successUrl` and `cancelUrl` are read; a `priceId`, `price`, `amount`,
+ * `interval` ("month", the default, or "year" while yearly is sold:
+ * plan-config yearlyOn), `successUrl` and `cancelUrl` are read; a `priceId`, `price`, `amount`,
  * `customer`, `customerId` or `subscriptionId` in the body is ignored.
  * A currency that is present but not one of the three is refused (400),
  * rather than quietly sold in another.
@@ -65,7 +66,12 @@ export function readPlanCheckoutBody(raw: unknown): PlanCheckoutBody {
     currency = parsePlanCurrency(body.currency)
     if (!currency) return { ok: false, error: "Plans are sold in USD, EUR or GBP. Choose one of those.", code: "unsupported_currency" }
   }
-  return { ok: true, planId, currency, successUrl: body.successUrl, cancelUrl: body.cancelUrl }
+  let interval: BillingInterval = "month"
+  if (body.interval !== undefined && body.interval !== null && body.interval !== "" && body.interval !== "month") {
+    if (body.interval !== "year" || !yearlyOn()) return { ok: false, error: "This plan is billed monthly. Nothing was charged.", code: "unsupported_interval" }
+    interval = "year"
+  }
+  return { ok: true, planId, currency, interval, successUrl: body.successUrl, cancelUrl: body.cancelUrl }
 }
 
 /** Whether the price check allows a checkout in `currency`: the price is right, and right in that currency. */
@@ -111,13 +117,15 @@ export interface PlanCheckoutInput {
   planId: PaidStoredPlanId
   priceId: string
   currency: PlanCurrency
+  /** Month unless a yearly price was chosen; written to metadata so a support read says which. */
+  interval?: BillingInterval
   successUrl: string
   cancelUrl: string
 }
 
 /** The Checkout Session parameters, exactly. A plain object shaped like Stripe.Checkout.SessionCreateParams. */
 export function buildPlanCheckoutParams(input: PlanCheckoutInput) {
-  const metadata = { creator_id: input.creatorId, plan_id: input.planId, currency: input.currency, kind: PLAN_CHECKOUT_KIND }
+  const metadata = { creator_id: input.creatorId, plan_id: input.planId, currency: input.currency, kind: PLAN_CHECKOUT_KIND, ...(input.interval === "year" ? { interval: "year" } : {}) }
   return {
     customer: input.customerId,
     mode: "subscription" as const,
@@ -136,8 +144,9 @@ export function buildPlanCheckoutParams(input: PlanCheckoutInput) {
 }
 
 /** The identity of a checkout for its idempotency key: who, which plan, which currency. The time slot is added by the key itself. */
-export function planCheckoutIdentity(creatorId: string, planId: string, currency: string): string[] {
-  return [creatorId, planId, currency]
+export function planCheckoutIdentity(creatorId: string, planId: string, currency: string, interval: BillingInterval = "month"): string[] {
+  /* A monthly checkout keeps the identity it always had; a yearly one is its own. */
+  return interval === "year" ? [creatorId, planId, currency, "year"] : [creatorId, planId, currency]
 }
 
 // ---------------------------------------------------------------------------

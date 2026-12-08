@@ -26,7 +26,7 @@ import { planConfig, type PlanCurrency } from "@/lib/billing/plan-config"
 import { parsePlanCurrency } from "@/lib/billing/currency"
 import { requestPlanCurrency } from "@/lib/billing/currency-server"
 import { inPaymentGrace } from "@/lib/billing/subscription-state"
-import { loadBillingUsage, type BillingUsage } from "@/lib/billing/usage"
+import type { BillingUsage } from "@/lib/billing/usage"
 
 /* The three plans, from the one plan table (lib/billing/plans planRow, wave 19): never a copy of their own. */
 const FREE_PLAN = planRow("free")
@@ -246,7 +246,6 @@ export async function loadBillingOverview(store?: { creatorId: string }): Promis
 
   /* The plan in effect (an admin's override first) and what the store uses of it, from the readers the limits use. */
   const effectivePlan = override?.planId ?? view.planId
-  const effectiveStatus = override ? "active" : view.status
   /* Stripe not asked (or not answering): the currency the webhook stored (run-now part 479; before it runs the read fails and the request's is used). */
   if (!subscriptionCurrency && view.planId !== "free") {
     try {
@@ -257,7 +256,8 @@ export async function loadBillingOverview(store?: { creatorId: string }): Promis
     }
   }
   const currency = subscriptionCurrency ?? (await requestPlanCurrency()).currency
-  const usage = await loadBillingUsage(createAdminClient(), creatorId, { planId: effectivePlan, status: effectiveStatus }).catch(() => null)
+  /* No Plan usage on the Billing tab any more (the owner, 2026-12), so it is not read: three queries fewer on every open. */
+  const usage = null
   if (currentPlan && typeof currentPlan === "object" && !("currency" in currentPlan)) currentPlan = { ...currentPlan, currency }
 
   return {

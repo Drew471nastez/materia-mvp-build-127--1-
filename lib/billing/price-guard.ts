@@ -9,7 +9,9 @@
  *
  *   - active
  *   - in live mode when the secret key is live (a test key may use test prices)
- *   - recurring once a month (interval "month", interval_count 1): no yearly
+ *   - recurring once a month (interval "month", interval_count 1), or once a
+ *     year for a yearly checkout (the owner, 2026-12: yearly at ten months,
+ *     only while plan-config yearlyOn)
  *   - a currency option for each of USD, EUR and GBP, each at exactly the
  *     configured amount (1990 / 9990 minor units), including the price's own
  *     default currency
@@ -20,7 +22,7 @@
  * on a guess. The read expands `currency_options`, which Stripe only returns
  * when asked.
  */
-import { PLAN_CURRENCIES, planConfig, toStoredPlanId } from "@/lib/billing/plan-config"
+import { PLAN_CURRENCIES, planConfig, toStoredPlanId, type BillingInterval } from "@/lib/billing/plan-config"
 import { checkoutPriceIdFor } from "@/lib/billing/stripe-prices"
 
 /** What a Stripe price says, as far as this check needs it. */
@@ -52,16 +54,17 @@ export interface PriceCheck {
 }
 
 /** Whether a Stripe price charges exactly what the plan's cards show, in every plan currency. Pure. */
-export function checkPlanPrice(planId: string, price: PlanPriceFacts | null | undefined, opts: { requireLivemode?: boolean } = {}): PriceCheck {
+export function checkPlanPrice(planId: string, price: PlanPriceFacts | null | undefined, opts: { requireLivemode?: boolean; interval?: BillingInterval } = {}): PriceCheck {
   const problems: PriceCheck["problems"] = []
   const stored = toStoredPlanId(planId)
   if (!stored || stored === "free") return { ok: false, problems: [{ problem: "unknown_plan" }] }
   if (!price) return { ok: false, problems: [{ problem: "missing" }] }
-  const expected = planConfig(stored).monthlyPriceMinor
+  const interval: BillingInterval = opts.interval === "year" ? "year" : "month"
+  const expected = interval === "year" ? planConfig(stored).yearlyPriceMinor : planConfig(stored).monthlyPriceMinor
 
   if (price.active === false) problems.push({ problem: "inactive" })
   if (opts.requireLivemode && price.livemode !== true) problems.push({ problem: "not_livemode" })
-  if (price.recurring?.interval !== "month" || (price.recurring?.interval_count ?? 1) !== 1 || (price.recurring?.usage_type && price.recurring.usage_type !== "licensed")) {
+  if (price.recurring?.interval !== interval || (price.recurring?.interval_count ?? 1) !== 1 || (price.recurring?.usage_type && price.recurring.usage_type !== "licensed")) {
     problems.push({ problem: "not_monthly" })
   }
   if ((price.billing_scheme && price.billing_scheme !== "per_unit") || price.custom_unit_amount) problems.push({ problem: "not_per_unit" })
@@ -96,20 +99,20 @@ function keyIsLive(env: Record<string, string | undefined> = process.env): boole
  * price charges what is shown, in every plan currency. False on any problem
  * or any failed read.
  */
-export async function planPriceMatchesShown(stripe: StripeLike, planId: string, priceId: string | null = checkoutPriceIdFor(planId)): Promise<boolean> {
-  return (await planPriceCheck(stripe, planId, priceId)).ok
+export async function planPriceMatchesShown(stripe: StripeLike, planId: string, priceId: string | null = checkoutPriceIdFor(planId), interval: BillingInterval = "month"): Promise<boolean> {
+  return (await planPriceCheck(stripe, planId, priceId, interval)).ok
 }
 
-export async function planPriceCheck(stripe: StripeLike, planId: string, priceId: string | null = checkoutPriceIdFor(planId)): Promise<PriceCheck> {
+export async function planPriceCheck(stripe: StripeLike, planId: string, priceId: string | null = checkoutPriceIdFor(planId), interval: BillingInterval = "month"): Promise<PriceCheck> {
   const stored = toStoredPlanId(planId)
   if (!stored || stored === "free" || !priceId) return { ok: false, problems: [{ problem: stored ? "missing" : "unknown_plan" }] }
-  const cacheKey = `${stored}:${priceId}`
+  const cacheKey = `${stored}:${interval}:${priceId}`
   const now = Date.now()
   const hit = checked.get(cacheKey)
   if (hit && now - hit.at < CHECK_TTL_MS) return { ok: hit.ok, problems: hit.problems }
   try {
     const price = await stripe.prices.retrieve(priceId, { expand: ["currency_options"] })
-    const result = checkPlanPrice(stored, price, { requireLivemode: keyIsLive() })
+    const result = checkPlanPrice(stored, price, { requireLivemode: keyIsLive(), interval })
     checked.set(cacheKey, { ok: result.ok, at: now, problems: result.problems })
     if (!result.ok) {
       console.error("[billing] A plan's Stripe price does not charge what the cards show; checkout for it is refused.", {
@@ -156,7 +159,7 @@ export function priceHealthLines(check: PriceCheck, opts: { requireLivemode: boo
     { name: "Price readable", ok: true },
     { name: "Active", ok: !has("inactive") },
     { name: "Live mode", ok: !opts.requireLivemode || !has("not_livemode"), detail: opts.requireLivemode ? undefined : "Test key: not required" },
-    { name: "Monthly, every 1 month, licensed", ok: !has("not_monthly") },
+    { name: "Billed every 1 month (or year, for a yearly price), licensed", ok: !has("not_monthly") },
     { name: "Flat per-unit price", ok: !has("not_per_unit") },
   ]
   for (const currency of PLAN_CURRENCIES) {

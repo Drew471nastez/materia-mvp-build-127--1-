@@ -12,7 +12,7 @@ import { moveLayer } from "@/components/app/page-layer"
 import { backThen } from "@/lib/navigation/go-back"
 import { isNativeApp } from "@/lib/native-bridge"
 import { StorelibLogo } from "@/components/brand/storelib-logo"
-import type { PlanCardAction } from "@/components/billing/plan-cards"
+import { planCardPrice, type PlanCardAction } from "@/components/billing/plan-cards"
 /*
   ROUND 58, THE OWNER: the cards, the buttons, the compare table and the
   questions "must match the public pricing page", from the same components
@@ -28,7 +28,8 @@ import { ComparePlans, CompareLink } from "@/app/(storelib)/(marketing)/pricing/
 import { FaqSection } from "@/components/marketing/faq-section"
 import { offeredPlan, type OfferedPlanId } from "@/lib/billing/plans"
 import { tt } from "@/lib/i18n/text"
-import { PLAN_CURRENCIES, planPricing, type PlanCurrency } from "@/lib/billing/currency"
+import { planPricing, type PlanCurrency } from "@/lib/billing/currency"
+import { PlanIntervalSwitch, choosePlanInterval, currentPlanInterval, usePlanInterval } from "@/components/billing/plan-interval"
 import { getStripePromise } from "@/components/checkout/parts/stripe-loader"
 
 /** Where Back goes: the Billing tab this page was opened from. */
@@ -47,6 +48,8 @@ interface UpgradePageClientProps {
    */
   currency?: PlanCurrency
   currencyFixed?: boolean
+  /** A subscriber's own interval (the owner, 2026-12): a plan change keeps it, so the cards show it and there is no switch. */
+  subscribedInterval?: "month" | "year" | null
   intendedPlanId?: "growth" | "pro" | null
   checkoutCanceled?: boolean
 }
@@ -59,21 +62,27 @@ export function UpgradePageClient({
   cancelAtPeriodEnd = false,
   currency: initialCurrency = "usd",
   currencyFixed = false,
+  subscribedInterval = null,
   intendedPlanId = null,
   checkoutCanceled = false,
 }: UpgradePageClientProps) {
   const router = useRouter()
   const [loading, setLoading] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [currency, setCurrency] = useState<PlanCurrency>(initialCurrency)
+  /*
+    THE CURRENCY IS THE VISITOR'S OWN (the owner, 2026-12: "it should be automatic in the backend, based on the
+    country"): the server picks it from where they are (lib/billing/currency resolvePlanCurrency), a subscriber's
+    is their subscription's. There is no USD / EUR / GBP switcher any more.
+  */
+  const currency: PlanCurrency = initialCurrency
+  void currencyFixed
   const pricing = planPricing(currency)
+  const interval = usePlanInterval()
 
-  /* A visitor's choice of currency is remembered on the server (app/api/billing/currency), only one of USD, EUR, GBP. */
-  const chooseCurrency = (next: PlanCurrency) => {
-    if (currencyFixed || next === currency) return
-    setCurrency(next)
-    void fetch("/api/billing/currency", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currency: next }) }).catch(() => {})
-  }
+  /* A subscriber sees the interval they pay; the switch is for somebody choosing a first plan. */
+  useEffect(() => {
+    if (subscribedInterval) choosePlanInterval(subscribedInterval)
+  }, [subscribedInterval])
 
   // Listen for in-app browser tab closing (native Capacitor)
   // When user finishes Stripe checkout and the tab closes,
@@ -149,6 +158,7 @@ export function UpgradePageClient({
           body: JSON.stringify({
             planId,
             currency,
+            interval: currentPlanInterval(),
             successUrl: `${origin}/app/settings?tab=billing&checkout=success`,
             cancelUrl: `${origin}/app/settings/billing/upgrade?checkout=canceled`,
           }),
@@ -265,10 +275,12 @@ export function UpgradePageClient({
         {intendedPlanId && intendedPlanId !== currentPlanId && !hasActiveSubscription ? (
           <div data-upgrade-intended="" className="mx-4 mt-6 flex flex-col items-start gap-3 rounded-xl border border-[#ede9fe] bg-[#f5f3ff] p-4 text-[13px] text-[#374151] sm:mx-auto sm:max-w-xl sm:flex-row sm:items-center sm:justify-between">
             <span>
-              {tt("Continue with {name} at {amount} a month.", {
-                name: offeredPlan(intendedPlanId).name,
-                amount: pricing.plans.find((p) => p.storedId === intendedPlanId)?.formatted ?? "",
-              })}
+              {interval === "year"
+                ? tt("Continue with {name} at {amount} a year.", { name: offeredPlan(intendedPlanId).name, amount: planCardPrice(intendedPlanId, currency, "year") })
+                : tt("Continue with {name} at {amount} a month.", {
+                    name: offeredPlan(intendedPlanId).name,
+                    amount: pricing.plans.find((p) => p.storedId === intendedPlanId)?.formatted ?? "",
+                  })}
             </span>
             <button
               type="button"
@@ -281,31 +293,6 @@ export function UpgradePageClient({
             </button>
           </div>
         ) : null}
-
-        {/* The currency a checkout here is sold in: the same figures in USD, EUR and GBP. A subscriber's is fixed (Stripe never changes it). */}
-        <div data-upgrade-currency="" className="mx-4 mt-6 flex flex-wrap items-center justify-center gap-2 text-[13px] text-[#6b7280] sm:mx-auto sm:max-w-xl">
-          {currencyFixed ? (
-            <span>{tt("Your plan is billed in {code}.", { code: pricing.currencyCode })}</span>
-          ) : (
-            <>
-              <span>{tt("Prices in")}</span>
-              <div role="radiogroup" aria-label={tt("Currency")} className="inline-flex rounded-lg border border-[#e5e7eb] p-0.5">
-                {PLAN_CURRENCIES.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={c === currency}
-                    onClick={() => chooseCurrency(c)}
-                    className={`h-7 rounded-md px-2.5 text-[12px] font-semibold ${c === currency ? "bg-[#1a1a2e] text-white" : "text-[#374151] hover:bg-[#f3f4f6]"}`}
-                  >
-                    {c.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
 
         {/* /pricing's plans section, with this page's actions and /pricing?source=upgrade's own heading and line. */}
         <PricingSection
@@ -320,6 +307,7 @@ export function UpgradePageClient({
           fit="page"
           /* Wave 19 surfaces: the cards and the table show this page's currency (the stopgap line of prices above them is gone). */
           currency={currency}
+          cardsCenter={hasActiveSubscription ? undefined : <PlanIntervalSwitch />}
           cardsAside={<CompareLink />}
         />
         <ComparePlans actions={{ free: compareActionFor("free"), growth: compareActionFor("growth"), pro: compareActionFor("pro") }} currency={currency} />

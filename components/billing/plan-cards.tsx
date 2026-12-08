@@ -72,16 +72,19 @@ import { OFFERED_PLANS, PRO_CHECKOUT_PLAN_ID, type OfferedPlan, type OfferedPlan
 import { tt } from "@/lib/i18n/text"
 import { publicPlans, toPublicPlanId, type PlanCurrency } from "@/lib/billing/plan-config"
 import { formatDisplayPrice } from "@/lib/billing/display-currency"
+import type { BillingInterval } from "@/lib/billing/plan-config"
+import { usePlanInterval } from "@/components/billing/plan-interval"
 
 /**
  * WAVE 19: every price on a card is the plan table's own amount in the
- * page's currency (lib/billing/plan-config publicPlans: Grow 19.90, Pro
- * 99.90 in USD, EUR and GBP alike), never converted and never typed.
+ * page's currency (lib/billing/plan-config publicPlans), never converted and
+ * never typed. The owner, 2026-12: Grow 19 and Pro 99 once the new Stripe
+ * prices are named, and a year at ten months while yearly is sold.
  */
 const PUBLIC_PLANS = publicPlans()
-export function planCardPrice(id: OfferedPlanId, currency: PlanCurrency = "usd"): string {
+export function planCardPrice(id: OfferedPlanId, currency: PlanCurrency = "usd", interval: BillingInterval = "month"): string {
   const pub = PUBLIC_PLANS.find((p) => p.id === toPublicPlanId(id)) ?? PUBLIC_PLANS[0]
-  return formatDisplayPrice(pub.monthlyPriceMinor[currency], currency)
+  return formatDisplayPrice(interval === "year" ? pub.yearlyPriceMinor[currency] : pub.monthlyPriceMinor[currency], currency)
 }
 
 export interface PlanCardAction {
@@ -155,7 +158,7 @@ function RateText({ text, rates }: { text: string; rates: PlanLineRates }) {
   )
 }
 
-/* No yearly billing (wave 19, the owner): every card is its monthly price, with no Monthly / Yearly switch. */
+/* Monthly or yearly (the owner, 2026-12): the page's interval (components/billing/plan-interval), always monthly while yearly is not sold. Free stays "/month". */
 
 /** The arrow on the home page's dark buttons (earnings-calculator.tsx, .cme-cta). */
 function DarkArrow() {
@@ -261,9 +264,12 @@ function PlanCard({
   onFilm = false,
   fit,
   currency = "usd",
+  interval = "month",
 }: {
   /** The page's plan currency (wave 19): the price is the plan table's amount in it. */
   currency?: PlanCurrency
+  /** Monthly or yearly (the owner, 2026-12). Free is shown monthly either way. */
+  interval?: BillingInterval
   /** On the onboarding's dark film: every card level, with a little more depth under it. */
   onFilm?: boolean
   /** Laid out by the row's own width (PlanCards' `fit`): the featured card rises only where the three sit side by side. */
@@ -277,7 +283,8 @@ function PlanCard({
   const Name = nameLevel === 2 ? "h2" : "h3"
   const featured = plan.id === FEATURED_PLAN_ID
   const Icon = PLAN_ICON[plan.id]
-  const monthly = { price: planCardPrice(plan.id, currency) }
+  const perYear = interval === "year" && plan.id !== "free"
+  const monthly = { price: planCardPrice(plan.id, currency, perYear ? "year" : "month") }
   const shown = action
   const pick = compact && shown.onClick && !shown.href && !shown.disabled && !shown.settled && !shown.loading ? shown.onClick : undefined
 
@@ -312,7 +319,7 @@ function PlanCard({
             {monthly.price}
           </span>
           <span className={`${fit && FIT[fit].period ? FIT[fit].period : "text-[14.5px]"} font-normal leading-none text-[#6b7280]`}>
-            {tt("/month")}
+            {perYear ? tt("/year") : tt("/month")}
           </span>
         </p>
         <p data-plan-summary="" className={`${compact ? "mt-3 text-[14px]" : "mt-4 text-[15px]"} max-w-[250px] min-h-[44px] text-balance leading-[22px] text-[#52525b]`}>
@@ -478,8 +485,9 @@ export function PlanCards({
   heading?: React.ReactNode
   className?: string
 }) {
-  /* `hideInterval` is kept for its callers: there is no interval to choose since wave 19. */
-  void hideInterval
+  /* Monthly or yearly (the owner, 2026-12): the page's choice, unless this row only ever shows monthly (the home page). */
+  const pageInterval = usePlanInterval()
+  const interval: BillingInterval = hideInterval ? "month" : pageInterval
   return (
     <>
       <style href="plan-cards" precedence="default">{PLAN_BUTTON_CSS}</style>
@@ -521,7 +529,7 @@ export function PlanCards({
             <div key={plan.id} data-plan-slot={plan.id} className={fit
               ? `flex ${FIT[fit].slot} ${lead === plan.id ? FIT[fit].lead : ""}`
               : `flex max-md:w-[82%] max-md:shrink-0 max-md:snap-start ${lead === plan.id ? "order-first md:order-none" : ""}`}>
-              <PlanCard plan={plan} action={actions[plan.id]} label={labels?.[plan.id]} compact={compact} nameLevel={nameLevel} onFilm={split != null} fit={fit} currency={currency} />
+              <PlanCard plan={plan} action={actions[plan.id]} label={labels?.[plan.id]} compact={compact} nameLevel={nameLevel} onFilm={split != null} fit={fit} currency={currency} interval={interval} />
             </div>
           ))}
         </div>

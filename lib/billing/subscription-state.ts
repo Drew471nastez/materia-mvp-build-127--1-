@@ -391,6 +391,8 @@ export interface DbBilling {
 export interface SubscriptionJson {
   /** The subscription's own currency (usd, eur, gbp), when known. Stripe never changes it. */
   currency?: string | null
+  /** "year" for a yearly price (the owner, 2026-12), else "month". */
+  interval?: "month" | "year"
   id: string
   stripe_subscription_id: string
   plan_id: string
@@ -489,6 +491,7 @@ function resolveFromStripe(db: DbBilling, stripe: Extract<SubscriptionsRead, { o
       status: preferred.status,
       subscription: {
         currency: typeof preferred.currency === "string" ? preferred.currency.toLowerCase() : null,
+        interval: (preferred as { items?: { data?: { price?: { recurring?: { interval?: string | null } | null } | null }[] } }).items?.data?.[0]?.price?.recurring?.interval === "year" ? "year" : "month",
         id: preferred.id,
         stripe_subscription_id: preferred.id,
         plan_id: plan,

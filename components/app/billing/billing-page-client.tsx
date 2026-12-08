@@ -19,7 +19,9 @@ import type { CancelReason } from "@/lib/billing/cancel-reasons"
 import { formatPlanPrice, offeredPlan, withPlanLabel, type OfferedPlanId, type PlanId } from "@/lib/billing/plans"
 import { cardRateLabel } from "@/lib/billing/fee-calculator"
 import { parsePlanCurrency, type PlanCurrency } from "@/lib/billing/currency"
-import { formatBytes } from "@/lib/storage/plans"
+import { planPeriodPriceMinor } from "@/lib/billing/plan-config"
+import { PlanIntervalSwitch, choosePlanInterval, currentPlanInterval } from "@/components/billing/plan-interval"
+import { usePlanCurrency } from "@/components/billing/plan-currency"
 import { StatusBadge, card as CARD } from "@/app/(storelib)/app/orders/order-parts"
 import { primaryDepth, secondaryDepth } from "@/components/ui/depth-button"
 import { cn } from "@/lib/utils"
@@ -414,10 +416,12 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
   /* In the plan's own currency (wave 19): a subscription's, which never changes, or the one a checkout would use. The three currencies share the same figures. */
   const currency: PlanCurrency = parsePlanCurrency(currentPlan.currency) ?? parsePlanCurrency(initialData.currency) ?? "usd"
   const planPrice = formatPlanPrice(currentPlan.price_cents || 0, currency)
+  /* A yearly subscription says its year (the owner, 2026-12: yearly at ten months); every other price is a month's. */
+  const yearly = currentPlan.interval === "year"
+  const per = yearly ? tt("/year") : tt("/month")
   /* One Storelib fee per plan (wave 19: Free 3%, Grow 1.5%, Pro 0%), from the fee rules checkout charges by (lib/billing/fee-calculator). Stripe's processing is its own line. */
   const feeDisplay = cardRateLabel(currentPlan.id)
   const inGrace = initialData.paymentGrace === true || subscription?.status === "past_due"
-  const usage = initialData.usage ?? null
 
   // Detect pending downgrade (scheduled plan change)
   const pendingPlanId = subscription?.pending_plan_id || null
@@ -499,6 +503,8 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
             router={router}
             onUpgradeClick={(planId, planName, priceCents) => openUpgradeModal(planId, planName, priceCents)}
             pendingPlanId={pendingPlanId}
+            currency={isSubscribed ? currency : undefined}
+            subscribed={!!isSubscribed}
             onCancelClick={canCancel ? () => { setCancelError(null); setCancelOpen(true) } : undefined}
           />}
 
@@ -545,7 +551,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
 
                 <div className="mt-4 flex items-baseline justify-center gap-1 sm:justify-start">
                   <span className="text-[34px] font-bold leading-none tracking-[-0.02em] text-[#1a1a2e] tabular-nums">{planPrice}</span>
-                  {currentPlan.price_cents > 0 && <span className="text-[14px] text-[#6b7280]">{tt("/month")}</span>}
+                  {currentPlan.price_cents > 0 && <span className="text-[14px] text-[#6b7280]">{per}</span>}
                 </div>
 
                 <dl className="mt-4 divide-y divide-[#f0f1f3] border-y border-[#f0f1f3] text-[14px]">
@@ -572,7 +578,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
                   {pendingPlan && subscription?.current_period_end ? (
                     <div className="flex items-center justify-between gap-3 py-2.5">
                       <dt className="text-[#6b7280]">{tt("Then")}</dt>
-                      <dd className="font-medium text-[#1a1a2e]">{tt("{name}, {amount}/month", { name: pendingPlan.name, amount: formatPlanPrice(pendingPlan.price_cents, currency) })}</dd>
+                      <dd className="font-medium text-[#1a1a2e]">{yearly ? tt("{name}, {amount}/year", { name: pendingPlan.name, amount: formatPlanPrice(planPeriodPriceMinor(pendingPlan.id, currency, "year") ?? 0, currency) }) : tt("{name}, {amount}/month", { name: pendingPlan.name, amount: formatPlanPrice(pendingPlan.price_cents, currency) })}</dd>
                     </div>
                   ) : null}
                 </dl>
@@ -670,29 +676,6 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
             </div>
           </div>
 
-          {/* ---- Usage of the plan (wave 19): websites, storage and AI edits, read where the limits are enforced (lib/billing/usage). A line that could not be read is left out. ---- */}
-          {usage && (usage.websites || usage.storage || usage.ai) ? (
-            <div data-billing-usage="" className={cn(PLAN_COLUMN, CARD, "app-card-x py-5")}>
-              <h2 className="text-[17px] font-bold text-[#1a1a2e]">{tt("Plan usage")}</h2>
-              <dl className="mt-3 divide-y divide-[#f0f1f3] text-[14px]">
-                {usage.websites ? (
-                  <UsageRow label={tt("Websites")} value={tt("{used} of {limit}", { used: usage.websites.used, limit: usage.websites.limit })} ratio={usage.websites.limit > 0 ? usage.websites.used / usage.websites.limit : 0} />
-                ) : null}
-                {usage.storage ? (
-                  <UsageRow label={tt("Storage")} value={tt("{used} of {limit}", { used: formatBytes(usage.storage.usedBytes), limit: formatBytes(usage.storage.limitBytes) })} ratio={usage.storage.limitBytes > 0 ? usage.storage.usedBytes / usage.storage.limitBytes : 0} />
-                ) : null}
-                {usage.ai ? (
-                  <UsageRow
-                    label={tt("AI edits this month")}
-                    value={tt("{used} of {limit}, {remaining} left", { used: usage.ai.used, limit: usage.ai.limit, remaining: usage.ai.remaining })}
-                    note={tt("Resets on {date}", { date: formatDate(usage.ai.resetsAt) })}
-                    ratio={usage.ai.limit > 0 ? usage.ai.used / usage.ai.limit : 0}
-                  />
-                ) : null}
-              </dl>
-            </div>
-          ) : null}
-
           {/*
             ---- SECTION 2: Billing History ----
             Above the plans: what has been paid first, then what can be
@@ -714,7 +697,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
               {subscription?.current_period_end && isSubscribed && !subscription.cancel_at_period_end ? (
                 <p className="text-[13px] text-[#6b7280]">
                   {tt("Next charge on")} <span className="font-medium text-[#374151]">{formatDateLong(subscription.current_period_end)}</span>
-                  {pendingPlan ? <>{tt(", then {name} at {amount}/month", { name: pendingPlan.name, amount: formatPlanPrice(pendingPlan.price_cents, currency) })}</> : null}.
+                  {pendingPlan ? <>{yearly ? tt(", then {name} at {amount}/year", { name: pendingPlan.name, amount: formatPlanPrice(planPeriodPriceMinor(pendingPlan.id, currency, "year") ?? 0, currency) }) : tt(", then {name} at {amount}/month", { name: pendingPlan.name, amount: formatPlanPrice(pendingPlan.price_cents, currency) })}</> : null}.
                 </p>
               ) : subscription?.current_period_end && subscription.cancel_at_period_end ? (
                 <p className="text-[13px] text-[#7a5200]">{tt("No more charges. {name} ends on {date}.", { name: currentPlan.name, date: formatDateLong(subscription.current_period_end) })}</p>
@@ -887,7 +870,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
                 // Also refresh client-side billing data
                 setTimeout(() => refreshBillingData(), 1000)
               } else {
-                const response = await fetch("/api/billing/subscription/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId: showUpgradeModal.planId, currency }) })
+                const response = await fetch("/api/billing/subscription/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId: showUpgradeModal.planId, currency, interval: currentPlanInterval() }) })
                 if (!response.ok) { const error = await response.json(); throw new Error(error.error || tt("Failed to create checkout session")) }
                 const { checkoutUrl } = await response.json()
                 if (checkoutUrl) {
@@ -1135,8 +1118,12 @@ function UpgradeConfirmModal({ planId, planName, priceCents, currentPlan, subscr
 /* ============================================================
    Pricing Tiers
    ============================================================ */
-function PricingTiers({ plans, currentPlan, subscription, loading, setLoading, showNotification, router, onUpgradeClick, pendingPlanId, onCancelClick }: {
+function PricingTiers({ plans, currentPlan, subscription, loading, setLoading, showNotification, router, onUpgradeClick, pendingPlanId, onCancelClick, currency, subscribed }: {
   plans: any[]; currentPlan: any; subscription: any; loading: string | null; setLoading: (v: string | null) => void
+  /** A subscriber's own currency, else the visitor's (chosen by where they are). */
+  currency?: PlanCurrency
+  /** Paying: the cards show the interval they pay and there is no Monthly / Yearly switch (a plan change keeps it). */
+  subscribed?: boolean
   showNotification: (type: "success" | "error", message: string) => void; router: any
   onUpgradeClick: (planId: string, planName: string, priceCents: number) => void
   pendingPlanId?: string | null
@@ -1150,6 +1137,13 @@ function PricingTiers({ plans, currentPlan, subscription, loading, setLoading, s
   }
 
   const isCanceling = subscription?.cancel_at_period_end === true
+  const pageCurrency = usePlanCurrency()
+  const shownCurrency = currency ?? pageCurrency
+  /* A yearly subscriber's cards are yearly. */
+  const yearlySubscriber = currentPlan?.interval === "year"
+  useEffect(() => {
+    if (yearlySubscriber) choosePlanInterval("year")
+  }, [yearlySubscriber])
 
   const actionFor = (id: OfferedPlanId): PlanCardAction => {
     const offered = offeredPlan(id)
@@ -1157,8 +1151,10 @@ function PricingTiers({ plans, currentPlan, subscription, loading, setLoading, s
     const isCurrentPlan = id === currentPlan.id
     const isPendingPlan = id === pendingPlanId
     const isFree = id === "free"
-    const isDowngrade = priceCents < currentPlan.price_cents
-    const isUpgrade = priceCents > currentPlan.price_cents
+    /* By the plans' order, not their prices: a yearly Grow (190) is still below a monthly Pro (99). */
+    const rank = (p: string) => (p === "pro" ? 2 : p === "growth" ? 1 : 0)
+    const isDowngrade = rank(id) < rank(currentPlan.id)
+    const isUpgrade = rank(id) > rank(currentPlan.id)
 
     let label = tt("Upgrade to {name}", { name: offered.name })
     if (isCurrentPlan) label = "Current plan"
@@ -1197,11 +1193,14 @@ function PricingTiers({ plans, currentPlan, subscription, loading, setLoading, s
       <PlanCards
         fit="sheet"
         heading={
-          <div className="mx-auto max-w-[560px] pt-1 text-center sm:pt-2" data-plans-header="">
+          /* The owner, 2026-12: the heading on the left, on the cards' own left edge, as every other Settings section is. Monthly / Yearly at the right while yearly is sold. */
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 sm:pt-2" data-plans-header="">
             {/* Wave 20, the owner: no line under the heading, as under the plans page's "Choose a plan". The cards say the rest. */}
-            <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-[#1a1a2e] sm:text-[24px]">{tt("Plans and pricing")}</h2>
+            <h2 className="text-left text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-[#1a1a2e] sm:text-[24px]">{tt("Plans and pricing")}</h2>
+            {subscribed ? null : <PlanIntervalSwitch />}
           </div>
         }
+        currency={shownCurrency}
         actions={{ free: actionFor("free"), growth: actionFor("growth"), pro: actionFor("pro") }}
         lead={currentPlan.id === "free" ? "growth" : undefined}
       />
@@ -1209,24 +1208,6 @@ function PricingTiers({ plans, currentPlan, subscription, loading, setLoading, s
   )
 }
 
-/* ============================================================
-   Plan usage row (wave 19)
-   ============================================================ */
-function UsageRow({ label, value, note, ratio }: { label: string; value: string; note?: string; ratio: number }) {
-  const pct = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0))
-  return (
-    <div className="py-2.5">
-      <div className="flex items-center justify-between gap-3">
-        <dt className="text-[#6b7280]">{label}</dt>
-        <dd className="font-medium text-[#1a1a2e] tabular-nums">{value}</dd>
-      </div>
-      <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#f0f1f3]">
-        <div className={cn("h-full rounded-full", pct >= 1 ? "bg-[#b42318]" : pct >= 0.8 ? "bg-[#d97706]" : "bg-[#1a1a2e]")} style={{ width: `${Math.round(pct * 100)}%` }} />
-      </div>
-      {note ? <p className="mt-1 text-[12px] text-[#9ca3af]">{note}</p> : null}
-    </div>
-  )
-}
 
 /* ============================================================
    Return from Stripe Checkout (wave 19): what the server said

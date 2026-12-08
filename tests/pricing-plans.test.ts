@@ -206,7 +206,7 @@ function main() {
   check("under the price: no fee, or per month", freePlan.priceNote === "No monthly fee" && proPlan.priceNote === "per month")
   check(
     "Free's small print: no card, because Free never reaches a checkout",
-    /* Changed on purpose (wave 19): Free still signs up with no checkout; a paid plan signs up and then goes on to the upgrade page with its plan and currency (signupHref). */ freePlan.note === "No card needed" && /href: id === "free" \? "\/signup" : signupHref\(id, currency\)/.test(readCode("components/marketing/pricing-section.tsx")),
+    /* Changed on purpose (wave 19): Free still signs up with no checkout; a paid plan signs up and then goes on to the upgrade page with its plan and currency (signupHref). */ freePlan.note === "No card needed" && /* The owner, 2026-12: and the interval picked. */ /href: id === "free" \? "\/signup" : signupHref\(id, currency, interval\)/.test(readCode("components/marketing/pricing-section.tsx")),
   )
   check(
     "Pro's small print: monthly, and cancelled from Billing, which a route does",
@@ -348,7 +348,8 @@ function main() {
   /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90 monthly; one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%) with no fixed part, no small-order rate and no digital/physical split; Stripe processing passed through as its own amount; pages unlimited. */ 
   check("its highlights describe its own fee", planHighlights("pro")[0] === proRate && /^Storelib fee \d+(\.\d+)?% per sale$/.test(proRate), `${planHighlights("pro")[0]} vs ${proRate}`)
   for (const route of ["app/api/billing/subscription/create/route.ts", "app/api/billing/subscription/change/route.ts"]) {
-    check(`${route} still maps pro to its price`, /if \(planId === "pro"\) return PRICE_PRO/.test(readCode(route)))
+    /* Changed on purpose (the owner, 2026-12): the plan's price for its interval, from lib/billing/stripe-prices checkoutPriceIdFor, which maps pro to its price. */
+    check(`${route} still maps pro to its price`, /return checkoutPriceIdFor\(planId, process\.env, interval\)/.test(readCode(route)) && /if \(v === "pro"\) return proPriceId\(env\)/.test(readCode("lib/billing/stripe-prices.ts")))
   }
   for (const file of ["lib/billing/overview.ts", "app/(storelib)/app/settings/billing/upgrade/page.tsx", "app/api/billing/subscription/route.ts"]) {
     const code = readCode(file)
@@ -392,8 +393,9 @@ function main() {
     /* Changed on purpose (round U): the owner's order is the plans first, then the overview, then the history. */
     check("the Billing tab reads Plans, then Subscription Overview, then Billing History", plansAt > 0 && overview > plansAt && history > overview, JSON.stringify({ overview, history, plansAt }))
     /* Changed on purpose (round R1): the owner asked for the left aligned "Plans" to go, for a centred header in the plans page's type. */
-    check("the plans have a centred header in the plans page's type, handed to the cards' row",
-      /data-plans-header=""/.test(billing) && /className="mx-auto max-w-\[560px\] pt-1 text-center/.test(billing) && /tracking-\[-0\.02em\] text-\[#1a1a2e\] sm:text-\[24px\]">Plans and pricing<\/h2>/.test(billing) && /<PlanCards\s+fit="sheet"/.test(billing) /* Changed on purpose (r60): /pricing's full cards laid out by their row, not the compact ones. */ && !/>Plans<\/h2>/.test(billing)
+    /* Changed on purpose (the owner, 2026-12): "Plans and pricing" on the left again, on the cards' edge, with Monthly / Yearly at the right. */
+    check("the plans have a left aligned header in the plans page's type, handed to the cards' row",
+      /data-plans-header=""/.test(billing) && /className="flex flex-wrap items-center justify-between gap-3 pt-1 sm:pt-2"/.test(billing) && /tracking-\[-0\.02em\] text-\[#1a1a2e\] sm:text-\[24px\]">Plans and pricing<\/h2>/.test(billing) && /<PlanCards\s+fit="sheet"/.test(billing) /* Changed on purpose (r60): /pricing's full cards laid out by their row, not the compact ones. */ && !/>Plans<\/h2>/.test(billing)
         /* Round 22: centred on a phone under the centred plans, on the left from 640. */
         && /<h2 className="mb-4 text-center text-\[17px\] font-bold text-\[#1a1a2e\] sm:text-left">Subscription overview<\/h2>/.test(billing)
         && /<h2 className="text-\[17px\] font-bold text-\[#1a1a2e\]">Billing history<\/h2>/.test(billing))

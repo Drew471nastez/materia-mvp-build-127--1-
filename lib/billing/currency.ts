@@ -131,12 +131,13 @@ export interface PlanCurrencyInputs {
 export function resolvePlanCurrency(input: PlanCurrencyInputs): { currency: PlanCurrency; source: PlanCurrencySource } {
   const requested = parsePlanCurrency(input.requested)
   if (requested) return { currency: requested, source: "request" }
-  const cookie = parsePlanCurrency(input.cookie)
-  if (cookie) return { currency: cookie, source: "cookie" }
+  /* The owner, 2026-12: automatic, from where the visitor is. A pick an old switcher remembered (the cookie) only decides when nothing else does. */
   const country = currencyForCountry(input.country)
   if (country) return { currency: country, source: "country" }
   const language = currencyForAcceptLanguage(input.acceptLanguage)
   if (language) return { currency: language, source: "language" }
+  const cookie = parsePlanCurrency(input.cookie)
+  if (cookie) return { currency: cookie, source: "cookie" }
   return { currency: DEFAULT_PLAN_CURRENCY, source: "default" }
 }
 
@@ -212,18 +213,20 @@ export function planAmountMinor(planId: unknown, currency: unknown): number | nu
  * lib/auth/continue safeNext) and back here; `signupHref` is the same trip
  * through sign up for a visitor who has no account.
  */
-export function subscribeHref(planId: unknown, currency?: unknown): string {
+export function subscribeHref(planId: unknown, currency?: unknown, interval?: unknown): string {
   const plan = typeof planId === "string" ? planId.trim().toLowerCase() : ""
   const publicId = plan === "growth" || plan === "grow" ? "grow" : plan === "pro" ? "pro" : null
   const params = new URLSearchParams()
   if (publicId) params.set("plan", publicId)
   const cur = parsePlanCurrency(currency)
   if (cur) params.set("currency", cur)
+  /* Yearly picked on /pricing (the owner, 2026-12) is still picked on the upgrade page (components/billing/plan-interval reads it). */
+  if (interval === "year") params.set("interval", "year")
   const q = params.toString()
   return `/app/settings/billing/upgrade${q ? `?${q}` : ""}`
 }
 
 /** The same destination through sign up: `/signup?next=<subscribeHref>`. */
-export function signupHref(planId: unknown, currency?: unknown): string {
-  return `/signup?next=${encodeURIComponent(subscribeHref(planId, currency))}`
+export function signupHref(planId: unknown, currency?: unknown, interval?: unknown): string {
+  return `/signup?next=${encodeURIComponent(subscribeHref(planId, currency, interval))}`
 }

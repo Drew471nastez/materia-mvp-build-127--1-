@@ -1,11 +1,11 @@
 /**
  * The plans Storelib sells, and how every screen names them.
  *
- * Three plans are offered: Free, Grow at $19.90 / EUR 19.90 / GBP 19.90 a month
- * and Pro at $99.90 / EUR 99.90 / GBP 99.90 a month (wave 19; every number is
- * lib/billing/plan-config.ts). Grow is the internal plan id `growth` (public
- * id `grow`) and Pro is the internal plan id `pro`. Monthly only: there is no
- * yearly billing. The ids stay as they are
+ * Three plans are offered: Free, Grow and Pro, at 19 and 99 a month in USD,
+ * EUR and GBP once the new Stripe prices are named (19.90 and 99.90 before),
+ * and yearly at ten months while it is sold (the owner, 2026-12; every number
+ * is lib/billing/plan-config.ts). Grow is the internal plan id `growth` (public
+ * id `grow`) and Pro is the internal plan id `pro`. The ids stay as they are
  * everywhere money moves (checkout, webhooks, fees, limits, Stripe metadata);
  * only the names a person reads changed (pricing round 5: the Grow plan was
  * called Pro and the $99 plan Scale).
@@ -20,7 +20,7 @@
  * Pure and client safe: every import here is a table, not a database client.
  */
 import { cardRateLabel, standardRateFor } from "./fee-calculator"
-import { PLAN_CONFIG, isPlanCurrency, planMonthlyPriceMinor, toStoredPlanId, type PlanCurrency } from "./plan-config"
+import { PLAN_CONFIG, isPlanCurrency, planMonthlyPriceMinor, planPeriodPriceMinor, toStoredPlanId, type PlanCurrency } from "./plan-config"
 import { siteLimits, type SitePlan } from "@/lib/sites/plan"
 import { PLAN_LIMITS, formatBytes } from "@/lib/storage/plans"
 import { tt } from "@/lib/i18n/text"
@@ -56,8 +56,8 @@ export function planPriceMinor(id: string, currency: PlanCurrency = "usd"): numb
   return PLAN_CONFIG[stored].monthlyPriceMinor[currency]
 }
 
-/* No yearly billing (wave 19, the owner): the yearly constants, the "Save"
-   badge and the monthly/yearly toggle are gone. Every plan is monthly. */
+/* Yearly billing is back (the owner, 2026-12) at ten months' price, sold only
+   while lib/billing/plan-config yearlyOn: planPeriodPriceMinor reads it. */
 
 const DISPLAY_NAMES: Record<PlanId, string> = {
   free: "Free",
@@ -120,7 +120,9 @@ export function withSubscribedPrice<T extends { id?: string; price_cents?: numbe
   if (!plan || !plan.id || !subscribed || subscribed.planId !== plan.id) return plan
   const price = subscribed.price
   if (!price) return plan
-  if (price.recurring?.interval !== "month" || (price.recurring?.interval_count ?? 1) !== 1) return plan
+  /* Monthly, or (the owner, 2026-12) yearly: a yearly subscriber's card says the year's price and "/year". */
+  const interval = price.recurring?.interval
+  if ((interval !== "month" && interval !== "year") || (price.recurring?.interval_count ?? 1) !== 1) return plan
   /*
     WAVE 19: IN THE SUBSCRIPTION'S OWN CURRENCY. A multi-currency price bills a euro or pound subscription from
     its currency option, while the price's unit_amount is its default (dollar) figure. The amount is the
@@ -132,9 +134,9 @@ export function withSubscribedPrice<T extends { id?: string; price_cents?: numbe
   if (!isPlanCurrency(cur)) return plan
   let amount: number | null | undefined
   if (cur === base) amount = price.unit_amount
-  else amount = price.currency_options?.[cur]?.unit_amount ?? planMonthlyPriceMinor(plan.id, cur)
+  else amount = price.currency_options?.[cur]?.unit_amount ?? (interval === "year" ? planPeriodPriceMinor(plan.id, cur, "year") : planMonthlyPriceMinor(plan.id, cur))
   if (typeof amount !== "number" || amount <= 0) return plan
-  const withCurrency = { ...plan, currency: cur } as T
+  const withCurrency = (interval === "year" ? { ...plan, currency: cur, interval: "year" } : { ...plan, currency: cur }) as T
   return amount === plan.price_cents ? withCurrency : { ...withCurrency, price_cents: amount }
 }
 

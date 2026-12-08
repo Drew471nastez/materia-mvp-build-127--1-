@@ -6,9 +6,9 @@ import { FaqSection } from "@/components/marketing/faq-section"
 import { FinalCta } from "@/components/marketing/home/final-cta"
 import type { PlanCardAction } from "@/components/billing/plan-cards"
 import { PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID, type OfferedPlanId } from "@/lib/billing/plans"
-import { publicPlans } from "@/lib/billing/plan-config"
-import { formatDisplayPrice, signupHref } from "@/lib/billing/display-currency"
-import { PlanCurrencySwitcher, usePlanCurrency } from "@/components/billing/plan-currency"
+import { signupHref } from "@/lib/billing/display-currency"
+import { usePlanCurrency } from "@/components/billing/plan-currency"
+import { PlanIntervalSwitch, currentPlanInterval, usePlanInterval } from "@/components/billing/plan-interval"
 import { readAuthSnapshot, subscribeAuthSnapshot } from "@/lib/auth/auth-snapshot"
 import { SheetStack } from "./pricing-sheets"
 import { PricingBento } from "./pricing-bento"
@@ -82,7 +82,7 @@ export function PricingPageClient() {
     Stripe price's own amount in it: nothing is converted).
   */
   const currency = usePlanCurrency()
-  const growMinor = publicPlans().find((p) => p.id === "grow")?.monthlyPriceMinor[currency] ?? 0
+  const interval = usePlanInterval()
 
   // Shared checkout handler — destination varies by mode
   const handleCheckout = async (planId: CheckoutPlanId, destination: string, cancelDestination: string) => {
@@ -97,6 +97,7 @@ export function PricingPageClient() {
         body: JSON.stringify({
           planId,
           currency,
+          interval: currentPlanInterval(),
           successUrl: `${origin}${destination}`,
           cancelUrl: `${origin}${cancelDestination}`,
         }),
@@ -150,7 +151,7 @@ export function PricingPageClient() {
         loading: upgradeCallbacks.loadingPlan === paid,
       }
     }
-    return { label, href: id === "free" ? "/signup" : signupHref(id, currency) }
+    return { label, href: id === "free" ? "/signup" : signupHref(id, currency, interval) }
   }
   const compareActions: Record<OfferedPlanId, PlanCardAction> = {
     free: compareAction("free", "Start free"),
@@ -184,15 +185,16 @@ export function PricingPageClient() {
                 headingLevel={1}
                 hideDetailsLink
                 headingOverride={isUpgradeMode ? "Choose a plan" : undefined}
-                subtitleOverride={isUpgradeMode ? `Grow is ${formatDisplayPrice(growMinor, currency)} a month. Cancel at any time from Billing.` : undefined}
+                /* The owner, 2026-12: no line under "Choose a plan"; the cards carry the prices. */
+                hideSubtitle={isUpgradeMode}
                 upgradeCallbacks={upgradeCallbacks}
                 currency={currency}
-                cardsCenter={<PlanCurrencySwitcher />}
+                cardsCenter={<PlanIntervalSwitch />}
                 cardsAside={<CompareLink />}
               />
             ),
           },
-          { id: "compare", tone: "light", node: <ComparePlans actions={compareActions} currency={currency} switcher={<PlanCurrencySwitcher />} /> },
+          { id: "compare", tone: "light", node: <ComparePlans actions={compareActions} currency={currency} switcher={<PlanIntervalSwitch />} /> },
         ]}
       />
 

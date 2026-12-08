@@ -14,8 +14,10 @@
  *   lib/storage/plans.ts          storage quotas (+ the grandfather rule)
  *   lib/payments/fees/*           the platform fee per sale
  *
- * PURE AND CLIENT SAFE: no imports, no environment reads, no database. The
- * Stripe price ids (environment) live in lib/billing/stripe-prices.ts.
+ * PURE AND CLIENT SAFE: no imports, no database. The one environment read is
+ * which prices a deploy sells (pricesOn, yearlyOn below), written into the
+ * code at build by next.config.mjs. The Stripe price ids (environment) live
+ * in lib/billing/stripe-prices.ts.
  *
  * IDS. People read "Free", "Grow", "Pro". The public id of Grow is `grow`;
  * the STORED id (creators.subscription_plan_id, subscriptions.plan_id,
@@ -39,7 +41,35 @@ export function isPlanCurrency(v: unknown): v is PlanCurrency {
   return typeof v === "string" && (PLAN_CURRENCIES as readonly string[]).includes(v.toLowerCase())
 }
 
-/** Every plan is billed monthly. There is no yearly billing anywhere (wave 19). */
+/**
+ * GROW 19 AND PRO 99, AND YEARLY AT TEN MONTHS (the owner, 2026-12). They were
+ * 19.90 and 99.90. A card may only say what Stripe charges, so the new prices
+ * are on in a deploy that names the new Stripe prices (STRIPE_GROW_MONTHLY_PRICE_ID
+ * and STRIPE_PRO_MONTHLY_PRICE_ID, and for yearly STRIPE_GROW_YEARLY_PRICE_ID and
+ * STRIPE_PRO_YEARLY_PRICE_ID): next.config.mjs reads them at build and writes
+ * these two switches into the server and browser code. Off, everything is as
+ * it was: 19.90 and 99.90, monthly only. Read as functions, not constants, so a
+ * test can turn them on.
+ */
+export function pricesOn(): boolean {
+  return process.env.STORELIB_PRICES_2026_12 === "1"
+}
+
+/** Yearly billing is sold: the new prices are on and both yearly Stripe prices are named. */
+export function yearlyOn(): boolean {
+  return pricesOn() && process.env.STORELIB_YEARLY_PRICES === "1"
+}
+
+/** How often a plan is billed. Yearly only while yearlyOn(). */
+export type BillingInterval = "month" | "year"
+
+export function isBillingInterval(v: unknown): v is BillingInterval {
+  return v === "month" || v === "year"
+}
+
+const everywhere = (minor: number): Record<PlanCurrency, number> => ({ usd: minor, eur: minor, gbp: minor })
+
+/** The interval every plan is billed at unless yearly is chosen (yearlyOn). */
 export const PLAN_INTERVAL = "month" as const
 
 /**
@@ -69,6 +99,8 @@ export interface PlanConfig {
   name: string
   /** What the plan costs a month, in minor units, per currency. Free is 0 everywhere. */
   monthlyPriceMinor: Record<PlanCurrency, number>
+  /** What the plan costs paid once a year (ten months), in minor units, per currency. Sold only while yearlyOn(). */
+  yearlyPriceMinor: Record<PlanCurrency, number>
   /** Storelib's own fee on each sale, as a fraction (0.03 = 3%). Stripe's processing is separate (lib/payments/fees/processing.ts). */
   platformFeeRate: number
   /** Websites (sites of kind 'site') a creator may have. */
@@ -144,6 +176,7 @@ export const PLAN_CONFIG: Readonly<Record<StoredPlanId, Readonly<PlanConfig>>> =
     publicId: "free",
     name: "Free",
     monthlyPriceMinor: { usd: 0, eur: 0, gbp: 0 },
+    yearlyPriceMinor: { usd: 0, eur: 0, gbp: 0 },
     platformFeeRate: 0.03,
     maxSites: 2,
     maxPagesPerSite: null,
@@ -164,7 +197,11 @@ export const PLAN_CONFIG: Readonly<Record<StoredPlanId, Readonly<PlanConfig>>> =
     publicId: "grow",
     /* i18n-ignore-next-line: a plan's name, never translated. */
     name: "Grow",
-    monthlyPriceMinor: { usd: 1990, eur: 1990, gbp: 1990 },
+    /* 19 once the new Stripe prices are named (pricesOn), 19.90 until then. */
+    get monthlyPriceMinor() {
+      return everywhere(pricesOn() ? 1900 : 1990)
+    },
+    yearlyPriceMinor: everywhere(19000),
     platformFeeRate: 0.015,
     maxSites: 5,
     maxPagesPerSite: null,
@@ -184,7 +221,11 @@ export const PLAN_CONFIG: Readonly<Record<StoredPlanId, Readonly<PlanConfig>>> =
     id: "pro",
     publicId: "pro",
     name: "Pro",
-    monthlyPriceMinor: { usd: 9990, eur: 9990, gbp: 9990 },
+    /* 99 once the new Stripe prices are named (pricesOn), 99.90 until then. */
+    get monthlyPriceMinor() {
+      return everywhere(pricesOn() ? 9900 : 9990)
+    },
+    yearlyPriceMinor: everywhere(99000),
     platformFeeRate: 0,
     maxSites: 10,
     maxPagesPerSite: null,
@@ -248,6 +289,14 @@ export function planMonthlyPriceMinor(id: unknown, currency: string): number | n
   return planConfig(id).monthlyPriceMinor[c]
 }
 
+/** The price for one billing period in a currency, minor units; null for a currency the plan is not sold in. */
+export function planPeriodPriceMinor(id: unknown, currency: string, interval: BillingInterval = "month"): number | null {
+  const c = currency.toLowerCase()
+  if (!isPlanCurrency(c)) return null
+  const p = planConfig(id)
+  return interval === "year" ? p.yearlyPriceMinor[c] : p.monthlyPriceMinor[c]
+}
+
 /**
  * Statuses that grant a paid plan's entitlements. past_due is the GRACE
  * (wave 19): while Stripe retries a failed renewal the plan and its fee rate
@@ -302,6 +351,7 @@ export interface PublicPlan {
   storedId: StoredPlanId
   name: string
   monthlyPriceMinor: Record<PlanCurrency, number>
+  yearlyPriceMinor: Record<PlanCurrency, number>
   platformFeeRate: number
   maxSites: number
   pagesUnlimited: true
@@ -323,6 +373,7 @@ export function publicPlans(): PublicPlan[] {
       storedId: p.id,
       name: p.name,
       monthlyPriceMinor: { ...p.monthlyPriceMinor },
+      yearlyPriceMinor: { ...p.yearlyPriceMinor },
       platformFeeRate: p.platformFeeRate,
       maxSites: p.maxSites,
       pagesUnlimited: true as const,

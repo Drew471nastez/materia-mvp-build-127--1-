@@ -9,19 +9,14 @@ import { stripeIdempotencyKey } from "@/lib/stripe/resilience"
 import { readSubscriptionRow, subscriptionReader } from "@/lib/billing/subscription-reader"
 import { alreadyPayingVerdict } from "@/lib/billing/subscription-state"
 import { billingPlatformOrigin } from "@/lib/billing/return-url"
-import { growthPriceId, proPriceId } from "@/lib/billing/stripe-prices"
+import { checkoutPriceIdFor } from "@/lib/billing/stripe-prices"
 import { PLAN_PRICE_NOT_READY, planPriceCheck, planPriceMatchesShown } from "@/lib/billing/price-guard"
 import { buildPlanCheckoutParams, checkoutReturnUrls, PLAN_CHECKOUT_WINDOW_MS, PLAN_CURRENCY_LIST, planCheckoutIdentity, priceAllowsCurrency, readPlanCheckoutBody } from "@/lib/billing/checkout-session"
 import { requestPlanCurrency } from "@/lib/billing/currency-server"
 
-// LIVE Stripe Price IDs (lib/billing/stripe-prices): Grow is the $19 price in PRICE_GROWTH_MONTHLY.
-const PRICE_GROWTH = growthPriceId()
-const PRICE_PRO = proPriceId()
-
-function getStripePriceId(planId: string): string | null {
-  if (planId === "growth") return PRICE_GROWTH
-  if (planId === "pro") return PRICE_PRO
-  return null
+/* The plan's price for the interval asked (lib/billing/stripe-prices): monthly, or yearly only while it is sold. */
+function getStripePriceId(planId: string, interval: "month" | "year"): string | null {
+  return checkoutPriceIdFor(planId, process.env, interval)
 }
 
 export async function POST(request: Request) {
@@ -37,8 +32,9 @@ export async function POST(request: Request) {
     }
     /* Either spelling of Grow ("grow" or the stored "growth", lib/billing/plan-config); what is written to Stripe and rows is the stored id. */
     const planId = asked.planId
+    const interval = asked.interval
 
-    const stripePriceId = getStripePriceId(planId)
+    const stripePriceId = getStripePriceId(planId, interval)
     if (!stripePriceId) {
       return NextResponse.json(
         { error: "No Stripe price configured for this plan" },
@@ -85,11 +81,11 @@ export async function POST(request: Request) {
     }
 
     /* Grow and Pro are sold at the price every card shows, in USD, EUR and GBP (lib/billing/price-guard, wave 19): while the Stripe price charges anything else, nothing is started. */
-    if (!(await planPriceMatchesShown(stripe, planId, stripePriceId))) {
+    if (!(await planPriceMatchesShown(stripe, planId, stripePriceId, interval))) {
       return NextResponse.json({ error: PLAN_PRICE_NOT_READY, code: "price_not_ready" }, { status: 503 })
     }
     /* And in this currency: the price must carry it as a currency option at the shown amount (the same cached read, no second Stripe call). */
-    if (!priceAllowsCurrency(await planPriceCheck(stripe, planId, stripePriceId), currency)) {
+    if (!priceAllowsCurrency(await planPriceCheck(stripe, planId, stripePriceId, interval), currency)) {
       return NextResponse.json({ error: `This plan can't be bought in ${currency.toUpperCase()} right now. Choose one of ${PLAN_CURRENCY_LIST}. Nothing was charged.`, code: "unsupported_currency" }, { status: 409 })
     }
 
@@ -112,12 +108,13 @@ export async function POST(request: Request) {
       planId,
       priceId: stripePriceId,
       currency,
+      interval,
       successUrl,
       cancelUrl,
     }) as Stripe.Checkout.SessionCreateParams
     /* A double tap, or a retry of a request whose answer was lost, opens the same Checkout rather than a second one (10 minutes): the creator, the plan and the currency. */
     const checkoutSession = await stripe.checkout.sessions.create(sessionParams, {
-      idempotencyKey: stripeIdempotencyKey("plan-checkout", planCheckoutIdentity(creator.id, planId, currency), sessionParams, { windowMs: PLAN_CHECKOUT_WINDOW_MS }),
+      idempotencyKey: stripeIdempotencyKey("plan-checkout", planCheckoutIdentity(creator.id, planId, currency, interval), sessionParams, { windowMs: PLAN_CHECKOUT_WINDOW_MS }),
     })
 
     /*

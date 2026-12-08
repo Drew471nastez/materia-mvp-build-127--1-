@@ -4,7 +4,7 @@ import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { stripe } from "@/lib/stripe"
 import { stripeIdentityKey } from "@/lib/stripe/resilience"
-import { growthPriceId, planFromPriceId, proPriceId } from "@/lib/billing/stripe-prices"
+import { checkoutPriceIdFor, planFromPriceId } from "@/lib/billing/stripe-prices"
 import { PLAN_PRICE_NOT_READY, planPriceCheck, planPriceMatchesShown } from "@/lib/billing/price-guard"
 import { downgradeSchedulePhases, planChangeCurrency, planMonthlyAmountIn, subscriptionCurrency } from "@/lib/billing/plan-change"
 import { toStoredPlanId } from "@/lib/billing/plan-config"
@@ -12,14 +12,12 @@ import { UPGRADE_NOT_FINISHED, UPGRADE_PRORATION, startPlanUpgrade, upgradeLande
 
 const PLAN_ORDER: Record<string, number> = { free: 0, growth: 1, pro: 2 }
 
-// LIVE Stripe Price IDs (lib/billing/stripe-prices): Grow is the $19 price in PRICE_GROWTH_MONTHLY.
-const PRICE_GROWTH = growthPriceId()
-const PRICE_PRO = proPriceId()
-
-function getStripePriceId(planId: string): string | null {
-  if (planId === "growth") return PRICE_GROWTH
-  if (planId === "pro") return PRICE_PRO
-  return null
+/*
+  The new plan's current price (lib/billing/stripe-prices), at the interval the subscription is billed at: a yearly
+  subscriber moves to the other plan's yearly price, a monthly one to its monthly price (the owner, 2026-12).
+*/
+function getStripePriceId(planId: string, interval: "month" | "year" = "month"): string | null {
+  return checkoutPriceIdFor(planId, process.env, interval)
 }
 
 /* Every Grow price is `growth`, the older $14 and $29 ones their subscribers keep included (lib/billing/stripe-prices). */
@@ -246,13 +244,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Creator not found" }, { status: 404 })
     }
 
-    const stripePriceId = getStripePriceId(newPlanId)
-    if (!stripePriceId) {
+    if (!getStripePriceId(newPlanId)) {
       return NextResponse.json({ error: "No Stripe price configured for this plan" }, { status: 400 })
-    }
-    /* A move to Grow or Pro is only ever to the price every card shows (lib/billing/price-guard, wave 19); nothing is changed while Stripe's says otherwise. */
-    if (!(await planPriceMatchesShown(stripe, newPlanId, stripePriceId))) {
-      return NextResponse.json({ error: PLAN_PRICE_NOT_READY, code: "price_not_ready" }, { status: 503 })
     }
 
     const { data: subscriptionRecord } = await supabase
@@ -278,12 +271,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Subscription item not found" }, { status: 400 })
     }
 
+    /* The interval it is billed at stays: yearly moves to the other plan's yearly price. */
+    const interval: "month" | "year" = subItem.price?.recurring?.interval === "year" ? "year" : "month"
+    const stripePriceId = getStripePriceId(newPlanId, interval)
+    if (!stripePriceId) {
+      return NextResponse.json({ error: "This plan can't be changed to right now. Nothing was charged.", code: "price_not_ready" }, { status: 503 })
+    }
+    /* A move to Grow or Pro is only ever to the price every card shows (lib/billing/price-guard, wave 19); nothing is changed while Stripe's says otherwise. */
+    if (!(await planPriceMatchesShown(stripe, newPlanId, stripePriceId, interval))) {
+      return NextResponse.json({ error: PLAN_PRICE_NOT_READY, code: "price_not_ready" }, { status: 503 })
+    }
+
     /*
       THE SUBSCRIPTION KEEPS ITS CURRENCY (wave 19). Stripe never changes it, so the new plan is billed in the
       subscription's own currency, from the new price's currency option (lib/billing/plan-change). A price with no
       option in that currency is refused here, with nothing changed (the guard's read above, cached: no second call).
     */
-    const currencyCheck = planChangeCurrency(subscriptionCurrency(stripeSubscription), await planPriceCheck(stripe, newPlanId, stripePriceId))
+    const currencyCheck = planChangeCurrency(subscriptionCurrency(stripeSubscription), await planPriceCheck(stripe, newPlanId, stripePriceId, interval))
     if (!currencyCheck.ok) {
       return NextResponse.json({ error: currencyCheck.error, code: currencyCheck.code }, { status: 409 })
     }

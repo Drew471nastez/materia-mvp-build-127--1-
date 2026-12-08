@@ -30,6 +30,7 @@ export default async function UpgradePage({ searchParams }: { searchParams?: Pro
   const checkoutCanceled = first(params.checkout) === "canceled"
   let currency: PlanCurrency = (await requestPlanCurrency(first(params.currency))).currency
   let currencyFixed = false
+  let subscribedInterval: "month" | "year" | null = null
 
   /* Round 42: changing the plan is the owner's, or a team member's with Change billing, working in the store (lib/team/money). The change routes ask again. */
   const access = await teamPageStore("billing_manage")
@@ -83,6 +84,8 @@ export default async function UpgradePage({ searchParams }: { searchParams?: Pro
       currency = subCurrency
       currencyFixed = true
     }
+    /* A subscriber changes plan at the interval they pay (app/api/billing/subscription/change), so the cards show it. */
+    if (hasActiveSubscription && view.subscription?.interval === "year") subscribedInterval = "year"
     /* A plan set from /admin is the plan, whatever Stripe sells them (lib/billing/plan-override.ts). */
     currentPlanId = effectivePlanId(currentPlanId, await readPlanOverride(createAdminClient(), creator.id))
   } catch (error) {
@@ -105,6 +108,7 @@ export default async function UpgradePage({ searchParams }: { searchParams?: Pro
       cancelAtPeriodEnd={cancelAtPeriodEnd}
       currency={currency}
       currencyFixed={currencyFixed}
+      subscribedInterval={subscribedInterval}
       intendedPlanId={intendedPlanId}
       checkoutCanceled={checkoutCanceled}
     />

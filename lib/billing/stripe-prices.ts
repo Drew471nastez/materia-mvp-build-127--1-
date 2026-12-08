@@ -32,8 +32,10 @@
  * charges, and a Grow checkout or upgrade is refused (nothing charged) while
  * it is anything but PRO_PRICE_CENTS a month in US dollars.
  *
- * Pure: no imports, so the subscription readers stay light.
+ * Pure but for the plan table's price switches (lib/billing/plan-config, no
+ * imports of its own), so the subscription readers stay light.
  */
+import { pricesOn, yearlyOn, type BillingInterval } from "./plan-config"
 /** The $29 Grow price, live since the plans were made. Kept as `growth` for every subscriber still on it. */
 export const LEGACY_GROWTH_PRICE_ID = "price_1SzBWaBYevnBVyznNCTOXDoS"
 /** The $99 Pro price (plan id `pro`). */
@@ -62,6 +64,20 @@ function envList(value: string | undefined): string[] {
 
 type Env = Record<string, string | undefined>
 
+/*
+  GROW 19, PRO 99 AND YEARLY (the owner, 2026-12). New prices, under new names, so the 19.90 ones stay readable for
+  everyone already on them:
+    STRIPE_GROW_MONTHLY_PRICE_ID   Grow, 19 a month, USD with EUR and GBP options at 19
+    STRIPE_PRO_MONTHLY_PRICE_ID    Pro, 99 a month, the same
+    STRIPE_GROW_YEARLY_PRICE_ID    Grow, 190 a year
+    STRIPE_PRO_YEARLY_PRICE_ID     Pro, 990 a year
+  A checkout uses them only while the cards show them (plan-config pricesOn and yearlyOn, written at build from these
+  same names by next.config.mjs). Every one of them is always read back as its plan, so a subscriber on any is known.
+*/
+function newMonthly(env: Env, name: "STRIPE_GROW_MONTHLY_PRICE_ID" | "STRIPE_PRO_MONTHLY_PRICE_ID"): string | null {
+  return pricesOn() ? envPrice(env[name]) : null
+}
+
 function envPrice(value: string | undefined): string | null {
   const v = value?.trim()
   return v && v.startsWith("price_") ? v : null
@@ -69,16 +85,26 @@ function envPrice(value: string | undefined): string | null {
 
 /** The price a new Grow checkout uses: STRIPE_GROW_PRICE_ID, else PRICE_GROWTH_MONTHLY, else the legacy one (refused by the price guard while it is not the shown price). */
 export function growthPriceId(env: Env = process.env): string {
-  return envPrice(env.STRIPE_GROW_PRICE_ID) || envPrice(env.PRICE_GROWTH_MONTHLY) || LEGACY_GROWTH_PRICE_ID
+  return newMonthly(env, "STRIPE_GROW_MONTHLY_PRICE_ID") || envPrice(env.STRIPE_GROW_PRICE_ID) || envPrice(env.PRICE_GROWTH_MONTHLY) || LEGACY_GROWTH_PRICE_ID
 }
 
 /** The price a new Pro checkout uses: STRIPE_PRO_PRICE_ID, else PRICE_PRO_MONTHLY, else the $99 default (refused by the price guard while it is not the shown price). */
 export function proPriceId(env: Env = process.env): string {
-  return envPrice(env.STRIPE_PRO_PRICE_ID) || envPrice(env.PRICE_PRO_MONTHLY) || DEFAULT_PRO_PRICE_ID
+  return newMonthly(env, "STRIPE_PRO_MONTHLY_PRICE_ID") || envPrice(env.STRIPE_PRO_PRICE_ID) || envPrice(env.PRICE_PRO_MONTHLY) || DEFAULT_PRO_PRICE_ID
 }
 
-/** The price a new checkout uses for a plan (either spelling of Grow); null for Free or anything unknown. */
-export function checkoutPriceIdFor(planId: string | null | undefined, env: Env = process.env): string | null {
+/** The yearly price a new checkout uses for a plan, or null while yearly is not sold (yearlyOn) or not named. */
+export function yearlyPriceIdFor(planId: string | null | undefined, env: Env = process.env): string | null {
+  if (!yearlyOn()) return null
+  const v = (planId ?? "").toLowerCase().trim()
+  if (v === "grow" || v === "growth") return envPrice(env.STRIPE_GROW_YEARLY_PRICE_ID)
+  if (v === "pro") return envPrice(env.STRIPE_PRO_YEARLY_PRICE_ID)
+  return null
+}
+
+/** The price a new checkout uses for a plan (either spelling of Grow) and interval; null for Free, anything unknown, or yearly while it is not sold. */
+export function checkoutPriceIdFor(planId: string | null | undefined, env: Env = process.env, interval: BillingInterval = "month"): string | null {
+  if (interval === "year") return yearlyPriceIdFor(planId, env)
   const v = (planId ?? "").toLowerCase().trim()
   if (v === "grow" || v === "growth") return growthPriceId(env)
   if (v === "pro") return proPriceId(env)
@@ -87,12 +113,12 @@ export function checkoutPriceIdFor(planId: string | null | undefined, env: Env =
 
 /** Every price id read as Grow: the current one, the old env names, PRICE_GROWTH_MONTHLY_LEGACY's ($14, $29) and the old $29 one. */
 export function growthPriceIds(env: Env = process.env): string[] {
-  return [...new Set([growthPriceId(env), envPrice(env.STRIPE_GROW_PRICE_ID), envPrice(env.PRICE_GROWTH_MONTHLY), ...envList(env.PRICE_GROWTH_MONTHLY_LEGACY), LEGACY_GROWTH_PRICE_ID].filter((v): v is string => !!v))]
+  return [...new Set([growthPriceId(env), envPrice(env.STRIPE_GROW_MONTHLY_PRICE_ID), envPrice(env.STRIPE_GROW_YEARLY_PRICE_ID), envPrice(env.STRIPE_GROW_PRICE_ID), envPrice(env.PRICE_GROWTH_MONTHLY), ...envList(env.PRICE_GROWTH_MONTHLY_LEGACY), LEGACY_GROWTH_PRICE_ID].filter((v): v is string => !!v))]
 }
 
 /** Every price id read as Pro: the current one, PRICE_PRO_MONTHLY (the $99 price once STRIPE_PRO_PRICE_ID is set), PRICE_PRO_MONTHLY_LEGACY and the default $99 one. */
 export function proPriceIds(env: Env = process.env): string[] {
-  return [...new Set([proPriceId(env), envPrice(env.STRIPE_PRO_PRICE_ID), envPrice(env.PRICE_PRO_MONTHLY), ...envList(env.PRICE_PRO_MONTHLY_LEGACY), DEFAULT_PRO_PRICE_ID].filter((v): v is string => !!v))]
+  return [...new Set([proPriceId(env), envPrice(env.STRIPE_PRO_MONTHLY_PRICE_ID), envPrice(env.STRIPE_PRO_YEARLY_PRICE_ID), envPrice(env.STRIPE_PRO_PRICE_ID), envPrice(env.PRICE_PRO_MONTHLY), ...envList(env.PRICE_PRO_MONTHLY_LEGACY), DEFAULT_PRO_PRICE_ID].filter((v): v is string => !!v))]
 }
 
 /** The Grow prices a subscriber may still be on that are not the current one. */

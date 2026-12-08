@@ -38,22 +38,25 @@ function readChoice(): PlanCurrency | null {
   }
 }
 
-/** Once a page load: the stored choice, else ask the server for the region's currency. */
+/**
+ * Once a page load: ask the server for the region's currency. The owner,
+ * 2026-12: "it should be automatic, based on the country the visitor is
+ * from". There is no switcher any more, so a pick an old switcher left in
+ * this browser is forgotten rather than followed.
+ */
 function start() {
   if (started || typeof window === "undefined") return
   started = true
-  const chosen = readChoice()
-  if (chosen) {
-    current = chosen
-    emit()
-    return
+  if (readChoice()) {
+    try {
+      window.localStorage.removeItem(STORE_KEY)
+    } catch {}
   }
   fetch("/api/billing/currency", { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : null))
     .then((d: { currency?: unknown } | null) => {
       const region = parsePlanCurrency(d?.currency)
-      /* A pick made while the answer was on its way wins. */
-      if (region && !readChoice() && region !== current) {
+      if (region && region !== current) {
         current = region
         emit()
       }

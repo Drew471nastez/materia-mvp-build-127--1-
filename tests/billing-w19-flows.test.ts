@@ -181,9 +181,11 @@ async function main() {
     check("usd / eur / gbp accepted in any case; anything else is null", parsePlanCurrency("EUR") === "eur" && parsePlanCurrency(" gbp ") === "gbp" && parsePlanCurrency("jpy") === null && parsePlanCurrency("€") === null && parsePlanCurrency({}) === null && parsePlanCurrency("euro") === null)
     check("country: GB and Jersey pounds, Germany / Romania / Switzerland euro, US / Japan dollars, unknown none", currencyForCountry("GB") === "gbp" && currencyForCountry("je") === "gbp" && currencyForCountry("DE") === "eur" && currencyForCountry("RO") === "eur" && currencyForCountry("CH") === "eur" && currencyForCountry("US") === "usd" && currencyForCountry("JP") === "usd" && currencyForCountry("XX") === null && currencyForCountry("") === null)
     check("Accept-Language: the region of the preferred entry decides", currencyForAcceptLanguage("en-GB,en;q=0.9") === "gbp" && currencyForAcceptLanguage("fr-FR,fr;q=0.8") === "eur" && currencyForAcceptLanguage("en-US") === "usd" && currencyForAcceptLanguage("de") === "eur" && currencyForAcceptLanguage("en") === null && currencyForAcceptLanguage("fr;q=0.9,en-GB;q=0.8") === "gbp")
-    check("order: request, then cookie, then country, then language, then USD",
+    /* Changed on purpose (the owner, 2026-12: "automatic, based on the country"): the country and language come before a pick an old switcher remembered. */
+    check("order: request, then country, then language, then cookie, then USD",
       resolvePlanCurrency({ requested: "gbp", cookie: "eur", country: "US" }).currency === "gbp" &&
-        resolvePlanCurrency({ requested: "jpy", cookie: "eur", country: "US" }).source === "cookie" &&
+        resolvePlanCurrency({ requested: "jpy", cookie: "eur", country: "US" }).source === "country" &&
+        resolvePlanCurrency({ requested: "jpy", cookie: "eur" }).source === "cookie" &&
         resolvePlanCurrency({ cookie: "nope", country: "FR", acceptLanguage: "en-GB" }).currency === "eur" &&
         resolvePlanCurrency({ acceptLanguage: "en-GB" }).currency === "gbp" &&
         resolvePlanCurrency({}).currency === "usd" && resolvePlanCurrency({}).source === "default")
@@ -200,7 +202,7 @@ async function main() {
     const params = buildPlanCheckoutParams({ creatorId: CREATOR, customerId: "cus_A", planId: "growth", priceId: GROW_PRICE, currency: "eur", successUrl: "https://storelib.com/a", cancelUrl: "https://storelib.com/b" })
     check("the Checkout Session is created in that currency, Adaptive Pricing off", params.currency === "eur" && params.adaptive_pricing.enabled === false)
     const route = code("app/api/billing/subscription/create/route.ts")
-    check("the create route resolves the currency on the server and checks it against the price's currency options", /requestPlanCurrency\(asked\.currency\)/.test(route) && /priceAllowsCurrency\(await planPriceCheck\(stripe, planId, stripePriceId\), currency\)/.test(route))
+    check("the create route resolves the currency on the server and checks it against the price's currency options", /requestPlanCurrency\(asked\.currency\)/.test(route) && /priceAllowsCurrency\(await planPriceCheck\(stripe, planId, stripePriceId, interval\), currency\)/.test(route))
     const multi = checkPlanPrice("growth", multiPrice(1990) as never)
     check("priceAllowsCurrency: a good multi-currency price allows all three", priceAllowsCurrency(multi, "usd") && priceAllowsCurrency(multi, "eur") && priceAllowsCurrency(multi, "gbp") && !priceAllowsCurrency(multi, "jpy"))
     const noGbp: PriceCheck = { ok: false, problems: [{ problem: "missing_currency", currency: "gbp", expected: 1990 }] }
@@ -232,13 +234,13 @@ async function main() {
   console.log("\n3. Price, amount, customer and subscription ids from the browser are ignored")
   {
     const body = readPlanCheckoutBody({ planId: "grow", currency: "usd", priceId: "price_attacker", price: "price_attacker", amount: 1, customer: "cus_victim", customerId: "cus_victim", subscriptionId: "sub_victim" })
-    check("only the plan, currency and return pages are read", body.ok && JSON.stringify(Object.keys(body).sort()) === JSON.stringify(["cancelUrl", "currency", "ok", "planId", "successUrl"]))
+    check("only the plan, currency and return pages are read", body.ok && JSON.stringify(Object.keys(body).sort()) === JSON.stringify(["cancelUrl", "currency", "interval", "ok", "planId", "successUrl"]))
     const params = buildPlanCheckoutParams({ creatorId: CREATOR, customerId: "cus_A", planId: "growth", priceId: GROW_PRICE, currency: "usd", successUrl: "s", cancelUrl: "c" })
     check("the session's price and customer are the server's", params.line_items.length === 1 && params.line_items[0].price === GROW_PRICE && params.line_items[0].quantity === 1 && params.customer === "cus_A" && !JSON.stringify(params).includes("attacker") && !JSON.stringify(params).includes("victim"))
     check("subscription mode, metadata names the creator and the stored plan id", params.mode === "subscription" && params.metadata.creator_id === CREATOR && params.metadata.plan_id === "growth" && params.subscription_data.metadata.plan_id === "growth")
     check("Free or an unknown plan is refused", !readPlanCheckoutBody({ planId: "free" }).ok && !readPlanCheckoutBody({ planId: "scale" }).ok && !readPlanCheckoutBody(null).ok)
     const route = code("app/api/billing/subscription/create/route.ts")
-    check("the route never reads a price, amount, customer or subscription from the body", !/body\.(priceId|price|amount|customer|customerId|subscriptionId)/.test(route) && /const stripePriceId = getStripePriceId\(planId\)/.test(route) && /getOrCreateStripeCustomer\(\{/.test(route))
+    check("the route never reads a price, amount, customer or subscription from the body", !/body\.(priceId|price|amount|customer|customerId|subscriptionId)/.test(route) && /const stripePriceId = getStripePriceId\(planId, interval\)/.test(route) && /getOrCreateStripeCustomer\(\{/.test(route))
     const change = code("app/api/billing/subscription/change/route.ts")
     check("a plan change takes only the plan: the subscription is the store's stored one", /const \{ newPlanId: requestedPlanId, previewOnly, finish \} = await request\.json\(\)/.test(change) && /\.eq\("creator_id", creator\.id\)/.test(change))
     const portal = code("app/api/billing/customer-portal/route.ts")
@@ -265,7 +267,7 @@ async function main() {
     const route = code("app/api/billing/subscription/create/route.ts")
     check("the route checks before creating, keys the create, then expires every other open plan Checkout of the customer",
       route.indexOf("alreadyPayingVerdict(") < route.indexOf("stripe.checkout.sessions.create") &&
-        /stripeIdempotencyKey\("plan-checkout", planCheckoutIdentity\(creator\.id, planId, currency\), sessionParams, \{ windowMs: PLAN_CHECKOUT_WINDOW_MS \}\)/.test(route) &&
+        /stripeIdempotencyKey\("plan-checkout", planCheckoutIdentity\(creator\.id, planId, currency, interval\), sessionParams, \{ windowMs: PLAN_CHECKOUT_WINDOW_MS \}\)/.test(route) &&
         /stripe\.checkout\.sessions\.list\(\{ customer: stripeCustomerId, status: "open"/.test(route) &&
         /other\.id !== checkoutSession\.id && other\.mode === "subscription" && other\.metadata\?\.creator_id === creator\.id/.test(route) &&
         /stripe\.checkout\.sessions\.expire\(other\.id\)/.test(route))

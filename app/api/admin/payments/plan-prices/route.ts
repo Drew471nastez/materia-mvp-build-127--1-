@@ -4,7 +4,7 @@ import { adminFailure, requireAdmin } from "@/lib/admin/gate"
 import { stripe } from "@/lib/stripe"
 import { clearPlanPriceChecks, planPriceCheck, priceHealthLines, stripeKeyIsLive } from "@/lib/billing/price-guard"
 import { checkoutPriceIdFor } from "@/lib/billing/stripe-prices"
-import { PLAN_CONFIG } from "@/lib/billing/plan-config"
+import { PLAN_CONFIG, pricesOn, yearlyOn, type BillingInterval } from "@/lib/billing/plan-config"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -28,21 +28,31 @@ export async function GET(req: Request) {
     if (new URL(req.url).searchParams.get("fresh") === "1") clearPlanPriceChecks()
     const live = stripeKeyIsLive()
     const env = process.env
+    /* The owner, 2026-12: the new 19 / 99 prices once named, and the yearly ones while yearly is sold. */
+    const rows: { plan: "growth" | "pro"; interval: BillingInterval }[] = [
+      { plan: "growth", interval: "month" },
+      { plan: "pro", interval: "month" },
+      ...(yearlyOn() ? ([{ plan: "growth", interval: "year" }, { plan: "pro", interval: "year" }] as const) : []),
+    ]
+    const named = (v: string | undefined) => !!v?.trim().startsWith("price_")
     const plans = await Promise.all(
-      (["growth", "pro"] as const).map(async (plan) => {
-        const priceId = checkoutPriceIdFor(plan)
+      rows.map(async ({ plan, interval }) => {
+        const priceId = checkoutPriceIdFor(plan, env, interval)
         const source =
-          plan === "growth"
-            ? env.STRIPE_GROW_PRICE_ID?.trim().startsWith("price_") ? "STRIPE_GROW_PRICE_ID" : env.PRICE_GROWTH_MONTHLY?.trim().startsWith("price_") ? "PRICE_GROWTH_MONTHLY (fallback)" : "built-in legacy id (no env set)"
-            : env.STRIPE_PRO_PRICE_ID?.trim().startsWith("price_") ? "STRIPE_PRO_PRICE_ID" : env.PRICE_PRO_MONTHLY?.trim().startsWith("price_") ? "PRICE_PRO_MONTHLY (fallback)" : "built-in legacy id (no env set)"
-        const check = await planPriceCheck(stripe, plan, priceId)
+          interval === "year"
+            ? plan === "growth" ? "STRIPE_GROW_YEARLY_PRICE_ID" : "STRIPE_PRO_YEARLY_PRICE_ID"
+            : plan === "growth"
+              ? pricesOn() && named(env.STRIPE_GROW_MONTHLY_PRICE_ID) ? "STRIPE_GROW_MONTHLY_PRICE_ID" : named(env.STRIPE_GROW_PRICE_ID) ? "STRIPE_GROW_PRICE_ID" : named(env.PRICE_GROWTH_MONTHLY) ? "PRICE_GROWTH_MONTHLY (fallback)" : "built-in legacy id (no env set)"
+              : pricesOn() && named(env.STRIPE_PRO_MONTHLY_PRICE_ID) ? "STRIPE_PRO_MONTHLY_PRICE_ID" : named(env.STRIPE_PRO_PRICE_ID) ? "STRIPE_PRO_PRICE_ID" : named(env.PRICE_PRO_MONTHLY) ? "PRICE_PRO_MONTHLY (fallback)" : "built-in legacy id (no env set)"
+        const check = await planPriceCheck(stripe, plan, priceId, interval)
         return {
           plan,
+          interval,
           name: PLAN_CONFIG[plan].name,
           priceId,
           source,
           ok: check.ok,
-          expected: PLAN_CONFIG[plan].monthlyPriceMinor,
+          expected: interval === "year" ? PLAN_CONFIG[plan].yearlyPriceMinor : PLAN_CONFIG[plan].monthlyPriceMinor,
           checks: priceHealthLines(check, { requireLivemode: live }),
         }
       }),

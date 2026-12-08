@@ -132,8 +132,24 @@ export const OWN_STORAGE_HOSTS = (() => {
   return [...hosts]
 })()
 
+/*
+ * THE PLAN PRICES A DEPLOY SELLS (the owner, 2026-12: Grow 19 and Pro 99, and yearly at ten months). Stripe must charge
+ * what every card shows, and the cards are drawn in the browser, so which prices are on is decided once, here, at build,
+ * from the Stripe price ids the deploy has, and written into the server and the browser code alike
+ * (lib/billing/plan-config pricesOn and yearlyOn). Both Grow and Pro must be named, or neither is taken: one alone
+ * would leave a card and its checkout disagreeing. Until they are, the cards say 19.90 and 99.90 and checkout charges
+ * the prices it does today. tests/plan-prices-r33 pins the same rule in lib/billing/stripe-prices.
+ */
+const isPriceId = (v) => typeof v === "string" && v.trim().startsWith("price_")
+const PRICES_ON = isPriceId(process.env.STRIPE_GROW_MONTHLY_PRICE_ID) && isPriceId(process.env.STRIPE_PRO_MONTHLY_PRICE_ID)
+const YEARLY_ON = PRICES_ON && isPriceId(process.env.STRIPE_GROW_YEARLY_PRICE_ID) && isPriceId(process.env.STRIPE_PRO_YEARLY_PRICE_ID)
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    STORELIB_PRICES_2026_12: PRICES_ON ? "1" : "",
+    STORELIB_YEARLY_PRICES: YEARLY_ON ? "1" : "",
+  },
   /**
    * THE PROXY DROPS A TRAILING SLASH, NOT NEXT (lib/seo/one-hop.ts), so
    * www.storelib.com/pricing/ is one 308 to storelib.com/pricing rather than

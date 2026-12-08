@@ -209,7 +209,7 @@ export function CardRatesTip({ rates }: { rates: PlanLineRates }) {
               }}
             >
               <div className="crt-box">
-                {/* Wave 19: Storelib's fee and Stripe's payment processing, two lines, never one number. */}
+                {/* Wave 19: Storelib's fee and Stripe's payment processing, two lines, never one number. The owner, 2026-12: fewer words, nothing said twice. */}
                 <p className="crt-title">{tt("Fees on each sale")}</p>
                 <dl className="crt-rows">
                   <div>
@@ -217,11 +217,10 @@ export function CardRatesTip({ rates }: { rates: PlanLineRates }) {
                     <dd>{keepRateWhole(rates.digital)}</dd>
                   </div>
                   <div>
-                    <dt>{tt("Payment processing (Stripe)")}</dt>
-                    <dd>{tt("Charged on each sale")}</dd>
+                    <dt>{tt("Stripe")}</dt>
+                    <dd>{tt("Card fee, separate")}</dd>
                   </div>
                 </dl>
-                <p className="crt-note">{tt("Payment processing (Stripe) is separate from Storelib's fee. It depends on the card and the currency, not on your plan.")}</p>
               </div>
             </div>,
             host,
@@ -254,6 +253,5 @@ const TIP_CSS = `
 .crt-rows>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .crt-rows dt{color:#52525b}
 .crt-rows dd{margin:0;font-weight:500;color:#18181b;font-variant-numeric:tabular-nums;white-space:nowrap}
-.crt-note{margin:8px 0 0;padding-top:8px;border-top:1px solid #f0f0f2;font-size:12px;line-height:17px;color:#71717a}
 @media (prefers-reduced-motion:reduce){.crt-btn,.crt-tip,.crt-box{transition:none!important}.crt-box,.crt-tip[data-side="top"] .crt-box{translate:none}}
 `
