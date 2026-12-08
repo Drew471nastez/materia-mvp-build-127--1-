@@ -4,7 +4,8 @@ import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { stripe } from "@/lib/stripe"
 import { stripeIdentityKey } from "@/lib/stripe/resilience"
-import { checkoutPriceIdFor, planFromPriceId } from "@/lib/billing/stripe-prices"
+import { planFromPriceId } from "@/lib/billing/stripe-prices"
+import { planPriceIdFor } from "@/lib/billing/plan-price-ensure"
 import { PLAN_PRICE_NOT_READY, planPriceCheck, planPriceMatchesShown } from "@/lib/billing/price-guard"
 import { downgradeSchedulePhases, planChangeCurrency, planMonthlyAmountIn, subscriptionCurrency } from "@/lib/billing/plan-change"
 import { toStoredPlanId } from "@/lib/billing/plan-config"
@@ -16,13 +17,13 @@ const PLAN_ORDER: Record<string, number> = { free: 0, growth: 1, pro: 2 }
   The new plan's current price (lib/billing/stripe-prices), at the interval the subscription is billed at: a yearly
   subscriber moves to the other plan's yearly price, a monthly one to its monthly price (the owner, 2026-12).
 */
-function getStripePriceId(planId: string, interval: "month" | "year" = "month"): string | null {
-  return checkoutPriceIdFor(planId, process.env, interval)
+function getStripePriceId(planId: string, interval: "month" | "year" = "month"): Promise<string | null> {
+  return planPriceIdFor(stripe as never, planId, interval)
 }
 
 /* Every Grow price is `growth`, the older $14 and $29 ones their subscribers keep included (lib/billing/stripe-prices). */
-function getPlanIdFromPriceId(priceId: string | undefined): "growth" | "pro" | "free" {
-  return planFromPriceId(priceId) ?? "free"
+function getPlanIdFromPriceId(price: { id?: string | null; lookup_key?: string | null } | undefined): "growth" | "pro" | "free" {
+  return planFromPriceId(price) ?? "free"
 }
 
 function isUpgrade(currentPlanId: string, newPlanId: string): boolean {
@@ -244,7 +245,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Creator not found" }, { status: 404 })
     }
 
-    if (!getStripePriceId(newPlanId)) {
+    if (newPlanId !== "growth" && newPlanId !== "pro") {
       return NextResponse.json({ error: "No Stripe price configured for this plan" }, { status: 400 })
     }
 
@@ -273,7 +274,7 @@ export async function POST(request: Request) {
 
     /* The interval it is billed at stays: yearly moves to the other plan's yearly price. */
     const interval: "month" | "year" = subItem.price?.recurring?.interval === "year" ? "year" : "month"
-    const stripePriceId = getStripePriceId(newPlanId, interval)
+    const stripePriceId = await getStripePriceId(newPlanId, interval)
     if (!stripePriceId) {
       return NextResponse.json({ error: "This plan can't be changed to right now. Nothing was charged.", code: "price_not_ready" }, { status: 503 })
     }
@@ -345,7 +346,7 @@ export async function POST(request: Request) {
       })
     }
 
-    const currentPlanId = getPlanIdFromPriceId(subItem.price.id) || creator.subscription_plan_id || "free"
+    const currentPlanId = getPlanIdFromPriceId(subItem.price) || creator.subscription_plan_id || "free"
     const upgrading = isUpgrade(currentPlanId, newPlanId)
 
     const { periodStart, periodEnd } = getSubscriptionPeriod(stripeSubscription)

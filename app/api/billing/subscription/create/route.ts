@@ -9,14 +9,14 @@ import { stripeIdempotencyKey } from "@/lib/stripe/resilience"
 import { readSubscriptionRow, subscriptionReader } from "@/lib/billing/subscription-reader"
 import { alreadyPayingVerdict } from "@/lib/billing/subscription-state"
 import { billingPlatformOrigin } from "@/lib/billing/return-url"
-import { checkoutPriceIdFor } from "@/lib/billing/stripe-prices"
+import { planPriceIdFor } from "@/lib/billing/plan-price-ensure"
 import { PLAN_PRICE_NOT_READY, planPriceCheck, planPriceMatchesShown } from "@/lib/billing/price-guard"
 import { buildPlanCheckoutParams, checkoutReturnUrls, PLAN_CHECKOUT_WINDOW_MS, PLAN_CURRENCY_LIST, planCheckoutIdentity, priceAllowsCurrency, readPlanCheckoutBody } from "@/lib/billing/checkout-session"
 import { requestPlanCurrency } from "@/lib/billing/currency-server"
 
-/* The plan's price for the interval asked (lib/billing/stripe-prices): monthly, or yearly only while it is sold. */
-function getStripePriceId(planId: string, interval: "month" | "year"): string | null {
-  return checkoutPriceIdFor(planId, process.env, interval)
+/* The plan's price for the interval asked: monthly, or yearly only while it is sold. Grow 19 and Pro 99 are found or made in Stripe (lib/billing/plan-price-ensure). */
+function getStripePriceId(planId: string, interval: "month" | "year"): Promise<string | null> {
+  return planPriceIdFor(stripe as never, planId, interval)
 }
 
 export async function POST(request: Request) {
@@ -33,14 +33,6 @@ export async function POST(request: Request) {
     /* Either spelling of Grow ("grow" or the stored "growth", lib/billing/plan-config); what is written to Stripe and rows is the stored id. */
     const planId = asked.planId
     const interval = asked.interval
-
-    const stripePriceId = getStripePriceId(planId, interval)
-    if (!stripePriceId) {
-      return NextResponse.json(
-        { error: "No Stripe price configured for this plan" },
-        { status: 400 }
-      )
-    }
 
     // Get current user
     /* The owner, or a team member who may change the store's billing (round 42, lib/team/money): the store's own plan and Stripe customer, never the member's. */
@@ -78,6 +70,14 @@ export async function POST(request: Request) {
     }
     if (verdict === "unknown") {
       return NextResponse.json({ error: "We couldn't check your current plan with Stripe. Nothing was charged. Try again in a minute.", code: "billing_unavailable" }, { status: 503 })
+    }
+
+    const stripePriceId = await getStripePriceId(planId, interval)
+    if (!stripePriceId) {
+      return NextResponse.json(
+        { error: "This plan can't be bought right now. Nothing was charged. Try again in a minute.", code: "price_not_ready" },
+        { status: 503 }
+      )
     }
 
     /* Grow and Pro are sold at the price every card shows, in USD, EUR and GBP (lib/billing/price-guard, wave 19): while the Stripe price charges anything else, nothing is started. */

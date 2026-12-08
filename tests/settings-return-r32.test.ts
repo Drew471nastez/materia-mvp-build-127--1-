@@ -110,7 +110,8 @@ check("the community domain prompt's Upgrade is a Link", /<Link href=\{subscribe
 console.log("\nNO LINE UNDER THE PLANS HEADINGS (wave 20)")
 const header = billing.slice(billing.indexOf("data-plans-header"), billing.indexOf("data-plans-header") + 600)
 check("Settings > Plan: the heading alone", /Plans and pricing/.test(header) && !/<p[ >]/.test(header.slice(0, header.indexOf("</div>"))))
-check("the plans page: no subtitle under Choose a plan", /headingOverride=\{tt\("Choose a plan"\)\}/.test(upgrade) && /\bhideSubtitle\b/.test(upgrade) && !/subtitleOverride=/.test(upgrade))
+/* Changed on purpose (the owner, 2026-12, later): "a subheading, very small, short, simple". */
+check("the plans page: one small short line under Choose a plan", /headingOverride=\{tt\("Choose a plan"\)\}/.test(upgrade) && /subtitleOverride=\{tt\("Start free\. Change or cancel anytime\."\)\}/.test(upgrade) && /\bquietSubtitle\b/.test(upgrade))
 
 console.log("\nNO OLD CARD WORDS LEFT IN THE CATALOGS (wave 20)")
 const gone = ["Verified badge", "Rates from 3% + $0.25", "Rates from 1.5% + $0.25", "Lowest rates: 1.5% + $0.25", "Pay yearly", "/month, billed yearly", "per month, billed yearly", "Yearly opens soon", "Start free. Upgrade when you're ready, and change or cancel anytime.", "Grow is {price} a month. Cancel at any time from Billing."]

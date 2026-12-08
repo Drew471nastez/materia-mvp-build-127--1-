@@ -133,16 +133,14 @@ export const OWN_STORAGE_HOSTS = (() => {
 })()
 
 /*
- * THE PLAN PRICES A DEPLOY SELLS (the owner, 2026-12: Grow 19 and Pro 99, and yearly at ten months). Stripe must charge
- * what every card shows, and the cards are drawn in the browser, so which prices are on is decided once, here, at build,
- * from the Stripe price ids the deploy has, and written into the server and the browser code alike
- * (lib/billing/plan-config pricesOn and yearlyOn). Both Grow and Pro must be named, or neither is taken: one alone
- * would leave a card and its checkout disagreeing. Until they are, the cards say 19.90 and 99.90 and checkout charges
- * the prices it does today. tests/plan-prices-r33 pins the same rule in lib/billing/stripe-prices.
- */
-const isPriceId = (v) => typeof v === "string" && v.trim().startsWith("price_")
-const PRICES_ON = isPriceId(process.env.STRIPE_GROW_MONTHLY_PRICE_ID) && isPriceId(process.env.STRIPE_PRO_MONTHLY_PRICE_ID)
-const YEARLY_ON = PRICES_ON && isPriceId(process.env.STRIPE_GROW_YEARLY_PRICE_ID) && isPriceId(process.env.STRIPE_PRO_YEARLY_PRICE_ID)
+  THE PLAN PRICES A DEPLOY SELLS, written into the server and the browser code alike (lib/billing/plan-config pricesOn
+  and yearlyOn), so a card and its checkout never disagree.
+  Grow 19 / Pro 99 and yearly 190 / 990 (the owner, 2026-12): on. Checkout finds or makes the matching Stripe prices
+  itself (lib/billing/plan-price-ensure), so nothing waits on a dashboard step. STORELIB_PRICES_OFF=1 at build puts
+  every card and checkout back on 19.90 / 99.90 monthly, as before (the way back if anything is wrong).
+*/
+const PRICES_ON = process.env.STORELIB_PRICES_OFF !== "1"
+const YEARLY_ON = PRICES_ON
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

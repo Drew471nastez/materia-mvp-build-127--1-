@@ -199,7 +199,7 @@ export async function planCreatorSync(deps: SyncDeps, creator: CreatorBilling, e
       /* Always written: the period dates move on every renewal, and the same values twice change nothing. */
       subscriptionUpsert: upsert,
       /* A scheduled downgrade has happened once the price is the pending plan: its marker can go. */
-      pendingToClear: preferred.status === "active" && isPaidPlan(pending) && paidPlanFromPrice(preferred.items?.data?.[0]?.price?.id) === pending ? { id: preferred.id, metadata: (preferred.metadata ?? {}) as Record<string, string> } : null,
+      pendingToClear: preferred.status === "active" && isPaidPlan(pending) && paidPlanFromPrice(preferred.items?.data?.[0]?.price) === pending ? { id: preferred.id, metadata: (preferred.metadata ?? {}) as Record<string, string> } : null,
     }
   }
 

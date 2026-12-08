@@ -133,9 +133,51 @@ export function legacyProPriceIds(env: Env = process.env): string[] {
   return proPriceIds(env).filter((id) => id !== current)
 }
 
-/** The plan a Stripe price is, or null for a price this code does not know. Never "free". Returns the STORED id ("growth"). */
-export function planFromPriceId(priceId: string | null | undefined, env: Env = process.env): "growth" | "pro" | null {
-  if (!priceId) return null
+/*
+  THE 19 / 99 PRICES CHECKOUT MAKES ITSELF (the owner, 2026-12: "only 19 and 99", without a Stripe dashboard step).
+  When the four new prices are not named in Vercel, lib/billing/plan-price-ensure finds them in Stripe by these lookup
+  keys, or creates them once on the Grow and Pro products. Their ids are not known here, so a price is also read as
+  its plan by its lookup key (the webhook's subscription carries it).
+*/
+export const PLAN_PRICE_LOOKUP_KEYS = {
+  growth: { month: "storelib_grow_month_1900", year: "storelib_grow_year_19000" },
+  pro: { month: "storelib_pro_month_9900", year: "storelib_pro_year_99000" },
+} as const
+
+/** The plan a lookup key is (PLAN_PRICE_LOOKUP_KEYS), or null. */
+export function planFromLookupKey(key: string | null | undefined): "growth" | "pro" | null {
+  if (!key) return null
+  for (const plan of ["growth", "pro"] as const) {
+    if (Object.values(PLAN_PRICE_LOOKUP_KEYS[plan]).includes(key as never)) return plan
+  }
+  return null
+}
+
+/** The price a plan's own new price is named as in Vercel (STRIPE_GROW_MONTHLY_PRICE_ID and the rest), or null. Not switched: the caller decides. */
+export function namedPlanPriceId(planId: string | null | undefined, interval: BillingInterval, env: Env = process.env): string | null {
+  const v = (planId ?? "").toLowerCase().trim()
+  const grow = v === "grow" || v === "growth"
+  if (!grow && v !== "pro") return null
+  if (interval === "year") return envPrice(grow ? env.STRIPE_GROW_YEARLY_PRICE_ID : env.STRIPE_PRO_YEARLY_PRICE_ID)
+  return envPrice(grow ? env.STRIPE_GROW_MONTHLY_PRICE_ID : env.STRIPE_PRO_MONTHLY_PRICE_ID)
+}
+
+/** The 19.90 / 99.90 price (or the older one) a plan has always sold at: its Stripe product is where a new price goes. */
+export function basePlanPriceId(planId: "growth" | "pro", env: Env = process.env): string {
+  return planId === "growth"
+    ? envPrice(env.STRIPE_GROW_PRICE_ID) || envPrice(env.PRICE_GROWTH_MONTHLY) || LEGACY_GROWTH_PRICE_ID
+    : envPrice(env.STRIPE_PRO_PRICE_ID) || envPrice(env.PRICE_PRO_MONTHLY) || DEFAULT_PRO_PRICE_ID
+}
+
+type PriceRef = string | { id?: string | null; lookup_key?: string | null } | null | undefined
+
+/** The plan a Stripe price is (its id, or the whole price so its lookup key counts too), or null for a price this code does not know. Never "free". Returns the STORED id ("growth"). */
+export function planFromPriceId(price: PriceRef, env: Env = process.env): "growth" | "pro" | null {
+  if (!price) return null
+  if (typeof price !== "string") {
+    return (price.id ? planFromPriceId(price.id, env) : null) ?? planFromLookupKey(price.lookup_key)
+  }
+  const priceId = price
   if (growthPriceIds(env).includes(priceId)) return "growth"
   if (proPriceIds(env).includes(priceId)) return "pro"
   /* The live account's own ids, whatever the environment says (as before). */

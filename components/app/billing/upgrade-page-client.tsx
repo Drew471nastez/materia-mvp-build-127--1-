@@ -299,8 +299,9 @@ export function UpgradePageClient({
           headingLevel={1}
           hideDetailsLink
           headingOverride={tt("Choose a plan")}
-          /* The owner: no line under "Choose a plan". The cards carry the prices and the questions below say how cancelling works. */
-          hideSubtitle
+          /* The owner, 2026-12: one short, quiet line under "Choose a plan" (it had none). */
+          subtitleOverride={tt("Start free. Change or cancel anytime.")}
+          quietSubtitle
           actions={{ free: actionFor("free"), growth: actionFor("growth"), pro: actionFor("pro") }}
           lead={currentPlanId === "free" ? "growth" : undefined}
           /* Round 60: where /pricing's three across would cut "Downgrade to Free" (768px), the sideways row at /pricing's card width (components/billing/plan-cards FIT). */

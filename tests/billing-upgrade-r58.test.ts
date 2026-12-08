@@ -78,7 +78,8 @@ section("1. One source: the same sections on both pages")
   check("/pricing draws the same three", /<PricingSection\b/.test(pricing) && /<ComparePlans actions=/.test(pricing) && /cardsAside=\{<CompareLink \/>\}/.test(pricing) && /<FaqSection editorial \/>/.test(pricing) && /import \{ ComparePlans, CompareLink \} from "\.\/compare-plans"/.test(pricing))
   check("the upgrade page's own table and questions are gone", !existsSync("components/billing/compare-plans.tsx") && !existsSync("components/billing/plan-faq.tsx") && !/PlanFaq|billing\/compare-plans/.test(upgrade))
   /* Changed on purpose (the owner, 2026-12): no line under "Choose a plan", so the page names no price of its own at all. */
-  check("no price or rate typed in the upgrade page, and no line under its heading", !/\$\d|\d+(\.\d+)?%/.test(upgrade) && /\bhideSubtitle\b/.test(upgrade) && !/subtitleOverride=/.test(upgrade))
+  /* Changed on purpose again (the owner, 2026-12, later): one short quiet line under "Choose a plan", still naming no price. */
+  check("no price or rate typed in the upgrade page, and one short line under its heading", !/\$\d|\d+(\.\d+)?%/.test(upgrade) && /subtitleOverride=\{?"Start free\. Change or cancel anytime\."/.test(upgrade) && /\bquietSubtitle\b/.test(upgrade))
   check("PricingSection hands the page's actions and lead to the same PlanCards", /actions: actionsGiven/.test(readCode(SECTION)) && /= actionsGiven \?\? \{/.test(readCode(SECTION)) && /<PlanCards actions=\{actions\} lead=\{lead\}/.test(readCode(SECTION)))
 
   /* The app's actions, as the upgrade page builds them for somebody on Grow. */

@@ -3,7 +3,8 @@ import { NextResponse } from "next/server"
 import { adminFailure, requireAdmin } from "@/lib/admin/gate"
 import { stripe } from "@/lib/stripe"
 import { clearPlanPriceChecks, planPriceCheck, priceHealthLines, stripeKeyIsLive } from "@/lib/billing/price-guard"
-import { checkoutPriceIdFor } from "@/lib/billing/stripe-prices"
+import { namedPlanPriceId, PLAN_PRICE_LOOKUP_KEYS } from "@/lib/billing/stripe-prices"
+import { planPriceIdFor } from "@/lib/billing/plan-price-ensure"
 import { PLAN_CONFIG, pricesOn, yearlyOn, type BillingInterval } from "@/lib/billing/plan-config"
 
 export const runtime = "nodejs"
@@ -37,9 +38,11 @@ export async function GET(req: Request) {
     const named = (v: string | undefined) => !!v?.trim().startsWith("price_")
     const plans = await Promise.all(
       rows.map(async ({ plan, interval }) => {
-        const priceId = checkoutPriceIdFor(plan, env, interval)
-        const source =
-          interval === "year"
+        /* The id checkout uses: named in Vercel, else found (or made once) in Stripe by its lookup key (lib/billing/plan-price-ensure). */
+        const priceId = await planPriceIdFor(stripe as never, plan, interval)
+        const source = pricesOn() && !namedPlanPriceId(plan, interval, env)
+          ? `Stripe lookup key ${PLAN_PRICE_LOOKUP_KEYS[plan][interval]}`
+          : interval === "year"
             ? plan === "growth" ? "STRIPE_GROW_YEARLY_PRICE_ID" : "STRIPE_PRO_YEARLY_PRICE_ID"
             : plan === "growth"
               ? pricesOn() && named(env.STRIPE_GROW_MONTHLY_PRICE_ID) ? "STRIPE_GROW_MONTHLY_PRICE_ID" : named(env.STRIPE_GROW_PRICE_ID) ? "STRIPE_GROW_PRICE_ID" : named(env.PRICE_GROWTH_MONTHLY) ? "PRICE_GROWTH_MONTHLY (fallback)" : "built-in legacy id (no env set)"

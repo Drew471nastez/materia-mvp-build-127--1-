@@ -94,7 +94,7 @@ export function isPaidPlan(v: unknown): v is PaidPlanId {
 }
 
 /** The paid plan a Stripe price is, or null for a price this code does not know. Never "free". */
-export function paidPlanFromPrice(priceId: string | null | undefined): PaidPlanId | null {
+export function paidPlanFromPrice(priceId: string | { id?: string | null; lookup_key?: string | null } | null | undefined): PaidPlanId | null {
   /*
     Every Grow price is `growth`: the $19 one (PRICE_GROWTH_MONTHLY) and the older $14 and $29 ones their
     subscribers keep (PRICE_GROWTH_MONTHLY_LEGACY, and the old id this code always knew), so the webhook's sync
@@ -114,7 +114,7 @@ export interface StripeSubLike {
   canceled_at?: number | null
   ended_at?: number | null
   metadata?: Record<string, string> | null
-  items?: { data?: { price?: { id?: string } | null; current_period_start?: number; current_period_end?: number }[] }
+  items?: { data?: { price?: { id?: string; lookup_key?: string | null } | null; current_period_start?: number; current_period_end?: number }[] }
   [key: string]: unknown
 }
 
@@ -126,7 +126,7 @@ export function customerIdOf(sub: Pick<StripeSubLike, "customer">): string | nul
 
 /** The price first (it is what Stripe bills), then the plan the checkout wrote on the subscription. */
 export function paidPlanFromSubscription(sub: StripeSubLike): PaidPlanId | null {
-  const fromPrice = paidPlanFromPrice(sub.items?.data?.[0]?.price?.id)
+  const fromPrice = paidPlanFromPrice(sub.items?.data?.[0]?.price)
   if (fromPrice) return fromPrice
   /* Either spelling of Grow ("grow" or "growth", lib/billing/plan-config): read as the stored id. */
   const meta = toStoredPlanId(sub.metadata?.plan_id)

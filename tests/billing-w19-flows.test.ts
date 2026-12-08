@@ -240,7 +240,7 @@ async function main() {
     check("subscription mode, metadata names the creator and the stored plan id", params.mode === "subscription" && params.metadata.creator_id === CREATOR && params.metadata.plan_id === "growth" && params.subscription_data.metadata.plan_id === "growth")
     check("Free or an unknown plan is refused", !readPlanCheckoutBody({ planId: "free" }).ok && !readPlanCheckoutBody({ planId: "scale" }).ok && !readPlanCheckoutBody(null).ok)
     const route = code("app/api/billing/subscription/create/route.ts")
-    check("the route never reads a price, amount, customer or subscription from the body", !/body\.(priceId|price|amount|customer|customerId|subscriptionId)/.test(route) && /const stripePriceId = getStripePriceId\(planId, interval\)/.test(route) && /getOrCreateStripeCustomer\(\{/.test(route))
+    check("the route never reads a price, amount, customer or subscription from the body", !/body\.(priceId|price|amount|customer|customerId|subscriptionId)/.test(route) && /* Changed on purpose (the owner, 2026-12): the price is found or made in Stripe, so it is awaited. */ /const stripePriceId = await getStripePriceId\(planId, interval\)/.test(route) && /getOrCreateStripeCustomer\(\{/.test(route))
     const change = code("app/api/billing/subscription/change/route.ts")
     check("a plan change takes only the plan: the subscription is the store's stored one", /const \{ newPlanId: requestedPlanId, previewOnly, finish \} = await request\.json\(\)/.test(change) && /\.eq\("creator_id", creator\.id\)/.test(change))
     const portal = code("app/api/billing/customer-portal/route.ts")

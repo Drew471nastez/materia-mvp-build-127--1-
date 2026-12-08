@@ -349,7 +349,8 @@ function main() {
   check("its highlights describe its own fee", planHighlights("pro")[0] === proRate && /^Storelib fee \d+(\.\d+)?% per sale$/.test(proRate), `${planHighlights("pro")[0]} vs ${proRate}`)
   for (const route of ["app/api/billing/subscription/create/route.ts", "app/api/billing/subscription/change/route.ts"]) {
     /* Changed on purpose (the owner, 2026-12): the plan's price for its interval, from lib/billing/stripe-prices checkoutPriceIdFor, which maps pro to its price. */
-    check(`${route} still maps pro to its price`, /return checkoutPriceIdFor\(planId, process\.env, interval\)/.test(readCode(route)) && /if \(v === "pro"\) return proPriceId\(env\)/.test(readCode("lib/billing/stripe-prices.ts")))
+    /* Changed on purpose again (the owner, 2026-12, "only 19 and 99"): lib/billing/plan-price-ensure planPriceIdFor, which finds or makes Pro's price, and falls back to checkoutPriceIdFor (pro to its price) when the new prices are off. */
+    check(`${route} still maps pro to its price`, /return planPriceIdFor\(stripe as never, planId, interval\)/.test(readCode(route)) && /if \(!pricesOn\(\)\) return checkoutPriceIdFor\(planId, env, interval\)/.test(readCode("lib/billing/plan-price-ensure.ts")) && /if \(v === "pro"\) return proPriceId\(env\)/.test(readCode("lib/billing/stripe-prices.ts")))
   }
   for (const file of ["lib/billing/overview.ts", "app/(storelib)/app/settings/billing/upgrade/page.tsx", "app/api/billing/subscription/route.ts"]) {
     const code = readCode(file)
