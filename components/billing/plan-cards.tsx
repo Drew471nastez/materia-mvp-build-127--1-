@@ -414,16 +414,16 @@ const FIT: Record<PlanFit, { row: string; scroller: boolean; slot: string; lead:
     button's width rather than running the whole card.
   */
   sheet: {
-    row: "grid grid-cols-1 gap-3 @min-[760px]:grid-cols-3",
+    row: "grid grid-cols-1 gap-3 @min-[800px]:grid-cols-3",
     scroller: false,
     slot: "min-w-0",
-    lead: "order-first @min-[760px]:order-none",
-    raise: "@min-[760px]:-translate-y-2",
-    panel: "px-5 pb-5 pt-5 @min-[760px]:px-4 @min-[760px]:pb-5",
-    lines: "px-5 pb-6 pt-6 @min-[760px]:px-4",
-    list: "@min-[520px]:grid @min-[520px]:grid-cols-2 @min-[520px]:gap-x-6 @min-[760px]:flex",
-    price: "text-[42px] @min-[760px]:text-[36px]",
-    period: "text-[14.5px] @min-[760px]:text-[13px]",
+    lead: "order-first @min-[800px]:order-none",
+    raise: "@min-[800px]:-translate-y-2",
+    panel: "px-5 pb-5 pt-5 @min-[800px]:px-4 @min-[800px]:pb-5",
+    lines: "px-5 pb-6 pt-6 @min-[800px]:px-4",
+    list: "@min-[520px]:grid @min-[520px]:grid-cols-2 @min-[520px]:gap-x-6 @min-[800px]:flex",
+    price: "text-[42px] @min-[800px]:text-[36px]",
+    period: "text-[14.5px] @min-[800px]:text-[13px]",
     button: "@min-[520px]:max-w-[320px] @min-[760px]:max-w-none",
   },
   page: {

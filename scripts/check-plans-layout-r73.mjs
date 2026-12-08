@@ -14,8 +14,8 @@
  * The billing overview is stubbed here: somebody on Grow (a card on file,
  * two invoices), and somebody on Free (no card, no invoices, the longest
  * button label, "Upgrade to Grow", on the purple button). In headless
- * Chromium, at 1920, 1440, 1280, 1200, 1114, 1113, 1024, 768, 390 and 320
- * wide (1114 is the narrowest window with three across, 760px of row; 1113
+ * Chromium, at 1920, 1440, 1280, 1200, 1154, 1153, 1114, 1024, 768, 390 and 320
+ * wide (1154 is the narrowest window with three across, 800px of row since the owner, 2026-12, when "Upgrade to Grow" was cut at 760; 1153
  * the widest with one under another),
  * it measures:
  *
@@ -42,7 +42,7 @@ const require = createRequire(import.meta.url)
 const { chromium } = require("playwright")
 
 const root = process.cwd()
-const WIDTHS = (process.env.WIDTHS || "1920,1440,1280,1200,1114,1113,1024,768,390,320").split(",").map(Number)
+const WIDTHS = (process.env.WIDTHS || "1920,1440,1280,1200,1154,1153,1114,1024,768,390,320").split(",").map(Number)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 let broken = 0
 const expect = (ok, what, got) => {

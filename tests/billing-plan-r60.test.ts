@@ -68,11 +68,12 @@ section("1. Settings > Plan: /pricing's cards, laid out by the room they have")
   check("the ground is a container, so the row follows its own width", /data-plan-fit="sheet"/.test(html) && /@container/.test(html))
   /* Changed on purpose (round 73, the owner): "I don't want a horizontal scroll bar there", the third card was cut. Three across from 760px of row, else one under another. */
   const row = html.slice(html.indexOf("data-plan-cards"), html.indexOf("data-plan-slot"))
-  check("three across from 760px of row, one under another below that", /grid grid-cols-1 gap-3 @min-\[760px\]:grid-cols-3/.test(row))
+  /* Changed on purpose (the owner, 2026-12: nothing cut): at 760px of row "Upgrade to Grow" was cut on Free's card; three across from 800px (scripts/check-plans-layout-r73.mjs measures 1154 and 1153). */
+  check("three across from 800px of row, one under another below that", /grid grid-cols-1 gap-3 @min-\[800px\]:grid-cols-3/.test(row))
   check("never a sideways scroller", !/overflow-x-auto|snap-x|snap-start|plan-bleed/.test(row) && !/snap-start/.test(html))
   check("no window rule left on a fitted row", !/max-md:|md:grid/.test(html.slice(html.indexOf("data-plan-cards"), html.indexOf("data-plan-card="))))
   /* Changed on purpose (round 73): three across in the settings column the price is a step smaller, so it stays on one line. */
-  check("/pricing's full cards, not the compact ones; the price a step smaller three across", /text-\[42px\] @min-\[760px\]:text-\[36px\]/.test(html) && !/class="text-\[36px\]/.test(html))
+  check("/pricing's full cards, not the compact ones; the price a step smaller three across", /text-\[42px\] @min-\[800px\]:text-\[36px\]/.test(html) && !/class="text-\[36px\]/.test(html))
   check("the current plan's button keeps its fill and says so", /data-plan-button="settled"[^>]*data-plan-current=""/.test(html) && /bg-\[#7c3aed\] font-semibold text-white opacity-70/.test(html))
   check("a mouse sees the plans page's row thin scrollbar", /@media \(hover:hover\) and \(pointer:fine\)\{\s*\[data-plan-fit\] \[data-plan-cards\]\{scrollbar-width:thin/.test(cards))
 
