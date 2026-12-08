@@ -1862,6 +1862,8 @@ const SUITES = [
   "tests/templates-funnel-r31.test.ts",
   /* Round 79 (e2): the owner's new Materia export, sections and section assets, pinned to the export with each Storelib adaptation named (tests/fixtures/materia-export-r79-sections.json): five new sections (the owner's pricing pair filed as pricing-plans so Storelib's own pricing sections keep their names), the header's new settings on Storelib's header, the static Product details block kept for stores since round 75, no invented counts. Browser half, before and after: scripts/check-materia-export-r79.mjs. */
   "tests/materia-export-r79-sections.test.ts",
+  /* A live website's cold read: the theme's 64 file groups asked of the data cache at once (one round trip, not eight), the database still eight at a time (lib/net/gate.ts), and the sold counts, shop facts and taxes started beside the files. */
+  "tests/site-cold-read.test.ts",
 ]
 
 /**
