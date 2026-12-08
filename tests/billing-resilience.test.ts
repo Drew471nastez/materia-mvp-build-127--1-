@@ -350,8 +350,9 @@ async function main() {
 
     const create = code("app/api/billing/subscription/create/route.ts")
     /* Changed on purpose (wave 19): the key also names the currency the Checkout is sold in (USD, EUR or GBP), lib/billing/checkout-session planCheckoutIdentity. */
+    /* Changed on purpose (the owner, 2026-12): and the billing period, monthly or yearly (a monthly key is the one it always was). */
     check("the plan checkout is keyed on the creator, the plan, the currency and its exact params",
-      /stripe\.checkout\.sessions\.create\(sessionParams, \{\s*idempotencyKey: stripeIdempotencyKey\("plan-checkout", planCheckoutIdentity\(creator\.id, planId, currency\), sessionParams/.test(create))
+      /stripe\.checkout\.sessions\.create\(sessionParams, \{\s*idempotencyKey: stripeIdempotencyKey\("plan-checkout", planCheckoutIdentity\(creator\.id, planId, currency, interval\), sessionParams/.test(create))
     check("  and refuses a creator who already pays (409), or when that cannot be checked (503), before any checkout",
       create.indexOf("alreadyPayingVerdict(") > 0 && create.indexOf("alreadyPayingVerdict(") < create.indexOf("stripe.checkout.sessions.create") && /status: 409/.test(create) && /status: 503/.test(create))
     const subs = (s: string[]) => ({ ok: true as const, customers: ["cus_A"], subscriptions: s.map((status) => sub({ status })) })

@@ -173,7 +173,8 @@ console.log("\n4. The card lines and the comparison")
   const tip = read("components/billing/card-rates-tip.tsx")
   check("the card draws no second row, and the rate and the circle as one unbreakable run", !/data-plan-line-detail/.test(cards) && /<span className="whitespace-nowrap">[\s\S]*?<CardRatesTip rates=\{rates\} \/>/.test(cards))
   check("the circle: a labelled button with aria-expanded, aria-controls and aria-describedby", /aria-label=\{tt\("Fees on each sale"\)\}/.test(tip) && /aria-expanded=/.test(tip) && /aria-controls=/.test(tip) && /aria-describedby=/.test(tip))
-  check("the tip names the Storelib fee and payment processing (Stripe) apart", /<p className="crt-title">\{tt\("Fees on each sale"\)\}<\/p>/.test(tip) && tip.indexOf('tt("Storelib fee")') < tip.indexOf('tt("Payment processing (Stripe)")'))
+  /* Changed on purpose (the owner, 2026-12): "too much text", so the processing row is just "Stripe", card fee, separate. */
+  check("the tip names the Storelib fee and Stripe apart", /<p className="crt-title">\{tt\("Fees on each sale"\)\}<\/p>/.test(tip) && tip.indexOf('tt("Storelib fee")') > 0 && tip.indexOf('tt("Storelib fee")') < tip.indexOf('tt("Stripe")'))
   check("the tip: role tooltip, portaled and fixed", /role="tooltip"/.test(tip) && /createPortal\(/.test(tip) && /\.crt-tip\{position:fixed/.test(tip))
   check("opens on hover only where a fine pointer hovers, closes on Escape, outside and scroll", /\(hover: hover\) and \(pointer: fine\)/.test(tip) && /e\.key === "Escape"/.test(tip) && /addEventListener\("pointerdown", onDown, true\)/.test(tip) && /addEventListener\("scroll", onScroll, true\)/.test(tip))
   check("a press on the circle never picks the plan in the onboarding", /closest\("\[data-plan-action\], \[data-plan-info\]"\)/.test(cards) && /e\.stopPropagation\(\)/.test(tip))
@@ -232,7 +233,7 @@ console.log("\n5. Grow is $19.90, and every Grow price is Grow")
   check("a checkout is refused while the Grow price is $29 or $19, allowed at $19.90, refused when Stripe cannot say", !old29 && !old19 && new1990 && !failing)
   const create = read("app/api/billing/subscription/create/route.ts")
   const change = read("app/api/billing/subscription/change/route.ts")
-  check("checkout and the plan change both ask before charging, for every paid plan", /!\(await planPriceMatchesShown\(stripe, planId, stripePriceId\)\)/.test(create) && create.indexOf("planPriceMatchesShown(") < create.indexOf("stripe.checkout.sessions.create") && /!\(await planPriceMatchesShown\(stripe, newPlanId, stripePriceId\)\)/.test(change))
+  check("checkout and the plan change both ask before charging, for every paid plan", /!\(await planPriceMatchesShown\(stripe, planId, stripePriceId, interval\)\)/.test(create) && create.indexOf("planPriceMatchesShown(") < create.indexOf("stripe.checkout.sessions.create") && /!\(await planPriceMatchesShown\(stripe, newPlanId, stripePriceId, interval\)\)/.test(change))
 }
 
 console.log("\n6. scripts/migrate-grow-price.mjs")
