@@ -15,6 +15,8 @@
  *      an invocation with the time the last one needed
  *   5. Ask AI building another page while the creator saves that page in a
  *      second tab: the creator's save is not written over
+ *   6. Ask AI keeps no taste gate or banned list: its review holds facts only,
+ *      and its prompt shows the page's own values without a rule to match them
  */
 
 /**
@@ -28,7 +30,7 @@ function pagesDb(rows: { page_key: string; sections: unknown; draft_sections: un
     let op: "select" | "update" | "insert" = "select"
     let patch: Record<string, unknown> = {}
     let selected = false
-    const run = () => {
+    const run = (): { data: unknown; error: unknown } => {
       if (table === "store_theme_pages") {
         const match = (r: Record<string, unknown>) => filters.every(([k, v]) => k === "install_id" || r[k] === v)
         if (op === "update") {
@@ -38,7 +40,7 @@ function pagesDb(rows: { page_key: string; sections: unknown; draft_sections: un
         }
         if (op === "insert") {
           if (rows.some((r) => r.page_key === patch.page_key)) return { data: null, error: { message: "duplicate key", code: "23505" } }
-          rows.push({ ...(patch as never), updated_at: "t-new" })
+          rows.push(Object.assign({}, patch, { updated_at: "t-new" }) as never)
           return { data: selected ? [{ ...patch }] : null, error: null }
         }
         return { data: rows.filter(match).map((r) => ({ ...r })), error: null }
@@ -95,6 +97,10 @@ import { AGENT_TOOL_NAMES } from "@/lib/ai-builder/types"
 import { referenceTopics, sharedKnowledge } from "@/lib/agent-access/reference"
 import { sitePages } from "@/lib/website-builder/agent/page-builder-server"
 import { schemaMapFor } from "@/lib/website-builder/agent/schemas"
+import { reviewSections } from "@/lib/website-builder/agent/review"
+import { describeHouseStyle, readHouseStyle } from "@/lib/website-builder/agent/house-style"
+import { buildSection } from "@/lib/website-builder/agent/operations"
+import { readFileSync } from "node:fs"
 
 let passed = 0
 let failed = 0
@@ -317,6 +323,26 @@ async function main() {
     check("  the AI is told the page changed and to build it again", r.ok === false && /changed/i.test(r.text), r.text)
     const again = await pages.build({ page: "about", sections: [{ type: "rich_text", settings: { heading: "About the studio" } }] }, schemaMapFor({}))
     check("  built again from the creator's version, it lands and keeps their section", again.ok === true && JSON.stringify(about.draft_sections).includes("About the studio") && JSON.stringify(about.draft_sections).includes("Our story, in my words"), { ok: again.ok, text: again.text.slice(0, 200), draft: JSON.stringify(about.draft_sections).slice(0, 400) })
+  }
+
+  /* ── 6. no taste gate left on Ask AI ─────────────────────────────────── */
+  console.log("\n6. Ask AI: no banned words, house style or item counts held")
+  {
+    const faq = buildSection("faq-1", "faq")!
+    faq.blocks = (faq.blocks ?? []).slice(0, 1)
+    faq.settings.heading = "Elevate your mornings \u2014 seamless coffee"
+    const hero = buildSection("hero-1", "hero")!
+    const cta = buildSection("cta-1", "cta")!
+    const state = { sections: [hero, faq, cta], settings: {} }
+    const findings = reviewSections({ state, touched: ["faq-1"], added: ["faq-1"], filled: ["faq-1"], written: { "faq-1": ["heading"] } })
+    check("a word from the old banned list, an em dash and one item are not findings", !findings.some((f) => /copy rules|entr(y|ies) in it|vertical rhythm|same colour/.test(f.message)), findings.map((f) => f.message.slice(0, 120)))
+    const placeholder = reviewSections({ state: { sections: [hero, { ...faq, settings: { ...(faq.settings as Record<string, unknown>), heading: "Your headline here" } }, cta], settings: {} }, touched: ["faq-1"], added: [], written: { "faq-1": ["heading"] } })
+    check("  a placeholder is still a finding (a fact)", placeholder.some((f) => /placeholder/.test(f.message)), placeholder.map((f) => f.message.slice(0, 120)))
+    const style = describeHouseStyle(readHouseStyle({ sections: [hero, buildSection("faq-2", "faq")!, cta], settings: {} }))
+    check("  the page's own values are shown with no rule attached", !/Never use an em dash|Match it|Stay on those values|Reuse these/.test(style), style)
+    const loop = readFileSync("lib/website-builder/agent/loop.ts", "utf8")
+    const gone = ["MATCH THE PAGE YOU ARE ON", "A WHOLE PAGE IS AN ORDER, NOT A PILE", "NOT DECORATION", "a section a designer would ship", "FINISHED MEANS"]
+    check("  the Ask AI prompt carries none of the removed design lines", gone.every((g) => !loop.includes(g)), gone.filter((g) => loop.includes(g)))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

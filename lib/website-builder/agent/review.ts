@@ -28,7 +28,6 @@
  */
 
 import { resolveSectionColors, type SchemeColorKey } from "@/lib/storelib-theme/color-schemes"
-import { houseStyleFindings, readHouseStyle } from "./house-style"
 import { blockCatalogFor, schemaOf, type SchemaMap } from "./schemas"
 import type { BlockInstance, SchemaField, SectionInstance } from "../types"
 import type { ThemeState } from "./operations"
@@ -321,53 +320,11 @@ function looksLikePlaceholder(value: unknown): boolean {
   return PLACEHOLDERS.some((p) => text.includes(p))
 }
 
-/**
- * ===========================================================================
- *  COPY THAT READS AS MACHINE-WRITTEN, CAUGHT IN WHAT THIS RUN WROTE
- * ===========================================================================
- * The rulebook bans a short list of words and the em dash (CLAUDE.md, and
- * lib/agent-rules "Copy"). Said in a prompt, that is followed most of the
- * time; checked here, the rest of the time it comes back to be rewritten
- * before anybody sees it. Only in words the run itself wrote, so a creator's
- * own dash in their own heading is theirs.
- */
-const SLOP_WORDS = /\b(unlock(s|ed|ing)?|elevate[sd]?|elevating|seamless(ly)?|powerful|effortless(ly)?|supercharge[sd]?|transform(s|ed|ing|ative)?|game[- ]changer|cutting[- ]edge|next[- ]level)\b/i
-
-export function copyProblem(value: unknown): string | null {
-  if (typeof value !== "string" || !value.trim()) return null
-  const text = value.replace(/<[^>]*>/g, " ")
-  if (/—/.test(text)) return "an em dash"
-  const word = text.match(SLOP_WORDS)
-  return word ? `"${word[0]}"` : null
-}
-
-function copyFindings(section: SectionInstance, written: Set<string>, blocks: Set<string>, schemas?: SchemaMap): Finding[] {
-  const out: Finding[] = []
-  for (const field of textFields(section.type, schemas)) {
-    if (!written.has(field.id)) continue
-    const problem = copyProblem(section.settings?.[field.id])
-    if (problem) {
-      out.push({
-        sectionId: section.id,
-        message: `"${field.id}" on this ${section.type} uses ${problem}. The site's copy rules do not allow it: say the same thing in plain words, with a comma or a full stop where a dash was.`,
-      })
-    }
-  }
-  for (const block of section.blocks ?? []) {
-    if (!blocks.has(block.id)) continue
-    for (const [id, value] of Object.entries(block.settings ?? {})) {
-      const problem = copyProblem(value)
-      if (problem) {
-        out.push({
-          sectionId: section.id,
-          message: `The ${block.type} block [${block.id}] has ${problem} in "${id}". The site's copy rules do not allow it: say it in plain words.`,
-        })
-        break
-      }
-    }
-  }
-  return out
-}
+/*
+  Changed on purpose (round 85): a list of banned words and the em dash used to be held here against the copy a run
+  wrote (copyProblem). The owner decided the product AI gets no banned lists and no taste gates: the words are the
+  model's. Placeholder and demo copy, empty fields and contrast are still facts and are still held.
+*/
 
 /**
  * A section that was ADDED in this run and still holds the preset's demo copy.
@@ -428,44 +385,11 @@ function untouchedPresetFindings(section: SectionInstance, schemas?: SchemaMap):
   return out
 }
 
-/**
- * A SECTION THAT CAME OUT THIN.
- *
- * "Build me a good complex section" answered with a pricing table holding one
- * tier is the complaint this exists for. The model stops when the request is
- * technically answered, and a section with one entry in it technically is one.
- *
- * The bar is the preset's own block count, halved — a type that ships three
- * tiers is telling you three is what this section looks like when it is
- * finished. Halved rather than matched, because "two plans, not three" is a
- * real request and being argued with over it would be worse than the thinness
- * it prevents. Below half, or below two, is not a smaller version of the
- * section: it is an unfinished one.
- *
- * Only for sections this run ADDED. Trimming an existing section is somebody's
- * decision, not a mistake.
- */
-function thinFindings(section: SectionInstance, schemas?: SchemaMap): Finding[] {
-  const schema = schemaOf(schemas, section.type)
-  const takesBlocks = (schema?.blocks ?? []).length > 0
-  if (!takesBlocks) return []
-
-  const expected = (schema?.presets?.[0]?.blocks ?? []).length
-  if (expected < 2) return []
-
-  const have = (section.blocks ?? []).length
-  const floor = Math.max(2, Math.ceil(expected / 2))
-  if (have >= floor) return []
-
-  return [
-    {
-      sectionId: section.id,
-      message: `This ${section.type} has ${have} ${
-        have === 1 ? "entry" : "entries"
-      } in it. The type ships with ${expected}, which is what it looks like finished — one or two makes the section look unfinished rather than concise. Add more with add_block, written properly. If fewer was actually what the creator asked for, say so in your reply instead of changing it.`,
-    },
-  ]
-}
+/*
+  Changed on purpose (round 85): a section this run added with fewer items than half its preset (thinFindings) was
+  sent back for more. How many items a list has is the design's own business (round 83 said the same of the
+  browser check), so it is no longer held.
+*/
 
 /**
  * A block with nothing in it renders as a gap in a list, which is worse than
@@ -639,13 +563,6 @@ export function reviewSections(input: ReviewInput): Finding[] {
   /** This install's sections, theirs included. See ./schemas. */
   const schemas = input.schemas
   const findings: Finding[] = []
-  /**
-   * The page's own system, read from the page. See ./house-style for why this
-   * matters more than any amount of instruction about taste: coherence comes
-   * from a shared vocabulary, and an edit that invents a fourth near-identical
-   * grey is what makes a page read as machine-made.
-   */
-  const style = readHouseStyle(state, touched, schemas)
 
   for (const id of new Set(touched)) {
     const section = state.sections.find((s) => s.id === id)
@@ -656,15 +573,11 @@ export function reviewSections(input: ReviewInput): Finding[] {
     findings.push(
       ...contrastFindings(section, state.settings, written, state, new Set(touched), schemas),
     )
-    findings.push(...houseStyleFindings({ section, written, style }))
-    findings.push(...copyFindings(section, written, new Set(input.writtenBlocks?.[id] ?? []), schemas))
+    /* Changed on purpose (round 85): no house style gate (a colour near one the page uses, padding off its rhythm) and no banned words. Taste is the model's. */
     findings.push(...emptyFindings(section, written))
     findings.push(...duplicateBlockFindings(section, schemas))
     findings.push(...emptyBlockFindings(section, schemas))
     if (added.includes(id)) findings.push(...untouchedPresetFindings(section))
-    if (added.includes(id) || (input.filled ?? []).includes(id)) {
-      findings.push(...thinFindings(section))
-    }
 
     for (const field of textFields(section.type)) {
       if (written.has(field.id) && looksLikePlaceholder(section.settings?.[field.id])) {
@@ -709,8 +622,8 @@ export function describeFindings(findings: Finding[], state: ThemeState): string
  * checks (types, settings, contrast of the theme's schemes, limits), so a
  * whole About page could be left holding its presets' demo copy and nobody
  * was told. The sections a build made are now held to the same review the
- * open page gets: demo copy left, empty headings, duplicate entries, banned
- * copy, contrast and the page's own house style.
+ * open page gets: demo copy left, empty headings, duplicate entries and
+ * contrast.
  */
 export function reviewBuiltPage(state: ThemeState, created: string[], schemas?: SchemaMap): Finding[] {
   const written: Record<string, string[]> = {}

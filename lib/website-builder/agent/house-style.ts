@@ -28,12 +28,9 @@
 
 import { resolveSectionColors } from "@/lib/storelib-theme/color-schemes"
 import { schemaOf, type SchemaMap } from "./schemas"
-import type { SectionInstance } from "../types"
 import type { ThemeState } from "./operations"
 import { parseColor } from "./review"
 
-/** Padding values the section library itself is built on. */
-export const SPACING_SCALE = [0, 16, 24, 32, 40, 48, 60, 80, 96, 120]
 
 export interface ColorUse {
   color: string
@@ -159,58 +156,18 @@ export function colorDistance(a: string, b: string): number | null {
   )
 }
 
-/**
- * Close enough that nobody would call them different colours.
- *
- * Deliberately tiny. #f9fafb against #f8fafc is 1.4 and is drift; #ffffff
- * against #f8fafc is 10.3 and is a choice somebody could defend. A generous
- * threshold here would start arguing with deliberate decisions, which is worse
- * than not checking at all.
- */
-export const SAME_COLOR_DISTANCE = 8
-
-export function nearestInPalette(
-  color: string,
-  palette: ColorUse[],
-): ColorUse | null {
-  let best: ColorUse | null = null
-  let bestDistance = Infinity
-  for (const entry of palette) {
-    if (entry.color === color.trim().toLowerCase()) return null // already the palette's
-    const distance = colorDistance(color, entry.color)
-    if (distance === null || distance > SAME_COLOR_DISTANCE) continue
-    if (distance < bestDistance) {
-      bestDistance = distance
-      best = entry
-    }
-  }
-  return best
-}
-
 /** The page's system, for the model's context. Short: it is read every turn. */
 export function describeHouseStyle(style: HouseStyle): string {
   if (!style.established) return ""
 
-  const lines: string[] = [
-    "THIS PAGE'S OWN DESIGN SYSTEM. Match it unless the request is to change it.",
-    /**
-     * THE HOUSE HAS NO EM DASHES IN IT.
-     *
-     * Every piece of copy this agent writes lands on somebody's shop, and an
-     * em dash reads as machine-written to the people who notice it. It is also
-     * the single most common tell in generated text. The instruction is here,
-     * in the style block, rather than buried in the loop prompt, because this
-     * is the section the model is told to MATCH — a rule about how the page
-     * reads belongs beside the rules about how it looks.
-     */
-    "Never use an em dash (—) in any copy you write. Use a comma, a colon, a full stop or a new sentence. The same goes for a hyphen standing in for one.",
-  ]
+  /* Changed on purpose (round 85): what the page already uses, as facts about the site. It used to tell the model to match it, to stay on its padding and never to write an em dash; the design and the words are the model's. */
+  const lines: string[] = ["THIS PAGE AS IT IS (what it already uses):"]
 
   if (style.palette.length > 0) {
     lines.push(
       `Colours already in use: ${style.palette
         .map((p) => `${p.color} (${p.uses}×, ${p.where[0]})`)
-        .join(", ")}. Reuse these rather than introducing a near-identical new one.`,
+        .join(", ")}.`,
     )
   }
 
@@ -220,55 +177,9 @@ export function describeHouseStyle(style: HouseStyle): string {
 
   if (style.spacing.length > 0) {
     lines.push(
-      `Vertical padding in use: ${style.spacing.slice(0, 4).join(", ")}px. Stay on those values — the rhythm is what makes a page look composed.`,
+      `Vertical padding in use: ${style.spacing.slice(0, 4).join(", ")}px.`,
     )
   }
 
   return lines.join("\n")
-}
-
-/**
- * WHERE A NEW EDIT BREAKS THE SYSTEM.
- *
- * Both checks are about drift rather than taste, and both are scoped to values
- * the run actually wrote — the same rule the contrast check learned the hard
- * way, after reporting nine of the shipped presets as broken.
- */
-export function houseStyleFindings(input: {
-  section: SectionInstance
-  written: Set<string>
-  style: HouseStyle
-}): Array<{ sectionId: string; message: string }> {
-  const { section, written, style } = input
-  if (!style.established) return []
-  const out: Array<{ sectionId: string; message: string }> = []
-
-  for (const id of written) {
-    const value = section.settings?.[id]
-
-    if (COLOR_FIELD.test(id) && typeof value === "string") {
-      const near = nearestInPalette(value, style.palette)
-      if (near) {
-        out.push({
-          sectionId: section.id,
-          message: `You set ${id} to ${value}, and this page already uses ${near.color} in ${near.uses} places (${near.where.join(", ")}). They are the same colour to anybody looking at the page, and having both is what makes a design look assembled rather than designed. Use ${near.color}.`,
-        })
-      }
-    }
-
-    if ((id === "padding_top" || id === "padding_bottom") && typeof value === "number") {
-      const onScale = SPACING_SCALE.includes(value)
-      const onPage = style.spacing.includes(value)
-      if (!onPage && !onScale && style.spacing.length > 0) {
-        out.push({
-          sectionId: section.id,
-          message: `You set ${id} to ${value}px. The rest of this page uses ${style.spacing
-            .slice(0, 3)
-            .join(", ")}px, and the library's scale is ${SPACING_SCALE.join(", ")}. An odd value breaks the vertical rhythm — pick the nearest one that gives you the effect you wanted.`,
-        })
-      }
-    }
-  }
-
-  return out
 }
