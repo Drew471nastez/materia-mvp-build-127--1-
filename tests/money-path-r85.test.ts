@@ -121,6 +121,25 @@ async function main() {
       check("  and the return itself, asked again, goes to the receipt", !!fresh.location && fresh.location.includes(`/receipt/${order?.receipt_token}`), fresh.location)
       delete (globalThis as { __PUSH_TEST_REDIRECTS__?: string[] }).__PUSH_TEST_REDIRECTS__
     }
+
+    /* A bank payment that takes days: Stripe's page finished (status complete), the payment not settled yet (unpaid). */
+    const b = newProduct(j, creatorId, { title: "Vocal Kit", priceCents: 2400 })
+    await j.call("POST /api/checkout/cart", { body: { items: [{ productId: b, quantity: 1 }], ui: "hosted", returnPath: "/cart" }, headers: { "x-forwarded-for": "198.51.100.75" } })
+    const bank = [...j.world.sessions.values()].find((s) => s.__params?.line_items?.[0]?.price_data?.product_data?.name === "Vocal Kit")
+    if (bank) {
+      Object.assign(bank, { status: "complete", payment_status: "unpaid" })
+      const back = await j.call(`GET /api/checkout/cart/complete?session_id=${bank.id}`)
+      const to = back.location ? new URL(back.location) : null
+      check("a bank payment still clearing: the return goes to the basket's page, not Explore", !!to && to.pathname === `/receipt/cart/${bank.id}`, back.location)
+      const { default: CartReceiptPage } = await import("@/app/(storelib)/receipt/cart/[sessionId]/page")
+      const shown = (await CartReceiptPage({ params: Promise.resolve({ sessionId: bank.id }), searchParams: Promise.resolve({ wait: "1" }) })) as { props?: { state?: string } } | null
+      check("  which says the payment is processing, not that nothing was charged", shown?.props?.state === "processing", shown?.props)
+      const { PaymentStatus } = await import("@/components/receipt/payment-status")
+      const { renderToStaticMarkup } = await import("react-dom/server")
+      const { createElement } = await import("react")
+      const html = renderToStaticMarkup(createElement(PaymentStatus, { state: "processing" }))
+      check("  in words that never say nothing was charged or to pay again", /processing/i.test(html) && !/nothing was charged|try again/i.test(html) && !/unlock|elevate|seamless|powerful|effortlessly|supercharge|transform|—/i.test(html), html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "))
+    }
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

@@ -17,7 +17,12 @@ import { useRouter } from "next/navigation"
 const POLL_MS = 3000
 const POLL_LIMIT = 30
 
-export function PaymentStatus({ state }: { state: "waiting" | "unpaid" | "expired" }) {
+/**
+ * "processing" (round 85): Stripe's page was finished with a bank payment that takes days to clear, so the
+ * checkout is complete and its payment not settled yet. It used to read as "unpaid": nothing was charged, try
+ * again, and a buyer who did paid twice once both debits cleared.
+ */
+export function PaymentStatus({ state }: { state: "waiting" | "unpaid" | "expired" | "processing" }) {
   const router = useRouter()
   const [polls, setPolls] = useState(0)
 
@@ -33,13 +38,21 @@ export function PaymentStatus({ state }: { state: "waiting" | "unpaid" | "expire
   const gaveUp = state === "waiting" && polls >= POLL_LIMIT
 
   const title =
-    state === "waiting" ? "Finishing your order" : state === "unpaid" ? "The payment is not complete" : "This checkout expired"
+    state === "waiting"
+      ? "Finishing your order"
+      : state === "processing"
+        ? "Your payment is processing"
+        : state === "unpaid"
+          ? "The payment is not complete"
+          : "This checkout expired"
   const body =
     state === "waiting"
       ? gaveUp
         ? "Your payment went through and the order is still being written. Your receipt email will arrive in a few minutes with your files, so it is safe to close this page."
         : "Your payment went through. Your receipt and files open here in a few seconds."
-      : state === "unpaid"
+      : state === "processing"
+        ? "Your bank is still sending the payment, which can take a few working days. Your receipt and files are emailed to you as soon as it arrives, so there is no need to pay again."
+        : state === "unpaid"
         ? "Stripe has not confirmed a payment for this checkout, so nothing was charged. Go back to the product to try again."
         : "Nothing was charged. Start again from the product page."
 

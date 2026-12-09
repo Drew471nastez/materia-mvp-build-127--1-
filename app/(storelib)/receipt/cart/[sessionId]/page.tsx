@@ -41,12 +41,13 @@ export default async function CartReceiptPage({ params, searchParams }: { params
   const token = orders?.[0]?.receipt_token
   if (isPlausibleToken(token)) redirect(`/receipt/${token}`)
 
-  let state: "paid" | "unpaid" | "expired" | "waiting" = "expired"
+  let state: "paid" | "unpaid" | "expired" | "waiting" | "processing" = "expired"
   try {
     /* Bounded: Stripe's own default is 80s, and the buyer stared at a blank page for it. */
     const session = await stripe.checkout.sessions.retrieve(sessionId, undefined, { timeout: STRIPE_RENDER_WAIT_MS })
     if (session.metadata?.cart !== "1") notFound()
-    state = session.payment_status === "paid" ? "paid" : session.status === "expired" ? "expired" : "unpaid"
+    /* Finished on Stripe's page with a bank payment still clearing: processing, never "nothing was charged" (components/receipt/payment-status). */
+    state = session.payment_status === "paid" ? "paid" : session.status === "expired" ? "expired" : session.status === "complete" ? "processing" : "unpaid"
   } catch (error) {
     /* Stripe slow or unreachable is not "no such checkout": wait and ask again (PaymentStatus asks every few seconds). */
     if (isStripeUnreachable(error)) return <PaymentStatus state="waiting" />

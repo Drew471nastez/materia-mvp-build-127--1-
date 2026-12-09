@@ -40,16 +40,19 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
 
   let paid = false
   let expired = false
+  let processing = false
   try {
     /* Bounded: Stripe's own default is 80s. */
     const session = await stripe.checkout.sessions.retrieve(sessionId, undefined, { timeout: STRIPE_RENDER_WAIT_MS })
     paid = session.payment_status === "paid" || session.payment_status === "no_payment_required"
     expired = session.status === "expired"
+    /* Finished on Stripe's page with a bank payment still clearing (components/receipt/payment-status). */
+    processing = !paid && session.status === "complete"
   } catch (error) {
     /* Stripe slow or unreachable says nothing about the payment: wait and ask again, never "expired". */
     if (isStripeUnreachable(error)) return <PaymentStatus state="waiting" />
     expired = true
   }
 
-  return <PaymentStatus state={paid ? "waiting" : expired ? "expired" : "unpaid"} />
+  return <PaymentStatus state={paid ? "waiting" : expired ? "expired" : processing ? "processing" : "unpaid"} />
 }
