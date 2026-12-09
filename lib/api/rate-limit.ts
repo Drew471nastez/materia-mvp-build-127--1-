@@ -336,6 +336,8 @@ export const LIMITS = {
    * hundred, and this is the limit that makes the checkout useless for it.
    */
   payment: [{ limit: 10, seconds: 600 }, { limit: 40, seconds: 86400 }],
+  /** Saving to a wishlist while signed out: a shopper saves a handful, a script saves thousands. */
+  guestSave: [{ limit: 40, seconds: 60 }, { limit: 400, seconds: 86400 }],
   /** Taking a free product, which emails the address it is given. */
   claim: [{ limit: 5, seconds: 600 }, { limit: 30, seconds: 86400 }],
   /**

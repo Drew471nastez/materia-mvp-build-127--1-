@@ -270,6 +270,20 @@ async function main() {
     check("signed out, the document upload is refused (401) before its body is read", status === 401 && pulled === 0, { status, pulled })
   }
 
+  console.log("\n9. Saves to a wishlist from somebody signed out")
+  {
+    const wishlist = (await import("@/app/api/wishlist/route")) as unknown as { POST: Handler }
+    const PRODUCT = "ab111111-1111-4111-8111-111111111111"
+    j.rows("products").push({ id: PRODUCT, creator_id: MIA_CREATOR, title: "Mia's guide", slug: "guide", status: "published", created_at: now })
+    /* No cookie, so every request is a brand new guest: without a limit, one script writes as many rows as it likes. */
+    const statuses: number[] = []
+    for (let i = 0; i < 80; i++) statuses.push((await hit(wishlist.POST, "POST", "https://storelib.com/api/wishlist", { body: { productId: PRODUCT }, headers: { "x-forwarded-for": "198.51.100.25" } })).status)
+    const guestRows = j.rows("wishlist_items").filter((r) => r.product_id === PRODUCT && r.guest_id).length
+    check("a script posting as a new guest every time is stopped after a few dozen saves", statuses[0] === 200 && statuses.includes(429) && guestRows <= 60, { first: statuses[0], refused: statuses.filter((s) => s === 429).length, guestRows })
+    const bad = await hit(wishlist.POST, "POST", "https://storelib.com/api/wishlist", { body: { productId: "not-a-product" }, headers: { "x-forwarded-for": "198.51.100.26" } })
+    check("  a product id that is not an id is refused (400) without reaching the database", bad.status === 400, { status: bad.status, json: bad.json })
+  }
+
   console.log("\n5. The audit lists every route")
   {
     const out = execFileSync(process.execPath, ["scripts/audit-api-access-r85.mjs", "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
