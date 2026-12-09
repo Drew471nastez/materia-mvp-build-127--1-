@@ -25,14 +25,17 @@ import { stripe } from "@/lib/stripe"
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = { from: (table: string) => any }
 
-export async function applyEarlyRefund(admin: Db, charge: Stripe.Charge | string | null | undefined, where: string): Promise<void> {
-  if (!charge || typeof charge !== "object") return
-  if (!(Number(charge.amount_refunded) > 0)) return
+/** True when the charge had money refunded and it is now on the orders. */
+export async function applyEarlyRefund(admin: Db, charge: Stripe.Charge | string | null | undefined, where: string): Promise<boolean> {
+  if (!charge || typeof charge !== "object") return false
+  if (!(Number(charge.amount_refunded) > 0)) return false
   try {
     const { syncChargeRefund } = await import("@/lib/stripe/refund-sync")
     await syncChargeRefund(admin as never, stripe, charge)
+    return true
   } catch (e) {
     console.error(`[${where}] refund made before the order was not applied:`, charge.id, e instanceof Error ? e.message : e)
+    return false
   }
 }
 
