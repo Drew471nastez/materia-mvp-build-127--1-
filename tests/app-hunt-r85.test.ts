@@ -1,0 +1,59 @@
+/**
+ * ===========================================================================
+ *  ROUND 85: WHAT A HUNT THROUGH THE CREATOR APP FOUND, PINNED
+ * ===========================================================================
+ * The creator app's screens (app/(storelib)/app) drawn with faked data at
+ * 390 and 1280, their forms tried with bad input and failing saves. Each
+ * thing found wrong, and fixed at its cause, is pinned here.
+ *
+ * 1. Customers said "No customers yet" when they could not be read. The
+ *    page passes null when the customers read fails, and the view drew null
+ *    as the empty list: a store with hundreds of buyers was told it had
+ *    none, with no way to try again. When the ORDERS read failed the page
+ *    drew every customer with 0 orders and nothing spent. Either failing is
+ *    now a line that says the customers could not be loaded, with Try again.
+ */
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { CustomersView } from "@/app/(storelib)/app/customers/customers-view"
+
+let passed = 0
+let failed = 0
+const failures: string[] = []
+function check(name: string, ok: boolean, detail: unknown = "") {
+  if (ok) { passed++; console.log(`  ok    ${name}`) }
+  else { failed++; failures.push(name); console.log(`  FAIL  ${name}${detail ? `\n        ${typeof detail === "string" ? detail : JSON.stringify(detail).slice(0, 700)}` : ""}`) }
+}
+const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8")
+const CATALOGS = ["de", "es", "it", "pl", "fr", "pt-BR"].map((l) => read(`lib/i18n/catalog/${l}.ts`))
+const translated = (s: string) => CATALOGS.every((c) => c.includes(`\n ${JSON.stringify(s)}:`))
+
+async function main() {
+  console.log("\n1. Customers that could not be read are not 'No customers yet'")
+  {
+    const failedHtml = renderToStaticMarkup(createElement(CustomersView, { rows: null }))
+    check("a failed read does not say there are no customers", !failedHtml.includes("No customers yet"), failedHtml.slice(0, 300))
+    check("  it says they could not be loaded, as an alert", failedHtml.includes("Customers could not be loaded.") && failedHtml.includes('role="alert"'))
+    check("  with Try again", failedHtml.includes("Try again"))
+    const emptyHtml = renderToStaticMarkup(createElement(CustomersView, { rows: [] }))
+    check("an empty store still says No customers yet", emptyHtml.includes("No customers yet") && !emptyHtml.includes("could not be loaded"))
+    const one = renderToStaticMarkup(createElement(CustomersView, { rows: [{ id: "c1", name: "Ana Pop", email: "ana@example.com", location: null, href: "/app/contacts/open?from=customer&id=c1", lastOrder: null, orders: 2, spent: "$40.00", joined: "Dec 1, 2026" }] }))
+    check("a customer is drawn", one.includes("Ana Pop") && one.includes("$40.00"))
+    const page = read("app/(storelib)/app/customers/page.tsx")
+    check("the page passes null when the orders read fails, not every customer at 0 orders", /orders not read[\s\S]{0,300}return null/.test(page) && /customers && readRows/.test(page))
+    check("  the sentence is in every catalog", translated("Customers could not be loaded."))
+  }
+
+  console.log(`\n${passed} passed, ${failed} failed`)
+  if (failed) {
+    console.log(failures.map((f) => `  - ${f}`).join("\n"))
+    process.exit(1)
+  }
+}
+
+main().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})

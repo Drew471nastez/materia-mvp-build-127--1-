@@ -13938,7 +13938,8 @@ const words: Record<string, string> = {
  "/year": "/ano",
  "{name}, {amount}/year": "{name}, {amount}/ano",
  ", then {name} at {amount}/year": ", depois {name} por {amount}/ano",
- "Continue with {name} at {amount} a year.": "Continuar com {name} por {amount} ao ano."
+ "Continue with {name} at {amount} a year.": "Continuar com {name} por {amount} ao ano.",
+ "Customers could not be loaded.": "Não foi possível carregar os clientes."
 }
 
 export default words

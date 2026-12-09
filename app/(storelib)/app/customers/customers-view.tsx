@@ -11,10 +11,12 @@
  * under every name. A phone shows each buyer as one stacked row.
  *
  * Everything shown is read and worded on the server (./page.tsx): this only
- * draws it.
+ * draws it. `rows` null is a read that failed (round 85): said as that, with
+ * Try again, never as "No customers yet".
  */
 import { displayEmail } from "@/lib/businesses/email-alias"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { tt } from "@/lib/i18n/text"
 import { LIST_BAR, LIST_WIDTH, PaneBar, GUTTER, buttonSecondary, card } from "../orders/order-parts"
@@ -35,6 +37,7 @@ export interface CustomerLine {
 export function CustomersView({ rows }: { rows: CustomerLine[] | null }) {
   const th = "bg-[#f7f7f8] px-3 text-left text-[12px] font-medium text-[#4b5563]"
   const td = "border-t border-[#f0f1f3] px-3 py-2 max-sm:hidden"
+  const router = useRouter()
   return (
     <>
       <PaneBar width={LIST_WIDTH} className={LIST_BAR}>
@@ -109,6 +112,13 @@ export function CustomersView({ rows }: { rows: CustomerLine[] | null }) {
                 ))}
               </tbody>
             </table>
+          ) : rows === null ? (
+            <div role="alert" data-read-failed="" className="flex items-center justify-between gap-3 bg-[#fff7f6] px-4 py-3">
+              <p className="min-w-0 text-[13px] text-[#8a1c0f] max-sm:text-[14px]">{tt("Customers could not be loaded.")}</p>
+              <button type="button" onClick={() => router.refresh()} className="h-8 shrink-0 cursor-pointer rounded-lg px-3 text-[13px] font-medium text-[#8a1c0f] hover:bg-[#fde8e7] max-sm:h-10 max-sm:text-[14px]">
+                {tt("Try again")}
+              </button>
+            </div>
           ) : (
             <div className="flex flex-col items-center px-6 py-14 text-center" data-customers-empty="">
               <p className="text-[15px] font-semibold text-[#1a1a2e]">{tt("No customers yet")}</p>
