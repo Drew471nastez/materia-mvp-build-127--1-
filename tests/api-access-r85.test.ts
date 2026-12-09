@@ -225,6 +225,12 @@ async function main() {
     const covered = new Set(rows.map((r) => r.route)).size
     check("one row per handler, and every route file with a handler is in it", rows.length > 1000 && covered >= routeFiles - 30, { rows: rows.length, covered, routeFiles })
     check("the MCP endpoint is read as key gated", rows.some((r) => r.route === "/api/mcp" && r.method === "POST" && r.gate.includes("key")))
+    /* Every handler with the riskiest flags was read by hand and has a verdict; a new one fails here until somebody reads it. */
+    const RISKY = ["service role behind a user gate, no owner scope seen", "service role read with no gate", "writes with no gate"]
+    const unread = (rows as { route: string; method: string; flags: string[]; review: string | null }[]).filter((r) => r.flags.some((f) => RISKY.includes(f)) && !r.review)
+    check("every handler with an admin client and no owner scope seen, an ungated service role read or an ungated write has a verdict", unread.length === 0, unread.map((r) => `${r.method} ${r.route}`))
+    const verdicts = (rows as { review: string | null }[]).filter((r) => r.review)
+    check("  each verdict says fine (why) or fixed (commit)", verdicts.length >= 142 && verdicts.every((r) => /^(fine: .{10,}|fixed [0-9a-f]{9}: .+)$/.test(r.review!)), verdicts.filter((r) => !/^(fine: .{10,}|fixed [0-9a-f]{9}: .+)$/.test(r.review!)))
   }
 
   j.net.uninstall()
