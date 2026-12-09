@@ -1482,6 +1482,9 @@ document.addEventListener("DOMContentLoaded", function () {
     try { localStorage.setItem(RV_KEY, JSON.stringify(list.slice(0, 25))); } catch (e) {}
   }
 
+  /* Storelib round 85: a product page the browser readies ahead (prerender) is
+     not one the visitor has seen; it is listed when it is shown. */
+  const seen = () => {
   const prodData = document.querySelector("[data-product-json]");
   if (prodData != null) {
     let productJson = null;
@@ -1498,6 +1501,9 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     } catch (e) {}
   }
+  };
+  if (document.prerendering) document.addEventListener("prerenderingchange", seen, { once: true });
+  else seen();
 });
 var BlsDropDownProduct = (function () {
   return {

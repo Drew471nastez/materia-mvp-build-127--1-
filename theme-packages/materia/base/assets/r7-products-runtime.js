@@ -204,7 +204,10 @@
     const st = {name, root, ac: new AbortController(), frame: 0, p: 0};
     roots.set(root, st);
     bindTrack(root, st);
-    if (waiting(root)) { record(root.dataset.rvCurrent, root.dataset.rvHandle); load(root, st); }
+    if (!waiting(root)) return;
+    /* Storelib round 85: a product page the browser readies ahead (prerender) is not one the visitor has seen. It records itself when it is shown, so the page still open never gets a row for it. */
+    const go = () => { record(root.dataset.rvCurrent, root.dataset.rvHandle); load(root, st); };
+    if (document.prerendering) document.addEventListener('prerenderingchange', go, {once: true, signal: st.ac.signal}); else go();
   }
   function drop(root, st) {
     st.ac.abort();

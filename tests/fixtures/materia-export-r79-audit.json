@@ -35,6 +35,16 @@
       "why": "a part holding a link stretched over its card (an absolute ::after or ::before placed against the card) is not moved on its own: the card is the part. Moving the title held the cover to the title until the reveal ended, then threw it out to the card (Sound packs home shifted 0.146 at 390 and 0.169 at 1280 while scrolling)",
       "sha256": "122ff1077faaf92770d0f7013bef890200aae87eee2a51c94a53bdfe27997ad9"
     },
+    "assets/r7-products-runtime.js": {
+      "round": "r85",
+      "why": "a product page the browser prerenders records itself as recently viewed only when it is shown: before, the prerendered first search result wrote the list, and the search page still open drew a Recently viewed row for a product never opened, pushing its footer down (0.195 at 1280, 0.26 at 390)",
+      "sha256": "fce450a66f62728153686bec9836261c4a0d5994de71bcabf668bb0c7a547b17"
+    },
+    "assets/main-product.js": {
+      "round": "r85",
+      "why": "the product page's own recently viewed entry waits for the page to be shown when it was prerendered, the same as r7-products-runtime.js",
+      "sha256": "cc5dfe9c4fb67b41c14750e9c3e5308c8919babe1b182a510d1d832d29c340c6"
+    },
     "snippets/hp3-block-type.liquid": {
       "round": "r85",
       "why": "Storelib's own file: writes the per-block CSS variables hero-product-three.js sets (phone values, and desktop values at 900px and wider) as a style tag",

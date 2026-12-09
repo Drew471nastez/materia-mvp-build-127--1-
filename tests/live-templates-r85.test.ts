@@ -140,17 +140,29 @@ function cardCover() {
   check("  the case measured: the pack row's title link covers its card, and the card is positioned", /\.spr__title a::after \{ content: ""; position: absolute; inset: 0;/.test(row) && /\.spr__card \{ position: relative;/.test(row))
 }
 
+function prerenderedView() {
+  console.log("\nRECENTLY VIEWED: a product page readied ahead (prerender) is listed only when shown")
+  const rt = readFileSync("theme-packages/materia/base/assets/r7-products-runtime.js", "utf8")
+  const mp = readFileSync("theme-packages/materia/base/assets/main-product.js", "utf8")
+  check("both files parse", (() => { try { new Function(rt); new Function(mp); return true } catch { return false } })())
+  const init = /function init\(root\)[\s\S]*?\n  }\n/.exec(rt)?.[0] ?? ""
+  check("  the row's runtime records and loads at once only when the page is not prerendering, else on prerenderingchange", /const go = \(\) => \{ record\(root\.dataset\.rvCurrent, root\.dataset\.rvHandle\); load\(root, st\); \}/.test(init) && /if \(document\.prerendering\) document\.addEventListener\('prerenderingchange', go, \{once: true, signal: st\.ac\.signal\}\); else go\(\);/.test(init), init.slice(0, 600))
+  check("  no other record in init runs while prerendering", (init.match(/record\(/g) || []).length === 1)
+  const rv = /const RV_KEY = "materia__recently-viewed-products";[\s\S]*?\n\}\);/.exec(mp)?.[0] ?? ""
+  check("  the product page's own entry waits the same way", /const seen = \(\) => \{/.test(rv) && /if \(document\.prerendering\) document\.addEventListener\("prerenderingchange", seen, \{ once: true \}\);\s*else seen\(\);/.test(rv) && rv.lastIndexOf("addProductEntry(productJson, storedProducts);") > rv.indexOf("const seen"), rv.slice(-400))
+}
+
 function record() {
   console.log("\nRECORD: the owner's files Storelib changed in round 85, listed")
   const audit = JSON.parse(readFileSync("tests/fixtures/materia-export-r79-audit.json", "utf8")) as { storelib?: Record<string, { round: string; why: string; sha256: string }> }
   const sha = (t: string) => createHash("sha256").update(t, "utf8").digest("hex")
-  for (const f of ["sections/hero-product3.liquid", "snippets/hero-product-three-block.liquid", "snippets/hp3-block-type.liquid", "assets/animation.js"]) {
+  for (const f of ["sections/hero-product3.liquid", "snippets/hero-product-three-block.liquid", "snippets/hp3-block-type.liquid", "assets/animation.js", "assets/r7-products-runtime.js", "assets/main-product.js"]) {
     const e = audit.storelib?.[f]
     check(`${f}: listed as a Storelib change of round 85, with why, and the file is the one listed`, !!e && e.round === "r85" && e.why.length > 20 && e.sha256 === sha(readFileSync("theme-packages/materia/base/" + f, "utf8")), e)
   }
 }
 
-main().then(() => pictureBox()).then(() => heroType()).then(() => cardCover()).then(() => record()).then(() => {
+main().then(() => pictureBox()).then(() => heroType()).then(() => cardCover()).then(() => prerenderedView()).then(() => record()).then(() => {
   console.log(`\n${passed} passed, ${failed} failed`)
   process.exit(failed ? 1 : 0)
 }, (e) => { console.error(e); process.exit(1) })
