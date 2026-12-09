@@ -377,7 +377,7 @@ async function main() {
   console.log("\n7. read_design_patterns: which built-in types draw it, no recipe for the look")
   {
     const all = describePatterns()
-    const taste = ["generous whitespace", "huge display heading", "Asymmetric grid", "hover that lifts the row", "Your own:"]
+    const taste = ["generous whitespace", "huge display heading", "Asymmetric grid", "hover that lifts the row", "Your own:", "no second button", "small refined heading", "under a hairline", "Heading size 9 to 13"]
     check("no look recipe in what the tool returns", taste.every((t) => !all.includes(t)), taste.filter((t) => all.includes(t)))
     check("  the built-in types that draw each part are still named", /hero_immersive: Immersive hero\..*\n  Built in: hero_media/.test(all))
     check("  a fact about where content comes from stays", /products come from the store/.test(all))
