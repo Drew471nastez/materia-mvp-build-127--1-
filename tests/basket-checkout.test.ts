@@ -210,7 +210,8 @@ async function main() {
   const client = code("app/(storelib)/checkout/site/site-checkout.tsx")
   check("the website's own request gets its own checkout's address, after every check and before any Stripe session", route.lastIndexOf("siteCheckoutHref({") > route.indexOf("checkoutReadyForCreator(creator.id as string)") && route.lastIndexOf("siteCheckoutHref({") < route.indexOf("stripe.checkout.sessions.create"))
   check("  a cart that ships from the site goes to that same checkout, which asks for the address", route.indexOf("siteCheckoutHref({") > route.indexOf('decision.kind === "ships"') && /* Changed on purpose (round 13): the shipped lines given back their personalization answers first (lib/products/personalization itemsWithAnswers). */ /const shipped = itemsWithAnswers\(decision\.items, body\.items\)/.test(route) && /items: shipped/.test(route))
-  check("  carrying only the lines that priced", /kept\.has\(`\$\{i\.productId\}::\$\{i\.variantId \?\? ""\}`\)/.test(route))
+  /* Changed on purpose (round 85): the address is made from the priced lines themselves, so a product whose only option the server named is not lost (tests/money-path-r85.test.ts). */
+  check("  carrying only the lines that priced", /const items = lines\.map\(\(l\) => \{/.test(route) && /variantId: l\.item\.variantId \?\? null/.test(route))
   check("  an embedded session made before the change still completes to the basket's return", /ui_mode: "embedded" as const,\s*return_url: successUrl/.test(route) && /clientSecret: session\.client_secret/.test(route))
   check("  and only Stripe's hosted page keeps a cancel address", /: \{ success_url: successUrl, cancel_url: `\$\{siteOrigin\}\$\{returnPath\}` \}/.test(route))
   check("  the site it names is taken only when it is this shop's own", /const namedOrigin = named \? await safeReturnOrigin\(named\.origin, creatorId\) : null/.test(route))
