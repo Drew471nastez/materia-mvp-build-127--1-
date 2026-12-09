@@ -34,6 +34,11 @@
  *    month, and a failed products read sent the seller to Community as if
  *    they sold none.
  *
+ * 8. The site agent's two routes (ask and answer) read the site with
+ *    getSite, which throws when the read breaks: a 500 with no words, where
+ *    every other site route answers 503 "Could not reach this site just
+ *    now" through lib/sites/resolve.
+ *
  * scripts/check-app-hunt-r85.mjs draws each of these screens failed, empty
  * and full in Chromium at 390 and 1280 (no page error, nothing wider than
  * the window, the alert there and Try again asking the page again).
@@ -180,6 +185,18 @@ async function main() {
     check("every answer's error is a sentence of ours, not error.message", raw.length === 0, raw)
     const tax = read("app/api/stripe/tax-summary/route.ts")
     check("  a year with too many orders for one summary still says so", /TOO_MANY_ORDERS/.test(tax))
+  }
+
+  console.log("\n8. A site read that broke is 503 Try again on every site route, not a 500")
+  {
+    const { execFileSync } = await import("node:child_process")
+    const files = execFileSync("find", ["app/api/sites", "-name", "route.ts"], { encoding: "utf8" }).split("\n").filter(Boolean)
+    const direct = files.filter((f) => /\bgetSite\(/.test(read(f)))
+    check("no site route calls getSite on its own, so its throw is never a bare 500", direct.length === 0, direct)
+    for (const f of ["app/api/sites/[siteId]/agent/route.ts", "app/api/sites/[siteId]/agent/answer/route.ts"]) {
+      const src = read(f)
+      check(`  ${f.replace("app/api/sites/[siteId]/", "")} asks resolveSite before it reads the body`, /const found = await resolveSite\(siteId\)\s*\n\s*if \(!found\.ok\) return found\.response/.test(src) && src.indexOf("resolveSite(siteId)") < src.indexOf("request.json()"))
+    }
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)
