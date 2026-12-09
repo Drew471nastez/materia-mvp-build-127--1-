@@ -13942,7 +13942,8 @@ const words: Record<string, string> = {
  "Customers could not be loaded.": "Impossible de charger les clients.",
  "Products could not be loaded.": "Impossible de charger les produits.",
  "Not every product could be loaded.": "Certains produits n'ont pas pu être chargés.",
- "Your offers could not be loaded.": "Impossible de charger vos offres."
+ "Your offers could not be loaded.": "Impossible de charger vos offres.",
+ "Coupons could not be loaded.": "Impossible de charger les codes promo."
 }
 
 export default words

@@ -82,6 +82,18 @@ async function main() {
     check("  the sentence is in every catalog", translated("Your offers could not be loaded."))
   }
 
+  console.log("\n4. Coupons that could not be read are not 'No coupons yet'")
+  {
+    const load = read("app/(storelib)/app/coupons/load-coupons.ts")
+    check("the loader says when the coupons or products read failed", /failed: !!\(coupons\.error \|\| products\.error\)/.test(load))
+    const client = read("app/(storelib)/app/coupons/coupons-client.tsx")
+    check("the list says so with Try again and draws no empty words", /readFailed \? \(\s*<div role="alert"[\s\S]{0,400}Coupons could not be loaded\.[\s\S]{0,400}router\.refresh\(\)/.test(client) && /readFailed && coupons\.length === 0 \? null/.test(client))
+    const list = read("app/(storelib)/app/coupons/page.tsx")
+    const one = read("app/(storelib)/app/coupons/[id]/page.tsx")
+    check("both pages pass it, and a code's page is not sent to the list when the read failed", /readFailed=\{load\.failed\}/.test(list) && /if \(load\.failed\)/.test(one) && one.indexOf("if (load.failed)") < one.indexOf('redirect("/app/coupons")', one.indexOf("loadCouponArea(id)")))
+    check("  the sentence is in every catalog", translated("Coupons could not be loaded."))
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     console.log(failures.map((f) => `  - ${f}`).join("\n"))

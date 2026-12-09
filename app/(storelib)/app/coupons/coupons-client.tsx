@@ -54,6 +54,8 @@ interface CouponsClientProps {
   products: Product[]
   /** The store's currency: a fixed amount and a minimum are in it. */
   currency?: string
+  /** Round 85: the codes or the products could not be read: said so with Try again, never "No coupons yet". */
+  readFailed?: boolean
 }
 
 type View = "all" | "active" | "scheduled" | "ended"
@@ -119,7 +121,7 @@ let leftAt: View | null = null
  * stands (active, scheduled, expired, used up, off) is worked out by the
  * same rule the checkout's (lib/checkout/coupons.ts).
  */
-export function CouponsClient({ initialCoupons, products, currency = "USD" }: CouponsClientProps) {
+export function CouponsClient({ initialCoupons, products, currency = "USD", readFailed = false }: CouponsClientProps) {
   /* The store's currency as it is changed in Settings, not only the one this page was opened with. */
   const liveCurrency = useStoreCurrencyIfSet()
   const money = useMemo(() => couponMoney(liveCurrency || currency), [liveCurrency, currency])
@@ -271,6 +273,15 @@ export function CouponsClient({ initialCoupons, products, currency = "USD" }: Co
       </PaneBar>
 
       <div className={cn("mx-auto pb-24 md:pb-8", LIST_WIDTH, GUTTER)}>
+        {readFailed ? (
+          <div role="alert" data-read-failed="" className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#fde8e7] bg-[#fff7f6] px-4 py-3">
+            <p className="min-w-0 text-[14px] text-[#8a1c0f] md:text-[13px]">{tt("Coupons could not be loaded.")}</p>
+            <button type="button" onClick={() => router.refresh()} className="h-10 shrink-0 cursor-pointer rounded-lg px-3 text-[14px] font-medium text-[#8a1c0f] hover:bg-[#fde8e7] md:h-8 md:text-[13px]">
+              {tt("Try again")}
+            </button>
+          </div>
+        ) : null}
+        {readFailed && coupons.length === 0 ? null : (
         <section ref={sectionRef} aria-label={tt("Coupons")} className={cn(card, "mt-3 overflow-hidden")}>
           <div className="flex h-[52px] items-center border-b border-[#eef0f2] px-2 md:h-12">
             <div role="tablist" aria-label={tt("Views")} className="orders-strip -my-2 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto py-2">
@@ -419,6 +430,7 @@ export function CouponsClient({ initialCoupons, products, currency = "USD" }: Co
             </div>
           )}
         </section>
+        )}
       </div>
 
       {/* Delete confirm */}

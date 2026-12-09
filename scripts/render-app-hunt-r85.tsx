@@ -11,6 +11,8 @@
  *   ?which=customers-failed  the read failed
  *   ?which=offers-empty      no offers
  *   ?which=offers-failed     the offers read failed
+ *   ?which=coupons-empty     no codes
+ *   ?which=coupons-failed    the codes read failed
  */
 import React from "react"
 import { createRoot } from "react-dom/client"
@@ -18,6 +20,7 @@ import { LanguageProvider } from "@/lib/i18n"
 import { ProductsClient } from "@/app/(storelib)/app/products/products-client"
 import { CustomersView, type CustomerLine } from "@/app/(storelib)/app/customers/customers-view"
 import { OffersClient } from "@/app/(storelib)/app/offers/offers-client"
+import { CouponsClient } from "@/app/(storelib)/app/coupons/coupons-client"
 
 const which = new URLSearchParams(location.search).get("which") || "products"
 const at = (d: number) => new Date(Date.UTC(2026, 11, 1 + d)).toISOString()
@@ -59,6 +62,10 @@ function Screen() {
       return <OffersClient initialOffers={[]} products={[]} collections={[]} currency="usd" ready sold={{}} />
     case "offers-failed":
       return <OffersClient initialOffers={[]} products={[]} collections={[]} currency="usd" ready sold={{}} readFailed />
+    case "coupons-empty":
+      return <CouponsClient creatorId="c1" initialCoupons={[]} products={[]} currency="USD" />
+    case "coupons-failed":
+      return <CouponsClient creatorId="c1" initialCoupons={[]} products={[]} currency="USD" readFailed />
     default:
       return <p>Unknown screen {which}</p>
   }

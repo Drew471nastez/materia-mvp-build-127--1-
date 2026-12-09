@@ -22,5 +22,5 @@ export default async function CouponsPage() {
   if (load.state === "signed-out") return null
   if (load.state === "no-creator") return noStorePage("/app/coupons")
   if (load.state === "denied") return <TeamAreaClosed area="marketing" store={load.acting.name} permissions={load.acting.permissions} />
-  return <CouponsClient creatorId={load.creatorId} initialCoupons={load.coupons} products={load.products} currency={load.currency} />
+  return <CouponsClient creatorId={load.creatorId} initialCoupons={load.coupons} products={load.products} currency={load.currency} readFailed={load.failed} />
 }
