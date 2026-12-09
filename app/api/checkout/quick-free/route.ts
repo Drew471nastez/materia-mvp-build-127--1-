@@ -100,6 +100,14 @@ async function handlePOST(request: Request) {
     if (base.ok === false || base.cents > 0 || product.type === "membership") {
       return NextResponse.json({ error: "Quick checkout is only available for free products" }, { status: 400 })
     }
+    /*
+      A product that ships is taken through the shop's physical checkout, which asks for the address and holds the
+      stock (round 85; lib/checkout/pricing priceOrder refuses it the same way). Claimed here, a free sample became a
+      download order with no address and no stock taken, which the seller could not send.
+    */
+    if (product.type === "physical") {
+      return NextResponse.json({ error: "This product ships, so it is ordered from the shop's cart." }, { status: 400 })
+    }
     const { data: paidOption } = await admin
       .from("product_variants")
       .select("id")

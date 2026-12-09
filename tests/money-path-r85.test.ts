@@ -142,6 +142,56 @@ async function main() {
     }
   }
 
+  console.log("\n4. A basket with a code and tax on top: what Stripe takes, the order lines, the seller's balance, a refund")
+  {
+    await j.call("PUT /api/store/taxes", { as: seller, body: { enabled: true, included: false, onShipping: true, digital: true } })
+    await j.call("POST /api/store/taxes/regions", { as: seller, body: { country: "RO", rate: 19, name: "TVA" } })
+    await j.call("POST /api/coupons", { as: seller, body: { code: "TENOFF", discount_type: "percentage", discount_value: 10 } })
+    const a = newProduct(j, creatorId, { title: "Synth Kit", priceCents: 2000 })
+    const b = newProduct(j, creatorId, { title: "Pad Kit", priceCents: 1000 })
+    const r = await j.call("POST /api/checkout/cart", { body: { items: [{ productId: a, quantity: 1 }, { productId: b, quantity: 1 }], couponCode: "TENOFF", ui: "hosted", returnPath: "/cart" }, headers: { "x-forwarded-for": "198.51.100.76" } })
+    const session = [...j.world.sessions.values()].find((s) => s.metadata?.coupon_code === "TENOFF")
+    const pid = session?.__params?.payment_intent_data
+    console.log("    session", session?.amount_total, (session?.__params?.line_items ?? []).map((l: any) => [l.price_data.product_data.name, l.price_data.unit_amount, l.quantity]), "fee", pid?.application_fee_amount)
+    check("Stripe's page: 27.00 after the code, and 19% tax on it, 32.13", r.status === 200 && session?.amount_total === 3213, { status: r.status, body: r.json, total: session?.amount_total })
+    if (session) {
+      const paid = j.world.pay(session.id)
+      await j.webhook("checkout.session.completed", j.world.expand(paid.session)!)
+      const rows = j.rows("orders").filter((o) => o.stripe_session_id === session.id)
+      console.log("    rows", rows.map((o) => [o.amount_cents, o.discount_cents, o.tax_cents, o.platform_fee_cents]))
+      check("  the order lines add up to what was charged", rows.reduce((n, o) => n + (Number(o.amount_cents) || 0), 0) === 3213, rows.map((o) => [o.amount_cents, o.tax_cents]))
+      const transfer = j.world.transfers.get(paid.charge!.transfer)!
+      const sales = j.rows("ledger_events").filter((e) => e.event_type === "sale" && rows.some((o) => o.id === e.order_id))
+      console.log("    ledger", sales.map((e) => [e.amount_cents, e.net_seller_cents, e.fee_cents]), "transfer", transfer.amount)
+      check("  the seller's sale is what Stripe moved to them", sales.reduce((n, e) => n + (Number(e.net_seller_cents) || 0), 0) === transfer.amount, { sales: sales.map((e) => e.net_seller_cents), transfer: transfer.amount })
+      await j.cron()
+      const mail = j.net.to("bob-r85@example.com").length
+      void mail
+      const lineA = rows.find((o) => o.product_id === a)!
+      const refund = await j.call("POST /api/stripe/refund", { as: seller, body: { orderId: lineA.id, amount: (Number(lineA.amount_cents) || 0) / 100, reason: "requested_by_customer" } })
+      await j.webhook("charge.refunded", j.world.charges.get(paid.charge!.id)!)
+      const ch = j.world.charges.get(paid.charge!.id)!
+      check("  refunding the Synth Kit line in full sends back its share with its tax", refund.status === 200 && ch.amount_refunded === lineA.amount_cents, { status: refund.status, body: refund.json, refunded: ch.amount_refunded, line: lineA.amount_cents })
+      const t2 = j.world.transfers.get(paid.charge!.transfer)!
+      const refunds = j.rows("ledger_events").filter((e) => e.event_type === "refund" && e.order_id === lineA.id)
+      console.log("    refund ledger", refunds.map((e) => [e.amount_cents, e.net_seller_cents]), "reversed", t2.amount_reversed)
+      const ledger = j.rows("seller_ledger").find((l) => l.creator_id === creatorId)
+      const stripeNet = [...j.world.transfers.values()].filter((t) => t.destination === acct).reduce((n, t) => n + t.amount - t.amount_reversed, 0)
+      check("  the seller's balance matches every transfer Stripe made to them, less what was reversed", Number(ledger?.pending_amount) + Number(ledger?.available_amount ?? 0) === stripeNet, { ledger: ledger && [ledger.pending_amount, ledger.available_amount], stripeNet, transfers: [...j.world.transfers.values()].map((t) => [t.amount, t.amount_reversed]) })
+    }
+  }
+
+  console.log("\n5. A free product that ships is not claimed as a download from a OnePage's free quick checkout")
+  {
+    const sample = newProduct(j, creatorId, { title: "Sticker Sample", priceCents: 0, type: "physical" })
+    const guide = newProduct(j, creatorId, { title: "Free Guide", priceCents: 0 })
+    const claim = (productId: string, email: string) => j.call("POST /api/checkout/quick-free", { body: { product_id: productId, first_name: "Gus", last_name: "Guest", email, attempt_id: crypto.randomUUID() }, headers: { "x-forwarded-for": "198.51.100.77" } })
+    const shipped = await claim(sample, "gus-r85@example.com")
+    check("the free sample that ships is refused, nothing written", shipped.status === 400 && j.rows("orders").filter((o) => o.product_id === sample).length === 0, { status: shipped.status, body: shipped.json, orders: j.rows("orders").filter((o) => o.product_id === sample).map((o) => [o.status, o.amount_cents]) })
+    const download = await claim(guide, "gus-r85@example.com")
+    check("  a free download is still claimed", download.status === 200 && j.rows("orders").some((o) => o.product_id === guide), { status: download.status, body: download.json })
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) {
     console.log(`\nFailed:\n${failures.map((f) => `  - ${f}`).join("\n")}`)
