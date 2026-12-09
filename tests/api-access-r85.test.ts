@@ -294,11 +294,11 @@ async function main() {
     check("the MCP endpoint is read as key gated", rows.some((r) => r.route === "/api/mcp" && r.method === "POST" && r.gate.includes("key")))
     check("a route that reads its site through resolveSite (the user's own client, under RLS) is read as user gated", ["GET", "DELETE"].every((m) => rows.some((r) => r.route === "/api/sites/[siteId]/run" && r.method === m && r.gate.includes("user"))))
     /* Every handler with the riskiest flags was read by hand and has a verdict; a new one fails here until somebody reads it. */
-    const RISKY = ["service role behind a user gate, no owner scope seen", "service role read with no gate", "writes with no gate"]
+    const RISKY = ["service role behind a user gate, no owner scope seen", "service role read with no gate", "writes with no gate", "body before gate", "body not validated"]
     const unread = rows.filter((r) => r.flags.some((f) => RISKY.includes(f)) && !r.review)
-    check("every handler with an admin client and no owner scope seen, an ungated service role read or an ungated write has a verdict", unread.length === 0, unread.map((r) => `${r.method} ${r.route}`))
+    check("every flagged handler (admin client and no owner scope seen, ungated service role read, ungated write, body read before its gate, body not validated) has a verdict", unread.length === 0, unread.map((r) => `${r.method} ${r.route}`))
     const verdicts = rows.filter((r) => r.review)
-    check("  each verdict says fine (why) or fixed (commit)", verdicts.length >= 142 && verdicts.every((r) => /^(fine: .{10,}|fixed [0-9a-f]{9}: .+)$/.test(r.review!)), verdicts.filter((r) => !/^(fine: .{10,}|fixed [0-9a-f]{9}: .+)$/.test(r.review!)))
+    check("  each verdict says fine (why) or fixed (commit)", verdicts.length >= 221 && verdicts.every((r) => /^(fine: .{10,}|fixed [0-9a-f]{9}: .+)$/.test(r.review!)), verdicts.filter((r) => !/^(fine: .{10,}|fixed [0-9a-f]{9}: .+)$/.test(r.review!)))
   }
 
   j.net.uninstall()
