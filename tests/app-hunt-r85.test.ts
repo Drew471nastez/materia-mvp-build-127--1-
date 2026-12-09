@@ -46,6 +46,17 @@ async function main() {
     check("  the sentence is in every catalog", translated("Customers could not be loaded."))
   }
 
+  console.log("\n2. Products that could not be read are not 'No products yet'")
+  {
+    /* The list needs the /app language provider, which draws nothing on the server: drawn in Chromium by scripts/check-app-hunt-r85.mjs, read here. */
+    const client = read("app/(storelib)/app/products/products-client.tsx")
+    check("the empty words are not drawn when the read failed and nothing came", /pageProducts\.length === 0 && !\(readFailed && products\.length === 0\)/.test(client))
+    check("  an alert says the products could not be loaded, with Try again", /readFailed \? \(\s*<div role="alert"[\s\S]{0,400}Products could not be loaded\.[\s\S]{0,400}router\.refresh\(\)[\s\S]{0,300}Try again/.test(client))
+    const page = read("app/(storelib)/app/products/page.tsx")
+    check("the page passes the read's error, for the owner and for a team member", (page.match(/readFailed=\{!!/g) ?? []).length === 2)
+    check("  both sentences are in every catalog", translated("Products could not be loaded.") && translated("Not every product could be loaded."))
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     console.log(failures.map((f) => `  - ${f}`).join("\n"))

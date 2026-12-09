@@ -146,6 +146,8 @@ interface ProductsClientProps {
   creatorUsername: string
   /** The store whose products these are (round 41: the store a team member works in, never their own account's). */
   creatorId?: string
+  /** Round 85: the list read failed (all of it, or a page past the first): said so with Try again, never "No products yet". */
+  readFailed?: boolean
 }
 
 /**
@@ -325,7 +327,7 @@ function compare(sort: Sort) {
   }
 }
 
-export function ProductsClient({ products: initialProducts, creatorUsername, creatorId: storeId }: ProductsClientProps) {
+export function ProductsClient({ products: initialProducts, creatorUsername, creatorId: storeId, readFailed = false }: ProductsClientProps) {
   const { t } = useLanguage()
   /* Drawn from the copy the router kept, with what this tab has deleted or archived since applied (lib/products/delete-client). */
   const [products, setProducts] = useState<Product[]>(() => withChanges(initialProducts))
@@ -1041,6 +1043,14 @@ export function ProductsClient({ products: initialProducts, creatorUsername, cre
             With nothing to show, both lists are hidden and the empty words
             show, and the rows are still kept.
           */}
+          {readFailed ? (
+            <div role="alert" data-read-failed="" className="flex items-center justify-between gap-3 border-b border-[#fde8e7] bg-[#fff7f6] px-4 py-3">
+              <p className="min-w-0 text-[13px] text-[#8a1c0f] max-sm:text-[14px]">{products.length ? tt("Not every product could be loaded.") : tt("Products could not be loaded.")}</p>
+              <button type="button" onClick={() => router.refresh()} className="h-8 shrink-0 cursor-pointer rounded-lg px-3 text-[13px] font-medium text-[#8a1c0f] hover:bg-[#fde8e7] max-sm:h-10 max-sm:text-[14px]">
+                {tt("Try again")}
+              </button>
+            </div>
+          ) : null}
           {drawn.length > 0 ? (
             <>
               {/*
@@ -1100,7 +1110,7 @@ export function ProductsClient({ products: initialProducts, creatorUsername, cre
               </table>
             </>
           ) : null}
-          {pageProducts.length === 0 ? (
+          {pageProducts.length === 0 && !(readFailed && products.length === 0) ? (
             <div data-empty="" className="flex flex-col items-center px-6 py-14 text-center">
               <p className="text-[15px] font-semibold text-[#1a1a2e]">{emptyTitle}</p>
               <p className="mt-1 max-w-[340px] text-[13px] text-[#6b7280]">
