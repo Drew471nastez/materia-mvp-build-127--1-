@@ -20,9 +20,11 @@
  */
 import { execFileSync } from "node:child_process"
 import { createServer } from "node:http"
-import { mkdirSync, readFileSync, rmSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import puppeteer from "puppeteer-core"
+import sharp from "sharp"
 
 const root = process.cwd()
 const TEMPLATES = (process.env.TEMPLATES ?? "takeone,vslhigh,clothing").split(",")
@@ -37,6 +39,9 @@ execFileSync(process.execPath, [join(root, "node_modules/esbuild/bin/esbuild"), 
 let lib
 try { lib = await import(dumper) } finally { rmSync(dumper, { force: true }) }
 const { bundle, css } = await import("./editor-probe-harness.mjs")
+const PNG = await sharp({ create: { width: 64, height: 48, channels: 3, background: { r: 200, g: 80, b: 40 } } }).png().toBuffer()
+const UPLOAD = join(mkdtempSync(join(tmpdir(), "r85-")), "r85.png")
+writeFileSync(UPLOAD, PNG)
 
 /* ── the store (as round 82's) ────────────────────────────────────────── */
 const draftOf = (row) => (row ? row.draft_sections ?? row.sections ?? [] : [])
@@ -53,9 +58,11 @@ function storeServer() {
     }
     if (url.pathname === "/") {
       const compat = { settings: theme.settings, pages: theme.pages, sources: {}, files: {} }
-      return send(200, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>${css}</style></head><body><div id="app"></div><script>window.PROBE_SHORT=false;window.PROBE_COMPAT=${JSON.stringify(compat).replace(/</g, "\\u003c")};window.PROBE_COMPAT_FETCH="/r68-files";window.PROBE_STORE=location.origin;window.PROBE_API_DELAY_MS=40;</script><script src="/editor-probe.js"></script></body></html>`, "text/html")
+      return send(200, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>${css}</style></head><body><div id="app"></div><script>window.PROBE_SHORT=false;window.PROBE_COMPAT=${JSON.stringify(compat).replace(/</g, "\\u003c")};window.PROBE_COMPAT_FETCH="/r68-files";window.PROBE_STORE=location.origin;window.PROBE_API_DELAY_MS=40;window.PROBE_UPLOAD_URL=location.origin+"/up/";window.PROBE_UPLOAD_MS=150;</script><script src="/editor-probe.js"></script></body></html>`, "text/html")
     }
     if (url.pathname === "/editor-probe.js") return send(200, readFileSync(bundle), "text/javascript")
+    /* An uploaded picture, where the storage stub says it landed. */
+    if (url.pathname.startsWith("/up/")) return send(200, PNG, "image/png")
     if (/^\/(images|icons|fonts|flags)\/|^\/[\w.-]+\.(svg|png|webp|ico|jpg)$/.test(url.pathname) && !url.pathname.includes("..")) {
       try { return send(200, readFileSync(join(root, "public", url.pathname)), url.pathname.endsWith(".svg") ? "image/svg+xml" : "image/png") } catch { /* a 404 below */ }
     }
@@ -209,6 +216,17 @@ async function editor(browser, base, width) {
       await page.keyboard.type(text, { delay: 8 })
       return field || "?"
     },
+    /** typeFirst in the open section, or else in the first of the page's sections that has such a field. */
+    async typeSomewhere(text) {
+      const here = await E.typeFirst(text)
+      if (here) return here
+      for (const id of (await E.rows()).slice(0, 8)) {
+        await E.openSection(id)
+        const f = await E.typeFirst(text)
+        if (f) return f
+      }
+      return null
+    },
     /** A function run in the canvas's front document (its own origin: through the protocol, not contentDocument). */
     inFrame: async (fn, ...a) => {
       const h = await page.$("iframe[data-compat-frame='front']")
@@ -324,7 +342,7 @@ const CASES = {
     await E.chaos(`if (m === "PUT" && /\\/sections$/.test(u)) { window.__r85c = (window.__r85c || 0) + 1; if (window.__r85c <= 2) return { status: 500 } } return null`)
     await E.openSection(id)
     const m = mark()
-    if (!(await E.typeFirst(` ${m}`))) return { skip: "no text field" }
+    if (!(await E.typeSomewhere(` ${m}`))) return { skip: "no text field" }
     const told = await until(async () => !!(await E.problem()), 12_000)
     const problem = await E.problem()
     const saved = await until(async () => has(host.store.pages.home, m), 30_000, 500)
@@ -339,7 +357,7 @@ const CASES = {
     await E.page.setOfflineMode(true)
     await E.eval(() => window.dispatchEvent(new Event("offline")))
     const m = mark()
-    if (!(await E.typeFirst(` ${m}`))) { await E.page.setOfflineMode(false); return { skip: "no text field" } }
+    if (!(await E.typeSomewhere(` ${m}`))) { await E.page.setOfflineMode(false); return { skip: "no text field" } }
     const told = await until(async () => /offline/i.test((await E.problem()) ?? ""), 12_000)
     const problem = await E.problem()
     await E.page.setOfflineMode(false)
@@ -357,7 +375,7 @@ const CASES = {
     host.store.pages.home = { sections: row.sections, draft_sections: list }
     await E.openSection(id)
     const m = mark()
-    if (!(await E.typeFirst(` ${m}`))) return { skip: "no text field" }
+    if (!(await E.typeSomewhere(` ${m}`))) return { skip: "no text field" }
     const told = await until(async () => /another tab or device|changed somewhere else/i.test(await E.eval(() => document.body.innerText)), 12_000)
     const kept = has(host.store.pages.home, other)
     return { ok: told && kept, got: { told, otherKept: kept }, want: "the other device's save kept, the conflict said" }
@@ -367,7 +385,7 @@ const CASES = {
     const id = (await E.rows())[0]
     await E.openSection(id)
     const m = mark()
-    if (!(await E.typeFirst(` ${m}`))) return { skip: "no text field" }
+    if (!(await E.typeSomewhere(` ${m}`))) return { skip: "no text field" }
     const dialogs = E.dialogs.length
     /* location.reload(), not the protocol's reload: that one skips the page's beforeunload, which a person's reload never does. */
     await E.eval(() => setTimeout(() => location.reload(), 0))
@@ -428,7 +446,7 @@ const CASES = {
     const id = (await E.rows())[0]
     await E.openSection(id)
     const m = mark()
-    const field = await E.typeFirst(` ${m}`)
+    const field = await E.typeSomewhere(` ${m}`)
     if (!field) return { skip: "no text field" }
     await sleep(1500)
     const inCanvas = (await E.frameText()).includes(m)
@@ -582,7 +600,7 @@ const CASES = {
     const id = (await E.rows())[0]
     await E.openSection(id)
     const m = mark()
-    if (!(await E.typeFirst(` ${m}`))) return { skip: "no text field" }
+    if (!(await E.typeSomewhere(` ${m}`))) return { skip: "no text field" }
     await E.eval(() => document.activeElement?.blur?.())
     await E.back()
     const opened = await E.eval(() => { const b = document.querySelector("[data-editor-first-publish]") ?? [...document.querySelectorAll("button")].find((x) => /^Publish$/.test((x.getAttribute("aria-label") ?? x.textContent ?? "").trim())); b?.click(); return !!b })
@@ -595,12 +613,140 @@ const CASES = {
     const said = await E.eval(() => document.body.innerText.match(/Your website is live|Changes saved and published|is live/i)?.[0] ?? null)
     return { ok: live && published && !!said, got: { live, editLive: published, said }, want: "live, with the edit, and said so" }
   },
+  /**
+   * 18. THE LINK PICKER (a computer's): an address typed and Enter; then a page picked from its list
+   * with the keyboard. Each saved; Undo puts the first back in the field and the save.
+   */
+  async "link-picker"(E, host) {
+    if (E.phone) return { skip: "the phone's picker is a sheet" }
+    const sectionOf = (id) => draftOf(host.store.pages.home).find((s) => s.id === id)
+    let at = null
+    for (const id of (await E.rows()).slice(0, 8)) {
+      await E.openSection(id)
+      const field = await E.eval(() => { const i = [...document.querySelectorAll("[data-setting-field] [data-link-picker] input[role=combobox]")].find((e) => !e.closest("[data-block-row]") && e.getBoundingClientRect().height > 0); if (!i) return null; i.setAttribute("data-r85-link", ""); i.scrollIntoView({ block: "center" }); return i.closest("[data-setting-field]").getAttribute("data-setting-field") })
+      if (field) { at = { id, field }; break }
+    }
+    if (!at) return { skip: "no link field" }
+    const saved = () => String(sectionOf(at.id)?.settings?.[at.field] ?? "(unset)")
+    const start = saved()
+    const box = await E.eval(() => { const r = document.querySelector("[data-r85-link]").getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 } })
+    await E.page.mouse.click(box.x, box.y)
+    await sleep(300)
+    await E.page.keyboard.down("Control"); await E.page.keyboard.press("a"); await E.page.keyboard.up("Control")
+    await E.page.keyboard.type("/pages/r85-typed", { delay: 8 })
+    await E.page.keyboard.press("Enter")
+    const typed = await until(async () => saved() === "/pages/r85-typed", 8000)
+    await sleep(700)
+    await E.page.mouse.click(box.x, box.y)
+    await sleep(400)
+    const options = await E.eval(() => [...document.querySelectorAll("[role=listbox] [role=option]")].filter((o) => o.getBoundingClientRect().height > 0).map((o) => (o.textContent ?? "").trim().slice(0, 30)))
+    await E.page.keyboard.press("ArrowDown")
+    await E.page.keyboard.press("Enter")
+    await sleep(500)
+    const afterPick = saved()
+    /* A category opens a level: its first entry picked. */
+    if (afterPick === "/pages/r85-typed") { await E.page.keyboard.press("ArrowDown"); await E.page.keyboard.press("Enter") }
+    const picked = await until(async () => saved() !== "/pages/r85-typed" && saved() !== start, 8000)
+    const pickedValue = saved()
+    await E.eval(() => document.activeElement?.blur?.())
+    await sleep(600)
+    await E.eval(() => document.querySelector('button[aria-label="Undo"]')?.click())
+    const undone = await until(async () => saved() === "/pages/r85-typed", 8000)
+    await sleep(500)
+    const shown = await E.eval(() => { const i = document.querySelector("[data-r85-link]"); return i ? `${i.value} | ${i.title}` : "(gone)" })
+    return { ok: typed && picked && undone && /r85-typed/.test(shown), got: { ...at, start, typed, options: options.slice(0, 4), pickedValue, undone, shown }, want: "typed saved, picked saved, Undo shows and saves the typed one" }
+  },
+  /** 19. A picture uploaded into an image setting: saved, drawn in the canvas, shown in the picker; Undo takes it out of all three. */
+  async "image-upload-undo"(E, host) {
+    const sectionOf = (id) => draftOf(host.store.pages.home).find((s) => s.id === id)
+    let at = null
+    for (const id of (await E.rows()).slice(0, 8)) {
+      await E.openSection(id)
+      const field = await E.eval(() => { const i = [...document.querySelectorAll("[data-setting-field] input[type='file'][accept^='image']")].find((e) => !e.closest("[data-block-row]")); if (!i) return null; i.setAttribute("data-r85-file", ""); return i.closest("[data-setting-field]").getAttribute("data-setting-field") })
+      if (field) { at = { id, field }; break }
+    }
+    if (!at) return { skip: "no image field" }
+    const saved = () => JSON.stringify(sectionOf(at.id)?.settings?.[at.field] ?? null)
+    const start = saved()
+    const input = await E.page.$("[data-r85-file]")
+    await input.uploadFile(UPLOAD)
+    const stored = await until(async () => saved().includes("/up/"), 10_000)
+    const pickerShows = await until(async () => E.eval((f) => [...document.querySelectorAll(`[data-setting-field="${f}"] img`)].some((i) => i.src.includes("/up/")), at.field), 4000)
+    const canvasHas = await until(async () => !!(await E.inFrame(() => [...document.querySelectorAll("img, [style*='background']")].some((i) => (i.currentSrc || i.src || i.getAttribute("style") || "").includes("/up/")))), 8000)
+    await E.eval(() => document.querySelector('button[aria-label="Undo"]')?.click())
+    const undone = await until(async () => saved() === start, 8000)
+    await sleep(600)
+    const pickerAfter = await E.eval((f) => [...document.querySelectorAll(`[data-setting-field="${f}"] img`)].some((i) => i.src.includes("/up/")), at.field)
+    const canvasAfter = await E.inFrame(() => [...document.querySelectorAll("img, [style*='background']")].some((i) => (i.currentSrc || i.src || i.getAttribute("style") || "").includes("/up/")))
+    return { ok: stored && pickerShows && canvasHas && undone && !pickerAfter && !canvasAfter, got: { ...at, stored, pickerShows, canvasHas, undone, pickerStill: pickerAfter, canvasStill: canvasAfter }, want: "saved, in the picker and the canvas; Undo takes it out of all three" }
+  },
+  /** 20. Every page template opened in turn (product, collection, blog, article, page...) and Home again: the list and the canvas are that page's. */
+  async "every-page"(E, host) {
+    const keys = Object.keys(host.store.pages).filter((k) => !/^(search|password|gift_card|customers)/.test(k)).slice(0, 8)
+    const bad = []
+    const before = E.errors.length
+    const go = async (key) => {
+      await E.esc()
+      for (let i = 0; i < 3; i++) {
+        await E.eval(() => { const s = [...document.querySelectorAll("[data-page-switcher]")].find((e) => e.getBoundingClientRect().height > 0); if (s) { s.click(); return } const t = [...document.querySelectorAll("[role=tab]")].find((e) => /Pages/.test(e.textContent ?? "")); t?.click() })
+        await E.page.waitForSelector("[data-page-row]", { timeout: 2500 }).catch(() => {})
+        await E.eval(() => { for (const t of document.querySelectorAll("[data-page-group-toggle][aria-expanded='false']")) t.click() })
+        if (await E.page.waitForSelector(`[data-page-row="${key}"]`, { timeout: 1500 }).then(() => true, () => false)) break
+        await E.esc()
+      }
+      const ok = await E.eval((key) => { const r = document.querySelector(`[data-page-row="${key}"]`); r?.click(); return !!r }, key)
+      await sleep(400)
+      await E.esc()
+      await E.tab("Sections")
+      return ok
+    }
+    for (const key of [...keys.filter((k) => k !== "home"), "home"]) {
+      const clicked = await go(key)
+      if (!clicked) { bad.push(`${key}: not in the page list`); continue }
+      const want = draftOf(host.store.pages[key]).filter((s) => !s.disabled).map((s) => s.id)
+      const listed = await until(async () => { await E.list(); const all = await E.allRows(); return want.every((id) => all.includes(id)) && all.every((id) => want.includes(id) || draftOf(host.store.pages[key]).some((s) => s.id === id)) }, 12_000, 400)
+      /* The overlay group (popups, a phone's bottom bar) is drawn when it is opened, not in the page. */
+      const onPage = draftOf(host.store.pages[key]).filter((s) => !s.disabled && s.group !== "overlay" && !/popup|mobile_navigation/i.test(s.type + s.id)).map((s) => s.id)
+      const drawn = await until(async () => { const c = await E.canvasIds(); return onPage.filter((id) => !c.includes(id)).length === 0 }, 12_000, 400)
+      if (!listed || !drawn) { const c = await E.canvasIds(); bad.push(`${key}: list ${listed ? "ok" : "wrong"}, canvas ${drawn ? "ok" : `missing ${onPage.filter((id) => !c.includes(id)).slice(0, 4).join(" ")} of ${onPage.length} (drawn ${c.length})`}`) }
+    }
+    const errs = E.errors.slice(before).filter((x) => !/CORS|Failed to load|ERR_/.test(x))
+    return { ok: !bad.length && !errs.length, got: { pages: keys, bad, errors: errs.slice(0, 3) }, want: "each page's own sections, in the list and the canvas" }
+  },
+  /**
+   * 21. EVERY SECTION'S PANEL FITS: opened in turn (header and footer too), with its blocks shown, nothing
+   * in it reaches past the sidebar's (or the sheet's) right edge, and the page itself never scrolls sideways.
+   */
+  async "panels-fit"(E) {
+    const bad = []
+    const ids = (await E.allRows()).slice(0, Number(process.env.SECTIONS ?? 30))
+    for (const id of ids) {
+      await E.openSection(id)
+      const wide = await E.eval(() => {
+        const panel = document.querySelector("[data-wb-section-panel]") ?? [...document.querySelectorAll("[data-panel-back]")].find((e) => e.getBoundingClientRect().width > 0)?.parentElement
+        if (!panel) return ["(no panel)"]
+        const box = panel.getBoundingClientRect()
+        const out = [...panel.querySelectorAll("*")].filter((e) => {
+          const r = e.getBoundingClientRect()
+          if (r.width === 0 || r.height === 0 || getComputedStyle(e).position === "fixed") return false
+          /* Inside something that scrolls sideways on purpose (a row of chips), it is that row's to show. */
+          for (let p = e.parentElement; p && p !== panel; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === "auto" || o === "scroll" || o === "hidden" || o === "clip") return false }
+          return r.right > box.right + 1 || r.left < box.left - 1
+        })
+        const page = document.scrollingElement.scrollWidth > innerWidth + 1 ? [`page ${document.scrollingElement.scrollWidth}px wide`] : []
+        return [...page, ...out.slice(0, 2).map((e) => `${e.tagName}.${String(e.className).slice(0, 40)} "${(e.textContent ?? "").trim().slice(0, 30)}" ${Math.round(e.getBoundingClientRect().right - box.right)}px`)]
+      })
+      if (wide.length) bad.push(`${id}: ${wide.join(", ")}`)
+      await E.back()
+    }
+    return { ok: !bad.length, got: { panels: ids.length, bad: bad.slice(0, 6) }, want: "every panel inside the sidebar" }
+  },
   /** 9. An edit on Home, another page opened, Home again: the edit is there in the canvas. */
   async "page-switch-keeps-edit"(E, host) {
     const id = (await E.rows())[0]
     await E.openSection(id)
     const m = mark()
-    if (!(await E.typeFirst(` ${m}`))) return { skip: "no text field" }
+    if (!(await E.typeSomewhere(` ${m}`))) return { skip: "no text field" }
     await sleep(300)
     const other = Object.keys(host.store.pages).find((k) => /^product/.test(k)) ?? Object.keys(host.store.pages).find((k) => k !== "home")
     const go = async (key) => {
