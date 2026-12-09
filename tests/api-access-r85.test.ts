@@ -248,6 +248,28 @@ async function main() {
     delete process.env.VERCEL_PROJECT_ID
   }
 
+  console.log("\n8. An identity document sent by somebody signed out")
+  {
+    const payments = (await import("@/app/api/payments/[action]/route")) as unknown as { POST: Handler }
+    /* A multipart body that writes down whether the server read it: a signed out request should be refused before the upload is taken in. */
+    let pulled = 0
+    const chunk = new TextEncoder().encode("--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"id.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n" + "x".repeat(1024) + "\r\n--b--\r\n")
+    const stream = new ReadableStream<Uint8Array>({ pull(controller) { pulled++; controller.enqueue(chunk); controller.close() } }, { highWaterMark: 0 })
+    const g = globalThis as Record<string, unknown>
+    const headers = new Headers({ "content-type": "multipart/form-data; boundary=b", "x-forwarded-for": "198.51.100.24" })
+    g.__PUSH_TEST_NEXT_HEADERS__ = { cookies: () => ({ getAll: () => [], get: () => undefined, has: () => false, set: () => undefined, delete: () => undefined }), headers: () => headers }
+    g.__PUSH_TEST_AFTER__ = () => undefined
+    let status = 0
+    try {
+      const req = new Request("https://storelib.com/api/payments/document", { method: "POST", headers, body: stream, duplex: "half" } as RequestInit)
+      status = (await payments.POST(req, { params: Promise.resolve({ action: "document" }) })).status
+    } finally {
+      delete g.__PUSH_TEST_NEXT_HEADERS__
+      delete g.__PUSH_TEST_AFTER__
+    }
+    check("signed out, the document upload is refused (401) before its body is read", status === 401 && pulled === 0, { status, pulled })
+  }
+
   console.log("\n5. The audit lists every route")
   {
     const out = execFileSync(process.execPath, ["scripts/audit-api-access-r85.mjs", "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
