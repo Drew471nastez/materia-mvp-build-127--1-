@@ -92,6 +92,8 @@ export interface AgentJobPatch {
   /** ISO, or null to let go. */
   leaseUntil?: string | null
   finished?: boolean
+  /** Round 85: the job ended failed with nothing made, so the AI edit it reserved is given back (lib/ai-usage/job-reservation.ts). */
+  refundEdit?: boolean
 }
 
 /** An event to add. The database numbers it (seq) and stamps it (created_at). */
@@ -379,6 +381,7 @@ export async function runAgentInvocation(jobId: string, deps: AgentRunDeps): Pro
       error: code ? extra.detail ?? errorWords(code) : null,
       leaseUntil: null,
       finished: true,
+      ...(status === "failed" && !madeSomething(checkpoint, run.counts) ? { refundEdit: true } : {}),
     })
     return ok ? { outcome: "ended", status } : { outcome: "lost" }
   }

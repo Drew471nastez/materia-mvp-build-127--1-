@@ -457,6 +457,75 @@ async function main() {
     }
   }
 
+  /* ── 9. the edit a job reserved is given back when it fails having made nothing ── */
+  console.log("\n9. a long job that fails having made nothing gives its AI edit back (once the column exists)")
+  {
+    const jobsMod = (await import("@/lib/ai-usage/job-reservation").catch(() => null)) as null | typeof import("@/lib/ai-usage/job-reservation")
+    check("there is a way to remember and give back a job's reservation", !!jobsMod?.rememberJobReservation && !!jobsMod?.refundJobEdit)
+    if (jobsMod) {
+      const { rememberJobReservation, refundJobEdit, JOB_RESERVATION_COLUMN, reservationRef } = jobsMod
+      /* A Supabase-shaped fake of ai_site_jobs, with or without the column. */
+      const fake = (withColumn: boolean) => {
+        const row: Record<string, unknown> = { id: "job-1", creator_id: "creator-a" }
+        const rpcs: { fn: string; args: Record<string, unknown> }[] = []
+        const missing = { code: "42703", message: `column ai_site_jobs.${JOB_RESERVATION_COLUMN} does not exist` }
+        const db = {
+          rpcs,
+          row,
+          rpc: async (fn: string, args: Record<string, unknown>) => (rpcs.push({ fn, args }), { data: null, error: null }),
+          from: () => {
+            let patch: Record<string, unknown> | null = null
+            let cols = ""
+            const q = {
+              update: (p: Record<string, unknown>) => ((patch = p), q),
+              select: (c: string) => ((cols = c), q),
+              eq: () => q,
+              maybeSingle: async () => (cols.includes(JOB_RESERVATION_COLUMN) && !withColumn ? { data: null, error: missing } : { data: { ...row }, error: null }),
+              then: (res: (v: unknown) => void) => {
+                if (patch && JOB_RESERVATION_COLUMN in patch && !withColumn) return res({ data: null, error: missing })
+                if (patch) Object.assign(row, patch)
+                return res({ data: null, error: null })
+              },
+            }
+            return q
+          },
+        }
+        return db
+      }
+      check("the ledger reference is the reservation's id, else its key", reservationRef({ ok: true, id: "led-1", usage: null }, "k") === "led-1" && reservationRef({ ok: true, id: null, usage: null }, "k") === "ai-job:k" && reservationRef({ ok: true, id: null, usage: null, uncounted: "staff" }, "k") === null)
+      const before = fake(false)
+      await rememberJobReservation(before as never, "job-1", "led-1")
+      await refundJobEdit(before as never, "job-1")
+      check("before the SQL runs: nothing is written and nothing is settled", !(JOB_RESERVATION_COLUMN in before.row) && before.rpcs.length === 0, { row: before.row, rpcs: before.rpcs })
+      const after = fake(true)
+      await rememberJobReservation(after as never, "job-1", "led-1")
+      await refundJobEdit(after as never, "job-1")
+      check("after it: the reference is kept on the job and the edit is settled as refunded", after.row[JOB_RESERVATION_COLUMN] === "led-1" && after.rpcs.length === 1 && after.rpcs[0].fn === "ai_usage_settle" && after.rpcs[0].args.p_ref === "led-1" && after.rpcs[0].args.p_status === "refunded" && after.rpcs[0].args.p_creator === "creator-a" && after.rpcs[0].args.p_cost === 0, after.rpcs)
+    }
+    /* The runner says which ending gives the edit back: failed, with nothing made. */
+    const { MemoryAgentStore } = await import("@/lib/website-builder/ai-site/agent-memory-store")
+    const { runAgentInvocation } = await import("@/lib/website-builder/ai-site/agent-runner")
+    const ending = async (madePage: boolean) => {
+      const store = new MemoryAgentStore()
+      const patches: Record<string, unknown>[] = []
+      const save = store.save.bind(store)
+      store.save = async (id, fence, p) => (patches.push(p as never), save(id, fence, p))
+      store.add({ id: "j", prompt: "A candle shop" })
+      const stepper = {
+        ownKey: false,
+        start: () => ({ version: 1, iteration: 0, phase: "brief", turns: [], summary: "", openTasks: [], filesTouched: [], pagesTouched: madePage ? ["home"] : [], repairs: {}, verifyCycles: 0 }),
+        step: async () => { throw new Error("That did not go through. Try again.") },
+      }
+      await runAgentInvocation("j", { store, stepperFor: async () => stepper as never, kick: async () => true, log: () => {}, sleep: async () => {} })
+      const last = patches.filter((p) => p.finished).pop() ?? {}
+      return { status: store.jobs.get("j")!.status, refund: (last as { refundEdit?: boolean }).refundEdit === true }
+    }
+    const nothing = await ending(false)
+    check("a job that failed having made nothing asks for its edit back", nothing.status === "failed" && nothing.refund, nothing)
+    const something = await ending(true)
+    check("  one that made something keeps it (partial)", something.status === "partial" && !something.refund, something)
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) process.exit(1)
 }

@@ -17,6 +17,7 @@ import "server-only"
  * row lock, so the editor's preview error reports never clash with them).
  */
 import { recordAiJobCost } from "@/lib/ai-usage/quota"
+import { refundJobEdit } from "@/lib/ai-usage/job-reservation"
 import type { AgentJobPatch, AgentStore, EventRow } from "./agent-runner"
 import { JOBS_TABLE } from "./server"
 import { EVENTS_TABLE, PREVIEW_ERRORS_READ, previewErrorsFromEvents, recordFromRow, type AgentJobRow } from "./agent-view"
@@ -69,7 +70,10 @@ export function agentStore(admin: Db): AgentStore {
       if (error) console.error("[ai-agent] could not save the job", { job: id, code: error.code })
       /* What the job has cost so far, toward the plan's monthly AI cost cap (wave 19, lib/ai-usage/quota.ts). */
       if (!error && patch.costUsd !== undefined) await recordAiJobCost(admin as never, id, patch.costUsd)
-      return !error && Array.isArray(data) && data.length === 1
+      const saved = !error && Array.isArray(data) && data.length === 1
+      /* Round 85: failed with nothing made, the reserved edit is given back (a no-op until ai_site_jobs.ai_reservation exists). */
+      if (saved && patch.finished && patch.refundEdit) await refundJobEdit(admin as never, id)
+      return saved
     },
     async appendEvents(jobId, creatorId, rows: EventRow[]) {
       if (!rows.length) return { ok: true, last: 0 }
