@@ -188,6 +188,7 @@ async function editor(browser, base, width) {
       return page.evaluate(() => [...document.querySelectorAll("[data-section-row]")].some((r) => r.getBoundingClientRect().height > 0))
     },
     rows: (group = "template") => page.evaluate((g) => [...document.querySelectorAll(`[data-section-group="${g}"] [data-section-row]`)].map((e) => e.getAttribute("data-section-row")).filter((id, i, a) => a.indexOf(id) === i), group),
+    allRows: () => page.evaluate(() => [...document.querySelectorAll("[data-section-row]")].map((e) => e.getAttribute("data-section-row")).filter((id, i, a) => a.indexOf(id) === i)),
     async openSection(id) {
       await E.list()
       await page.evaluate((id) => { const r = document.querySelector(`[data-section-row="${CSS.escape(id)}"]`); r?.scrollIntoView({ block: "center" }); r?.click() }, id)
@@ -468,6 +469,131 @@ const CASES = {
     const ok = afterUndo.includes(a) && !afterUndo.includes(b) && canvasUndo.includes(a) && !canvasUndo.includes(b) && afterRedo.includes(b) && canvasRedo.includes(b)
     void host
     return { ok, got: { field, undoField: afterUndo.slice(-24), undoCanvas: canvasUndo.includes(b) ? "has run 2" : "no run 2", redoField: afterRedo.slice(-24), redoCanvas: canvasRedo.includes(b) }, want: "Ctrl+Z takes the second run out of the field and the canvas, Ctrl+Shift+Z brings it back" }
+  },
+  /**
+   * 14. BLOCKS IN THE SECTIONS TREE: a section's blocks shown; the first moved down one with its grip
+   * and the keyboard; one removed; one added. Each is in the canvas order and the save, and Undo takes
+   * each back in turn.
+   */
+  async "blocks-tree"(E, host) {
+    await E.list()
+    const sectionOf = (id) => draftOf(host.store.pages.home).find((s) => s.id === id)
+    const id = await E.eval(() => {
+      for (const ex of document.querySelectorAll("[data-section-expand]")) {
+        const id = ex.getAttribute("data-section-expand")
+        if (!ex.closest('[data-section-group="template"]')) continue
+        return id
+      }
+      return null
+    })
+    const candidates = (await E.rows()).filter((x) => (sectionOf(x)?.blocks?.length ?? 0) >= 3)
+    const sid = candidates[0] ?? id
+    if (!sid || (sectionOf(sid)?.blocks?.length ?? 0) < 3) return { skip: "no section with three blocks" }
+    await E.eval((sid) => { const ex = document.querySelector(`[data-section-expand="${CSS.escape(sid)}"]`); if (ex && ex.getAttribute("aria-expanded") !== "true") ex.click() }, sid)
+    await sleep(600)
+    const blockIds = () => (sectionOf(sid)?.blocks ?? []).map((b) => b.id)
+    const start = blockIds()
+    const treeKeys = () => E.eval((sid) => [...document.querySelectorAll(`[data-section-blocks="${CSS.escape(sid)}"] [data-tree-block], [data-section-blocks="${CSS.escape(sid)}"] [data-block-row]`)].map((e) => e.getAttribute("data-tree-block") ?? e.getAttribute("data-block-row")), sid)
+    const keys0 = await treeKeys()
+    if (!keys0.length) return { skip: "the tree drew no blocks" }
+    const focused = await E.eval((sid) => { const g = document.querySelector(`[data-section-blocks="${CSS.escape(sid)}"] [data-block-grip]`); g?.scrollIntoView({ block: "center" }); g?.focus(); return !!g && document.activeElement === g }, sid)
+    if (!focused) return { skip: "no block grip" }
+    await E.page.keyboard.press("ArrowDown")
+    const moved = await until(async () => { const b = blockIds(); return b[0] === start[1] && b[1] === start[0] }, 8000)
+    const keys1 = await treeKeys()
+    const removed = await E.eval((sid) => { const r = [...document.querySelectorAll(`[data-section-blocks="${CSS.escape(sid)}"] [data-block-remove]`)].pop(); r?.click(); return !!r }, sid)
+    const afterRemove = removed && await until(async () => blockIds().length === start.length - 1, 8000)
+    const added = await E.eval((sid) => { const a = [...document.querySelectorAll(`[data-section-blocks="${CSS.escape(sid)}"] [data-add-block]`)].pop(); a?.click(); return !!a }, sid)
+    await sleep(500)
+    if (await E.eval(() => !!document.querySelector("[data-block-picker-list] [role='option']"))) {
+      await E.eval(() => { const r = [...document.querySelectorAll("[data-block-picker-list] [role='option']")].find((x) => x.getAttribute("aria-disabled") !== "true"); r?.click() })
+      await sleep(400)
+      await E.esc(1)
+    }
+    const afterAdd = added && await until(async () => blockIds().length === start.length, 8000)
+    await E.eval(() => document.activeElement?.blur?.())
+    const undo = async () => { await E.eval(() => document.querySelector('button[aria-label="Undo"]')?.click()); await sleep(900) }
+    await undo()
+    const u1 = await until(async () => blockIds().length === start.length - 1, 8000)
+    await undo()
+    const u2 = await until(async () => blockIds().length === start.length, 8000)
+    await undo()
+    const u3 = await until(async () => blockIds().join() === start.join(), 8000)
+    return { ok: moved && keys1.join() !== keys0.join() && afterRemove && afterAdd && u1 && u2 && u3, got: { section: sid, blocks: start.length, moved, treeFollowed: keys1.join() !== keys0.join(), removed: afterRemove, added: afterAdd, undoAdd: u1, undoRemove: u2, undoMove: u3 }, want: "move, remove and add each saved; three Undos back to the start" }
+  },
+  /** 15. A theme setting changed (a switch or a slider in a group), saved, and undone. */
+  async "theme-setting-undo"(E, host) {
+    await E.back()
+    if (!(await E.tab("Theme"))) return { skip: "no Theme tab" }
+    await sleep(600)
+    const groupRows = () => { const g = [...document.querySelectorAll("button")].find((b) => (b.textContent ?? "").trim() === "General" && b.getBoundingClientRect().width > 0); return g ? [...g.parentElement.querySelectorAll(":scope > button")] : [] }
+    const names = await E.eval(`(${groupRows})().map((e) => (e.textContent ?? "").trim())`)
+    const settingsNow = () => JSON.stringify(host.store.settings.draft_settings ?? host.store.settings.settings)
+    for (let i = 0; i < names.length; i++) {
+      if (/starter/i.test(names[i])) continue
+      await E.eval(`(${groupRows})()[${i}]?.click()`)
+      await sleep(600)
+      const sw = await E.eval(() => { const s = [...document.querySelectorAll("[data-compat-setting] [role=switch]")].find((e) => e.getBoundingClientRect().height > 0); if (!s) return null; s.scrollIntoView({ block: "center" }); const was = s.getAttribute("aria-checked"); s.setAttribute("data-r85-switch", ""); s.click(); return { was, id: s.closest("[data-compat-setting]").getAttribute("data-compat-setting") } })
+      if (!sw) { await E.eval(() => [...document.querySelectorAll("[data-panel-back] > button")].find((x) => x.getBoundingClientRect().width > 0)?.click()); await sleep(300); continue }
+      const valueOf = () => { const s = JSON.parse(settingsNow()); return String(s.shopify?.[sw.id] ?? s[sw.id] ?? "(unset)") }
+      const initial = valueOf()
+      if (process.env.DEBUG) setTimeout(() => { const a = host.store.settings.settings ?? {}, b = host.store.settings.draft_settings ?? {}; console.log("    theme draft:", host.store.settings.draft_settings ? "written" : "never written", JSON.stringify(Object.keys(b).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map((k) => [k, JSON.stringify(b[k]).slice(0, 80)])).slice(0, 600)) }, 6000)
+      const saved = await until(async () => valueOf() === String(sw.was !== "true"), 8000)
+      const flipped = await E.eval(() => document.querySelector("[data-r85-switch]")?.getAttribute("aria-checked"))
+      await E.eval(() => document.querySelector('button[aria-label="Undo"]')?.click())
+      await sleep(1200)
+      const shownUndo = await E.eval(() => document.querySelector("[data-r85-switch]")?.getAttribute("aria-checked") ?? "(gone)")
+      const savedUndo = await until(async () => valueOf() === initial, 8000)
+      return { ok: saved && flipped !== sw.was && shownUndo === sw.was && savedUndo, got: { group: names[i], setting: sw.id, was: sw.was, initial, nowSaved: valueOf(), saved, flipped: flipped !== sw.was, shownAfterUndo: shownUndo === sw.was, savedBack: savedUndo }, want: "the switch saved, and Undo puts the switch and the save back" }
+    }
+    return { skip: "no switch in any theme group" }
+  },
+  /** 16. A section added from Add section: in the list, the canvas and the save; Undo takes it out of all three. */
+  async "add-section-undo"(E, host) {
+    await E.list()
+    const before = await E.allRows()
+    const ok = await E.eval(() => { const el = (document.querySelector('[data-section-group="template"] [data-add-section]') ?? document.querySelector('[data-add-section]')); el?.click(); return !!el })
+    if (!ok) return { skip: "no Add section" }
+    if (!(await E.page.waitForFunction(() => [...document.querySelectorAll("[data-library-card]")].some((c) => c.getBoundingClientRect().height > 0), { timeout: 20_000 }).then(() => true, () => false))) return { ok: false, got: "the library never showed a card", want: "cards" }
+    await sleep(400)
+    /* A real press at the card's middle, as a pointer makes it. */
+    const box = await E.eval(() => { const c = [...document.querySelectorAll("[data-library-card]")].filter((c) => { const r = c.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight })[1]; if (!c) return null; const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, type: c.getAttribute("data-library-card"), hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("[data-library-card]") === c } })
+    if (box) await E.page.mouse.click(box.x, box.y)
+    const card = box && `${box.type}${box.hit ? "" : " (covered)"}`
+    await sleep(1500)
+    await E.shot("add-section-after-card")
+    const toasts = await E.eval(() => [...document.querySelectorAll("[data-sonner-toast], [role=status], [role=alert], [role=dialog]")].map((e) => (e.textContent ?? "").trim().slice(0, 80)).filter(Boolean))
+    await E.esc()
+    await E.list()
+    const after = await E.allRows()
+    const added = after.find((x) => !before.includes(x))
+    const inCanvas = added ? await until(async () => (await E.canvasIds()).includes(added), 10_000) : false
+    const saved = added ? await until(async () => draftOf(host.store.pages.home).some((s) => s.id === added), 10_000) : false
+    await E.eval(() => document.querySelector('button[aria-label="Undo"]')?.click())
+    await sleep(1200)
+    await E.list()
+    const undone = (await E.allRows()).join() === before.join()
+    const canvasGone = added ? await until(async () => !(await E.canvasIds()).includes(added), 8000) : false
+    const saveGone = added ? await until(async () => !draftOf(host.store.pages.home).some((s) => s.id === added), 10_000) : false
+    return { ok: !!added && inCanvas && saved && undone && canvasGone && saveGone, got: { card, toasts, added, inCanvas, saved, undone, canvasGone, saveGone }, want: "added to list, canvas and save; Undo takes it out of all three" }
+  },
+  /** 17. Publish: the store goes live, the button says so, nothing is left unsaved. */
+  async "publish"(E, host) {
+    const id = (await E.rows())[0]
+    await E.openSection(id)
+    const m = mark()
+    if (!(await E.typeFirst(` ${m}`))) return { skip: "no text field" }
+    await E.eval(() => document.activeElement?.blur?.())
+    await E.back()
+    const opened = await E.eval(() => { const b = document.querySelector("[data-editor-first-publish]") ?? [...document.querySelectorAll("button")].find((x) => /^Publish$/.test((x.getAttribute("aria-label") ?? x.textContent ?? "").trim())); b?.click(); return !!b })
+    if (!opened) return { ok: false, got: "no Publish button", want: "Publish" }
+    await sleep(700)
+    await E.eval(() => { const b = [...document.querySelectorAll("[role=dialog] button, [data-publish-panel] button")].find((x) => /^(Publish|Go live|Publish now|Publish website)/.test((x.textContent ?? "").trim()) && !x.disabled); b?.click() })
+    const live = await until(async () => host.store.status === "published", 15_000)
+    const published = live && JSON.stringify(host.store.pages.home.sections).includes(m)
+    await sleep(1200)
+    const said = await E.eval(() => document.body.innerText.match(/Your website is live|Changes saved and published|is live/i)?.[0] ?? null)
+    return { ok: live && published && !!said, got: { live, editLive: published, said }, want: "live, with the edit, and said so" }
   },
   /** 9. An edit on Home, another page opened, Home again: the edit is there in the canvas. */
   async "page-switch-keeps-edit"(E, host) {
