@@ -19,6 +19,36 @@
       "round": "r82",
       "why": "on a page Back or Forward loads again, the browser putting it back at its scroll settles the sticky bar instead of hiding it, until the shopper touches, wheels or types; and it reads no width before the page is measured (fewer forced restyles on load); round 83: merged with the owner's next export (tests/materia-export-r83-global.test.ts)",
       "sha256": "79fc638405d1bf308006fca5342a7c8e7b47f34f4866476bb34514f1dd002de4"
+    },
+    "sections/hero-product3.liquid": {
+      "round": "r85",
+      "why": "renders snippets/hp3-block-type.liquid, so each block's own type size, line height, width and avatar sizes are in the page before hero-product-three.js runs; the heading no longer rewraps after load (course landing hero moved 0.068 at 1280)",
+      "sha256": "4c52d1954d25d94179527062fe8091359ffd42eba84759e81e2204e66f92a3f5"
+    },
+    "snippets/hero-product-three-block.liquid": {
+      "round": "r85",
+      "why": "the social proof avatars are drawn by the server with their pictures and sizes instead of hidden spans the script fills, so the row is its final height from the first frame",
+      "sha256": "95966f421dcdff4346febf34365e8d4aaf88194c3105c121d82dbe41b79c47d8"
+    },
+    "assets/animation.js": {
+      "round": "r85",
+      "why": "a part holding a link stretched over its card (an absolute ::after or ::before placed against the card) is not moved on its own: the card is the part. Moving the title held the cover to the title until the reveal ended, then threw it out to the card (Sound packs home shifted 0.146 at 390 and 0.169 at 1280 while scrolling)",
+      "sha256": "122ff1077faaf92770d0f7013bef890200aae87eee2a51c94a53bdfe27997ad9"
+    },
+    "assets/r7-products-runtime.js": {
+      "round": "r85",
+      "why": "a product page the browser prerenders records itself as recently viewed only when it is shown: before, the prerendered first search result wrote the list, and the search page still open drew a Recently viewed row for a product never opened, pushing its footer down (0.195 at 1280, 0.26 at 390)",
+      "sha256": "fce450a66f62728153686bec9836261c4a0d5994de71bcabf668bb0c7a547b17"
+    },
+    "assets/main-product.js": {
+      "round": "r85",
+      "why": "the product page's own recently viewed entry waits for the page to be shown when it was prerendered, the same as r7-products-runtime.js",
+      "sha256": "cc5dfe9c4fb67b41c14750e9c3e5308c8919babe1b182a510d1d832d29c340c6"
+    },
+    "snippets/hp3-block-type.liquid": {
+      "round": "r85",
+      "why": "Storelib's own file: writes the per-block CSS variables hero-product-three.js sets (phone values, and desktop values at 900px and wider) as a style tag",
+      "sha256": "ff3873aefd80c7dbb0380bc91bf5a994e0b948c705bed1f91e9d31c416d62440"
     }
   }
 }

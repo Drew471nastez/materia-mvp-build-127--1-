@@ -177,6 +177,26 @@ function zoomsOf(el, skip) {
   });
 }
 
+// Storelib round 85: a link drawn over its whole card by an absolute ::after or
+// ::before is placed against the card. Moving a part inside the card (its title)
+// would hold that cover to the part until the reveal ends, then throw it out to
+// the card: a layout shift, and a card only clickable on its title meanwhile.
+// The card is returned, so the card is the part instead.
+function overlayCard(el) {
+  const links = el.matches('a[href]') ? [el] : el.querySelectorAll('a[href]');
+  for (let i = 0; i < links.length && i < 6; i++) {
+    const a = links[i];
+    if (getComputedStyle(a).position !== 'static') continue;
+    for (const side of ['::after', '::before']) {
+      const s = getComputedStyle(a, side);
+      if (s.position !== 'absolute' || s.content === 'none' || s.content === 'normal') continue;
+      const holder = a.offsetParent;
+      if (holder && !el.contains(holder)) return holder;
+    }
+  }
+  return null;
+}
+
 // The parts of a section, in reading order: headings, text, buttons, cards and
 // pictures, the outermost of each, at most MAX_PARTS. Layout is clean here (the
 // observer reports after layout), so reading boxes costs nothing extra.
@@ -195,7 +215,7 @@ function pickParts(section, type) {
   const box = section.getBoundingClientRect();
   const candidates = section.querySelectorAll(PART_SELECTOR);
   for (let i = 0; i < candidates.length && i < 400 && picked.length < MAX_PARTS; i++) {
-    const el = candidates[i];
+    let el = candidates[i];
     if (el.closest(SCROLL_ANIMATION_TRIGGER_CLASSNAME) !== section) continue;
     if (picked.some(p => p.contains(el))) continue;
     // A stage the section moves itself (Try the look's [data-stage], or any [data-reveal-skip]) is never a part (round 68).
@@ -203,6 +223,13 @@ function pickParts(section, type) {
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1 || r.right <= 0 || r.left >= width) continue;
     if (backdropOf(section, el, box)) continue;
+    const card = overlayCard(el);
+    if (card) {
+      // Its card rises instead, taking the place of what of it was picked; a cover held by the section itself or above stays still.
+      if (card === section || !section.contains(card) || card.closest(SCROLL_ANIMATION_TRIGGER_CLASSNAME) !== section || picked.some(p => p.contains(card))) continue;
+      for (let k = picked.length - 1; k >= 0; k--) if (card.contains(picked[k])) picked.splice(k, 1);
+      el = card;
+    }
     picked.push(el);
   }
   if (picked.length < 2) return null;
