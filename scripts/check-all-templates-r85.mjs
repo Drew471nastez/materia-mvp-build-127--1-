@@ -183,7 +183,7 @@ const READ = (defined) => {
     const r = s.getBoundingClientRect()
     /* textContent: a section kept off screen (content-visibility) has no innerText yet. */
     if (r.height < 40 || (s.textContent || "").trim()) continue
-    if (s.querySelector("img, video, iframe, canvas, svg, input, button, select, textarea, picture, model-viewer")) continue
+    if (s.querySelector("img, video, iframe, canvas, svg, input, button, select, textarea, picture, model-viewer, a[href][aria-label], [role=img][aria-label]")) continue
     if ([...s.querySelectorAll("*")].slice(0, 300).some((n) => getComputedStyle(n).backgroundImage !== "none")) continue
     empty.push(`${s.id.replace("shopify-section-", "")} ${Math.round(r.height)}px`)
   }
@@ -456,7 +456,7 @@ async function runWidth(browser, base, built, width, carts, posted, defined) {
     /* The phone's menu: opens, shows links, closes. */
     if (phone) {
       tab.label = "home: phone menu"
-      const toggle = await visible(page, "header-drawer summary, .header__icon--menu, .nav-toggle, [data-action='toggle-nav'], header [aria-label*='menu' i], .shopify-section-group-header-group [aria-controls*='menu' i], .shopify-section-group-header-group button[class*='menu' i], .shopify-section-group-header-group summary[class*='menu' i], .shopify-section-group-header-group [class*='hamburger' i], .shopify-section-group-header-group [class*='burger' i]", { onScreen: true })
+      const toggle = await visible(page, "header-drawer summary, .header__icon--menu, .nav-toggle, [data-action='toggle-nav'], header [aria-label*='menu' i], .shopify-section-group-header-group [aria-controls*='menu' i], .shopify-section-group-header-group button[class*='menu' i], .shopify-section-group-header-group summary[class*='menu' i], .shopify-section-group-header-group [class*='hamburger' i], .shopify-section-group-header-group [class*='burger' i], button[aria-expanded][aria-controls*='menu' i]", { onScreen: true })
       const shownLinks = () => page.evaluate(() => [...document.querySelectorAll("a[href]")].filter((a) => { const r = a.getBoundingClientRect(); const cs = getComputedStyle(a); return r.width > 4 && r.height > 4 && r.top >= 0 && r.top < innerHeight && r.left >= 0 && r.right <= innerWidth && cs.visibility === "visible" && +cs.opacity > 0.3 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("a") === a }).map((a) => a.getAttribute("href")).join("|"))
       if (!toggle) {
         const navLinks = await page.evaluate(() => document.querySelectorAll(".shopify-section-group-header-group nav a[href], header nav a[href]").length)
