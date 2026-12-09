@@ -206,6 +206,9 @@ export async function handleConnectPayoutEvent(admin: SupabaseClient, event: Str
         method: payout.method,
         bankName: bank?.bank_name || null,
         last4: bank?.last4 || null,
+        /* The names the payout emails read (lib/notify/templates/catalog.ts), as app/api/stripe/webhook sends them (r35). */
+        bankLast4: bank?.last4 || null,
+        reason: (payout as { failure_code?: string }).failure_code || null,
         failureCode: (payout as { failure_code?: string }).failure_code || null,
         failureMessage: (payout as { failure_message?: string }).failure_message || null,
         first,

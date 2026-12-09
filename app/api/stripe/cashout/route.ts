@@ -28,6 +28,24 @@ import { cashoutIdempotencyKey } from "@/lib/stripe/resilience"
  * is turned into the wallet's currency at the ECB rate of the day, the same
  * rates every other wallet line uses; with no rate, nothing is guessed.
  */
+/*
+  THE CURRENCY CASH OUT PAYS. The page and its button show the balance in
+  Stripe's own default currency for the account (lib/payments/display-currency
+  pickBalance), so that currency goes first here too, then the store's
+  setting, then whichever currency has money. It used to start from the store
+  setting (USD unless changed), so a balance shown in one currency could be
+  paid out in another. Changed on purpose (r35).
+*/
+function payoutEntry<T extends { currency: string; amount: number }>(available: T[], preferred: Array<string | null | undefined>): T | null {
+  for (const want of preferred) {
+    const c = (want || "").toLowerCase()
+    if (!c) continue
+    const hit = available.find((b) => b.currency === c && b.amount > 0)
+    if (hit) return hit
+  }
+  return available.find((b) => b.amount > 0) ?? null
+}
+
 export async function POST(request: Request) {
   try {
     const adminSupabase = createAdminClient()
@@ -55,6 +73,12 @@ export async function POST(request: Request) {
         { status: 400 },
       )
     }
+
+    /* Stripe's default currency for the account, as the page reads it. Not read: the store setting decides, as before. */
+    const stripeDefaultCurrency: Promise<string | null> = stripe.accounts
+      .retrieve(stripeAccountId)
+      .then((a) => (a?.default_currency || "").toLowerCase() || null, () => null)
+    const currencyOrder = async () => [await stripeDefaultCurrency, creator.default_currency]
 
     // Load seller ledger (auto-create if missing)
     let { data: ledger } = await adminSupabase
@@ -95,7 +119,8 @@ export async function POST(request: Request) {
         { stripeAccount: stripeAccountId },
       )
 
-      const availableEntry = checkBalance.available.find((b) => b.amount > 0)
+      /* The same currency the payout below picks, so the ledger is synced from the money that is paid. */
+      const availableEntry = payoutEntry(checkBalance.available, await currencyOrder())
 
       if (!availableEntry) {
         // Both ledger and Stripe agree: no funds available
@@ -203,15 +228,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Stripe could not be reached. Nothing was paid out. Try again in a few minutes." }, { status: 503 })
     }
 
-    const nativeCurrency = (creator.default_currency || "").toLowerCase()
-    const nativeEntry = stripeBalance.available.find(
-      (b) => b.currency === nativeCurrency && b.amount > 0,
-    )
-    const fallbackEntry = !nativeEntry
-      ? stripeBalance.available.find((b) => b.amount > 0)
-      : null
-
-    const selectedEntry = nativeEntry || fallbackEntry
+    const selectedEntry = payoutEntry(stripeBalance.available, await currencyOrder())
     if (!selectedEntry) {
       // Rollback ledger: Stripe has no available funds despite our ledger saying so
       await adminSupabase
@@ -359,6 +376,8 @@ export async function POST(request: Request) {
         method: stripePayout.method,
         bankName: bank?.bank_name || null,
         last4: bank?.last4 || null,
+        /* The name the payout email reads (lib/notify/templates/catalog.ts). Changed on purpose (r35). */
+        bankLast4: bank?.last4 || null,
       },
     })
 

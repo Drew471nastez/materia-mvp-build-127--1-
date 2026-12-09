@@ -286,6 +286,20 @@ function fmtFullDate(dateStr: string) {
   }));
 }
 
+/**
+ * A payout's arrival day. Stripe sends it as midnight UTC on that day, so it
+ * is read in UTC: in the creator's own zone it would fall on the day before
+ * anywhere west of UTC. Changed on purpose (r35).
+ */
+function fmtArrival(ts: number) {
+  return new Date(ts * 1000).toLocaleDateString(appLocale(), zoned({
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }));
+}
+
 function fmtUnix(ts: number) {
   const tz = typeof window !== "undefined" ? localStorage.getItem("storelib_timezone") || undefined : undefined;
   return new Date(ts * 1000).toLocaleDateString(appLocale(), zoned({
@@ -1081,6 +1095,7 @@ function BalanceCard({
   inTransit,
   negativeBalance,
   balanceReady,
+  balanceKnown = true,
   payoutsRead,
   currency,
   upcoming,
@@ -1094,6 +1109,8 @@ function BalanceCard({
   inTransit: number;
   negativeBalance: number;
   balanceReady: boolean;
+  /** False while Stripe has not given a balance yet (an outage): the figures say so instead of a made up 0. */
+  balanceKnown?: boolean;
   /** "On the way" is the payouts list's, read after the page lands. */
   payoutsRead: boolean;
   currency: string;
@@ -1109,8 +1126,12 @@ function BalanceCard({
   const canCashOut = effectiveBalance > 0 && negativeBalance === 0;
   const next = upcoming[0];
 
+  /* Read and still unknown: Stripe did not answer. The page keeps asking (refreshBalances). */
+  const unknown = balanceReady && !balanceKnown;
   const helper = !payoutsEnabled
     ? tt("Finish setting up payments to cash out.")
+    : unknown
+      ? tt("Could not load. Try again in a moment.")
     : isNegative
       ? tt("Your balance is below zero after a refund or dispute. New sales cover it first, with nothing for you to do.")
       : effectiveBalance <= 0
@@ -1148,16 +1169,16 @@ function BalanceCard({
           big
           className="col-span-2 border-b border-[#eef0f2] sm:col-span-1 sm:border-b-0"
           label={tt("Available")}
-          value={isNegative ? `-${fmt(Math.abs(effectiveBalance), currency)}` : fmt(effectiveBalance, currency)}
-          foot={isNegative ? tt("Owed after a refund or dispute") : canCashOut ? tt("Ready to cash out") : tt("Nothing ready yet")}
+          value={unknown ? tt("Couldn't load") : isNegative ? `-${fmt(Math.abs(effectiveBalance), currency)}` : fmt(effectiveBalance, currency)}
+          foot={unknown ? tt("Trying again shortly") : isNegative ? tt("Owed after a refund or dispute") : canCashOut ? tt("Ready to cash out") : tt("Nothing ready yet")}
           loading={!balanceReady}
           critical={isNegative}
         />
         <Figure
           className="border-[#eef0f2] sm:border-l"
           label={tt("Arriving soon")}
-          value={fmt(pending, currency)}
-          foot={pending > 0 && next ? tt("Next on {date}", { date: fmtDay(next.date) }) : pending > 0 ? tt("Settling") : tt("Nothing settling")}
+          value={unknown ? tt("Couldn't load") : fmt(pending, currency)}
+          foot={unknown ? tt("Trying again shortly") : pending > 0 && next ? tt("Next on {date}", { date: fmtDay(next.date) }) : pending > 0 ? tt("Settling") : tt("Nothing settling")}
           loading={!balanceReady}
         />
         <Figure
@@ -2336,7 +2357,7 @@ async function exportPayoutsCsv(): Promise<boolean> {
       p.currency.toUpperCase(),
       p.status,
       p.arrival_date
-        ? new Date(p.arrival_date * 1000).toLocaleDateString(appLocale(), zoned())
+        ? new Date(p.arrival_date * 1000).toLocaleDateString(appLocale(), zoned({ timeZone: "UTC" }))
         : "",
       p.destination || "",
     ]),
@@ -3167,7 +3188,7 @@ function PayoutsHistoryList({
   }
 
   const arrival = (p: StripePayout) =>
-    p.arrival_date ? (p.status === "paid" ? tt("Arrived {arrival_date}", { arrival_date: fmtUnix(p.arrival_date) }) : tt("Due {arrival_date}", { arrival_date: fmtUnix(p.arrival_date) })) : null;
+    p.arrival_date ? (p.status === "paid" ? tt("Arrived {arrival_date}", { arrival_date: fmtArrival(p.arrival_date) }) : tt("Due {arrival_date}", { arrival_date: fmtArrival(p.arrival_date) })) : null;
 
   return (
     <>
@@ -3412,6 +3433,8 @@ export function PayoutsClient({
   }, []);
   /* Stripe's balance came with the page: the figures are drawn sharp at once, and the read on mount only freshens them. */
   const [balanceReady, setBalanceReady] = useState(!!initialData.stripeRead);
+  /* Stripe has answered with a balance at least once. Until it has, the figures are not a real 0 (r35). */
+  const [balanceKnown, setBalanceKnown] = useState(!!initialData.stripeRead);
   /* The payouts list and what is arriving come only from the read on mount. */
   const [payoutsRead, setPayoutsRead] = useState(false);
   const [availableBalance, setAvailableBalance] = useState(
@@ -3477,6 +3500,7 @@ export function PayoutsClient({
       /* Stripe's balance, in the currency it holds it in: below zero stays below zero. */
       const picked = missing.balance ? null : pickBalance(json.balance, json.balanceCurrency);
       const shownCurrency = picked?.currency ?? (typeof json.balanceCurrency === "string" ? json.balanceCurrency : null);
+      if (!missing.balance) setBalanceKnown(true);
       if (picked) {
         setBalanceCurrency(picked.currency);
         setAvailableBalance(picked.available);
@@ -3492,7 +3516,8 @@ export function PayoutsClient({
         const same = (p: { currency?: string }) => !shownCurrency || (p.currency || "").toLowerCase() === shownCurrency.toLowerCase();
         setLatestPayoutStatus({
           hasInTransit: payouts.some((p) => p.status === "in_transit" || p.status === "pending"),
-          hasFailed: payouts.some((p) => p.status === "failed"),
+          /* Only the latest payout (Stripe lists newest first, as the list shows them): an old failure followed by a paid one is settled. Changed on purpose (r35). */
+          hasFailed: payouts[0]?.status === "failed",
           totalPayouts: payouts.length,
           failedAmount: payouts.filter((p) => p.status === "failed" && same(p)).reduce((s, p) => s + p.amount, 0),
           inTransitAmount: payouts.filter((p) => (p.status === "in_transit" || p.status === "pending") && same(p)).reduce((s, p) => s + p.amount, 0),
@@ -3903,6 +3928,7 @@ export function PayoutsClient({
         inTransit={inTransit}
         negativeBalance={negativeBalance}
         balanceReady={balanceReady}
+        balanceKnown={balanceKnown}
         payoutsRead={payoutsRead}
         currency={balanceCurrency}
         upcoming={upcoming}

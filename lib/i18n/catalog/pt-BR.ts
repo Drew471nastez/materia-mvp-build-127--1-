@@ -5505,6 +5505,8 @@ const words: Record<string, string> = {
  "Month end": "Fim do mês",
  "Month to date": "Mês até agora",
  "Start free. Change or cancel anytime.": "Comece grátis. Mude ou cancele quando quiser.",
+ "Couldn't load": "Não foi possível carregar",
+ "Trying again shortly": "Tentando de novo em instantes",
  "Monthly": "Mensal",
  "Monthly Breakdown": "Detalhamento mensal",
  "Monthly Q&A": "Perguntas e respostas mensais",
