@@ -15,6 +15,8 @@
  *   ?which=coupons-failed    the codes read failed
  *   ?which=community-empty   no community yet
  *   ?which=community-failed  the communities read failed
+ *   ?which=memberships        two memberships, one with a long name
+ *   ?which=memberships-failed the memberships read failed
  */
 import React from "react"
 import { createRoot } from "react-dom/client"
@@ -24,6 +26,7 @@ import { CustomersView, type CustomerLine } from "@/app/(storelib)/app/customers
 import { OffersClient } from "@/app/(storelib)/app/offers/offers-client"
 import { CouponsClient } from "@/app/(storelib)/app/coupons/coupons-client"
 import { CommunityList } from "@/components/community/creator/community-list"
+import { CreatorMembershipsList } from "@/components/memberships/creator-list"
 
 const which = new URLSearchParams(location.search).get("which") || "products"
 const at = (d: number) => new Date(Date.UTC(2026, 11, 1 + d)).toISOString()
@@ -45,6 +48,11 @@ const PRODUCTS = Array.from({ length: 7 }, (_, i) => ({
 const CUSTOMERS: CustomerLine[] = [
   { id: "c1", name: "Ana Popescu", email: "ana@example.com", location: "Cluj, RO", href: "/app/contacts/open?from=customer&id=c1", lastOrder: { title: "Preset pack 1", day: "Dec 3, 2026" }, orders: 3, spent: "$57.00", joined: "Nov 2, 2026" },
   { id: "c2", name: "", email: "someone.with.a.very.long.address@example-domain-that-goes-on.com", location: null, href: "/app/contacts/open?from=customer&id=c2", lastOrder: null, orders: 0, spent: "$0.00", joined: "Dec 1, 2026" },
+]
+
+const MEMBERSHIPS = [
+  { id: "m1", title: "Monthly studio club with every sample pack, stem and preset released this year", status: "published", cover: null, monthlyPriceCents: 900, yearlyPriceCents: 9000, stats: { members: 1284, trialing: 3, pastDue: 2, cancelling: 1, monthlyCents: 1155600 } },
+  { id: "m2", title: "Draft club", status: "draft", cover: null, monthlyPriceCents: null, yearlyPriceCents: null, stats: { members: 0, trialing: 0, pastDue: 0, cancelling: 0, monthlyCents: 0 } },
 ]
 
 function Screen() {
@@ -73,6 +81,10 @@ function Screen() {
       return <CommunityList rows={[]} available limit={{ max: 2, owned: 0 }} />
     case "community-failed":
       return <CommunityList rows={[]} available limit={{ max: 2, owned: 0 }} failed />
+    case "memberships":
+      return <CreatorMembershipsList rows={MEMBERSHIPS} />
+    case "memberships-failed":
+      return <CreatorMembershipsList rows={[]} failed />
     default:
       return <p>Unknown screen {which}</p>
   }

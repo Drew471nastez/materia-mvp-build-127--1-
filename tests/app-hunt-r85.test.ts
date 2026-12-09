@@ -29,6 +29,11 @@
  *    (payouts-client setError(e.message)). Each now says a sentence of ours
  *    and logs the rest.
  *
+ * 7. Memberships (the list a seller who still sells one reaches): a failed
+ *    members read drew every membership with 0 members and nothing a
+ *    month, and a failed products read sent the seller to Community as if
+ *    they sold none.
+ *
  * scripts/check-app-hunt-r85.mjs draws each of these screens failed, empty
  * and full in Chromium at 390 and 1280 (no page error, nothing wider than
  * the window, the alert there and Try again asking the page again).
@@ -135,6 +140,31 @@ async function main() {
     const page = read("app/(storelib)/app/community/page.tsx")
     check("the page passes it, for the owner and for a team member", (page.match(/failed=\{list\.failed\}/g) ?? []).length === 2)
     check("  the sentence is in every catalog", translated("Your communities could not be loaded."))
+  }
+
+  console.log("\n7. Memberships whose members could not be read do not show 0 members")
+  {
+    const { loadCreatorMemberships } = await import("@/lib/memberships/creator")
+    const broke = { data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } }
+    /* products answers one membership; the table named in `failing` answers the error. */
+    const db = (failing: string | null) => ({
+      from: (table: string) => {
+        const result = table === failing ? broke : table === "products" ? { data: [{ id: "m1", title: "Club", status: "published", thumbnail_url: null, created_at: "2026-01-01", community_id: null }], error: null } : { data: [], error: null }
+        const proxy: Record<string, unknown> = new Proxy({}, { get: (_t, k) => (k === "then" ? (ok: (v: unknown) => unknown, no: (e: unknown) => unknown) => Promise.resolve(result).then(ok, no) : () => proxy) })
+        return proxy
+      },
+    }) as never
+    const members = await loadCreatorMemberships(db("memberships"), "c1").catch((e: Error) => ({ threw: e.message }))
+    check("a members read that broke is marked failed, not 0 members and nothing a month", (members as { failed?: boolean }).failed === true, members)
+    const products = await loadCreatorMemberships(db("products"), "c1").catch((e: Error) => ({ threw: e.message }))
+    check("a products read that broke is marked failed, not 'none', which sends the seller to Community", (products as { failed?: boolean }).failed === true && (products as { available?: boolean }).available === true, products)
+    const fine = await loadCreatorMemberships(db(null), "c1").catch((e: Error) => ({ threw: e.message }))
+    check("a read that worked is not a failure", (fine as { failed?: boolean }).failed !== true && (fine as { rows?: unknown[] }).rows?.length === 1, fine)
+    const list = read("components/memberships/creator-list.tsx")
+    check("the list says so with Try again, in place of No memberships.", /failed \? \([\s\S]{0,250}role="alert"[\s\S]{0,400}Memberships could not be loaded\.[\s\S]{0,400}router\.refresh\(\)/.test(list))
+    const page = read("app/(storelib)/app/memberships/page.tsx")
+    check("the page draws the failure before it sends a seller with none away", /if \(list\.available && list\.failed\)/.test(page) && page.indexOf("list.failed") < page.indexOf("redirect((await"))
+    check("  the sentence is in every catalog", translated("Memberships could not be loaded."))
   }
 
   console.log("\n6. No route hands a database's or Stripe's own error text to the page")

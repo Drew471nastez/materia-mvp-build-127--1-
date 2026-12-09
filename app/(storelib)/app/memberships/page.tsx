@@ -31,6 +31,7 @@ export default async function CreatorMembershipsPage() {
   if (access.kind === "signed_out" || access.kind === "denied") return null
   if (access.kind === "none") redirect("/app")
   const list = await loadCreatorMemberships(createAdminClient(), access.creatorId)
+  if (list.available && list.failed) return <CreatorMembershipsList rows={[]} failed />
   if (!list.available || list.rows.length === 0) redirect((await communitiesEnabled().catch(() => false)) ? "/app/community" : "/app/products")
   return <CreatorMembershipsList rows={list.rows} />
 }

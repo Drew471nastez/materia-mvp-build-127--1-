@@ -45,6 +45,8 @@ const SCREENS = {
   "coupons-failed": { text: ["Coupons could not be loaded.", "Try again"], not: ["No coupons yet", "Create coupon"], alert: true },
   "community-empty": { text: ["Start a community", "New community"], not: ["could not be loaded"] },
   "community-failed": { text: ["Your communities could not be loaded.", "Try again"], not: ["Start a community", "New community"], alert: true },
+  memberships: { text: ["Monthly studio club", "1284", "Draft club"], not: ["could not be loaded", "No memberships."] },
+  "memberships-failed": { text: ["Memberships could not be loaded.", "Try again"], not: ["No memberships."], alert: true },
   "offers-failed": { text: ["Your offers could not be loaded.", "Try again"], not: ["No offers yet", "Create bundle"], alert: true },
 }
 
