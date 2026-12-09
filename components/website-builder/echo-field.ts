@@ -56,3 +56,14 @@ export function useEchoedValue<T = string>(value: T, onChange: (value: T) => voi
 
   return [local, set]
 }
+
+/**
+ * Whether `incoming` is a value a field sent itself, coming back: when it is,
+ * the list without it and every value sent before it (each echo comes back
+ * once, in order). Null when it came from somewhere else (Undo, the
+ * assistant, another section): that is written into the field.
+ */
+export function ownEcho<T>(sent: readonly T[], incoming: T): { rest: T[] } | null {
+  const i = sent.indexOf(incoming)
+  return i < 0 ? null : { rest: sent.slice(i + 1) }
+}

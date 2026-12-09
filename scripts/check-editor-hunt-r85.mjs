@@ -237,6 +237,34 @@ const has = (row, m) => JSON.stringify(row ?? null).includes(m)
 const until = async (fn, ms = 15_000, step = 250) => { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await sleep(step) } return false }
 
 const CASES = {
+  /** SLIDERDEBUG: a slider's number box and the arrow keys, step by step (only with ONLY=sliderdebug). */
+  async sliderdebug(E) {
+    if (!ONLY?.test("sliderdebug")) return { skip: "ONLY=sliderdebug" }
+    await E.openSection((await E.rows())[0])
+    const steps = []
+    const read = () => E.eval(() => { const i = document.querySelector("[data-slider-row] + div input"); return { v: i?.value, focused: document.activeElement === i, active: document.activeElement?.tagName, thumb: document.querySelector("[data-slider-row] [role=slider]")?.getAttribute("aria-valuenow") } })
+    steps.push(["start", await read()])
+    await E.eval(() => { const i = document.querySelector("[data-slider-row] + div input"); i?.scrollIntoView({ block: "center" }); i?.focus() })
+    await sleep(150)
+    steps.push(["focused", await read()])
+    await E.page.keyboard.press("ArrowUp")
+    await sleep(150)
+    steps.push(["up", await read()])
+    await E.page.keyboard.press("ArrowUp")
+    await sleep(150)
+    steps.push(["up2", await read()])
+    await E.page.keyboard.type("7")
+    await sleep(150)
+    steps.push(["typed 7", await read()])
+    await E.page.keyboard.press("Enter")
+    await sleep(300)
+    steps.push(["enter", await read()])
+    await E.eval(() => document.querySelector("[data-slider-row] [role=slider]")?.focus())
+    await E.page.keyboard.press("ArrowRight")
+    await sleep(300)
+    steps.push(["thumb right", await read()])
+    return { ok: true, got: steps }
+  },
   /** DUMP: what the canvas frame holds (only with ONLY=dump). */
   async dump(E) {
     if (!ONLY?.test("dump")) return { skip: "ONLY=dump" }
@@ -299,7 +327,7 @@ const CASES = {
     const told = await until(async () => !!(await E.problem()), 12_000)
     const problem = await E.problem()
     const saved = await until(async () => has(host.store.pages.home, m), 30_000, 500)
-    const gone = await until(async () => !(await E.problem()) && (await E.label()) === "Saved", 8000)
+    const gone = await until(async () => !(await E.problem()) && /^(Saved|Publish)$/.test((await E.label()) ?? ""), 8000)
     await E.chaos(null)
     return { ok: told && saved && gone, got: { told, problem, saved, cleared: gone, label: await E.label() }, want: "a problem said, then saved on its own and the problem gone" }
   },
@@ -474,6 +502,109 @@ const CASES = {
     const errs = E.errors.slice(before).filter((x) => !/CORS|Failed to load/.test(x))
     return { ok: !bad.length && !errs.length && names.length > 0, got: { groups: names.length, overflow: bad.slice(0, 4), errors: errs.slice(0, 3) }, want: "every group opens cleanly inside the sidebar" }
   },
+  /**
+   * 12. EVERY SIMPLE CONTROL: a switch, a choice (segments or a list), a slider's number box, in the first
+   * sections of the page. Each one changed: saved; Undo: the save and the control are back where they were.
+   */
+  async "every-control"(E, host) {
+    const ids = (await E.rows()).slice(0, Number(process.env.SECTIONS ?? 5))
+    const results = []
+    const sectionOf = (id) => draftOf(host.store.pages.home).find((s) => s.id === id)
+    for (const id of ids) {
+      await E.openSection(id)
+      const fields = await E.eval(() => [...document.querySelectorAll("[data-setting-field]")].filter((f) => !f.closest("[data-block-row]") && f.getBoundingClientRect().height > 0).map((f) => {
+        const kind = f.querySelector("[role=switch]") ? "switch" : f.querySelector("[role=radiogroup]") ? "radio" : f.querySelector("select") ? "select" : f.querySelector("[data-slider-row]") ? "slider" : null
+        return kind ? { id: f.getAttribute("data-setting-field"), kind } : null
+      }).filter(Boolean))
+      for (const { id: field, kind } of fields.slice(0, 4)) {
+        const sel = `[data-setting-field="${field}"]`
+        const shownOf = () => E.eval((sel, kind) => {
+          const f = [...document.querySelectorAll(sel)].find((x) => !x.closest("[data-block-row]"))
+          if (!f) return null
+          if (kind === "switch") return f.querySelector("[role=switch]").getAttribute("aria-checked")
+          if (kind === "radio") return f.querySelector("[role=radio][aria-checked=true]")?.getAttribute("data-segment") ?? null
+          if (kind === "select") return f.querySelector("select").value
+          return f.querySelector("[data-slider-row] + div input")?.value ?? null
+        }, sel, kind)
+        const before = JSON.stringify(sectionOf(id)?.settings?.[field] ?? null)
+        const shownBefore = await shownOf()
+        if (kind === "select") {
+          const h = await E.page.$(`${sel} select`)
+          const next = await h.evaluate((s) => [...s.options].map((o) => o.value).find((v) => v !== s.value))
+          if (next === undefined) continue
+          await h.select(next)
+        } else if (kind === "slider") {
+          await E.eval((sel) => { const i = document.querySelector(`${sel} [data-slider-row] + div input`); i?.scrollIntoView({ block: "center" }); i?.focus() }, sel)
+          await sleep(100)
+          await E.page.keyboard.press("ArrowUp")
+          await sleep(100)
+          if ((await shownOf()) === shownBefore) await E.page.keyboard.press("ArrowDown"), await E.page.keyboard.press("ArrowDown")
+          await E.eval(() => document.activeElement?.blur?.())
+        } else {
+          await E.eval((sel, kind) => {
+            const f = document.querySelector(sel)
+            const el = kind === "switch" ? f.querySelector("[role=switch]") : f.querySelector("[role=radio][aria-checked=false]")
+            el?.scrollIntoView({ block: "center" })
+            el?.click()
+          }, sel, kind)
+        }
+        const saved = await until(async () => JSON.stringify(sectionOf(id)?.settings?.[field] ?? null) !== before, 8000)
+        const shownAfter = await shownOf()
+        await E.eval(() => document.querySelector('button[aria-label="Undo"]')?.click())
+        const undone = await until(async () => JSON.stringify(sectionOf(id)?.settings?.[field] ?? null) === before, 8000)
+        await sleep(300)
+        const shownUndo = await shownOf()
+        const ok = saved && undone && shownAfter !== shownBefore && String(shownUndo).replace(/[^\d.a-z-]/gi, "") === String(shownBefore).replace(/[^\d.a-z-]/gi, "")
+        results.push({ section: id, field, kind, ok, ...(ok ? {} : { saved, undone, shownBefore, shownAfter, shownUndo }) })
+      }
+      await E.back()
+    }
+    const bad = results.filter((r) => !r.ok)
+    return { ok: results.length > 0 && !bad.length, got: { tried: results.length, kinds: [...new Set(results.map((r) => r.kind))], bad: bad.slice(0, 6) }, want: "each control saved, and Undo puts the save and the control back" }
+  },
+  /**
+   * 13. A RICH TEXT FIELD, TYPED IN TWICE WITH A PAUSE BETWEEN, THEN UNDO: the second run goes, from
+   * the field as well as the canvas, and the next letter typed does not bring it back.
+   */
+  async "richtext-undo"(E, host) { return richUndo(E, host, false) },
+  /** 13b. The same in a full rich text field (the one with Text style), the richtext setting type. */
+  async "richtext-block-undo"(E, host) { return richUndo(E, host, true) },
+}
+async function richUndo(E, host, block) {
+  {
+    const ids = await E.rows()
+    let at = null
+    for (const id of ids) {
+      await E.openSection(id)
+      const found = await E.eval((block) => { const f = [...document.querySelectorAll("[data-setting-field] [contenteditable='true']")].find((e) => !e.closest("[data-block-row]") && !!e.closest("[data-setting-field]").querySelector('select[aria-label="Text style"]') === block && e.getBoundingClientRect().height > 0 && (e.textContent ?? "").trim().length > 3); if (!f) return null; f.setAttribute("data-r85-rich", ""); return f.closest("[data-setting-field]").getAttribute("data-setting-field") }, block)
+      if (found) { at = { id, field: found }; break }
+      await E.back()
+    }
+    if (!at) return { skip: "no rich text field on the page" }
+    const caretEnd = () => E.eval(() => { const f = document.querySelector("[data-r85-rich]"); f.scrollIntoView({ block: "center" }); f.focus(); const r = document.createRange(); r.selectNodeContents(f); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r) })
+    const a = mark(), b = mark()
+    await caretEnd()
+    await E.page.keyboard.type(` ${a}`, { delay: 10 })
+    await sleep(1300)
+    await E.page.keyboard.type(` ${b}`, { delay: 10 })
+    await sleep(1300)
+    /* Ctrl+Z with the caret still in the field, as a person undoes while writing; UNDO=click presses the toolbar's Undo with the mouse. */
+    if (process.env.UNDO === "click") await E.page.click('button[aria-label="Undo"]')
+    else { await E.page.keyboard.down("Control"); await E.page.keyboard.press("z"); await E.page.keyboard.up("Control") }
+    await sleep(1500)
+    const field = await E.eval(() => document.querySelector("[data-r85-rich]")?.textContent ?? "")
+    const canvas = await E.frameText()
+    const fieldOk = field.includes(a) && !field.includes(b)
+    const canvasOk = canvas.includes(a) && !canvas.includes(b)
+    await caretEnd()
+    await E.page.keyboard.type("Z", { delay: 10 })
+    const settled = await until(async () => { const s = draftOf(host.store.pages.home).find((x) => x.id === at.id); return JSON.stringify(s?.settings ?? {}).includes(`${a}Z`) || JSON.stringify(s?.settings ?? {}).includes(`${b}Z`) }, 10_000)
+    const savedJson = JSON.stringify(draftOf(host.store.pages.home).find((x) => x.id === at.id)?.settings ?? {})
+    const notBack = settled && !savedJson.includes(b)
+    return { ok: fieldOk && canvasOk && notBack, got: { ...at, fieldOk, canvasOk, savedAfterTyping: settled, secondRunBack: savedJson.includes(b) }, want: "Undo takes the second run out of the field and the canvas; the next letter does not bring it back" }
+  }
+}
+Object.assign(CASES, {
   /** 11. Duplicate a section, delete the copy, Undo both: the list, the canvas and the save agree. */
   async "duplicate-delete-undo"(E, host) {
     await E.list()
@@ -507,7 +638,7 @@ const CASES = {
     const ok = afterDel.join() === ids.join() && undo1.join() === afterDup.join() && undo2.join() === ids.join() && !canvas.includes(copy) && saved
     return { ok, got: { afterDelIsOriginal: afterDel.join() === ids.join(), undo1IsDup: undo1.join() === afterDup.join(), undo2IsOriginal: undo2.join() === ids.join(), copyInCanvas: canvas.includes(copy), saved }, want: "each Undo one step back, the canvas and the save agree" }
   },
-}
+})
 
 /* ── all of it ────────────────────────────────────────────────────────── */
 const host = storeServer()

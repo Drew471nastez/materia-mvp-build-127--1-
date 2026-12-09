@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils"
 import { ScrollRow } from "@/components/app/rich-text/scroll-row"
 import { tt } from "@/lib/i18n/text"
 import { ZWSP, caretAfter, copyWithPills, pillHtml, pillKeyDown, pillsFromText, stripZw } from "@/components/website-builder/value-pills"
+import { ownEcho } from "@/components/website-builder/echo-field"
 
 /**
  * NO ASSISTANT BUTTON IN HERE.
@@ -167,8 +168,18 @@ export function RichTextField({
     const el = ref.current
     if (!el) return
     const incoming = value ?? ""
+    /*
+      AN ECHO COMES BACK ONCE (round 85). Each one is taken off the list as it
+      arrives, with every older one, as useEchoedValue does (echo-field.ts),
+      before anything else is asked of it. Kept until something came from
+      outside, the list held every value typed since the field was focused:
+      Ctrl+Z to the end of an earlier run of typing matched one of them and
+      was skipped, the field went on showing the run Undo took away, and the
+      next letter typed wrote it back.
+    */
+    const own = ownEcho(recent.current, incoming)
+    if (own) { recent.current = own.rest; return }
     if (incoming === sent.current) return
-    if (recent.current.includes(incoming)) return
     recent.current = []
     sent.current = null
     const shown = withValueChips(incoming)

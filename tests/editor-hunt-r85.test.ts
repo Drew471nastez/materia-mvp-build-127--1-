@@ -13,9 +13,24 @@
  *    header-sync-fails, label "Saved", no banner, the other pages without
  *    the edit 25 s after the route answered again. After: "Couldn't save"
  *    with the retry, and every page has it once the route answers.
+ *
+ * 2. A slider's number box ignored its own arrow keys. ArrowUp moved the
+ *    thumb (50 -> 55 -> 60) and the box went on saying 50; leaving the box
+ *    wrote 50 back, so the step was lost (every-control: 6 of 6 sliders on
+ *    takeone saved nothing), and a digit typed after it was added to 50.
+ *    After: the box says 55, 60, and the value is saved.
+ *
+ * 3. Ctrl+Z in a rich text field. Type, pause, type again, Ctrl+Z: the
+ *    canvas lost the second run, the field still showed it, and the next
+ *    letter wrote it back (richtext-undo and richtext-block-undo, takeone
+ *    hero heading and text). The field took Undo's value for an echo of its
+ *    own typing, because it kept every value it had sent until something
+ *    came from outside. Each echo is now taken off as it comes back.
  */
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { arrowStep } from "@/components/website-builder/editor/slider-number-control"
+import { ownEcho } from "@/components/website-builder/echo-field"
 
 let passed = 0
 let failed = 0
@@ -40,8 +55,35 @@ function headerCopy() {
   check("nothing answering is offline or a slow server, as the page's own write says", /failed\?\.status \?\? \(offline \? null : 503\)/.test(tail))
 }
 
+function sliderBox() {
+  out("\n2. A slider's number box follows its own arrow keys")
+  check("one step up and down, inside the range", arrowStep(50, 1, { min: 0, max: 100, step: 5 }) === 55 && arrowStep(0, -1, { min: 0, max: 100, step: 5 }) === 0 && arrowStep(100, 1, { min: 0, max: 100, step: 5 }) === 100)
+  check("a step under one keeps its decimals (0.1 + 0.2 is 0.3)", arrowStep(0.2, 1, { min: 0, max: 1, step: 0.1 }) === 0.3)
+  const src = readFileSync(join(root, "components/website-builder/editor/slider-number-control.tsx"), "utf8")
+  const keys = src.slice(src.indexOf("onKeyDown={e => {"), src.indexOf("onKeyDown={e => {") + 1200)
+  check("the box is given the stepped number, so leaving it does not write the old one back", /set\(next\)\s*flush\(\)\s*setInputStr\(String\(next\)\)/.test(keys))
+}
+
+function richEchoes() {
+  out("\n3. A rich text field takes each of its echoes off as it comes back")
+  const a = ownEcho(["H", "He", "Hel"], "He")
+  check("an echo is its own, and it goes with every older one", !!a && JSON.stringify(a.rest) === JSON.stringify(["Hel"]))
+  check("a value from somewhere else (Undo) is not", ownEcho(["Hello", "Hello w"], "Hi") === null)
+  /* The bug: every value typed stayed in the list, so Undo to the end of the first run was taken for an echo. */
+  let list = ["Hello", "Hello w", "Hello wo"]
+  for (const v of ["Hello", "Hello w", "Hello wo"]) list = ownEcho(list, v)?.rest ?? list
+  check("once its echoes are back, Undo to the end of the first run is written in", ownEcho(list, "Hello") === null)
+  const block = readFileSync(join(root, "components/website-builder/rich-text-field.tsx"), "utf8")
+  const effect = block.slice(block.indexOf("const recent = React.useRef<string[]>([])"), block.indexOf("const publish = React.useCallback"))
+  check("rich text: consumed before the last-sent check, which used to return before any was taken off", effect.indexOf("ownEcho(recent.current, incoming)") > 0 && effect.indexOf("ownEcho(recent.current, incoming)") < effect.indexOf("if (incoming === sent.current) return") && !/recent\.current\.includes\(incoming\)/.test(effect))
+  const inline = readFileSync(join(root, "components/website-builder/editor/controls/inline-richtext-control.tsx"), "utf8")
+  check("inline rich text: the same", /const own = ownEcho\(sent\.current, incoming\)\s*if \(own\) \{ sent\.current = own\.rest; return \}/.test(inline) && !/sent\.current\.includes\(incoming\)/.test(inline))
+}
+
 function main() {
   headerCopy()
+  sliderBox()
+  richEchoes()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))

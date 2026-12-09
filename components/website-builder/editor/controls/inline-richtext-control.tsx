@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils"
 import { tt } from "@/lib/i18n/text"
 import { VALUE_IN_TEXT, withValueChips, withoutValueChips } from "@/components/website-builder/rich-text-field"
 import { caretAfter, copyWithPills, pillKeyDown, pillsFromText, stripZw } from "@/components/website-builder/value-pills"
+import { ownEcho } from "@/components/website-builder/echo-field"
 
 export function InlineRichTextControl({
   value,
@@ -58,7 +59,9 @@ export function InlineRichTextControl({
     const el = ref.current
     if (!el) return
     const incoming = value ?? ""
-    if (sent.current.includes(incoming)) return
+    /* Each echo is taken off as it comes back (round 85, rich-text-field.tsx): an Undo to a value typed earlier is not one. */
+    const own = ownEcho(sent.current, incoming)
+    if (own) { sent.current = own.rest; return }
     sent.current = []
     const shown = withValueChips(incoming)
     if (el.innerHTML !== shown) el.innerHTML = shown
