@@ -213,6 +213,37 @@ async function main() {
     j.db.failNext("custom_domains", { method: "GET" })
     const del = await hit(allDomains.DELETE, "DELETE", URL_, { as: mia, body: { domainId: mine.id } })
     check("DELETE on a list that could not be read is 503 Try again, not 404, and the domain stays", del.status === 503 && j.rows("custom_domains").some((r) => r.id === mine.id), del)
+
+    /* The change is saved, then the list read for the answer breaks: an empty list in the answer would empty the screen. */
+    const two = { id: "aa999999-9999-4999-8999-999999999999", creator_id: MIA_CREATOR, domain: "mia-two.com", status: "active", purpose: "website", is_primary: false, verification_token: "t4", created_at: now }
+    j.rows("custom_domains").push(two)
+    let wrote = false
+    j.db.handle = async (req: Request) => {
+      const path = new URL(req.url).pathname
+      if (path === "/rest/v1/custom_domains" && req.method === "PATCH") wrote = true
+      else if (path === "/rest/v1/custom_domains" && req.method === "GET" && wrote) j.db.failNext("custom_domains", { method: "GET" })
+      return realHandle(req)
+    }
+    const reread = await hit(allDomains.PATCH, "PATCH", URL_, { as: mia, body: { domainId: two.id, action: "make_primary" } })
+    j.db.handle = realHandle
+    const answered = (reread.json?.domains as unknown[] | undefined) ?? null
+    check("a saved change whose list could not be read again is not answered with an empty list", !(reread.status === 200 && Array.isArray(answered) && answered.length === 0), { status: reread.status, json: reread.json })
+    check("  it says the change was saved (503, saved: true), and it was", reread.status === 503 && reread.json?.saved === true && /saved/i.test(String(reread.json?.error)) && j.rows("custom_domains").find((r) => r.id === two.id)?.is_primary === true, { status: reread.status, json: reread.json, wrote })
+
+    /* A domain removed, then the list read for the answer breaks: the store's other domains are still answered. */
+    const gone = { id: "ab999999-9999-4999-8999-999999999999", creator_id: MIA_CREATOR, domain: "mia-gone.com", status: "pending", purpose: "website", is_primary: false, verification_token: "t5", created_at: now }
+    j.rows("custom_domains").push(gone)
+    let removedRow = false
+    j.db.handle = async (req: Request) => {
+      const path = new URL(req.url).pathname
+      if (path === "/rest/v1/custom_domains" && req.method === "DELETE") removedRow = true
+      else if (path === "/rest/v1/custom_domains" && req.method === "GET" && removedRow) j.db.failNext("custom_domains", { method: "GET" })
+      return realHandle(req)
+    }
+    const delAnswer = await hit(allDomains.DELETE, "DELETE", URL_, { as: mia, body: { domainId: gone.id } })
+    j.db.handle = realHandle
+    const left = ((delAnswer.json?.domains as { domain: string }[] | undefined) ?? []).map((d) => d.domain)
+    check("a removal whose list could not be read again still answers the store's other domains, not an empty list", delAnswer.status === 200 && left.includes("mia-two.com") && !left.includes("mia-gone.com") && !j.rows("custom_domains").some((r) => r.id === gone.id), { status: delAnswer.status, left })
     delete process.env.VERCEL_TOKEN
     delete process.env.VERCEL_PROJECT_ID
   }
@@ -220,16 +251,16 @@ async function main() {
   console.log("\n5. The audit lists every route")
   {
     const out = execFileSync(process.execPath, ["scripts/audit-api-access-r85.mjs", "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
-    const rows = JSON.parse(out) as { route: string; method: string; gate: string }[]
+    const rows = JSON.parse(out) as { route: string; method: string; gate: string; flags: string[]; review: string | null }[]
     const routeFiles = execFileSync("find", ["app/api", "-name", "route.ts"], { encoding: "utf8" }).split("\n").filter(Boolean).length
     const covered = new Set(rows.map((r) => r.route)).size
     check("one row per handler, and every route file with a handler is in it", rows.length > 1000 && covered >= routeFiles - 30, { rows: rows.length, covered, routeFiles })
     check("the MCP endpoint is read as key gated", rows.some((r) => r.route === "/api/mcp" && r.method === "POST" && r.gate.includes("key")))
     /* Every handler with the riskiest flags was read by hand and has a verdict; a new one fails here until somebody reads it. */
     const RISKY = ["service role behind a user gate, no owner scope seen", "service role read with no gate", "writes with no gate"]
-    const unread = (rows as { route: string; method: string; flags: string[]; review: string | null }[]).filter((r) => r.flags.some((f) => RISKY.includes(f)) && !r.review)
+    const unread = rows.filter((r) => r.flags.some((f) => RISKY.includes(f)) && !r.review)
     check("every handler with an admin client and no owner scope seen, an ungated service role read or an ungated write has a verdict", unread.length === 0, unread.map((r) => `${r.method} ${r.route}`))
-    const verdicts = (rows as { review: string | null }[]).filter((r) => r.review)
+    const verdicts = rows.filter((r) => r.review)
     check("  each verdict says fine (why) or fixed (commit)", verdicts.length >= 142 && verdicts.every((r) => /^(fine: .{10,}|fixed [0-9a-f]{9}: .+)$/.test(r.review!)), verdicts.filter((r) => !/^(fine: .{10,}|fixed [0-9a-f]{9}: .+)$/.test(r.review!)))
   }
 
