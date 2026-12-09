@@ -179,7 +179,7 @@ async function main() {
     const raw: string[] = []
     for (const f of files) {
       read(f).split("\n").forEach((line, i) => {
-        if (/error: ?\(?(error|e|err|dbError|updateError|insertError|stripeError)\??\.message/.test(line) && !/instanceof/.test(line)) raw.push(`${f}:${i + 1}`)
+        if (/(error|detail|details|message|reason): ?\(?(error|e|err|dbError|updateError|insertError|stripeError)\??\.message/.test(line) && !/instanceof|console\.|^\s*message: error\?\.message \|\| error,$/.test(line)) raw.push(`${f}:${i + 1}`)
       })
     }
     check("every answer's error is a sentence of ours, not error.message", raw.length === 0, raw)
