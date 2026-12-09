@@ -105,11 +105,23 @@ function views(rows: DomainRow[], schema: Schema, more: { targets?: boolean; com
   }
 }
 
-/** The list as GET answers it, the creator's communities with it. */
+/** The list as GET answers it, the creator's communities with it. Null when the list could not be read. */
 async function listed(admin: Owner["admin"], creatorId: string) {
-  const { rows, schema, targets } = await listCreatorDomains(admin, creatorId)
+  const { rows, schema, targets, error } = await listCreatorDomains(admin, creatorId)
+  if (error && error !== "missing_table") return null
   const communities = targets ? await ownedCommunities(admin, creatorId) : []
   return views(rows, schema, { targets, communities })
+}
+
+/**
+ * The answer to a change that was saved (round 85). When the list read for the
+ * answer fails, the list is not answered empty: the screens put an answered
+ * list on screen as it is, and an empty one hid every domain the store has.
+ */
+async function savedList(admin: Owner["admin"], creatorId: string) {
+  const out = await listed(admin, creatorId)
+  if (out) return NextResponse.json(out)
+  return NextResponse.json({ error: "Saved. The list could not be loaded again just now. Reload the page to see it.", saved: true }, { status: 503 })
 }
 
 /** A community's pages read its domain through a cache; this empties it. */
@@ -386,7 +398,7 @@ export async function PATCH(request: Request) {
       }
       const from = purposeOf(row)
       if (to === "community" || from === "community") return moveCommunityDomain(owner, row, rows, to, body.communityId)
-      if (from === to) return NextResponse.json(await listed(admin, creatorId))
+      if (from === to) return await savedList(admin, creatorId)
       const there = rows.filter((r) => r.id !== row.id && purposeOf(r) === to)
       if (there.length >= MAX_PER_PURPOSE) {
         return NextResponse.json({ error: `You can connect up to ${MAX_PER_PURPOSE} domains there. Remove one first.` }, { status: 400 })
@@ -403,7 +415,7 @@ export async function PATCH(request: Request) {
       await ensurePrimary(admin, creatorId, from)
       await changed(creatorId)
       if (from === "creator_page" || to === "creator_page") await syncOnepageDomain(admin, creatorId, userId)
-      return NextResponse.json(await listed(admin, creatorId))
+      return await savedList(admin, creatorId)
     }
 
     if (schema === "legacy") return NextResponse.json(views(rows, schema))
@@ -416,7 +428,7 @@ export async function PATCH(request: Request) {
     }
     await changed(creatorId)
     if (purposeOf(row) === "creator_page") await syncOnepageDomain(admin, creatorId, userId)
-    return NextResponse.json(await listed(admin, creatorId))
+    return await savedList(admin, creatorId)
   } catch (error) {
     console.error("Domains PATCH error:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
@@ -438,7 +450,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Domain ID is required" }, { status: 400 })
     }
 
-    const { rows, error: listError } = await listCreatorDomains(admin, creatorId)
+    const { rows, schema, targets, error: listError } = await listCreatorDomains(admin, creatorId)
     /* Round 85: a list that could not be read is not "Domain not found". */
     if (listError && listError !== "missing_table") return NextResponse.json({ error: DOMAINS_UNREADABLE }, { status: 503 })
     const domainRecord = rows.find((r) => r.id === domainId)
@@ -457,7 +469,9 @@ export async function DELETE(request: Request) {
     }
 
     await ensurePrimary(admin, creatorId, purpose)
-    const after = await listCreatorDomains(admin, creatorId)
+    const reread = await listCreatorDomains(admin, creatorId)
+    /* Round 85: when the list cannot be read again, the rows read before the removal, less the one removed, stand in for it. An empty list hid every other domain and sent this one's visitors to the storelib.com address rather than the primary. */
+    const after = reread.error && reread.error !== "missing_table" ? { ...reread, rows: rows.filter((r) => r.id !== domainId), schema, targets } : reread
 
     const wasLive = Boolean(domainRecord.verified_at) || domainRecord.status === "active" || domainRecord.status === "ssl_provisioning"
     if (wasLive) {
@@ -507,7 +521,7 @@ async function moveCommunityDomain(owner: Owner, row: DomainRow, rows: DomainRow
   if (to === "community") {
     const community = await ownedCommunity(admin, creatorId, communityIdAsked)
     if (!community) return NextResponse.json({ error: "Community not found" }, { status: 404 })
-    if (was === community.id) return NextResponse.json(await listed(admin, creatorId))
+    if (was === community.id) return await savedList(admin, creatorId)
     const holder = rows.find((r) => r.id !== row.id && communityIdOf(r) === community.id)
     if (holder) return NextResponse.json({ error: `${community.name} already has a domain, ${holder.domain}. Remove it first.` }, { status: 409 })
     const moved = await admin
@@ -524,7 +538,7 @@ async function moveCommunityDomain(owner: Owner, row: DomainRow, rows: DomainRow
     await changed(creatorId)
     communityChanged(was, community.id)
     if (from === "creator_page") await syncOnepageDomain(admin, creatorId, userId)
-    return NextResponse.json(await listed(admin, creatorId))
+    return await savedList(admin, creatorId)
   }
   const there = rows.filter((r) => r.id !== row.id && purposeOf(r) === to)
   if (there.length >= MAX_PER_PURPOSE) {
@@ -542,5 +556,5 @@ async function moveCommunityDomain(owner: Owner, row: DomainRow, rows: DomainRow
   await changed(creatorId)
   communityChanged(was)
   if (to === "creator_page") await syncOnepageDomain(admin, creatorId, userId)
-  return NextResponse.json(await listed(admin, creatorId))
+  return await savedList(admin, creatorId)
 }

@@ -4,6 +4,9 @@ import { isPubliclyVisible } from "@/lib/products/visibility"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { cookies } from "next/headers"
 import { authUnavailableResponse, routeUser } from "@/lib/auth/route-user"
+import { LIMITS, addressSubject, rateLimit } from "@/lib/api/rate-limit"
+
+const PRODUCT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const GUEST_ID_COOKIE = "materia_guest_id"
 const COOKIE_MAX_AGE = 365 * 24 * 60 * 60
@@ -182,6 +185,10 @@ export async function POST(request: NextRequest) {
     if (!productId) {
       return NextResponse.json({ error: "Product ID required" }, { status: 400 })
     }
+    /* products.id is a uuid: anything else is refused here rather than sent to the database as a query. */
+    if (typeof productId !== "string" || !PRODUCT_ID.test(productId)) {
+      return NextResponse.json({ error: "Product ID required" }, { status: 400 })
+    }
 
     const adminClient = getAdminClient()
     if (!adminClient) {
@@ -268,6 +275,18 @@ export async function POST(request: NextRequest) {
       return response
     }
 
+    /*
+      A guest is whoever sends no cookie, so a script is a new guest on every
+      request and each one writes a row. Only a new save counts, per address.
+    */
+    const limited = await rateLimit({
+      bucket: "wishlist-guest",
+      subjects: [addressSubject(request)],
+      windows: LIMITS.guestSave,
+      message: "That is a lot of saves at once. Try again in a minute.",
+    })
+    if (limited) return limited
+
     // Insert new guest item
     const { error } = await adminClient
       .from("wishlist_items")
@@ -294,7 +313,7 @@ export async function POST(request: NextRequest) {
     return response
   } catch (err) {
     console.error("[Wishlist POST] Error:", err)
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    return NextResponse.json({ error: "That was not saved. Try again." }, { status: 500 })
   }
 }
 

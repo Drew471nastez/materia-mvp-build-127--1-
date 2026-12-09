@@ -117,12 +117,12 @@ export async function GET(request: NextRequest, context: { params: Promise<{ act
 
 export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
   const { action } = await context.params
-  /* A document arrives as a file; everything else is JSON. */
-  const form = action === "document" ? await request.formData().catch(() => null) : null
+  /* A document arrives as a file; everything else is JSON. Round 85: the file is read only once the caller is known (its gate needs nothing from it), so a signed out upload is refused before it is taken in. */
   const body = action === "document" ? {} : (((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>)
   const found = await paymentsCreator(action, body)
   if (found instanceof NextResponse) return found
   const creator = found.creator
+  const form = action === "document" ? await request.formData().catch(() => null) : null
 
   /* Reads the flow makes on its own (polling for Stripe's answer) must not spend the budget for writes. */
   const reads = action === "details-form" || action === "identity-status" || action === "refresh" || action === "component" || action === "hosted-setup" || action === "app-sheet"
