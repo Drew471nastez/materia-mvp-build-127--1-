@@ -247,7 +247,8 @@ export function sharedKnowledge(): string {
   if (typeof fn !== "function") return ""
   try {
     const out = (fn as (opts: Record<string, unknown>) => unknown)({ audience: "external", surface: "mcp" })
-    return typeof out === "string" ? out.trim() : ""
+    /* Round 85: in this surface's tool names, like the topics below (it said read_blog, a tool an outside agent does not have). */
+    return typeof out === "string" ? forOutside(out.trim()) : ""
   } catch {
     return ""
   }

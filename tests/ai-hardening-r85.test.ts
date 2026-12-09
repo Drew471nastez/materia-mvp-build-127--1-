@@ -7,6 +7,7 @@
  *
  *   1. a turn cut off at max_tokens inside a tool call: the half written call
  *      is never run (the site builder, the Sites agent)
+ *   2. every tool a surface is told to call is one it has
  */
 import * as esbuild from "esbuild"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
@@ -18,6 +19,11 @@ import { ProjectWorkspace } from "@/lib/sites/agent/tools"
 import { blankProject } from "@/lib/sites/starter"
 import type { AgentEvent, AgentProvider, AgentTurn, ProviderRequest, ProviderTurn } from "@/lib/sites/agent/types"
 import { CAPS, HERO, scripted, type Step } from "./ai-builder-agent-fixtures"
+import { AGENT_SYSTEM } from "@/lib/ai-builder/agent/prompts"
+import { TOOL_LIST } from "@/lib/ai-builder/agent/tool-specs"
+import { platformKnowledge } from "@/lib/ai-builder/agent/knowledge"
+import { AGENT_TOOL_NAMES } from "@/lib/ai-builder/types"
+import { referenceTopics, sharedKnowledge } from "@/lib/agent-access/reference"
 
 let passed = 0
 let failed = 0
@@ -135,6 +141,24 @@ async function main() {
     check("  the model is told it was cut off", /cut off/i.test(JSON.stringify(second?.turns.slice(-1) ?? [])), JSON.stringify(second?.turns.slice(-1) ?? []).slice(0, 300))
     check("  the conversation it is sent next answers every tool call it carries", pairedCalls(second?.turns ?? []))
     check("  the run still ends with the whole file", workspace.files["src/App.tsx"] === GOOD_APP && before !== GOOD_APP && result.status === "succeeded", { status: result.status, message: result.message })
+  }
+
+  /* ── 2. the tools each surface is told about ─────────────────────────── */
+  console.log("\n2. what a surface reads names only tools it has")
+  {
+    /* The editor assistant's tools, which the shared platform text was written for. */
+    const ASK_ONLY = ["read_menus", "edit_menu", "read_blog", "add_block", "remove_block", "update_section", "read_section", "build_page", "make_picture", "read_section_code"]
+    const words = (t: string) => new Set([...t.matchAll(/\b([a-z]+_[a-z_]+)\b/g)].map((m) => m[1]))
+    const own = new Set<string>(AGENT_TOOL_NAMES)
+    const told = words(AGENT_SYSTEM + JSON.stringify(TOOL_LIST))
+    check("site builder: its system prompt names no editor assistant tool", ASK_ONLY.every((w) => !told.has(w) || own.has(w)), ASK_ONLY.filter((w) => told.has(w) && !own.has(w)))
+    const search = platformKnowledge()
+    const found = new Set<string>()
+    for (const q of ["header and footer", "blog posts list", "theme block nested group", "own cart drawer", "menu", "whole site"]) for (const e of await search({ query: q, limit: 8 })) for (const w of words(e.body)) found.add(w)
+    check("  nor does any search_knowledge answer", ASK_ONLY.every((w) => !found.has(w) || own.has(w)), ASK_ONLY.filter((w) => found.has(w) && !own.has(w)))
+    check("  the menu sentence names set_menu, the nested block sentence set_section_blocks", found.has("set_menu") && found.has("set_section_blocks"))
+    const outside = words(sharedKnowledge() + referenceTopics().map((t) => t.text()).join("\n"))
+    check("external agents: the reference names no editor assistant tool", !["read_menus", "edit_menu", "read_blog"].some((w) => outside.has(w)), ["read_menus", "edit_menu", "read_blog"].filter((w) => outside.has(w)))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

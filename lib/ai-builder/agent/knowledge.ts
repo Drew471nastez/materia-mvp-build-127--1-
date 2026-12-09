@@ -14,9 +14,22 @@ import type { ToolSpec } from "@/lib/sites/agent/types"
 import { storelibKnowledgeSearch } from "@/lib/storelib-ai/knowledge"
 import type { KnowledgeSearch } from "./ports"
 
+/**
+ * Round 85: THE PLATFORM TEXT IN THIS AGENT'S OWN TOOLS. The shared knowledge names the editor assistant's tools
+ * (read_menus, edit_menu, read_blog, add_block), which this agent does not have: a model that followed it called
+ * a tool that does not exist and spent a turn on "There is no tool". The same sentences, with the tool that does
+ * the job here. The external agents' reference does the same with its own names (lib/agent-access/reference.ts).
+ */
+export function forSiteBuilder(text: string): string {
+  return text
+    .replace(/read_menus then edit_menu/g, "set_menu")
+    .replace(/read_blog says what the blog holds/g, "list_capabilities says how many posts the blog has")
+    .replace(/add_block takes parentBlockId to add inside a group/g, "set_section_blocks takes parentBlockId to work inside a group")
+}
+
 /** search_knowledge over the platform knowledge. Pure, no IO, no model call. */
 export function platformKnowledge(): KnowledgeSearch {
-  return async (q) => storelibKnowledgeSearch(q.query, q.limit ?? 4).map((e) => ({ id: e.id, kind: "storelib" as const, title: e.title, body: e.body }))
+  return async (q) => storelibKnowledgeSearch(q.query, q.limit ?? 4).map((e) => ({ id: e.id, kind: "storelib" as const, title: e.title, body: forSiteBuilder(e.body) }))
 }
 
 export const SEARCH_KNOWLEDGE_TOOL: ToolSpec<"search_knowledge"> = {
