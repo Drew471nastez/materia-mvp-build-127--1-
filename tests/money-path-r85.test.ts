@@ -21,6 +21,10 @@
  *  5. A free product that ships is not claimed as a download (quick-free).
  *  6, 7. A payment refunded in Stripe before its order was written: the
  *     order was written completed, in the library and on the balance.
+ *  8, 9. The same for a dispute opened (or lost) before the order was
+ *     written; a dispute already won leaves an ordinary sale.
+ * 10. The same refund for an order that ships: written refunded, its stock
+ *     back for sale, the balance even.
  */
 import "./_journey/env"
 import { Journey } from "./_journey/harness"
@@ -244,6 +248,109 @@ async function main() {
       check("  the buyer's page, confirming after, changes nothing back", j.rows("orders").filter((o) => o.stripe_payment_intent_id === piId).length === 1 && j.rows("orders").find((o) => o.stripe_payment_intent_id === piId)?.status === "refunded", { status: back.status })
       const ledger = j.rows("ledger_events").filter((e) => e.order_id === row?.id)
       check("  one sale and one refund on the seller's balance, never two", ledger.filter((e) => e.event_type === "sale").length === 1 && ledger.filter((e) => e.event_type === "refund").length === 1, ledger.map((e) => e.event_type))
+    }
+  }
+
+  console.log("\n8. A payment disputed before its order was written (charge.dispute.created first, then the completion)")
+  {
+    const buyer = await j.signUp("eve-r85@example.com", { name: "Eve Buyer" })
+    const a = newProduct(j, creatorId, { title: "Vinyl Kit", priceCents: 2200 })
+    await j.call("POST /api/checkout/cart", { as: buyer, body: { items: [{ productId: a, quantity: 1 }], ui: "hosted", returnPath: "/cart" }, headers: { "x-forwarded-for": "198.51.100.80" } })
+    const session = [...j.world.sessions.values()].find((s) => s.metadata?.buyer_id === buyer.id)
+    if (session) {
+      const paid = j.world.pay(session.id)
+      const dispute = j.world.dispute(paid.charge!.id)
+      const early = await j.webhook("charge.dispute.created", dispute)
+      const done = await j.webhook("checkout.session.completed", j.world.expand(paid.session)!)
+      const row = j.rows("orders").find((o) => o.stripe_session_id === session.id)
+      const owns = () => j.rows("entitlements").some((e) => e.buyer_id === buyer.id && e.product_id === a)
+      check("the order is written as disputed, not completed", early.status === 200 && done.status === 200 && row?.status === "disputed", { early: early.status, done: done.status, status: row?.status })
+      check("  not in the buyer's library while the bank holds the money", !owns())
+      const held = () => j.rows("ledger_events").filter((e) => e.stripe_dispute_id === dispute.id && e.event_type === "dispute_created")
+      check("  the seller's balance holds the dispute once", held().length === 1, held().map((e) => e.amount_cents))
+      const record = j.rows("payment_disputes").find((d) => d.stripe_dispute_id === dispute.id)
+      check("  the dispute names the order it is about", !!row && record?.order_id === row.id && record?.product_title === "Vinyl Kit", record && [record.order_id, record.product_title])
+      await j.webhook("checkout.session.completed", j.world.expand(paid.session)!)
+      await j.webhook("charge.dispute.created", dispute)
+      check("  a replay of either changes nothing", j.rows("orders").filter((o) => o.stripe_session_id === session.id).length === 1 && j.rows("orders").find((o) => o.stripe_session_id === session.id)?.status === "disputed" && held().length === 1 && !owns(), { held: held().length })
+      dispute.status = "won"
+      await j.webhook("charge.dispute.closed", dispute)
+      check("  won afterwards: a sale again, back in the library", j.rows("orders").find((o) => o.stripe_session_id === session.id)?.status === "completed" && owns(), j.rows("orders").find((o) => o.stripe_session_id === session.id)?.status)
+    }
+  }
+
+  console.log("\n9. One product disputed and won before its order was written: an ordinary sale")
+  {
+    const buyer = await j.signUp("fay-r85@example.com", { name: "Fay Buyer" })
+    const p = newProduct(j, creatorId, { title: "Harp Kit", priceCents: 1900 })
+    const started = await j.call("POST /api/checkout/stripe-session", { as: buyer, body: instantOrderBody({ productId: p, email: "fay-r85@example.com", name: "Fay Buyer" }, false), headers: { "x-forwarded-for": "198.51.100.81" } })
+    const piId = started.json?.paymentIntentId as string | undefined
+    if (piId) {
+      const paid = j.world.payIntent(piId)
+      const dispute = j.world.dispute(paid.charge!.id)
+      await j.webhook("charge.dispute.created", dispute)
+      dispute.status = "won"
+      await j.webhook("charge.dispute.closed", dispute)
+      const done = await j.webhook("payment_intent.succeeded", j.world.intents.get(piId)!)
+      const row = j.rows("orders").find((o) => o.stripe_payment_intent_id === piId)
+      const owns = j.rows("entitlements").some((e) => e.buyer_id === buyer.id && e.product_id === p)
+      check("the order is a completed sale, in the library", done.status === 200 && row?.status === "completed" && owns, { status: done.status, row: row?.status, owns })
+    }
+
+    const buyer2 = await j.signUp("gil-r85@example.com", { name: "Gil Buyer" })
+    const q = newProduct(j, creatorId, { title: "Bell Kit", priceCents: 1700 })
+    const started2 = await j.call("POST /api/checkout/stripe-session", { as: buyer2, body: instantOrderBody({ productId: q, email: "gil-r85@example.com", name: "Gil Buyer" }, false), headers: { "x-forwarded-for": "198.51.100.82" } })
+    const pi2 = started2.json?.paymentIntentId as string | undefined
+    if (pi2) {
+      const paid = j.world.payIntent(pi2)
+      const dispute = j.world.dispute(paid.charge!.id)
+      await j.webhook("charge.dispute.created", dispute)
+      dispute.status = "lost"
+      await j.webhook("charge.dispute.closed", dispute)
+      await j.webhook("payment_intent.succeeded", j.world.intents.get(pi2)!)
+      const row = j.rows("orders").find((o) => o.stripe_payment_intent_id === pi2)
+      const owns = j.rows("entitlements").some((e) => e.buyer_id === buyer2.id && e.product_id === q)
+      check("one disputed and lost before its order: written disputed, out of the library", row?.status === "disputed" && !owns, { row: row?.status, owns })
+    }
+  }
+
+  console.log("\n10. An order that ships, refunded in Stripe before it was written: refunded, the stock back on the shelf")
+  {
+    await j.call("POST /api/physical/onboarding", { as: seller, body: { model: "self" } })
+    const locId = j.rows("inventory_locations").find((l) => l.creator_id === creatorId)!.id as string
+    await j.call(`PATCH /api/physical/locations/${locId}`, { as: seller, body: { name: "Studio", kind: "home", addressLine1: "1 Main St", city: "Austin", postalCode: "78701", country: "US", region: "TX" } })
+    const profileId = j.rows("shipping_profiles").find((r) => r.creator_id === creatorId)!.id as string
+    await j.call("POST /api/physical/shipping/zones", { as: seller, body: { profileId, countries: ["US"], name: "United States" } })
+    const zone = j.rows("shipping_zones").find((z) => (z.countries ?? []).includes("US"))
+    await j.call("POST /api/physical/shipping/rates", { as: seller, body: { zoneId: zone?.id, kind: "flat", name: "Standard", priceCents: 500, minDays: 1, maxDays: 3 } })
+    const mug = newProduct(j, creatorId, { title: "Studio Mug", priceCents: 2000, type: "physical" })
+    await j.call(`PUT /api/physical/products/${mug}`, { as: seller, body: { variants: [{ options: [], priceCents: 2000, sku: "MUG", weightGrams: 400, stock: { [locId]: 5 } }], requiresShipping: true, weightGrams: 400, taxable: false, trackInventory: true, fulfillmentLocationId: locId } })
+    const variantId = j.rows("product_variants").find((v) => v.product_id === mug)?.id
+    const level = () => j.rows("inventory_levels").find((l) => l.variant_id === variantId && l.location_id === locId)
+    const address = { name: "Hal Buyer", line1: "2 Oak Ave", city: "Austin", postalCode: "78702", country: "US", region: "TX", phone: "+1 512 555 0100" }
+    const cart = [{ productId: mug, variantId: null, quantity: 2 }]
+    const q = await j.call("POST /api/physical/checkout/quote", { body: { items: cart, shopId: creatorId, country: "US", postalCode: "78702" } })
+    const std = (q.json?.delivery?.options ?? []).find((o: { name?: string }) => o.name === "Standard")
+    const start = await j.call("POST /api/physical/checkout", { body: { shopId: creatorId, items: cart, email: "hal-r85@example.com", name: address.name, address, deliveryOptionId: std?.id, clientKey: "r85-physical-early-refund" } })
+    const co = j.rows("commerce_checkouts").find((c) => c.client_key === "r85-physical-early-refund")
+    check("an order that ships is started, two mugs held", start.status === 200 && !!co?.stripe_session_id && Number(level()?.committed) === 2, { status: start.status, body: start.json, level: level() && [level()!.on_hand, level()!.committed] })
+    if (co?.stripe_session_id) {
+      const paid = j.world.pay(co.stripe_session_id)
+      j.world.refund({ payment_intent: paid.intent.id, reverse_transfer: true, refund_application_fee: true })
+      const early = await j.webhook("charge.refunded", j.world.charges.get(paid.charge!.id)!)
+      const done = await j.webhook("checkout.session.completed", j.world.expand(paid.session)!)
+      const rows = j.rows("orders").filter((o) => o.checkout_id === co.id)
+      const after = j.rows("commerce_checkouts").find((c) => c.id === co.id)!
+      check("the order is written refunded, not paid", early.status === 200 && done.status === 200 && rows.length === 1 && rows.every((o) => o.status === "refunded") && after.status === "refunded", { early: early.status, done: done.status, lines: rows.map((o) => [o.status, o.refund_amount_cents]), checkout: after.status })
+      check("  not waiting to be packed", !!after.cancelled_at, { cancelled: after.cancelled_at, fulfilment: after.fulfillment_status })
+      check("  the two mugs are back for sale", Number(level()?.on_hand) === 5 && Number(level()?.committed) === 0, level() && [level()!.on_hand, level()!.committed])
+      const ledger = j.rows("ledger_events").filter((e) => rows.some((o) => o.id === e.order_id))
+      const net = ledger.reduce((n, e) => n + (e.event_type === "sale" ? Number(e.net_seller_cents) || 0 : -(Number(e.net_seller_cents) || 0)), 0)
+      check("  the seller's balance is not credited for money that went back", net === 0, ledger.map((e) => [e.event_type, e.net_seller_cents]))
+      await j.webhook("checkout.session.completed", j.world.expand(paid.session)!)
+      await j.webhook("charge.refunded", j.world.charges.get(paid.charge!.id)!)
+      const again = j.rows("ledger_events").filter((e) => rows.some((o) => o.id === e.order_id))
+      check("  replays change nothing", again.length === ledger.length && Number(level()?.committed) === 0 && Number(level()?.on_hand) === 5, { events: again.length, level: level() && [level()!.on_hand, level()!.committed] })
     }
   }
 

@@ -127,6 +127,7 @@ export class StripeWorld {
       amount_captured: pi.amount,
       amount_refunded: 0,
       refunded: false,
+      disputed: false,
       currency: pi.currency,
       paid: true,
       status: "succeeded",
@@ -202,6 +203,7 @@ export class StripeWorld {
     const c = this.charges.get(chargeId)!
     const d: Obj = { id: id("dp"), object: "dispute", amount: c.amount, currency: c.currency, charge: c.id, payment_intent: c.payment_intent, reason, status: "needs_response", evidence_details: { due_by: unix() + 7 * 86400 }, balance_transactions: [{ fee: 1500, amount: -c.amount }], created: unix(), metadata: {} }
     this.disputes.set(d.id, d)
+    c.disputed = true
     return d
   }
 
@@ -287,6 +289,10 @@ export class StripeWorld {
       const ch = w.charges.get(cid)
       if (!ch) throw notFound("charge")
       return w.expand(ch, opts?.expand ?? [])
+    })
+    c.disputes.list = rec("disputes.list", (params: Obj) => {
+      const data = [...w.disputes.values()].filter((d) => (!params?.charge || d.charge === params.charge) && (!params?.payment_intent || d.payment_intent === params.payment_intent))
+      return { object: "list", data: data.map((d) => ({ ...d })), has_more: false }
     })
     c.refunds.create = rec("refunds.create", (params: Obj, opts?: Obj) => w.once(opts, () => w.refund(params)))
     c.refunds.update = rec("refunds.update", (rid: string, params: Obj) => {

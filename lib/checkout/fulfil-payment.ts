@@ -49,7 +49,7 @@ import { SALE_HOLDER_KEY, claimSale, releaseSale } from "./sales-limit"
 import { markSoldOut, owesSoldOutRefund, refundOverLimit } from "./sold-out-refund"
 import { beginFollowups, resumeFollowups, type Followups } from "./followups"
 import { ensureEntitlement } from "./entitlement-grant"
-import { applyEarlyRefund } from "./early-refund"
+import { applyEarlyDispute, applyEarlyRefund } from "./early-refund"
 
 type Db = { from: (table: string) => any; rpc: (fn: string, args: Record<string, unknown>) => any } // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -182,6 +182,7 @@ export async function fulfilPaymentIntent(
   )
   /* Refunded in Stripe before this order existed: the refund is put on it now (./early-refund). */
   if (fulfilled.ok) await applyEarlyRefund(admin, pi.latest_charge, "fulfil")
+  if (fulfilled.ok) await applyEarlyDispute(admin, pi.latest_charge, "fulfil")
   return fulfilled
 }
 

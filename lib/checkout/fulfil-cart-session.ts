@@ -55,7 +55,7 @@ import { SALE_HOLDER_KEY } from "./sales-limit"
 import { SOLD_OUT_REASON, refundOverLimit } from "./sold-out-refund"
 import { verifiedAccountForEmail } from "@/lib/orders/attach-guest-orders"
 import { noteFromMetadata } from "./site-checkout"
-import { applyEarlyRefund } from "./early-refund"
+import { applyEarlyDispute, applyEarlyRefund } from "./early-refund"
 
 type Db = FulfilContext["admin"]
 
@@ -178,8 +178,9 @@ export async function fulfilCartSession(
     business: businessFromStripe(session.customer_details),
   })
   if (!written.receiptToken) return { ok: false, status: 500, reason: "failed" }
-  /* Refunded in Stripe before these orders existed: the refund is put on them now (./early-refund). */
+  /* Refunded or disputed in Stripe before these orders existed: put on them now (./early-refund). */
   if (written.complete) await applyEarlyRefund(admin, pi?.latest_charge, "cart")
+  if (written.complete) await applyEarlyDispute(admin, pi?.latest_charge, "cart")
   return { ok: true, created: written.created, receiptToken: written.receiptToken, sessionFingerprint, complete: written.complete, creatorId, buyerId }
 }
 
@@ -321,8 +322,9 @@ export async function fulfilCartPayment(
     buyerLang: decodeOrigin(metadata[ORIGIN_METADATA_KEY])?.lang ?? null,
   })
   if (!written.receiptToken) return { ok: false, status: 500, reason: "failed" }
-  /* Refunded in Stripe before these orders existed: the refund is put on them now (./early-refund). */
+  /* Refunded or disputed in Stripe before these orders existed: put on them now (./early-refund). */
   if (written.complete) await applyEarlyRefund(admin, pi.latest_charge, "cart")
+  if (written.complete) await applyEarlyDispute(admin, pi.latest_charge, "cart")
   return { ok: true, created: written.created, receiptToken: written.receiptToken, sessionFingerprint, complete: written.complete, creatorId }
 }
 
