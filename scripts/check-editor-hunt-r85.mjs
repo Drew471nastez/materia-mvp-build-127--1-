@@ -844,6 +844,42 @@ const CASES = {
     const bg2 = await bg()
     return { ok: stored && undone && label1 !== label0 && label2 === label0 && String(bg2).split("|")[0] === String(bg0).split("|")[0], got: { ...at, picked, stored, canvasChanged: bg1 !== bg0, undone, labelBack: label2 === label0, canvasBack: String(bg2).split("|")[0] === String(bg0).split("|")[0], labels: [label0, label1, label2], bgs: [bg0, bg1, bg2] }, want: "picked: saved, named; Undo: the name, the save and the canvas back" }
   },
+  /** 26. Theme > Typography: a font picked with the keyboard (open, ArrowDown twice, Enter); saved and named; Undo puts the name and the save back. */
+  async "font-picker"(E, host) {
+    await E.back()
+    if (!(await E.tab("Theme"))) return { skip: "no Theme tab" }
+    await sleep(600)
+    const groupRows = () => { const g = [...document.querySelectorAll("button")].find((b) => (b.textContent ?? "").trim() === "General" && b.getBoundingClientRect().width > 0); return g ? [...g.parentElement.querySelectorAll(":scope > button")] : [] }
+    if (!(await E.eval(`(() => { const b = (${groupRows})().find((b) => /typography|fonts?/i.test(b.textContent)); b?.click(); return !!b })()`))) return { skip: "no Typography group" }
+    await sleep(700)
+    const at = await E.eval(() => { const p = [...document.querySelectorAll("[data-compat-setting] [data-font-picker] [aria-haspopup=listbox]")].find((e) => e.getBoundingClientRect().height > 0); if (!p) return null; p.setAttribute("data-r85-font", ""); p.scrollIntoView({ block: "center" }); return { id: p.closest("[data-compat-setting]").getAttribute("data-compat-setting"), shown: (p.textContent ?? "").trim() } })
+    if (!at) return { skip: "no font picker" }
+    const valueOf = () => { const s = host.store.settings.draft_settings ?? host.store.settings.settings; return String(s.shopify?.[at.id] ?? s[at.id] ?? "(unset)") }
+    const start = valueOf()
+    if (E.phone) {
+      /* A thumb: the field, then the second font in the list that is not chosen. */
+      await E.eval(() => document.querySelector("[data-r85-font]").click())
+      await sleep(800)
+      await E.eval(() => [...document.querySelectorAll("[data-font-row]")].filter((e) => e.getBoundingClientRect().height > 0 && e.getAttribute("aria-selected") !== "true")[1]?.click())
+    } else {
+      await E.eval(() => document.querySelector("[data-r85-font]").focus())
+      await E.page.keyboard.press("Enter")
+      await sleep(400)
+      await E.page.keyboard.press("ArrowDown")
+      await E.page.keyboard.press("ArrowDown")
+      await E.page.keyboard.press("Enter")
+    }
+    const stored = await until(async () => valueOf() !== start, 8000)
+    const picked = valueOf()
+    const shown1 = await E.eval(() => (document.querySelector("[data-r85-font]")?.textContent ?? "").trim())
+    const focusBack = await E.eval(() => document.activeElement === document.querySelector("[data-r85-font]"))
+    await E.eval(() => document.activeElement?.blur?.())
+    await E.eval(() => document.querySelector('button[aria-label="Undo"]')?.click())
+    const undone = await until(async () => valueOf() === start, 8000)
+    await sleep(500)
+    const shown2 = await E.eval(() => (document.querySelector("[data-r85-font]")?.textContent ?? "").trim())
+    return { ok: stored && shown1 !== at.shown && undone && shown2 === at.shown, got: { ...at, start, picked, stored, shown1, focusBack, undone, shown2 }, want: "picked by keyboard: saved and named; Undo: the name and the save back" }
+  },
   /** 9. An edit on Home, another page opened, Home again: the edit is there in the canvas. */
   async "page-switch-keeps-edit"(E, host) {
     const id = (await E.rows())[0]
