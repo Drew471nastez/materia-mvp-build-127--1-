@@ -43,7 +43,6 @@ import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { createToolSet } from "@/lib/ai-builder/agent/tools-impl"
 import { newCheckpoint, type LoopCheckpoint } from "@/lib/ai-builder/agent/state"
-import { NO_TEMPLATES } from "@/lib/ai-builder/agent/templates"
 import type { AgentDeps, AgentJobInput, AgentModels } from "@/lib/ai-builder/agent/ports"
 import { DEFAULT_JOB_BUDGET } from "@/lib/ai-builder/types"
 import { materiaEditContext, repairAddableType, MATERIA_EDIT_CHARS } from "@/lib/website-builder/agent/materia-context"
@@ -216,7 +215,6 @@ async function main() {
     const plan = scripted([{ calls: [["list_pages", {}]] }], { id: "plan" })
     const deps: AgentDeps = {
       store: memoryStore({ pages: { home: [] } }),
-      templates: NO_TEMPLATES,
       models: { plan: { provider: plan, model: "claude-opus-5-5", effort: "medium" }, loop: { provider: plan, model: "claude-sonnet-5-5" }, small: { provider: plan, model: "claude-haiku-5-5" }, ownKey: false },
       capabilities: async () => CAPS,
       now: (() => {

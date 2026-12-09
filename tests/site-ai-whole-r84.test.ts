@@ -23,6 +23,7 @@
  */
 import { AGENT_SYSTEM, briefMessage, storeDataBrief } from "@/lib/ai-builder/agent/prompts"
 import { PAGE_TEMPLATES, PLATFORM_PAGES, SITE_PARTS, storelibKnowledge, storelibKnowledgeSearch } from "@/lib/storelib-ai/knowledge"
+import { forSiteBuilder } from "@/lib/ai-builder/agent/knowledge"
 import { TOOL_LIST, TOOL_SPECS } from "@/lib/ai-builder/agent/tool-specs"
 import { errorsOf } from "@/lib/ai-builder/agent/validate"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
@@ -398,7 +399,8 @@ async function main() {
     check(`${name}: none of the removed design steering, no reference or banned-list phrase`, hit.length === 0, hit)
   }
   check("it still says the design is the model's own", /THE DESIGN IS YOURS/.test(AGENT_SYSTEM) && /nothing checks your taste/.test(AGENT_SYSTEM))
-  const knowledge = storelibKnowledge({ flow: "both" })
+  /* Changed on purpose (round 85): carried whole with the site builder's own tool names in place of tools it does not have (forSiteBuilder). */
+  const knowledge = forSiteBuilder(storelibKnowledge({ flow: "both" }))
   check("the knowledge is carried whole, and now says the pages the platform serves and who draws each working part (from the registries)", AGENT_SYSTEM.includes(knowledge) && PLATFORM_PAGES.every((p) => knowledge.includes(`- ${p.url}: ${p.what}`)) && SITE_PARTS.every((p) => knowledge.includes(`- ${p.part}:`)) && PAGE_TEMPLATES.every((t) => knowledge.includes(`- ${t.key} (`)))
   check("  drawers, search as you type, quick view, wishlist, markets and the empty store are each said", ["Cart drawer", "Search as you type", "Quick view", "Wishlist", "LANGUAGES AND MARKETS", "AN EMPTY STORE"].every((w) => knowledge.includes(w)))
   check("  per flow: a template site is told the theme's side only", storelibKnowledge({ flow: "template", format: false }).includes("the theme's own drawer") && !storelibKnowledge({ flow: "template", format: false }).includes("data-storelib-cart-panel of your own replaces it"))

@@ -29,7 +29,7 @@ import { applyOp, buildSection, type ThemeState } from "@/lib/website-builder/ag
 import { classifyIntent } from "@/lib/website-builder/agent/intent"
 import { followUpTarget } from "@/lib/website-builder/agent/follow-up"
 import { BRIEF_KEY, readBrief, updateBrief } from "@/lib/website-builder/agent/project-state"
-import { CREATIVE_EXAMPLE, DESIGN_RUBRIC, SECTION_FACT_CHECK, reviewRequest } from "@/lib/website-builder/agent/creative-section"
+import { CREATIVE_EXAMPLE, SECTION_FACT_CHECK, reviewRequest } from "@/lib/website-builder/agent/creative-section"
 import { checkSectionSource } from "@/lib/website-builder/agent/compile-feedback"
 import { createUndoRun } from "@/lib/website-builder/undo-run"
 import { ADDABLE_SECTIONS } from "@/lib/website-builder/section-schemas"
@@ -202,7 +202,7 @@ async function main() {
     check("then keeps the repaired file", written.ok === true && (written as { value: { source: string } }).value.source === GOOD)
     check("after one plan, two writes and the review: four calls", sent.length === 4, `${sent.length}`)
     /* Changed on purpose (round 84): the writer's review reads the file against facts, not the look rubric. */
-    check("the review reads it against facts, not the design rubric", userText(sent[3]).includes(SECTION_FACT_CHECK) && !userText(sent[3]).includes(DESIGN_RUBRIC))
+    check("the review reads it against facts, not the design rubric", userText(sent[3]).includes(SECTION_FACT_CHECK) && /* Changed on purpose (round 85): DESIGN_RUBRIC is deleted, so its absence is checked by a line of it. */ !userText(sent[3]).includes("SCORE IT BEFORE YOU ANSWER"))
     check("and is told what the drawn section still shows", /THE CHECKS ALSO FOUND/.test(reviewRequest(null, false, ["A picture is drawn with no width"])))
     const never: ProviderRequest[] = []
     const gave = await writeSection({ provider: scripted([{ text: "NAME: Good list\nELEMENTS:\n- a list" }, { text: fixed }, { text: fixed }, { text: fixed }], never), model: "m", prompt: "a list", takenTypes: [], takenNames: [] })

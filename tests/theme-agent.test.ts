@@ -2620,7 +2620,8 @@ check(
   (() => {
     const loop = untt(readFileSync(join(root, "lib/website-builder/agent/loop.ts"), "utf8"), "lib/website-builder/agent/loop.ts")
     return (
-      /Adding the section is the first of them, not the job/.test(loop) &&
+      /* Changed on purpose (round 85): the "ten to twenty operations" standard is gone; adding is still not the job. */
+      /adding the section is the first step, not the job/.test(loop) &&
       /DO NOT STOP EARLY/.test(loop) &&
       /needs them FULL/.test(loop)
     )
@@ -3461,9 +3462,10 @@ const reviewOf = (state: ThemeState, written: string[]) =>
 
 {
   const findings = reviewOf(drifted((s) => (s.settings.bg_color = "#f9fafb")), ["bg_color"])
+  /* Changed on purpose (round 85): the owner decided the product AI gets no design rules, banned lists or taste gates. A colour near one the page uses is the design's choice, not a finding. */
   check(
-    "a grey three shades off the page's grey is caught",
-    findings.some((f) => /already uses #f8fafc/.test(f.message)),
+    "a grey three shades off the page's grey is not held (no house style gate)",
+    !findings.some((f) => /already uses #f8fafc/.test(f.message)),
     JSON.stringify(findings),
   )
 }
@@ -3515,9 +3517,10 @@ check(
 
 {
   const odd = reviewOf(drifted((s) => (s.settings.padding_top = 37)), ["padding_top"])
+  /* Changed on purpose (round 85): the owner decided the product AI gets no design rules, banned lists or taste gates. Padding off the page's values is the design's choice. */
   check(
-    "padding off the page's rhythm is caught",
-    odd.some((f) => /breaks the vertical rhythm/.test(f.message)),
+    "padding off the page's rhythm is not held (no house style gate)",
+    !odd.some((f) => /breaks the vertical rhythm/.test(f.message)),
     JSON.stringify(odd),
   )
   const fine = reviewOf(drifted((s) => (s.settings.padding_top = 80)), ["padding_top"])
@@ -3592,7 +3595,8 @@ check(
      * return -1 and "-1 < settings" true — the check passed BECAUSE the thing
      * it was checking for was gone, and a break-test caught it doing so.
      */
-    return at >= 0 && settings >= 0 && at < settings && /MATCH THE PAGE YOU ARE ON/.test(loop)
+    /* Changed on purpose (round 85): the owner decided the product AI gets no design rules, banned lists or taste gates. The page's colours and padding are shown as facts, not as a rule to match. */
+    return at >= 0 && settings >= 0 && at < settings && /THE PAGE AS IT IS/.test(loop) && !/MATCH THE PAGE YOU ARE ON/.test(loop)
   })(),
 )
 
@@ -3688,12 +3692,14 @@ section("Asking for something good has to get the good model")
     /maxOutputTokens: outputCap,/.test(loop) && /let outputCap = limits\.turnOutputTokens/.test(loop) && AGENT_LIMITS.turnOutputTokens >= 24_000 && AGENT_LIMITS.retryOutputTokens > AGENT_LIMITS.turnOutputTokens,
   )
   check(
-    "a type says how many entries finished means, before its controls are listed",
-    /FINISHED MEANS \$\{expected\} ENTRIES/.test(loop) && /finishedLooksLike\(wanted, schemas\)/.test(loop),
+    /* Changed on purpose (round 85): the preset's demo copy is said, not a count of entries to reach. */
+    "a type says its preset's entries are demo copy, before its controls are listed",
+    /THIS SECTION HOLDS ITS CONTENT IN BLOCKS/.test(loop) && !/FINISHED MEANS/.test(loop) && /finishedLooksLike\(wanted, schemas\)/.test(loop),
   )
   check(
-    "and a whole page is built in a running order, not as a pile",
-    /A WHOLE PAGE IS AN ORDER, NOT A PILE/.test(loop),
+    /* Changed on purpose (round 85): the prescribed running order and alternating backgrounds are gone; deciding the order first stays. */
+    "and a whole page's order is decided first, by the model",
+    /decide which sections it has and in what order first/.test(loop) && !/A WHOLE PAGE IS AN ORDER, NOT A PILE/.test(loop),
   )
 
   const route = untt(readFileSync(join(root, "app/api/website-builder/themes/[installId]/agent/route.ts"), "utf8"), "app/api/website-builder/themes/[installId]/agent/route.ts")
@@ -3744,9 +3750,10 @@ section("A section that came out thin is not finished")
     }).filter((f) => /entr(y|ies) in it/.test(f.message))
   }
 
-  check("a pricing section with one tier is caught", thin("pricing", 1).length === 1)
+  /* Changed on purpose (round 85): the owner decided the product AI gets no design rules, banned lists or taste gates. How many items a list has is the design's own business. */
+  check("a pricing section with one tier is not held", thin("pricing", 1).length === 0)
   check("two is left alone — that is a request somebody makes", thin("pricing", 2).length === 0)
-  check("an FAQ with one question is caught", thin("faq", 1).length === 1)
+  check("an FAQ with one question is not held", thin("faq", 1).length === 0)
   check("and a full one is not", thin("faq", 5).length === 0)
 }
 
@@ -3761,8 +3768,9 @@ section("A section that came out thin is not finished")
     filled: ["faq-1"],
   })
   check(
-    "answering 'make this complex' with one entry is the same failure",
-    worked.some((f) => /entr(y|ies) in it/.test(f.message)),
+    /* Changed on purpose (round 85): no item count gate. */
+    "answering 'make this complex' with one entry is not held for its count",
+    !worked.some((f) => /entr(y|ies) in it/.test(f.message)),
     JSON.stringify(worked),
   )
 
@@ -3820,7 +3828,8 @@ check(
     const loop = untt(readFileSync(join(root, "lib/website-builder/agent/loop.ts"), "utf8"), "lib/website-builder/agent/loop.ts")
     return (
       /WHEN THE ASK IS TO BUILD, DESIGN OR MAKE SOMETHING GOOD/.test(loop) &&
-      /"COMPLEX" AND "COMPLETE" MEAN CONTENT, NOT DECORATION/.test(loop) &&
+      /* Changed on purpose (round 85): the taste line about colours and decoration is gone. */
+      !/"COMPLEX" AND "COMPLETE" MEAN CONTENT, NOT DECORATION/.test(loop) &&
       // and the old rule that read as "do the minimum" is gone
       !/Make the change that was asked for and nothing else/.test(loop)
     )

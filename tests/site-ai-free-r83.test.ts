@@ -31,7 +31,7 @@ import { DATA_BINDINGS, PAGE_TEMPLATES, PRODUCT_KINDS, storelibKnowledge, storel
 import { STORELIB_HOOKS } from "@/lib/ai-builder/runtime-contract"
 import { MOTION_ISLAND_KINDS } from "@/lib/storelib-theme/motion-islands"
 import { TOOL_LIST, TOOL_SPECS } from "@/lib/ai-builder/agent/tool-specs"
-import { platformKnowledge } from "@/lib/ai-builder/agent/knowledge"
+import { forSiteBuilder, platformKnowledge } from "@/lib/ai-builder/agent/knowledge"
 import { validateFile, errorsOf, schemaInfo } from "@/lib/ai-builder/agent/validate"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
 import { roleKind } from "@/lib/ai-builder/agent/model-routing"
@@ -137,7 +137,8 @@ async function main() {
   check("  nor do the tools it is offered", REMOVED.every((p) => !tools.toLowerCase().includes(p.toLowerCase())), REMOVED.filter((p) => tools.toLowerCase().includes(p.toLowerCase())))
   check("  it says the design is the model's own", /THE DESIGN IS YOURS/.test(AGENT_SYSTEM) && /nothing checks your taste/.test(AGENT_SYSTEM))
   check("  the classic planner's prompt holds none of it either", REMOVED.every((p) => !sitePlannerSystem().toLowerCase().includes(p.toLowerCase())) && REMOVED.every((p) => !sitePlannerSystem({ free: true }).toLowerCase().includes(p.toLowerCase())), REMOVED.filter((p) => sitePlannerSystem({ free: true }).toLowerCase().includes(p.toLowerCase())))
-  const knowledge = storelibKnowledge({ flow: "both" })
+  /* Changed on purpose (round 85): carried whole with the site builder's own tool names in place of tools it does not have (forSiteBuilder). */
+  const knowledge = forSiteBuilder(storelibKnowledge({ flow: "both" }))
   check("the system prompt carries the platform knowledge whole (one source: lib/storelib-ai/knowledge.ts)", AGENT_SYSTEM.includes(knowledge))
   check("  generated from the registries: every page template with its address and what it reads", PAGE_TEMPLATES.every((t) => knowledge.includes(`- ${t.key} (${t.title}, ${t.url}): ${t.reads}`)))
   check("  every data binding and every product kind", Object.keys(DATA_BINDINGS).every((k) => knowledge.includes(k)) && Object.keys(PRODUCT_KINDS).every((k) => knowledge.includes(k)))

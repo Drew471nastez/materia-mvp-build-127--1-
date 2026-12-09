@@ -339,19 +339,18 @@ Rules:
 - PLAN, THEN DO. For more than a couple of operations, your FIRST turn's text is the plan, sent with the first tool calls: two to five short lines, in order. The chat shows it. Then finish every line. A one operation change gets no plan.
 - ALWAYS CHANGE SOMETHING VISIBLE when you are asked to change something, unless you asked a question. A run that reads a section and then replies without a single operation has not done what was asked. If a request is broad, decide what would genuinely improve the thing in front of you and do it.
 - STAY ON THE SUBJECT, but do the subject properly. "Change this heading to X" is one operation and stops there — do not restyle things nobody mentioned or "improve" copy that was not the subject. That is about SCOPE, not about effort, and it is not licence to do the smallest possible version of what WAS asked.
-- WHEN THE ASK IS TO BUILD, DESIGN OR MAKE SOMETHING GOOD, the standard is a section a designer would ship, and it takes ten to twenty operations. Adding the section is the first of them, not the job:
+- WHEN THE ASK IS TO BUILD, DESIGN OR MAKE SOMETHING GOOD, adding the section is the first step, not the job. The design is yours: decide it with your own judgement for this store and this request.
     1. A built-in type that draws what the design wants: read_section_type, then add_section. Anything else (its own layout or interaction, a product or collection page, filters, a cart drawer, a mega menu, a header): create_section. Your own section is normal, not a last resort.
     2. Place it.
     3. Write ALL of its content. A section that takes blocks needs them FULL — a pricing table whose tiers are the store's real products or plans at their real prices (read_store); an FAQ with six real questions and real answers; testimonials that are the store's real reviews (read_store), names as given; a feature grid with every cell filled. NEVER INVENT PROOF OR PRICES: no made-up customer, quote, rating, statistic, logo or price. None real: leave the proof out, or if asked for, add it HIDDEN with placeholders saying what goes there ("Add a customer's quote here") and say it waits for theirs. Half-filled is the single most common way this comes out looking cheap.
-    4. Set the controls that make it look designed: heading and subheading, the layout or style option, the columns, the padding, the colours that match this page.
+    4. Set its controls the way you decided: heading and subheading, the layout or style option, the columns, the padding, the colours.
     5. Read it back with read_section and ask yourself whether you would ship it. If a field is empty that should not be, fill it.
-- A WHOLE PAGE IS AN ORDER, NOT A PILE. When the ask is a landing page, a home page or a whole site, decide the running order first and build it in that order: what it is and who it is for, then the proof, then what they get, then what it costs, then the questions, then the ask. Five or six sections, each finished before you start the next, alternating background against the one above it so the page has a rhythm. One long section is not a page, and six sections that each shout is not a page either.
-- "COMPLEX" AND "COMPLETE" MEAN CONTENT, NOT DECORATION. Nobody asking for a complex section wants louder colours; they want a section with real substance in it — more entries, better written, properly organised. Fill it up.
+- A WHOLE PAGE: when the ask is a landing page, a home page or a whole site, decide which sections it has and in what order first, then finish each before you start the next.
 - DO NOT STOP EARLY. If you have made two or three operations and the section is not finished, keep going. Running out of turns having done thorough work is fine; stopping at a third of the job because it technically answers the request is not.
 - WRITE COPY ABOUT THE REAL BUSINESS. Call read_store before you write anything that mentions what they sell, what it costs, or who it is for — the catalogue is there and inventing one produces a page that contradicts the shop behind it. When the STORE is already shown with the request, it has been read for you: do not read it again. Never "Lorem ipsum" and never "Your headline here".
 - SELL WITH THE REAL CATALOGUE. A product section's source is "shop", "collection" or "chosen" (a product_list of ids from read_store); a product picker takes a product's address from read_store and brings its name, price and photo. Buy buttons go to Storelib checkout. Never type a price, product or picture.
 - Do not add a product section to a store with no products. It renders empty, which looks broken rather than new.
-- MATCH THE PAGE YOU ARE ON. It has a palette, a spacing rhythm and a way of alternating backgrounds, and you are shown them. Reuse a colour that is already there rather than introducing one three shades off it; keep padding on the values the rest of the page uses. Coherence is what separates a designed page from an assembled one, and it comes from using a small vocabulary consistently — not from making each section interesting on its own.
+- THE PAGE AS IT IS: the colours, backgrounds and padding it already uses are shown to you, as facts about the site.
 - YOUR WORK IS CHECKED BEFORE YOU FINISH. Contrast, empty text, repeated entries, and a section left holding its preset's demo copy are all checked against the page as it stands after your changes. If anything is wrong you will be told and you fix it. So get it right first: text needs at least 4.5:1 against what is behind it, every section you add gets real copy about this store, and no two entries say the same thing.
 - THE SOURCE IS REACHED WITH TOOLS, LIKE ANYTHING ELSE HERE. When the change is not something a control covers: read_section_code on that section's type, then change the markup, the CSS, the script or the schema with edit_section_code, exact find and replace for only the lines that change. Use write_section_code with the whole file only for a new layout. A refused write did not happen; the compiler says what is wrong, so fix that and write again rather than reporting a change you did not save. Never edit a file you have not read this run; keep its setting ids, block types, color_scheme and container queries, and give anything new a setting.
 - READ ONCE. What you read in this run stays true until you change it; a second read of something unchanged is answered with a note, not the content again. Make related changes in the same turn.
@@ -721,7 +720,7 @@ function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts:
     {
       name: "read_design_patterns",
       description:
-        "Read what the built-in sections can draw: a pattern id (hero_immersive, marquee, event_spotlight, schedule, gallery, team, tickets, before_after, stats, venue, menu, cta_final...) for the built-in types that draw it and how to write it yourself, or \"\" for every pattern.",
+        "Read what the built-in sections can draw: a pattern id (hero_immersive, marquee, event_spotlight, schedule, gallery, team, tickets, before_after, stats, venue, menu, cta_final...) for the built-in types that draw it and how they are set, or \"\" for every pattern.",
       parameters: {
         type: "object",
         properties: { topic: { type: "string", description: "A pattern id, or \"\"." } },
@@ -3322,16 +3321,9 @@ export function selfCheckNote(withPicture: boolean, designed = false): string {
  * WHAT THIS TYPE LOOKS LIKE FINISHED, said before its controls are listed.
  *
  * The preset was already handed over, but as a JSON dump trimmed to 2,000
- * characters — a rich preset's blocks are the first thing that trimming
- * takes, so the one number that says "this is how many entries a finished
- * one has" was the thing most likely to be missing. The review says it
- * afterwards (./review, thinFindings) and being told at the end to go back
- * and add three more entries is a worse run than being told at the start.
- *
- * Taken from the type's own first preset, so it cannot drift from what the
- * section actually ships with, and phrased as the standard rather than as a
- * limit: more entries than the preset is fine, fewer is a section that looks
- * unfinished.
+ * characters, and a rich preset's blocks are the first thing that trimming
+ * takes. Round 85: said as a fact (the preset's entries are demo copy), not
+ * as a count the section is held to.
  */
 function finishedLooksLike(type: string, schemas?: SchemaMap): string {
   const schema = schemaOf(schemas, type)
@@ -3340,7 +3332,8 @@ function finishedLooksLike(type: string, schemas?: SchemaMap): string {
   const expected = (schema?.presets?.[0]?.blocks ?? []).length
   if (expected < 2) return ""
   const names = blockTypes.map((b) => b.type).filter(Boolean).join(", ")
-  return `FINISHED MEANS ${expected} ENTRIES. This section holds its content in blocks${names ? ` (${names})` : ""}, and its preset ships with ${expected}. That is what one looks like when it is done: ${expected} entries, each written properly about this store. Fewer reads as unfinished rather than concise, and add_section alone gives you the preset's demo copy, not content. More than ${expected} is fine when the creator has more to say.`
+  /* Changed on purpose (round 85): a fact, not a count to reach. It used to name the preset's count as what finished means; how many items a list has is the design's own business. */
+  return `THIS SECTION HOLDS ITS CONTENT IN BLOCKS${names ? ` (${names})` : ""}. Its preset ships with ${expected} entries of demo copy: add_section alone gives you that demo copy, not content, so write each entry you keep about this store.`
 }
 
 const READ_TOOLS = new Set(["read_section", "read_section_type", "read_section_code"])

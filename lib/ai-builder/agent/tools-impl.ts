@@ -954,6 +954,7 @@ export function createToolSet(ctx: ToolContext): ToolSet {
       if (typeof input.title === "string" && input.title.trim() && menus[handle]) menus[handle] = { ...menus[handle], title: input.title.trim().slice(0, 80) }
       await store.writeSettings({ menus })
     }
+    cp.otherChanges = addUnique(cp.otherChanges ?? [], `menu ${handle}`)
     ctx.emit({ kind: "tokens", changed: [`menu.${handle}`] })
     const drawn = inStore ? null : (await store.listPages()).find((p) => p.key === "home")?.sections.filter((s) => !s.hidden && CHROME_GROUPS.has(String(s.group ?? ""))) ?? []
     /* A menu no header or footer reads is saved and never drawn: said, so the link_list setting gets pointed at it. */
@@ -990,6 +991,7 @@ export function createToolSet(ctx: ToolContext): ToolSet {
       all[key] = { ...(all[key] ?? {}), ...(title ? { title } : {}), ...(description ? { description } : {}) }
       await store.writeSettings({ page_seo: all })
     }
+    cp.otherChanges = addUnique(cp.otherChanges ?? [], `search text ${key}`)
     return { ok: true, page: key, ...(title ? { title } : {}), ...(description ? { description } : {}) }
   }
 
@@ -1142,6 +1144,7 @@ export function createToolSet(ctx: ToolContext): ToolSet {
       if (!r.ok) return { ok: false, reason: `${path} could not be deleted${r.error ? `: ${String(r.error).slice(0, 200)}` : ""}.` }
       delete cp.known[path]
       cp.filesTouched = cp.filesTouched.filter((p) => p !== path)
+      cp.otherChanges = addUnique(cp.otherChanges ?? [], `deleted ${path}`)
       ctx.emit({ kind: "file", path, action: "deleted", bytes: 0 })
       return { ok: true }
     },
@@ -1393,7 +1396,10 @@ export function createToolSet(ctx: ToolContext): ToolSet {
           /* the file follows on the next settings save */
         }
       }
-      if (changed.length) ctx.emit({ kind: "tokens", changed })
+      if (changed.length) {
+        cp.otherChanges = addUnique(cp.otherChanges ?? [], "theme settings")
+        ctx.emit({ kind: "tokens", changed })
+      }
       /* Nothing set is not ok, whatever the reason (round M): every value refused, or nothing sent. */
       if (!changed.length) return { ok: false, changed: [], issues: issues.length ? issues.map((i) => ({ ...i, severity: "error" as const })) : [{ severity: "error", code: "token.none", message: "Nothing was set. Send tokens (colors, fonts, radius, spacing, motion, typeScale, shadow, custom), settings, or theme (a template site's own theme settings). Menus have their own tool: set_menu." }] }
       return { ok: true, changed, ...(issues.length ? { issues } : {}) }

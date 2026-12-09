@@ -50,7 +50,6 @@ import { completenessIssues, readSitePlan } from "@/lib/ai-builder/agent/site-pl
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { WRITABLE_PATH } from "@/lib/ai-builder/agent-tools"
 import { renderCheck } from "@/lib/ai-builder/render-check"
-import { runSearchKnowledge } from "@/lib/storelib-ai/library"
 import { composeDraftDocument } from "@/lib/ai-builder/visual-critic/document"
 import { shootPages } from "@/lib/ai-builder/visual-critic/shoot"
 import { measuredDefects } from "@/lib/ai-builder/visual-critic/measure"
@@ -354,10 +353,7 @@ async function main() {
     const one = runListTemplates({ query: "low-end-samples" })
     check("  by id, with its full plan", one.templates.length === 1 && !!one.templates[0].plan?.length)
     check("  the tool spec is well formed", LIST_TEMPLATES_TOOL.name === "list_templates" && (LIST_TEMPLATES_TOOL.parameters as { additionalProperties?: boolean }).additionalProperties === false)
-    const k = runSearchKnowledge({ query: "site template for a med spa" })
-    check("search_knowledge answers a template question with the template", k.entries.some((e) => e.id === "template:still-water-spa"), k.entries.map((e) => e.id))
-    const plain = runSearchKnowledge({ query: "product page layout" })
-    check("  and leaves other questions alone", !plain.entries.some((e) => e.id.startsWith("template:")))
+    /* Changed on purpose (round 85): the old search_knowledge tool (storelib-ai/library/tool.ts) is deleted; no product path called it since round 83. */
     check("  a template by id", templateEntries("calibre-watches")[0]?.id === "template:calibre-watches")
   }
 

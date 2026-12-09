@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server"
 import { reserveJobEdit } from "@/lib/ai-usage/jobs-server"
+import { rememberJobReservation } from "@/lib/ai-usage/job-reservation"
 import { randomUUID } from "node:crypto"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -69,7 +70,8 @@ export async function POST(req: Request, { params }: Params) {
 
   /* One of the plan's AI edits, reserved before the job is written (wave 19, lib/ai-usage/jobs-server.ts). */
   const editKey = `edit-${randomUUID()}`
-  const aiRefused = await reserveJobEdit(admin as never, site.creatorId, editKey)
+  let reservation: string | null = null
+  const aiRefused = await reserveJobEdit(admin as never, site.creatorId, editKey, { reserved: (ref) => void (reservation = ref) })
   if (aiRefused) return aiRefused
   const { data: made, error } = await admin
     .from(JOBS_TABLE)
@@ -92,6 +94,8 @@ export async function POST(req: Request, { params }: Params) {
   if (error?.code === "23505") return NextResponse.json({ error: "Another AI build is running on this website. Wait for it, or cancel it first.", code: "ai_busy_site" }, { status: 409 })
   if (error || !made) return NextResponse.json({ error: "Could not start. Try again." }, { status: 500 })
   const id = (made as { id: string }).id
+  /* Round 85: the reserved edit's reference on the job, so a failure that made nothing gives it back (a no-op until ai_site_jobs.ai_reservation exists). */
+  await rememberJobReservation(admin as never, id, reservation)
   const origin = ownOrigin(req.url) /* storelib.com itself: a deployment address sits behind Vercel protection */
   after(() => kickJob(origin, id))
   return NextResponse.json({ job: { id } }, { status: 202 })

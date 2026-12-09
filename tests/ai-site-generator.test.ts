@@ -172,7 +172,8 @@ async function main() {
     const good = checkFill(JSON.stringify({ settings: { heading: "Plates made slowly", subheading: "Thrown in Porto", button_text: "Book a class", button_url: "/classes", nonsense: "x" }, items: [] }), hero, ctx, "hero_split")
     check("a good answer passes; an id the section does not have is ignored", good.problems.length === 0 && good.settings.heading === "Plates made slowly" && !("nonsense" in good.settings), good.problems)
     const bad = checkFill(JSON.stringify({ settings: { heading: "Unlock your creativity", subheading: "Only $49 — today", button_text: "Go", button_url: "https://evil.example" } }), hero, ctx, "hero_split")
-    check("slop words, em dashes, invented prices and links off the site are refused", bad.problems.some((p) => /unlock/i.test(p)) && bad.problems.some((p) => /\$49/.test(p)) && bad.problems.some((p) => /SITE LINKS/.test(p)), bad.problems)
+    /* Changed on purpose (round 85): the owner decided the product AI gets no banned lists, so a word or an em dash is no longer refused; invented prices and links off the site still are. */
+    check("invented prices and links off the site are refused; words and dashes are the model's", !bad.problems.some((p) => /unlock/i.test(p)) && bad.problems.some((p) => /\$49/.test(p)) && bad.problems.some((p) => /SITE LINKS/.test(p)), bad.problems)
     const real = checkFill(JSON.stringify({ settings: { heading: "Two hours at the wheel", subheading: "A class is €65, clay and firing included.", button_text: "Book", button_url: "" } }), hero, ctx, "hero_split")
     check("a real price passes, and a button with words and no address goes to the site's conversion", real.problems.length === 0 && real.settings.button_url === "/contact", real)
     check("not JSON is a problem", checkFill("I think the heading should be...", hero, ctx, "hero_split").problems[0] === "the answer was not one JSON object")

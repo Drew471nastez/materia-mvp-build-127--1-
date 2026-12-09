@@ -12,6 +12,7 @@ import "server-only"
  */
 import { NextResponse } from "next/server"
 import { aiCostCapReached, reserveAiEdit, type AiDb, type AiReservation } from "./quota"
+import { reservationRef } from "./job-reservation"
 import { resolveForCreator } from "@/lib/sites/agent/provider"
 import { aiStaffRequest } from "./staff-server"
 
@@ -21,13 +22,17 @@ export function isStaffJob(options: unknown): boolean {
 }
 
 /** Null when the job may start (an edit is reserved, or it runs on the creator's own key); otherwise the answer to send. */
-export async function reserveJobEdit(db: AiDb, creatorId: string, key: string | null, deps: { own?: (creatorId: string) => Promise<boolean>; staff?: () => Promise<boolean> } = {}): Promise<NextResponse | null> {
+export async function reserveJobEdit(db: AiDb, creatorId: string, key: string | null, deps: { own?: (creatorId: string) => Promise<boolean>; staff?: () => Promise<boolean>; reserved?: (ref: string | null) => void } = {}): Promise<NextResponse | null> {
   const own = await (deps.own ?? ((id: string) => resolveForCreator(id, { requested: "anthropic", tier: "strong" }).then((r) => !!r.own)))(creatorId).catch(() => false)
   if (own) return null
   /* Wave 20: Storelib staff (the admin session) testing the product are not counted (./staff-server.ts). */
   const staff = await (deps.staff ?? aiStaffRequest)().catch(() => false)
   const reserved = await reserveAiEdit(db, creatorId, { kind: "ai_job", key: key ? `ai-job:${key}` : null, staff })
-  if (reserved.ok) return null
+  /* Round 85: the ledger reference, for the caller to keep on the job (./job-reservation.ts) so a failure that made nothing gives it back. */
+  if (reserved.ok) {
+    deps.reserved?.(reservationRef(reserved, key))
+    return null
+  }
   const refused = reserved as Extract<AiReservation, { ok: false }>
   return NextResponse.json({ error: refused.error, code: refused.code, usage: refused.usage }, { status: refused.status })
 }

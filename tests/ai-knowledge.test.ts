@@ -19,28 +19,10 @@
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
 import { KNOWLEDGE_SOURCES } from "@/lib/storelib-ai/library/index.generated"
-import {
-  KNOWLEDGE_CATEGORIES,
-  KIND_OF_CATEGORY,
-  RESOURCES,
-  SEARCH_KNOWLEDGE_TOOL,
-  DIRECTIONS,
-  allKnowledge,
-  capabilitiesFromSite,
-  conceptDistance,
-  conceptFromDirection,
-  contrastRatio,
-  estimateTokens,
-  formatKnowledge,
-  knowledgeById,
-  parseEntry,
-  retrieveKnowledge,
-  runSearchKnowledge,
-  searchKnowledge,
-  suggestDirections,
-  validateConcept,
-  type VisualConcept,
-} from "@/lib/storelib-ai/library"
+import { KNOWLEDGE_CATEGORIES, KIND_OF_CATEGORY, capabilitiesFromSite, estimateTokens } from "@/lib/storelib-ai/library/types"
+import { DIRECTIONS, conceptDistance, conceptFromDirection, contrastRatio, suggestDirections, validateConcept, type VisualConcept } from "@/lib/storelib-ai/library/concept"
+import { allKnowledge, formatKnowledge, knowledgeById, retrieveKnowledge, searchKnowledge } from "@/lib/storelib-ai/library/retrieve"
+import { parseEntry } from "@/lib/storelib-ai/library/parse"
 import { evaluateSlop, slopIssues, SLOP_RULES, type SlopInput } from "@/lib/ai-builder/slop"
 import { ARCHETYPES } from "@/lib/storelib-ai/archetypes"
 import { DESIGN_PATTERNS } from "@/lib/storelib-ai/patterns"
@@ -265,22 +247,11 @@ async function main() {
     check("an entry asked for by id comes first", ids(pinned)[0] === "motion-marquee")
   }
 
-  section("search_knowledge: the contract's tool")
+  /* Changed on purpose (round 85): the old search_knowledge tool over this library (library/tool.ts) is deleted; no product path called it since round 83. The library's own search stays. */
+  section("search: an entry by id")
   {
-    check("the tool name is in the contract's tool list", (AGENT_TOOL_NAMES as readonly string[]).includes(SEARCH_KNOWLEDGE_TOOL.name))
-    const params = SEARCH_KNOWLEDGE_TOOL.parameters as { required: string[]; additionalProperties: boolean }
-    check("the schema requires query and is closed", params.required.includes("query") && params.additionalProperties === false)
-    const out = runSearchKnowledge({ query: "sticky header that hides on scroll", kinds: ["layout"] })
-    check("returns contract entries of the asked kind", out.entries.length > 0 && out.entries.every((e) => e.kind === "layout" && !!e.body && !!e.title), out.entries.map((e) => `${e.id}:${e.kind}`).join(", "))
-    check("the best answer is header-sticky", out.entries[0]?.id === "header-sticky", out.entries.map((e) => e.id).join(", "))
-    const res = runSearchKnowledge({ query: "accessible dialog primitives", kinds: ["resource"] })
-    check("resource kind searches the external registry", res.entries.length > 0 && res.entries.every((e) => e.kind === "resource"), res.entries.map((e) => e.id).join(", "))
-    const named = runSearchKnowledge({ query: "can I use aceternity ui" })
-    check("naming a library finds its registry entry", named.entries.some((e) => e.id === "aceternity-ui"))
     const byId = searchKnowledge({ text: "full entry for typography-scale" })
     check("an entry id in the query returns that entry first", byId.entries[0]?.id === "typography-scale")
-    const tokens = estimateTokens(JSON.stringify(runSearchKnowledge({ query: "pricing table for coaching packages" }, { industry: "coaching" })))
-    check("one tool result is small (under about 2,300 tokens)", tokens < 2300, `${tokens}`)
   }
 
   section("anti-slop evaluator: seeded slop is flagged, a clean page passes")
@@ -342,23 +313,7 @@ async function main() {
     check("directions are deterministic", JSON.stringify(suggestDirections("fitness coach", { seed: "x" }).map((d) => d.id)) === JSON.stringify(suggestDirections("fitness coach", { seed: "x" }).map((d) => d.id)))
   }
 
-  section("external registry: complete and honest")
-  {
-    const want = ["shadcn-ui", "radix-ui", "coss-ui", "tremor", "aceternity-ui", "magic-ui", "21st-dev", "code-ui", "shadow-ui"]
-    check("every requested library has an entry", want.every((id) => RESOURCES.some((r) => r.id === id)), RESOURCES.map((r) => r.id).join(", "))
-    for (const r of RESOURCES) {
-      const complete = !!r.name && /^https:\/\//.test(r.url) && !!r.license && !!r.commercialUse && !!r.accessibility && !!r.what && typeof r.adapterSafe === "boolean"
-      check(`${r.id}: complete`, complete)
-      check(`${r.id}: an SPDX licence only when verified from a source`, r.license === "verify" || ((r.licenseStatus === "verified" || r.licenseStatus === "partial") && !!r.verifiedFrom && !!r.verifiedOn))
-      check(`${r.id}: never imported (reference-only or not-allowed, adapterSafe false)`, (r.integration === "reference-only" || r.integration === "not-allowed") && r.adapterSafe === false)
-      check(`${r.id}: unverified or partial licences say what to check`, r.licenseStatus === "verified" || !!r.toVerify)
-      check(`${r.id}: no em dash`, !/\u2014/.test(JSON.stringify(r)))
-    }
-    check("unidentified libraries are not allowed", RESOURCES.filter((r) => r.licenseStatus === "unidentified").every((r) => r.integration === "not-allowed" && r.license === "verify"))
-    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
-    const deps = { ...pkg.dependencies, ...pkg.devDependencies }
-    check("appDependency is true only when package.json really has it", RESOURCES.every((r) => !r.appDependency || Object.keys(deps).some((d) => d.startsWith(r.id === "shadcn-ui" ? "@radix-ui/" : r.id === "radix-ui" ? "@radix-ui/" : r.id))))
-  }
+  /* Changed on purpose (round 85): the external component registry (library/resources.ts) is deleted; nothing in the product read it. */
 
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) {

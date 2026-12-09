@@ -42,7 +42,6 @@ import { copyPhrases, materiaLikeness, materiaSignature, SIBLING_LIKENESS_MAX, T
 import { demoIssues } from "@/lib/ai-builder/agent/demo-content"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
-import { NO_TEMPLATES } from "@/lib/ai-builder/agent/templates"
 import type { AgentDeps, AgentJobInput } from "@/lib/ai-builder/agent/ports"
 import { DEFAULT_JOB_BUDGET } from "@/lib/ai-builder/types"
 const BANNED_WORDS = ["unlock", "elevate", "seamless", "powerful", "effortlessly", "supercharge", "transform"]
@@ -204,7 +203,6 @@ async function main() {
   }
   const deps: AgentDeps = {
     store,
-    templates: NO_TEMPLATES,
     models: { plan: { provider: model, model: "claude-opus-5-5", effort: "medium" }, loop: { provider: model, model: "claude-sonnet-5-5" }, small: { provider: model, model: "claude-haiku-5-5" }, ownKey: false },
     capabilities: async () => CAPS,
     now: (() => {

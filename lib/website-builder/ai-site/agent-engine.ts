@@ -90,6 +90,7 @@ export function sliceStepper(deps: AgentDeps, now: () => number = Date.now): Age
         spend: { usd: r.usage.usd, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens },
         calls: r.usage.calls,
         counts: { pagesDone: out.pagesTouched.length, componentsWritten: out.filesTouched.length },
+        ...(r.waiting ? { waiting: true } : {}),
       }
       if (r.status === "running" || r.status === "queued") return result
       return { ...result, done: { status: r.status, ...(r.stopped ? { stopped: r.stopped } : {}), ...(r.summary ? { summary: r.summary } : {}), ...(r.error ? { error: r.error } : {}) } }

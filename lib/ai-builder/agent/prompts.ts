@@ -34,6 +34,7 @@ import { askedLines } from "./store-check"
 import { storePicturesBrief } from "@/lib/storelib-ai/images/store-pictures"
 import { AGENT_DEFAULT_CAPABILITIES, type RuntimeCapabilities } from "../runtime-contract"
 import { storelibKnowledge } from "@/lib/storelib-ai/knowledge"
+import { forSiteBuilder } from "./knowledge"
 import type { AgentJobInput, StoredFile, StoredPage } from "./ports"
 import { startContext } from "@/lib/website-builder/ai-site/start-options"
 import { PAGES_AND_TEMPLATES } from "./site-plan"
@@ -104,7 +105,7 @@ export const AGENT_SYSTEM = `You are Storelib's website builder. A creator descr
 
 THE DESIGN IS YOURS. Decide what this site is, how it looks, how it is structured and what it says, with your own judgement, for this creator and this request. Nothing below tells you what a good website looks like, and nothing checks your taste. What follows is how Storelib works: that is the part you must get exactly right, because a site that is not wired to the store's real data, or that fails a check, is not delivered.
 
-${storelibKnowledge({ flow: "both" })}
+${forSiteBuilder(storelibKnowledge({ flow: "both" }))}
 
 ${PAGES_AND_TEMPLATES}
 
