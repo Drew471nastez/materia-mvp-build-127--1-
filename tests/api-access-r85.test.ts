@@ -202,6 +202,17 @@ async function main() {
     j.db.failNext("custom_domains", { method: "GET" })
     const list = await hit(domains.POST, "POST", URL_, { as: mia, body: { domain: "mia-new.com" } })
     check("when the store's own domains cannot be read, nothing is added past the limit or the one primary (503)", list.status === 503 && !j.rows("custom_domains").some((r) => r.domain === "mia-new.com"), { status: list.status, json: list.json })
+
+    /* Changing or removing one of Mia's own domains when her list cannot be read: the domain is there, so not "not found". */
+    const mine = { id: "a9999999-9999-4999-8999-999999999999", creator_id: MIA_CREATOR, domain: "mia-own.com", status: "active", purpose: "website", is_primary: true, verification_token: "t3", created_at: now }
+    j.rows("custom_domains").push(mine)
+    const allDomains = (await import("@/app/api/domains/route")) as unknown as { PATCH: Handler; DELETE: Handler }
+    j.db.failNext("custom_domains", { method: "GET" })
+    const patch = await hit(allDomains.PATCH, "PATCH", URL_, { as: mia, body: { domainId: mine.id, action: "make_primary" } })
+    check("PATCH on a list that could not be read is 503 Try again, not 404 Domain not found", patch.status === 503 && /Try again/.test(String(patch.json?.error)), patch)
+    j.db.failNext("custom_domains", { method: "GET" })
+    const del = await hit(allDomains.DELETE, "DELETE", URL_, { as: mia, body: { domainId: mine.id } })
+    check("DELETE on a list that could not be read is 503 Try again, not 404, and the domain stays", del.status === 503 && j.rows("custom_domains").some((r) => r.id === mine.id), del)
     delete process.env.VERCEL_TOKEN
     delete process.env.VERCEL_PROJECT_ID
   }
