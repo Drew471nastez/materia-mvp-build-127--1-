@@ -365,6 +365,8 @@ export async function* agentLoop(input: LoopInput): AsyncGenerator<AgentEvent, L
   /** Why the run stopped early, when it did. Not in itself a failure. */
   let ranOut: string | null = null
   let warnedAboutBudget = false
+  /* Round 85: a reply cut off at the output limit with no tool call is asked once to go on. */
+  let continuedAfterCut = false
   const OUT_OF_TIME = "The edit ran out of time and was stopped."
 
   try {
@@ -498,6 +500,18 @@ export async function* agentLoop(input: LoopInput): AsyncGenerator<AgentEvent, L
         toolCalls: turn.toolCalls,
         raw: turn.raw,
       })
+
+      /*
+        Round 85: CUT OFF IN THE MIDDLE OF A SENTENCE. A reply stopped at max_tokens with words and no tool call was
+        taken as the model saying it was done, so the run ended on half a sentence and whatever it was about to do
+        next never happened. It is asked once to go on; a second cut in a row is taken as it stands.
+      */
+      if (turn.stop === "length" && turn.toolCalls.length === 0 && !continuedAfterCut) {
+        continuedAfterCut = true
+        turns.push({ role: "user", content: "Your last reply was cut off at the output limit. Go on from where it stopped: make any change still to make, then reply with your closing summary." })
+        continue
+      }
+      continuedAfterCut = false
 
       if (turn.toolCalls.length === 0) {
         /**

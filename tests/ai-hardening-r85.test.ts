@@ -230,6 +230,30 @@ async function main() {
     check("  the run still ends with the whole file", workspace.files["src/App.tsx"] === GOOD_APP && before !== GOOD_APP && result.status === "succeeded", { status: result.status, message: result.message })
   }
 
+  {
+    /* A reply cut off at the output limit with words and no tool call is not the model saying it is done. */
+    const workspace = new ProjectWorkspace(blankProject("Cut"))
+    const provider = sitesModel([
+      { calls: [["write_file", { path: "src/App.tsx", content: GOOD_APP }]] },
+      { calls: [["run_build", {}]] },
+      { text: "Rebuilt the page. Next I will add the header with", stop: "length" },
+      { text: "Rebuilt the page and added the header." },
+    ])
+    const { result } = await drain(agentLoop({ provider, model: "test-model", prompt: "rebuild the page", workspace, esbuild, maxTurns: 8 }))
+    const fourth = provider.requests[3]
+    check("Sites agent: text cut off at the limit is not taken as done; it is asked to go on", provider.requests.length === 4 && /cut off/i.test(JSON.stringify(fourth?.turns.slice(-1) ?? [])), { requests: provider.requests.length, last: JSON.stringify(fourth?.turns.slice(-1) ?? []).slice(0, 300) })
+    check("  the run ends on the reply that finished", result.status === "succeeded" && result.message === "Rebuilt the page and added the header.", { status: result.status, message: result.message })
+    const twice = sitesModel([
+      { calls: [["write_file", { path: "src/App.tsx", content: GOOD_APP }]] },
+      { calls: [["run_build", {}]] },
+      { text: "Rebuilt the page and", stop: "length" },
+      { text: "Rebuilt the page and the", stop: "length" },
+      { text: "never sent" },
+    ])
+    const second = await drain(agentLoop({ provider: twice, model: "test-model", prompt: "rebuild the page", workspace: new ProjectWorkspace(blankProject("Cut")), esbuild, maxTurns: 8 }))
+    check("  asked once: a second cut in a row ends the run on what it said", twice.requests.length === 4 && second.result.status === "succeeded", { requests: twice.requests.length, status: second.result.status })
+  }
+
   /* ── 2. the tools each surface is told about ─────────────────────────── */
   console.log("\n2. what a surface reads names only tools it has")
   {
