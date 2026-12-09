@@ -26,6 +26,13 @@
  *    hero heading and text). The field took Undo's value for an echo of its
  *    own typing, because it kept every value it had sent until something
  *    came from outside. Each echo is now taken off as it comes back.
+ *    Text style also follows the value now (Heading, Undo: Paragraph).
+ *
+ * 4. A reload or a closed tab right after typing was not asked about. The
+ *    edit reaches the editor in a transition, and the browser's question
+ *    read the rendered isDirty: linkbio 1280, reload at 0 ms after the last
+ *    key, no question and the edit gone; at 300 ms it asked. It reads the
+ *    flag as of the last setIsDirty call now: asked at 0 ms.
  */
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -82,7 +89,14 @@ function richEchoes() {
   check("inline rich text: the same", /const own = ownEcho\(sent\.current, incoming\)\s*if \(own\) \{ sent\.current = own\.rest; return \}/.test(inline) && !/sent\.current\.includes\(incoming\)/.test(inline))
 }
 
+function leaving() {
+  out("\n4. Closing the tab straight after typing still asks")
+  check("setIsDirty notes unsaved at the call, before the transition commits", /const dirtyNow = useRef\(false\)\s*const setIsDirty = useCallback\(\(dirty: boolean\) => \{\s*if \(dirty\) editRev\.current\+\+\s*dirtyNow\.current = dirty/.test(page))
+  check("the browser's question reads it", /if \(isDirty \|\| dirtyNow\.current \|\| codeDirty \|\| saving \|\| publishing\) \{ e\.preventDefault\(\); e\.returnValue = "" \}/.test(page))
+}
+
 function main() {
+  leaving()
   headerCopy()
   sliderBox()
   richEchoes()

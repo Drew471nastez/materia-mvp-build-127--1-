@@ -388,13 +388,14 @@ const CASES = {
     if (!(await E.typeSomewhere(` ${m}`))) return { skip: "no text field" }
     const dialogs = E.dialogs.length
     /* location.reload(), not the protocol's reload: that one skips the page's beforeunload, which a person's reload never does. */
+    await sleep(Number(process.env.RELOAD_AFTER ?? 0))
     await E.eval(() => setTimeout(() => location.reload(), 0))
     await sleep(1500)
     const asked = E.dialogs.length > dialogs
     await E.open()
     await sleep(1500)
     const after = (await E.frameText()).includes(m)
-    return { ok: asked || after, got: { asked, afterReload: after, server: has(host.store.pages.home, m) }, want: "asked before leaving, or the edit kept" }
+    return { ok: asked || after, got: { asked, afterReload: after, server: has(host.store.pages.home, m), after: Number(process.env.RELOAD_AFTER ?? 0) }, want: "asked before leaving, or the edit kept" }
   },
   /** 6. Hide a section from its row: the canvas stops drawing it; undo brings it back; saved hidden. */
   async "hide-and-undo"(E, host) {

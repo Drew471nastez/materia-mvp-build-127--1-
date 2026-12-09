@@ -3541,8 +3541,17 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
    * while it was on its way, and leaving gave no warning for it.
    */
   const editRev = useRef(0)
+  /*
+    Unsaved as of the last call, not the last render (round 85): a field's
+    edit reaches the editor in a transition, and a tab closed or reloaded in
+    the moment before it commits was let go without the browser's question,
+    and the edit with it (reload-mid-edit, linkbio at 1280: asked at 300 ms
+    after the last key, not at 0).
+  */
+  const dirtyNow = useRef(false)
   const setIsDirty = useCallback((dirty: boolean) => {
     if (dirty) editRev.current++
+    dirtyNow.current = dirty
     setIsDirtyState(dirty)
   }, [])
 
@@ -5391,7 +5400,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (leaveAnswered.current) return
-      if (isDirty || codeDirty || saving || publishing) { e.preventDefault(); e.returnValue = "" }
+      if (isDirty || dirtyNow.current || codeDirty || saving || publishing) { e.preventDefault(); e.returnValue = "" }
     }
     window.addEventListener("beforeunload", handler)
     return () => window.removeEventListener("beforeunload", handler)
