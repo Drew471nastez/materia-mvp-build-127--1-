@@ -13,6 +13,8 @@
  *   ?which=offers-failed     the offers read failed
  *   ?which=coupons-empty     no codes
  *   ?which=coupons-failed    the codes read failed
+ *   ?which=community-empty   no community yet
+ *   ?which=community-failed  the communities read failed
  */
 import React from "react"
 import { createRoot } from "react-dom/client"
@@ -21,6 +23,7 @@ import { ProductsClient } from "@/app/(storelib)/app/products/products-client"
 import { CustomersView, type CustomerLine } from "@/app/(storelib)/app/customers/customers-view"
 import { OffersClient } from "@/app/(storelib)/app/offers/offers-client"
 import { CouponsClient } from "@/app/(storelib)/app/coupons/coupons-client"
+import { CommunityList } from "@/components/community/creator/community-list"
 
 const which = new URLSearchParams(location.search).get("which") || "products"
 const at = (d: number) => new Date(Date.UTC(2026, 11, 1 + d)).toISOString()
@@ -66,6 +69,10 @@ function Screen() {
       return <CouponsClient creatorId="c1" initialCoupons={[]} products={[]} currency="USD" />
     case "coupons-failed":
       return <CouponsClient creatorId="c1" initialCoupons={[]} products={[]} currency="USD" readFailed />
+    case "community-empty":
+      return <CommunityList rows={[]} available limit={{ max: 2, owned: 0 }} />
+    case "community-failed":
+      return <CommunityList rows={[]} available limit={{ max: 2, owned: 0 }} failed />
     default:
       return <p>Unknown screen {which}</p>
   }

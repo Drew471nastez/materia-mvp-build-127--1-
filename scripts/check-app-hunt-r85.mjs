@@ -43,6 +43,8 @@ const SCREENS = {
   "offers-empty": { text: ["No offers yet", "Create bundle"], not: ["could not be loaded"] },
   "coupons-empty": { text: ["No coupons yet", "Create coupon"], not: ["could not be loaded"] },
   "coupons-failed": { text: ["Coupons could not be loaded.", "Try again"], not: ["No coupons yet", "Create coupon"], alert: true },
+  "community-empty": { text: ["Start a community", "New community"], not: ["could not be loaded"] },
+  "community-failed": { text: ["Your communities could not be loaded.", "Try again"], not: ["Start a community", "New community"], alert: true },
   "offers-failed": { text: ["Your offers could not be loaded.", "Try again"], not: ["No offers yet", "Create bundle"], alert: true },
 }
 
