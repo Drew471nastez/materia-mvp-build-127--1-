@@ -814,6 +814,36 @@ const CASES = {
     await E.chaos(null)
     return { ok: told && saved && cleared, got: { setting: sw.id, told, saved, cleared }, want: "said, then saved on its own" }
   },
+  /** 25. A section's colour scheme picked from its list: saved and drawn; Undo puts the field's name, the save and the canvas back. */
+  async "color-scheme"(E, host) {
+    const sectionOf = (id) => draftOf(host.store.pages.home).find((s) => s.id === id)
+    let at = null
+    for (const id of (await E.rows()).slice(0, 8)) {
+      await E.openSection(id)
+      if (await E.eval(() => { const b = [...document.querySelectorAll("[data-scheme-field]")].find((e) => !e.closest("[data-block-row]") && e.getBoundingClientRect().height > 0); if (!b) return false; b.setAttribute("data-r85-scheme", ""); b.scrollIntoView({ block: "center" }); return true })) { at = { id, field: await E.eval(() => document.querySelector("[data-r85-scheme]").closest("[data-setting-field]")?.getAttribute("data-setting-field") ?? "color_scheme") }; break }
+    }
+    if (!at) return { skip: "no colour scheme field" }
+    const saved = () => String(sectionOf(at.id)?.settings?.[at.field] ?? "(unset)")
+    const start = saved()
+    const label0 = await E.eval(() => document.querySelector("[data-r85-scheme]").getAttribute("aria-label"))
+    const bg = () => E.inFrame((id) => { const s = document.querySelector(`.shopify-section[data-section-id="${CSS.escape(id)}"]`); const el = s?.querySelector(".color-scheme, [class*='color-scheme'], [class*='scheme-']") ?? s?.firstElementChild ?? s; return el ? getComputedStyle(el).backgroundColor + "|" + el.className.toString().slice(0, 60) : null }, at.id)
+    const bg0 = await bg()
+    await E.eval(() => document.querySelector("[data-r85-scheme]").click())
+    await sleep(500)
+    const picked = await E.eval(() => { const o = [...document.querySelectorAll("[role=listbox] [role=option][data-scheme]")].find((o) => o.getAttribute("aria-selected") !== "true"); o?.click(); return o?.getAttribute("data-scheme") ?? null })
+    if (!picked) return { skip: "one scheme only" }
+    const stored = await until(async () => saved() === picked, 8000)
+    await sleep(900)
+    const bg1 = await bg()
+    const label1 = await E.eval(() => document.querySelector("[data-r85-scheme]")?.getAttribute("aria-label"))
+    await E.esc(1)
+    await E.eval(() => document.querySelector('button[aria-label="Undo"]')?.click())
+    const undone = await until(async () => saved() === start, 8000)
+    await sleep(900)
+    const label2 = await E.eval(() => document.querySelector("[data-r85-scheme]")?.getAttribute("aria-label"))
+    const bg2 = await bg()
+    return { ok: stored && undone && label1 !== label0 && label2 === label0 && String(bg2).split("|")[0] === String(bg0).split("|")[0], got: { ...at, picked, stored, canvasChanged: bg1 !== bg0, undone, labelBack: label2 === label0, canvasBack: String(bg2).split("|")[0] === String(bg0).split("|")[0], labels: [label0, label1, label2], bgs: [bg0, bg1, bg2] }, want: "picked: saved, named; Undo: the name, the save and the canvas back" }
+  },
   /** 9. An edit on Home, another page opened, Home again: the edit is there in the canvas. */
   async "page-switch-keeps-edit"(E, host) {
     const id = (await E.rows())[0]
