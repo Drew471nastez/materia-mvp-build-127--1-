@@ -276,7 +276,7 @@ const SCROLL = async () => {
   mark()
   const max = Math.min(document.documentElement.scrollHeight - innerHeight, innerHeight * 14)
   for (let y = 120; y < max; y += Math.round(innerHeight * 0.7)) { scrollTo({ top: y, behavior: "instant" }); await wait(140); mark() }
-  scrollTo({ top: max, behavior: "instant" }); await wait(500)
+  scrollTo({ top: max, behavior: "instant" }); await wait(1200)
   scrollTo({ top: 0, behavior: "instant" }); await wait(500)
   mark()
   R.phase = "after"
@@ -401,7 +401,23 @@ async function runWidth(browser, base, built, width, carts, posted, defined) {
     /* Each candidate for invisible text, checked at its point. */
     const unseen = []
     for (const c of r.invisible) {
-      if (c.why !== "same colour") { unseen.push(c); continue }
+      if (c.why !== "same colour") {
+        /* Looked at again where it is, after the time a reader gives it: a reveal still running under load is not a page that never shows it. */
+        const still = await page.evaluate(async (y, text) => {
+          scrollTo({ top: Math.max(0, y - innerHeight / 2), behavior: "instant" })
+          await new Promise((r) => setTimeout(r, 1800))
+          const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+          for (let t = w.nextNode(); t; t = w.nextNode()) {
+            if (!t.nodeValue.trim().startsWith(text)) continue
+            let o = 1
+            for (let p = t.parentElement; p; p = p.parentElement) o *= +getComputedStyle(p).opacity
+            if (o < 0.12) return true
+          }
+          return false
+        }, c.y, c.text).catch(() => true)
+        if (still) unseen.push(c)
+        continue
+      }
       const u = await page.evaluate(UNDER, c.x, c.cy).catch(() => null)
       if (!u || u.media) continue
       /* What is really under it, where that is not what its own boxes said. */

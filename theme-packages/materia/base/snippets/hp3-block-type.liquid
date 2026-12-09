@@ -1,0 +1,94 @@
+{% doc %}
+  Storelib, round 85. Hero Product 3's text blocks in their own type and width
+  before hero-product-three.js runs: the same values the script sets on each
+  block (its own size, line height, weight, letter spacing and case when the
+  block has its own style, and its width for every block), for a phone and
+  from 900px, the width at which the script takes the desktop values. Without
+  it the title stood at the theme's size and grew under the visitor a second
+  later. The script's own values are written on the block itself and win.
+
+  @param {section} section - The Hero Product 3 section
+
+  @example
+  {% render 'hp3-block-type', section: section %}
+{% enddoc -%}
+{%- capture phone -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign b = block.settings
+      assign text = false
+      if block.type == 'heading' or block.type == 'subheading' or block.type == 'rich_text'
+        assign text = true
+      endif
+      assign width = b.max_width
+      if width == blank
+        case block.type
+          when 'heading'
+            assign width = 640
+          when 'subheading'
+            assign width = 560
+          when 'rich_text'
+            assign width = 540
+        endcase
+      endif
+    -%}
+    {%- if text and b.enable_custom_style == true -%}
+      {%- liquid
+        if block.type == 'heading'
+          assign size = b.font_size_mobile | default: b.font_size | default: 32
+          assign line = b.line_height_mobile | default: b.line_height | default: 1.2
+        elsif block.type == 'subheading'
+          assign size = b.font_size_mobile | default: b.font_size | default: 15
+          assign line = b.line_height | default: 1.5
+        else
+          assign size = b.font_size_mobile | default: b.font_size | default: 15
+          assign line = b.line_height_x10 | default: 16 | divided_by: 10.0
+        endif
+        if b.font_weight != blank and b.font_weight != 'theme'
+          assign weight = b.font_weight
+        elsif block.type == 'heading'
+          assign weight = 'var(--heading-weight,600)'
+        else
+          assign weight = 'var(--body-weight,400)'
+        endif
+        if b.text_case != blank and b.text_case != 'theme'
+          assign letter_case = b.text_case
+        elsif block.type == 'heading'
+          assign letter_case = 'var(--heading-text-transform,none)'
+        else
+          assign letter_case = 'none'
+        endif
+      -%}
+#hp3-{{ section.id }} [data-hp3-block="{{ block.id }}"]{--hp3-size:{{ size }}px;--hp3-line:{{ line }};--hp3-weight:{{ weight }};--hp3-letter:{{ b.letter_spacing | default: 0 }}px;--hp3-case:{{ letter_case }};{% if width != blank %}max-width:{{ width }}px{% endif %}}
+    {%- elsif block.type == 'social_proof_avatars' -%}
+#hp3-{{ section.id }} [data-hp3-block="{{ block.id }}"]{--hp3-avatar-size:{{ b.ref_avatar_size_mobile | default: 32 }}px;--hp3-avatar-overlap:-{{ b.ref_avatar_overlap_mobile | default: 8 }}px;--hp3-avatar-border:{{ b.ref_avatar_border_thickness | default: 2 }}px;--hp3-social-gap:{{ b.referral_inline_gap_mobile | default: 8 }}px;margin-bottom:{{ b.referral_to_title_gap_mobile | default: 12 }}px !important{% if b.enable_custom_style == true %};--hp3-size:{{ b.font_size_mobile | default: 14 }}px;--hp3-line:{{ b.line_height_mobile | default: b.line_height | default: 1.5 }}{% endif %}{% if width != blank %};max-width:{{ width }}px{% endif %}}
+    {%- elsif width != blank -%}
+#hp3-{{ section.id }} [data-hp3-block="{{ block.id }}"]{max-width:{{ width }}px}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- capture wide -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign b = block.settings
+      assign text = false
+      if block.type == 'heading' or block.type == 'subheading' or block.type == 'rich_text'
+        assign text = true
+      endif
+    -%}
+    {%- if text and b.enable_custom_style == true -%}
+      {%- liquid
+        if block.type == 'heading'
+          assign size = b.font_size_desktop | default: b.font_size | default: 56
+          assign line = b.line_height_desktop | default: b.line_height | default: 1.1
+        else
+          assign size = b.font_size_desktop | default: b.font_size | default: 17
+        endif
+      -%}
+#hp3-{{ section.id }} [data-hp3-block="{{ block.id }}"]{--hp3-size:{{ size }}px{% if block.type == 'heading' %};--hp3-line:{{ line }}{% endif %}}
+    {%- elsif block.type == 'social_proof_avatars' -%}
+#hp3-{{ section.id }} [data-hp3-block="{{ block.id }}"]{--hp3-avatar-size:{{ b.ref_avatar_size_desktop | default: 36 }}px;--hp3-avatar-overlap:-{{ b.ref_avatar_overlap_desktop | default: 10 }}px;--hp3-social-gap:{{ b.referral_inline_gap_desktop | default: 12 }}px;margin-bottom:{{ b.referral_to_title_gap_desktop | default: 20 }}px !important{% if b.enable_custom_style == true %};--hp3-size:{{ b.font_size_desktop | default: 15 }}px;--hp3-line:{{ b.line_height_desktop | default: b.line_height | default: 1.5 }}{% endif %}}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if phone != blank -%}<style data-hp3-type>{{ phone }}{% if wide != blank %}@media (min-width: 900px){{ '{' }}{{ wide }}}{% endif %}</style>{%- endif -%}

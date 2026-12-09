@@ -19,6 +19,21 @@
       "round": "r82",
       "why": "on a page Back or Forward loads again, the browser putting it back at its scroll settles the sticky bar instead of hiding it, until the shopper touches, wheels or types; and it reads no width before the page is measured (fewer forced restyles on load); round 83: merged with the owner's next export (tests/materia-export-r83-global.test.ts)",
       "sha256": "79fc638405d1bf308006fca5342a7c8e7b47f34f4866476bb34514f1dd002de4"
+    },
+    "sections/hero-product3.liquid": {
+      "round": "r85",
+      "why": "renders snippets/hp3-block-type.liquid, so each block's own type size, line height, width and avatar sizes are in the page before hero-product-three.js runs; the heading no longer rewraps after load (course landing hero moved 0.068 at 1280)",
+      "sha256": "4c52d1954d25d94179527062fe8091359ffd42eba84759e81e2204e66f92a3f5"
+    },
+    "snippets/hero-product-three-block.liquid": {
+      "round": "r85",
+      "why": "the social proof avatars are drawn by the server with their pictures and sizes instead of hidden spans the script fills, so the row is its final height from the first frame",
+      "sha256": "95966f421dcdff4346febf34365e8d4aaf88194c3105c121d82dbe41b79c47d8"
+    },
+    "snippets/hp3-block-type.liquid": {
+      "round": "r85",
+      "why": "Storelib's own file: writes the per-block CSS variables hero-product-three.js sets (phone values, and desktop values at 900px and wider) as a style tag",
+      "sha256": "ff3873aefd80c7dbb0380bc91bf5a994e0b948c705bed1f91e9d31c416d62440"
     }
   }
 }

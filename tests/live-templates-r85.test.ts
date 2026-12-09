@@ -31,8 +31,20 @@
  *                   image_tag does (a 48 wide thumbnail of a 1600x1200 photo
  *                   was width 48 and height 1200).
  *
+ *   3. HERO TYPE    Hero product 3's text blocks took their own size, line
+ *                   height, weight, spacing and width only from
+ *                   hero-product-three.js, a second after the page was drawn:
+ *                   Course landing's title stood at the theme's 39.6px and
+ *                   grew to its own 68px at 1.3s, and the hero grew from 305
+ *                   to 529px under the visitor (layout shift 0.026 to 0.068
+ *                   at 1280). snippets/hp3-block-type.liquid writes the same
+ *                   values in the page, for the phone and from 900px, the
+ *                   width the script switches at.
+ *
  *   npx tsx tests/live-templates-r85.test.ts
  */
+import { readFileSync } from "node:fs"
+import { createHash } from "node:crypto"
 import { importTemplate } from "../scripts/theme-templates/site"
 import { auditSite } from "../scripts/theme-templates/fixtures"
 import { answer, type CartEntry } from "@/lib/storelib-theme/compat/site"
@@ -98,7 +110,35 @@ function pictureBox() {
   check("  an address with no picture known: no size made up", attr(unknown, "width") === null && attr(unknown, "height") === null, unknown)
 }
 
-main().then(() => pictureBox()).then(() => {
+async function heroType() {
+  console.log("\n3. HERO TYPE: Hero product 3's own type is in the page before its script")
+  const built = auditSite(await importTemplate("materia/courselanding"), "courselanding", false, { own: true })
+  const page = String((await answer(built.site, { method: "GET", path: "/", query: new URLSearchParams(), body: null, cart: [] })).body)
+  const style = /<style data-hp3-type>([\s\S]*?)<\/style>/.exec(page)?.[1] ?? ""
+  const rule = (css: string, block: string) => new RegExp(`\\[data-hp3-block="${block}"\\]\\{([^}]*)\\}`).exec(css)?.[1] ?? ""
+  const phone = rule(style.split("@media")[0], "heading_1")
+  const wide = rule(style.split("@media")[1] ?? "", "heading_1")
+  check("the title's phone type: 42px, line 1.05, weight 500, -1px, at most 560 wide", /--hp3-size:42px/.test(phone) && /--hp3-line:1\.05/.test(phone) && /--hp3-weight:500/.test(phone) && /--hp3-letter:-1px/.test(phone) && /max-width:560px/.test(phone), phone || style.slice(0, 300))
+  check("  from 900px: 68px, line 1.02", /min-width: ?900px/.test(style) && /--hp3-size:68px/.test(wide) && /--hp3-line:1\.02/.test(wide), wide)
+  const sub = rule(style.split("@media")[1] ?? "", "subheading_1")
+  check("  the subheading's own 18px from 900px, at most 500 wide", /--hp3-size:18px/.test(sub) && /max-width:500px/.test(rule(style, "subheading_1")), sub)
+  const course = auditSite(await importTemplate("materia/landing"), "landing", false, { own: true })
+  const other = String((await answer(course.site, { method: "GET", path: "/", query: new URLSearchParams(), body: null, cart: [] })).body)
+  const otherStyle = /<style data-hp3-type>([\s\S]*?)<\/style>/.exec(other)?.[1] ?? ""
+  check("  a hero whose blocks keep the theme's type gets only their widths", !/--hp3-size/.test(otherStyle) && /max-width:620px/.test(otherStyle), otherStyle.slice(0, 300))
+}
+
+function record() {
+  console.log("\nRECORD: the owner's files Storelib changed in round 85, listed")
+  const audit = JSON.parse(readFileSync("tests/fixtures/materia-export-r79-audit.json", "utf8")) as { storelib?: Record<string, { round: string; why: string; sha256: string }> }
+  const sha = (t: string) => createHash("sha256").update(t, "utf8").digest("hex")
+  for (const f of ["sections/hero-product3.liquid", "snippets/hero-product-three-block.liquid", "snippets/hp3-block-type.liquid"]) {
+    const e = audit.storelib?.[f]
+    check(`${f}: listed as a Storelib change of round 85, with why, and the file is the one listed`, !!e && e.round === "r85" && e.why.length > 20 && e.sha256 === sha(readFileSync("theme-packages/materia/base/" + f, "utf8")), e)
+  }
+}
+
+main().then(() => pictureBox()).then(() => heroType()).then(() => record()).then(() => {
   console.log(`\n${passed} passed, ${failed} failed`)
   process.exit(failed ? 1 : 0)
 }, (e) => { console.error(e); process.exit(1) })
