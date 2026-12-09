@@ -7,6 +7,8 @@ import { displayEmail } from "@/lib/businesses/email-alias"
 
 const TAX_SUMMARY_PAGE = 1_000
 const TAX_SUMMARY_MAX_ROWS = 200_000
+/** The start of the error thrown when a year has more orders than one summary reads. */
+const TOO_MANY_ORDERS = "too-many-orders"
 
 /**
  * GET /api/stripe/tax-summary?year=2025
@@ -18,6 +20,7 @@ const TAX_SUMMARY_MAX_ROWS = 200_000
  *
  * Returns a JSON summary (the client renders it as a downloadable PDF-like view).
  */
+
 export async function GET(request: Request) {
   try {
     const adminSupabase = createAdminClient()
@@ -101,7 +104,7 @@ export async function GET(request: Request) {
         out.push(...rows)
         if (rows.length < TAX_SUMMARY_PAGE) return out
       }
-      throw new Error(`more than ${TAX_SUMMARY_MAX_ROWS} orders in ${year}: summary not made from part of them`)
+      throw new Error(`${TOO_MANY_ORDERS}: more than ${TAX_SUMMARY_MAX_ROWS} orders in ${year}, summary not made from part of them`)
     })
 
     /*
@@ -200,6 +203,10 @@ export async function GET(request: Request) {
     })
   } catch (error: any) {
     console.error("[Tax Summary Error]", error)
-    return NextResponse.json({ error: error.message || "Failed to generate tax summary" }, { status: 500 })
+    /* Round 85: a sentence of ours, never the database's text; a year too big for one summary says that. */
+    if (String(error?.message ?? "").startsWith(TOO_MANY_ORDERS)) {
+      return NextResponse.json({ error: "This year has more orders than one summary can add up. Export your orders from Orders instead." }, { status: 422 })
+    }
+    return NextResponse.json({ error: "The tax summary could not be made. Try again in a moment." }, { status: 500 })
   }
 }

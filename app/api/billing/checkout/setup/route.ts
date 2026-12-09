@@ -46,7 +46,7 @@ export async function POST() {
   } catch (error: any) {
     console.error("Error in POST /api/billing/checkout/setup:", error)
     return NextResponse.json(
-      { error: error.message || "Failed to create session" },
+      { error: "Checkout could not be opened. Try again in a moment." },
       { status: 500 }
     )
   }

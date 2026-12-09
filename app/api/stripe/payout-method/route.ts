@@ -118,7 +118,7 @@ export async function GET() {
   } catch (error: any) {
     console.error("[Payout Method Error]", error)
     return NextResponse.json(
-      { error: error.message || "Failed to fetch payout method" },
+      { error: "Your payout method could not be loaded. Try again in a moment." },
       { status: 500 },
     )
   }

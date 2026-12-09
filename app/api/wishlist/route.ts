@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
 
     if (error) {
       console.error("[Wishlist GET] Query error:", error)
-      return NextResponse.json({ items: [], count: 0, error: error.message })
+      return NextResponse.json({ items: [], count: 0, error: "Your wishlist could not be loaded." })
     }
 
     const items = data || []
@@ -218,7 +218,7 @@ export async function POST(request: NextRequest) {
 
       if (error) {
         console.error("[Wishlist POST] Insert error:", error)
-        return NextResponse.json({ error: error.message }, { status: 500 })
+        return NextResponse.json({ error: "That was not saved. Try again." }, { status: 500 })
       }
 
       const { count } = await adminClient
@@ -275,7 +275,7 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       console.error("[Wishlist POST] Guest insert error:", error)
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json({ error: "That was not saved. Try again." }, { status: 500 })
     }
 
     const { count } = await adminClient

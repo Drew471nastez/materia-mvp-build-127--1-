@@ -81,6 +81,6 @@ export async function POST() {
     return NextResponse.json({ success: true, cancelAtPeriodEnd: false, renewsAt })
   } catch (error: any) {
     console.error("Error in POST /api/billing/subscription/resume:", error)
-    return NextResponse.json({ error: error?.message || "Failed to resume subscription" }, { status: 500 })
+    return NextResponse.json({ error: "Your plan was not resumed. Try again in a moment." }, { status: 500 })
   }
 }

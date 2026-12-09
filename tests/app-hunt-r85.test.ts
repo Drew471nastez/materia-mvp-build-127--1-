@@ -23,6 +23,11 @@
  *
  * 5. Community, the same: a failed read was "Start a community".
  *
+ * 6. Twelve routes answered with error.message: a database or Stripe line
+ *    ("orders read failed: canceling statement due to statement timeout",
+ *    "No such charge: ch_...") that Payouts drew as it came. Each now says a
+ *    sentence of ours and logs the rest.
+ *
  * scripts/check-app-hunt-r85.mjs draws each of these screens failed, empty
  * and full in Chromium at 390 and 1280 (no page error, nothing wider than
  * the window, the alert there and Try again asking the page again).
@@ -129,6 +134,21 @@ async function main() {
     const page = read("app/(storelib)/app/community/page.tsx")
     check("the page passes it, for the owner and for a team member", (page.match(/failed=\{list\.failed\}/g) ?? []).length === 2)
     check("  the sentence is in every catalog", translated("Your communities could not be loaded."))
+  }
+
+  console.log("\n6. No route hands a database's or Stripe's own error text to the page")
+  {
+    const { execFileSync } = await import("node:child_process")
+    const files = execFileSync("find", ["app/api", "-name", "route.ts", "-not", "-path", "app/api/admin/*", "-not", "-path", "app/api/cron/*"], { encoding: "utf8" }).split("\n").filter(Boolean)
+    const raw: string[] = []
+    for (const f of files) {
+      read(f).split("\n").forEach((line, i) => {
+        if (/error: ?\(?(error|e|err|dbError|updateError|insertError|stripeError)\??\.message/.test(line) && !/instanceof/.test(line)) raw.push(`${f}:${i + 1}`)
+      })
+    }
+    check("every answer's error is a sentence of ours, not error.message", raw.length === 0, raw)
+    const tax = read("app/api/stripe/tax-summary/route.ts")
+    check("  a year with too many orders for one summary still says so", /TOO_MANY_ORDERS/.test(tax))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

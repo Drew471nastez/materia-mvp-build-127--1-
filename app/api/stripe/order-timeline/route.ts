@@ -242,7 +242,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ free: false, timeline })
   } catch (error: any) {
     console.error("[OrderTimeline Error]", error)
-    return NextResponse.json({ error: error.message || "Failed to fetch timeline" }, { status: 500 })
+    return NextResponse.json({ error: "The payout timeline could not be loaded. Try again in a moment." }, { status: 500 })
   }
 }
 
