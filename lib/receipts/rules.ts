@@ -150,6 +150,12 @@ export function isCheckoutSessionId(value: unknown): value is string {
 }
 
 /**
+ * On /receipt/cart/<cs_>: the buyer came from /api/checkout/cart/complete, which already tried to write the basket
+ * and could not yet. A paid basket then waits on that page for its order rather than going back there (round 85).
+ */
+export const CART_WAIT_PARAM = "wait"
+
+/**
  * Constant time comparison for secrets held in JavaScript (the legacy
  * access_token). Receipt tokens are compared by the database in the WHERE
  * clause instead, so they never need this.

@@ -87,6 +87,42 @@ async function main() {
     }
   }
 
+  console.log("\n3. A paid basket whose return finds Stripe not answering: the basket's own page, never Explore")
+  {
+    const a = newProduct(j, creatorId, { title: "Loop Kit", priceCents: 1800 })
+    const r = await j.call("POST /api/checkout/cart", { body: { items: [{ productId: a, quantity: 1 }], ui: "hosted", returnPath: "/cart" }, headers: { "x-forwarded-for": "198.51.100.74" } })
+    const session = [...j.world.sessions.values()].find((s) => s.__params?.line_items?.[0]?.price_data?.product_data?.name === "Loop Kit")
+    check("a hosted basket page for 18.00", r.status === 200 && session?.amount_total === 1800, { status: r.status, body: r.json })
+    if (session) {
+      j.world.pay(session.id)
+      const sessions = (j.stripe as unknown as { checkout: { sessions: { retrieve: (...a: unknown[]) => Promise<unknown> } } }).checkout.sessions
+      const real = sessions.retrieve
+      sessions.retrieve = async () => {
+        throw Object.assign(new Error("An error occurred with our connection to Stripe."), { type: "StripeConnectionError", code: "api_connection_error" })
+      }
+      const back = await j.call(`GET /api/checkout/cart/complete?session_id=${session.id}`)
+      sessions.retrieve = real
+      const to = back.location ? new URL(back.location) : null
+      check("the return sends the buyer to the basket's own page to wait, not to Explore", !!to && to.pathname === `/receipt/cart/${session.id}` && to.searchParams.get("wait") === "1", back.location)
+      check("  nothing is written yet", j.rows("orders").filter((o) => o.stripe_session_id === session.id).length === 0)
+
+      const { default: CartReceiptPage } = await import("@/app/(storelib)/receipt/cart/[sessionId]/page")
+      const redirects: string[] = []
+      ;(globalThis as { __PUSH_TEST_REDIRECTS__?: string[] }).__PUSH_TEST_REDIRECTS__ = redirects
+      const waiting = (await CartReceiptPage({ params: Promise.resolve({ sessionId: session.id }), searchParams: Promise.resolve({ wait: "1" }) })) as { props?: { state?: string } } | null
+      check("  that page, Stripe saying paid and no order yet, waits there (no redirect back to the return)", waiting?.props?.state === "waiting" && redirects.length === 0, { props: waiting?.props, redirects })
+      await j.webhook("checkout.session.completed", j.world.expand(j.world.sessions.get(session.id))!)
+      const order = j.rows("orders").find((o) => o.stripe_session_id === session.id)
+      redirects.length = 0
+      await CartReceiptPage({ params: Promise.resolve({ sessionId: session.id }), searchParams: Promise.resolve({ wait: "1" }) })
+      check("  once the webhook writes the order, the page opens its receipt", !!order && redirects[0] === `/receipt/${order.receipt_token}`, { order: !!order, redirects })
+      redirects.length = 0
+      const fresh = await j.call(`GET /api/checkout/cart/complete?session_id=${session.id}`)
+      check("  and the return itself, asked again, goes to the receipt", !!fresh.location && fresh.location.includes(`/receipt/${order?.receipt_token}`), fresh.location)
+      delete (globalThis as { __PUSH_TEST_REDIRECTS__?: string[] }).__PUSH_TEST_REDIRECTS__
+    }
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) {
     console.log(`\nFailed:\n${failures.map((f) => `  - ${f}`).join("\n")}`)

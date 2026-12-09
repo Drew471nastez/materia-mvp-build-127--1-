@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { stripe } from "@/lib/stripe"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { isCheckoutSessionId, isPlausibleToken } from "@/lib/receipts/rules"
+import { CART_WAIT_PARAM, isCheckoutSessionId, isPlausibleToken } from "@/lib/receipts/rules"
 import { PaymentStatus } from "@/components/receipt/payment-status"
 import { STRIPE_RENDER_WAIT_MS, isStripeUnreachable } from "@/lib/stripe-wait"
 
@@ -24,8 +24,10 @@ export const metadata: Metadata = {
  * was paid: paid goes back through fulfilment, which is idempotent on the
  * session, and anything else is shown as not paid.
  */
-export default async function CartReceiptPage({ params }: { params: Promise<{ sessionId: string }> }) {
+export default async function CartReceiptPage({ params, searchParams }: { params: Promise<{ sessionId: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const { sessionId } = await params
+  /* Sent here by the return, which could not write the basket yet (round 85): a paid basket waits here for the order the webhook writes, never back to the return and here again. */
+  const returned = (await searchParams)?.[CART_WAIT_PARAM] === "1"
   if (!isCheckoutSessionId(sessionId)) notFound()
 
   const admin = createAdminClient()
@@ -51,6 +53,7 @@ export default async function CartReceiptPage({ params }: { params: Promise<{ se
     notFound()
   }
 
+  if (state === "paid" && returned) return <PaymentStatus state="waiting" />
   if (state === "paid") redirect(`/api/checkout/cart/complete?session_id=${encodeURIComponent(sessionId)}`)
   return <PaymentStatus state={state} />
 }

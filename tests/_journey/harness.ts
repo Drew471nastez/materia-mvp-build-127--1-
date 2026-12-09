@@ -121,6 +121,8 @@ const ROUTES: Record<string, () => Promise<RouteModule>> = {
   "/api/checkout/site": () => import("@/app/api/checkout/site/route"),
   /* Round AX: a built site's cart a code makes free, pressed again (tests/free-basket-retry-ax.test.ts). */
   "/api/checkout/cart": () => import("@/app/api/checkout/cart/route"),
+  /* Round 85: Stripe's return for a paid basket, when the basket cannot be written yet (tests/money-path-r85.test.ts). */
+  "/api/checkout/cart/complete": () => import("@/app/api/checkout/cart/complete/route"),
   "/api/checkout/stripe-session": () => import("@/app/api/checkout/stripe-session/route"),
   /* A Storelib form or booking page, on a website too (tests/journey-site-form.test.ts). */
   "/api/forms/[id]/public": () => import("@/app/api/forms/[id]/public/route"),
