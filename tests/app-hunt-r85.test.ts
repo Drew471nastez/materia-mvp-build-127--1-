@@ -23,10 +23,11 @@
  *
  * 5. Community, the same: a failed read was "Start a community".
  *
- * 6. Twelve routes answered with error.message: a database or Stripe line
- *    ("orders read failed: canceling statement due to statement timeout",
- *    "No such charge: ch_...") that Payouts drew as it came. Each now says a
- *    sentence of ours and logs the rest.
+ * 6. Twelve routes answered with error.message: whatever the database or
+ *    Stripe threw (the tax summary's own "orders read failed: " and the
+ *    database's text), which Payouts puts on screen as it came
+ *    (payouts-client setError(e.message)). Each now says a sentence of ours
+ *    and logs the rest.
  *
  * scripts/check-app-hunt-r85.mjs draws each of these screens failed, empty
  * and full in Chromium at 390 and 1280 (no page error, nothing wider than
