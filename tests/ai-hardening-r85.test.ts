@@ -8,6 +8,8 @@
  *   1. a turn cut off at max_tokens inside a tool call: the half written call
  *      is never run (the site builder, the Sites agent)
  *   2. every tool a surface is told to call is one it has
+ *   3. an edit job whose change is a menu, a page's search text or the theme's
+ *      settings is a change: never "Nothing was changed"
  */
 import * as esbuild from "esbuild"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
@@ -71,6 +73,12 @@ function pairedCalls(turns: readonly AgentTurn[]): boolean {
     if (!uses.every((id) => ids.has(id as string))) return false
   }
   return true
+}
+
+function answers(model: ReturnType<typeof scripted>): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const q of model.requests) for (const t of q.turns as { role: string; results?: { id: string; output: string }[] }[]) if (t.role === "tool") for (const r of t.results ?? []) out.set(r.id, r.output)
+  return out
 }
 
 async function drain(loop: AsyncGenerator<AgentEvent, LoopResult>): Promise<{ events: AgentEvent[]; result: LoopResult }> {
@@ -159,6 +167,21 @@ async function main() {
     check("  the menu sentence names set_menu, the nested block sentence set_section_blocks", found.has("set_menu") && found.has("set_section_blocks"))
     const outside = words(sharedKnowledge() + referenceTopics().map((t) => t.text()).join("\n"))
     check("external agents: the reference names no editor assistant tool", !["read_menus", "edit_menu", "read_blog"].some((w) => outside.has(w)), ["read_menus", "edit_menu", "read_blog"].filter((w) => outside.has(w)))
+  }
+
+  /* ── 3. an edit that changed settings, a menu or search text ─────────── */
+  console.log("\n3. Edit with AI: a change made with set_menu, set_seo or set_tokens is a change")
+  for (const [label, call] of [
+    ["set_menu", ["set_menu", { handle: "main-menu", links: [{ title: "Shop", url: "/products" }] }]],
+    ["set_seo", ["set_seo", { page: "home", title: "Iron and Chalk strength coaching", description: "Barbell coaching in small groups." }]],
+    ["set_tokens", ["set_tokens", { tokens: { colors: { background: "#ffffff", surface: "#f4f4f2", text: "#111111", muted: "#555555", accent: "#1f7a4d", accentText: "#ffffff", border: "#dddddd" } } }]],
+  ] as [string, [string, Record<string, unknown>]][]) {
+    const store = memoryStore({ files: { [HERO_PATH]: HERO }, pages: { home: [{ id: "hero_1", type: "ai_coach_hero", name: "Hero", settings: {}, blocks: [] }] as never } })
+    const { deps, model } = depsOf(store, [{ calls: [call] }, { calls: [["finish", { summary: `Done with ${label}.` }]] }, { calls: [["finish", { summary: `Done with ${label}.` }]] }])
+    const r = await runAgentSlice(jobOf({ edit: true, mode: "theme", prompt: "Change it." }), null, deps, { deadline: T0 + 10 * 60_000, maxIterations: 4 })
+    const first = answers(model).get("call_1_0") ?? ""
+    check(`${label}: the tool answered ok`, /"ok":true/.test(first), first.slice(0, 300))
+    check(`  the job is not ended as "Nothing was changed"`, r.status !== "failed" && !/Nothing was changed/.test(r.summary ?? "") && !JSON.stringify(model.requests.map((q) => q.turns.slice(-1))).includes("NOTHING HAS CHANGED"), { status: r.status, summary: r.summary })
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

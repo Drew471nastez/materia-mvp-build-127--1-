@@ -88,6 +88,12 @@ export interface LoopCheckpoint extends AgentCheckpoint {
   leftOut?: { need: string; reason: string }[]
   /** Round 84: how a template site arrived (hashes), so finish can tell a page or the theme nobody touched. */
   start?: { theme: string | null; pages: Record<string, string> }
+  /**
+   * Round 85: what this job changed that is neither a file it keeps nor a page: a menu, a page's search text, the
+   * theme's settings, a file it deleted ("menu main-menu", "search text home", "theme settings", "deleted <path>").
+   * An edit whose whole change is one of these changed the website.
+   */
+  otherChanges?: string[]
   /** Round P (P1): pictures this job made or found (`made`), tries that failed or were refused, and their cost. */
   /* Round 84: `list` is each one with what it was asked to show and where it went, so the next ask can match the set and a store picture id resolves; `skipped` is what was asked for and not made, with why, for the summary. */
   images?: { made: number; failed: number; usd: number; urls: string[]; list?: MadePicture[]; skipped?: { what: string; why: string }[] }

@@ -284,7 +284,7 @@ function infoOf(job: AgentJobRecord): AgentJobInfo {
 }
 
 function madeSomething(cp: AgentCheckpoint | null, counts: AgentCounts): boolean {
-  return !!cp && (cp.filesTouched.length > 0 || cp.pagesTouched.length > 0 || (counts.pagesDone ?? 0) > 0 || (counts.componentsWritten ?? 0) > 0)
+  return !!cp && (cp.filesTouched.length > 0 || cp.pagesTouched.length > 0 || ((cp as { otherChanges?: string[] }).otherChanges?.length ?? 0) > 0 || (counts.pagesDone ?? 0) > 0 || (counts.componentsWritten ?? 0) > 0)
 }
 
 /** Which budget, if any, is used up before the next iteration. */
