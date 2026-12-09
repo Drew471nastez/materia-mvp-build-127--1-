@@ -244,7 +244,7 @@ export interface OfferAreaProduct {
  * caller was checked for.
  */
 export async function offersArea(db: Db, creatorId: string) {
-  const [{ offers, ready, settings, breaks }, { data: rows }, { data: cols }, store] = await Promise.all([
+  const [{ offers, ready, settings, breaks, failed }, { data: rows, error: productsError }, { data: cols }, store] = await Promise.all([
     loadOffers(db, creatorId),
     db.from("products").select("id, title, type, status, price_cents, thumbnail_url, pay_what_you_want, pwyw_min_price_cents").eq("creator_id", creatorId).neq("status", "archived").order("created_at", { ascending: false }).limit(500),
     db.from("product_collections").select("id, title").eq("creator_id", creatorId).order("title").limit(200),
@@ -261,7 +261,8 @@ export async function offersArea(db: Db, creatorId: string) {
     payWhatYouWant: p.pay_what_you_want === true,
   }))
   const collections = ((cols ?? []) as { id: string; title: string }[]).map((c) => ({ id: c.id, title: c.title }))
-  return { offers, products, collections, ready, settings, breaks, currency: store.currency, sold: await soldThrough(db, creatorId, offers.map((o) => o.id)) }
+  /* `failed` (round 85): the offers, or the products they are made of, could not be read; the page says so instead of drawing an empty list or an offer with its products missing. */
+  return { offers, products, collections, ready, settings, breaks, failed: failed === true || !!productsError, currency: store.currency, sold: await soldThrough(db, creatorId, offers.map((o) => o.id)) }
 }
 
 /** How long back the offers page counts what each offer sold. */

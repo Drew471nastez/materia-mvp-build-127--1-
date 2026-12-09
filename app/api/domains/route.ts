@@ -20,6 +20,7 @@ import {
   creatorDomainsTag,
   ensurePrimary,
   isMissingColumn,
+  isMissingTable,
   listCreatorDomains,
   makePrimary,
   primaryHostOf,
@@ -42,6 +43,9 @@ import { COMMUNITY_TARGET, communityDomainTag, communityIdOf } from "@/lib/custo
 import { ownedCommunities, ownedCommunity, type OwnedCommunity } from "@/lib/custom-domains/community-server"
 import { isServiceUnavailable } from "@/lib/net/service-error"
 import { storeUnavailableResponse } from "@/lib/team/server"
+
+/** A read a connect depends on did not answer: stop before anything changes on Vercel or here. */
+const DOMAINS_UNREADABLE = "Your domains could not be checked just now. Try again in a moment."
 
 /**
  * ===========================================================================
@@ -188,6 +192,8 @@ export async function POST(request: Request) {
     if (listError === "missing_table") {
       return NextResponse.json({ error: "Domains are not switched on for this workspace yet." }, { status: 503 })
     }
+    /* Round 85: a list that could not be read is not "none yet". Going on skipped the limit, the one primary and a community's one domain. */
+    if (listError) return NextResponse.json({ error: DOMAINS_UNREADABLE }, { status: 503 })
     /* A community's domain: one this creator owns, and only one domain for it. */
     let community: OwnedCommunity | null = null
     if (purpose === "community") {
@@ -206,7 +212,12 @@ export async function POST(request: Request) {
     }
 
     // Is it somebody's already? Anybody's, including a row of our own.
-    const { data: existing } = await admin.from("custom_domains").select("id, creator_id").eq("domain", cleanDomain).maybeSingle()
+    const { data: existing, error: existingError } = await admin.from("custom_domains").select("id, creator_id").eq("domain", cleanDomain).maybeSingle()
+    /* Round 85: when this cannot be read, stop before Vercel. Going on reached the insert's unique refusal, whose clean up below took the hosts off the project: another store's live domain. */
+    if (existingError) {
+      console.error("[domains] could not read who has the domain:", existingError.code, existingError.message)
+      return NextResponse.json({ error: DOMAINS_UNREADABLE }, { status: 503 })
+    }
     if (existing) {
       if ((existing as { creator_id: string }).creator_id === creatorId) {
         return NextResponse.json({ error: "You already connected this domain." }, { status: 400 })
@@ -218,12 +229,16 @@ export async function POST(request: Request) {
       grace period, answering with a redirect, and its DNS still points here.
       Taking it in that window would take their traffic with it.
     */
-    const { data: remembered } = await admin
+    const { data: remembered, error: rememberedError } = await admin
       .from("domain_redirects")
       .select("creator_id, keep_until")
       .eq("domain", cleanDomain)
       .gt("keep_until", new Date().toISOString())
       .maybeSingle()
+    if (rememberedError && !isMissingTable(rememberedError)) {
+      console.error("[domains] could not read the domain's redirect:", rememberedError.code, rememberedError.message)
+      return NextResponse.json({ error: DOMAINS_UNREADABLE }, { status: 503 })
+    }
     if (remembered && (remembered as { creator_id: string }).creator_id !== creatorId) {
       const until = new Date((remembered as { keep_until: string }).keep_until)
       return NextResponse.json(
@@ -269,7 +284,13 @@ export async function POST(request: Request) {
     }
     if (inserted.error || !inserted.data) {
       console.error("Error adding domain:", inserted.error)
-      await removeDomainHosts(cleanDomain)
+      /* Round 85: on a unique refusal another store may have won a race for this name, and the hosts now serve its row. They come off only when no row holds the name (the refusal was this store's one primary). */
+      if (inserted.error?.code === "23505") {
+        const holder = await admin.from("custom_domains").select("id").eq("domain", cleanDomain).maybeSingle()
+        if (!holder.error && !holder.data) await removeDomainHosts(cleanDomain)
+      } else {
+        await removeDomainHosts(cleanDomain)
+      }
       if (inserted.error?.code === "23505") {
         if (community) return NextResponse.json({ error: "This domain, or a domain for this community, is already connected." }, { status: 409 })
         return NextResponse.json({ error: "This domain is connected to another Storelib account." }, { status: 409 })

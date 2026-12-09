@@ -444,7 +444,8 @@ check("a row once drawn keeps its element: every product shown since the page op
     && (list.match(/\{drawn\.map\(\(product\) => /g) ?? []).length === 2 && (list.match(/<(PhoneRow|TableRow)\s+key=\{product\.id\}\s+product=\{product\}\s+hidden=\{!shownIds\.has\(product\.id\)\}/g) ?? []).length === 2
     && (list.match(/data-row=\{product\.id\}\s*hidden=\{hidden\}/g) ?? []).length === 2
     && !/pageProducts\.map\(\(product\)/.test(list))
-check("an empty view hides the lists rather than unmounting them", /\{drawn\.length > 0 \? \(/.test(list) && /\{pageProducts\.length === 0 \? \(\s*<div data-empty=""/.test(list))
+/* Changed on purpose (round 85): the empty words are also left out when the list could not be read (readFailed with nothing loaded), where a line says so with Try again instead of "No products yet". */
+check("an empty view hides the lists rather than unmounting them", /\{drawn\.length > 0 \? \(/.test(list) && /\{pageProducts\.length === 0 && !\(readFailed && products\.length === 0\) \? \(\s*<div data-empty=""/.test(list))
 check("the hairlines follow the rows shown, not the rows in the page", /\[li:not\(\[hidden\]\)~&\]:border-t/.test(list) && /\[tr:not\(\[hidden\]\)~tr>&\]:border-t/.test(list) && !/\[&\+li\]|\[&\+tr>td\]|divide-y/.test(list))
 check("Applying filters measures rows before the change and animates after commit",
   /listShot\.current = shootList\(sectionRef\.current\)/.test(list) && /playList\(sectionRef\.current, before\)\s*\}, \[filters\]\)/.test(list) && /setFilters\(next\); setPage\(1\)/.test(list))

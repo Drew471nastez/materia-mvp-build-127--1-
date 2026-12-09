@@ -28,11 +28,16 @@ export async function POST(request: Request) {
   if (templateId !== BLANK_TEMPLATE && !template) return NextResponse.json({ error: "Unknown template" }, { status: 400 })
 
   if (template) {
-    const { data: existing } = await me.supabase
+    const { data: existing, error: existingError } = await me.supabase
       .from("email_flows")
       .select("id, trigger_config")
       .eq("creator_id", me.creatorId)
       .eq("trigger_type", template.trigger)
+    /* Round 85: a check that could not be read is not "none made yet". Going on made a second copy of a template the creator already has. */
+    if (existingError) {
+      console.error("[automations] could not read the flows before making one:", existingError.code, existingError.message)
+      return NextResponse.json({ error: "Could not create the flow. Try again." }, { status: 503 })
+    }
     /* A flow from before templates were named is the welcome or the thank
        you, as the chooser reads it (app/app/emails/flow/new/page.tsx). */
     const legacy = template.trigger === "new_subscriber" ? "welcome" : template.trigger === "purchase" ? "thank_you" : null

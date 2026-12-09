@@ -68,7 +68,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     console.error("[Stripe Invoice Error]", error)
     return NextResponse.json(
-      { error: error.message || "Failed to retrieve invoice" },
+      { error: "The invoice could not be read. Try again in a moment." },
       { status: 500 }
     )
   }

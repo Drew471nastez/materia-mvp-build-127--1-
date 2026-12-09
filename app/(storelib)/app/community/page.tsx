@@ -27,10 +27,10 @@ export default async function CreatorCommunitiesPage() {
   if (access.kind === "denied") return <TeamAreaClosed area="community" store={access.acting.name} permissions={access.acting.permissions} />
   if (access.kind === "store" && !access.isOwner) {
     const list = await loadCreatorCommunities(admin(), access.creatorId, user.id, { team: true })
-    return <CommunityList available={list.available} rows={list.rows} limit={list.limit} canCreate={false} />
+    return <CommunityList available={list.available} rows={list.rows} limit={list.limit} canCreate={false} failed={list.failed} />
   }
   const creator = await creatorForRequest(user.id)
   if (!creator) redirect("/app")
   const list = await loadCreatorCommunities(admin(), creator.id, user.id)
-  return <CommunityList available={list.available} rows={list.rows} limit={list.limit} />
+  return <CommunityList available={list.available} rows={list.rows} limit={list.limit} failed={list.failed} />
 }

@@ -4,6 +4,7 @@ import { sendEmail, isSmtpConfigured, EMAIL_FROM, EMAIL_REPLY_TO } from "@/lib/m
 import { codeEmail } from "@/lib/account/code-email"
 import { claimVerificationSend, generateVerificationCode, VERIFICATION_CODE_EXPIRY_MINUTES, verificationLimitPaused } from "@/lib/security"
 import { maskEmail } from "@/lib/privacy/mask-email"
+import { addressSubject, rateLimit } from "@/lib/api/rate-limit"
 
 export const runtime = "nodejs"
 
@@ -45,6 +46,21 @@ export async function POST(request: Request) {
       console.error("[verify-email] Invalid order ID format:", orderId)
       return NextResponse.json({ error: "Invalid order ID format" }, { status: 400 })
     }
+
+    /*
+      Round 85: counted per address before the order is read. The answer
+      says whether an email is the one an order was bought with, so without
+      this an address could try a list of emails against one order id with
+      nothing to stop it (the per order count below starts only once the
+      email matched).
+    */
+    const limited = await rateLimit({
+      bucket: "order-verify-email",
+      subjects: [addressSubject(request)],
+      windows: [{ limit: 10, seconds: 900 }, { limit: 40, seconds: 86_400 }],
+      message: "Too many tries from here. Try again in 15 minutes.",
+    })
+    if (limited) return limited
 
     let admin
     try {

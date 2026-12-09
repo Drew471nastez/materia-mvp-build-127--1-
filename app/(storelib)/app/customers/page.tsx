@@ -73,7 +73,8 @@ export default async function CustomersPage() {
     (r) => r.rows.reverse(),
     (error) => {
       console.error("[customers] orders not read:", (error as Error).message)
-      return [] as CustomerOrder[]
+      /* Round 85: not [] (every customer drawn with 0 orders and nothing spent); the page says they could not be loaded. */
+      return null
     },
   )
   const customerRows = readByKeyset<CustomerRow>((after) =>
@@ -144,7 +145,7 @@ export default async function CustomersPage() {
   const spentOf = customerSpent(inStore.rows as SpentRow[], mixed)
 
   /* Round 52: drawn as Orders and People are (./customers-view.tsx); each row opens the person in Contacts, so no View contact line under every name. */
-  const rows: CustomerLine[] | null = customers
+  const rows: CustomerLine[] | null = customers && readRows
     ? customers.map((customer) => {
         const orders = getCustomerOrders(customer.email)
         const lastOrder = orders[0]

@@ -202,7 +202,11 @@ export function statsOf(rows: Pick<MembershipRow, "status" | "billing_interval" 
 /* ── What the creator's screens read ────────────────────────────────────── */
 
 
-export type CreatorList = { available: false } | { available: true; rows: CreatorMembershipRow[] }
+/* failed: a read broke (not a missing table). The screen says the list could
+   not be loaded, with Try again, rather than drawing 0 members and nothing a
+   month, or sending a seller who sells memberships to Community as if they
+   had none. */
+export type CreatorList = { available: false } | { available: true; rows: CreatorMembershipRow[]; failed?: boolean }
 
 const STAT_COLUMNS = "product_id, status, billing_interval, amount_cents, current_period_end, past_due_since"
 
@@ -213,7 +217,7 @@ export async function loadCreatorMemberships(admin: Db, creatorId: string): Prom
   const read = (columns: string) => admin.from("products").select(columns).eq("creator_id", creatorId).eq("type", "membership").neq("status", "archived").order("created_at", { ascending: false })
   let { data: products, error } = await read("id, title, status, thumbnail_url, created_at, community_id")
   if (error && tableMissing(error)) ({ data: products, error } = await read("id, title, status, thumbnail_url, created_at"))
-  if (error) return { available: false }
+  if (error) return tableMissing(error) ? { available: false } : { available: true, rows: [], failed: true }
   products = ((products as { community_id?: string | null }[] | null) ?? []).filter((p) => !p.community_id)
   const ids = ((products as { id: string }[] | null) ?? []).map((p) => p.id)
   const [plans, members] = await Promise.all([
@@ -221,6 +225,7 @@ export async function loadCreatorMemberships(admin: Db, creatorId: string): Prom
     ids.length ? admin.from("memberships").select(STAT_COLUMNS).in("product_id", ids).neq("status", "incomplete").limit(20000) : Promise.resolve({ data: [], error: null }),
   ])
   if (tableMissing(plans.error) || tableMissing(members.error)) return { available: false }
+  if (plans.error || members.error) return { available: true, rows: [], failed: true }
   const planOf = new Map(((plans.data as { product_id: string; monthly_price_cents: number | null; yearly_price_cents: number | null }[] | null) ?? []).map((p) => [p.product_id, p]))
   const all = (members.data as (Pick<MembershipRow, "status" | "billing_interval" | "amount_cents" | "current_period_end" | "past_due_since"> & { product_id: string })[] | null) ?? []
   return {

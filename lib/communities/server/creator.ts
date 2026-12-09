@@ -334,7 +334,7 @@ export const communityHead = cache(async (ctx: CreatorPageContext): Promise<Comm
  * choices for their role (./creator-roles.ts) included. With them, the Free
  * plan's limit (lib/communities/plan-limit.ts) for New community.
  */
-export async function loadCreatorCommunities(db: Db, creatorId: string, userId: string, opts: { team?: boolean } = {}): Promise<{ available: boolean; rows: CommunityListRow[]; limit: CommunityLimitView }> {
+export async function loadCreatorCommunities(db: Db, creatorId: string, userId: string, opts: { team?: boolean } = {}): Promise<{ available: boolean; rows: CommunityListRow[]; limit: CommunityLimitView; failed?: boolean }> {
   const LIST_COLUMNS = "id, slug, name, tagline, logo_url, cover_url, status, access, visibility, member_count, post_count, created_at, archived_at, creator_id, owner_user_id, onboarding"
   /* Round 40: a store's team member (./team.ts) sees the store's communities, as an admin of each, and none they help run elsewhere. */
   const ownRole: Role = opts.team ? TEAM_COMMUNITY_ROLE : "owner"
@@ -348,6 +348,8 @@ export async function loadCreatorCommunities(db: Db, creatorId: string, userId: 
   if (owned.error) {
     if (missing(owned.error)) return { available: false, rows: [], limit }
     console.error(`[communities] creator list: ${reasonOf(owned.error)}`)
+    /* Round 85: a read that broke is said on the page with Try again, never drawn as an account with no community ("Start a community"). */
+    return { available: true, rows: [], limit, failed: true }
   }
   type Lite = { id: string; slug: string; name: string; tagline: string | null; logo_url: string | null; cover_url: string | null; status: CommunityRow["status"]; access: CommunityRow["access"]; visibility: CommunityRow["visibility"]; member_count: number; post_count: number; created_at: string; archived_at: string | null; onboarding?: unknown }
   const rows = new Map<string, Lite & { role: Role }>()
