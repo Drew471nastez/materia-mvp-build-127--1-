@@ -90,14 +90,29 @@ export async function handleConnectPayoutEvent(admin: SupabaseClient, event: Str
     if (ledger) {
       const { data: cashoutEvent, error: cashoutError } = await admin
         .from("ledger_events")
-        .select("amount_cents")
+        .select("amount_cents, currency")
         .eq("creator_id", creator.id)
         .eq("event_type", "cashout_initiated")
         .eq("stripe_payout_id", payout.id)
         .maybeSingle()
       if (cashoutError) throw new Error(`payout ${payout.id}: cash out not read: ${cashoutError.message}`)
 
-      const usdAmount = cashoutEvent?.amount_cents || payout.amount
+      /*
+        THE WALLET'S UNITS (r35, as app/api/stripe/webhook already does). The balance buckets are kept in the wallet's
+        one currency (lib/payments/ledger-currency). A cash out recorded its own amount in them; a payout Storelib did
+        not start is in the bank's currency and was posted here as if it were the wallet's (a failed RON payout put bani
+        back as cents). It is converted at the day's rate first, and one no rate converts leaves the buckets alone.
+      */
+      const { toLedger, ledgerCurrency } = await import("@/lib/payments/ledger-currency")
+      const { formatMinor } = await import("@/lib/markets/money")
+      const walletOf = cashoutEvent
+        ? { amount: Number(cashoutEvent.amount_cents) || 0, currency: String(cashoutEvent.currency || ledgerCurrency()).toLowerCase() }
+        : await toLedger([payout.amount], payout.currency).then((w) => ({ amount: w.amounts[0] ?? 0, currency: w.currency }))
+      const usdAmount = walletOf.amount
+      const walletText = formatMinor(usdAmount, walletOf.currency.toUpperCase(), "en")
+      if (walletOf.currency !== ledgerCurrency()) {
+        throw new PayoutLedgerSkip(`payout ${payout.id} is in ${walletOf.currency.toUpperCase()} and no rate converts it to the wallet's currency: balance buckets left as they are`)
+      }
       const returned = event.type === "payout.failed" || event.type === "payout.canceled"
       const posted =
         event.type === "payout.paid" || returned
@@ -110,11 +125,11 @@ export async function handleConnectPayoutEvent(admin: SupabaseClient, event: Str
                 event_type: returned ? "cashout_failed" : "cashout_completed",
                 amount_cents: usdAmount,
                 net_seller_cents: usdAmount,
-                currency: "usd",
+                currency: walletOf.currency,
                 stripe_payout_id: payout.id,
                 description: returned
-                  ? `Cashout ${event.type === "payout.failed" ? "failed" : "canceled"}: $${(usdAmount / 100).toFixed(2)} returned to available`
-                  : `Cashout completed: $${(usdAmount / 100).toFixed(2)} arrived at bank`,
+                  ? `Cashout ${event.type === "payout.failed" ? "failed" : "canceled"}: ${walletText} returned to available`
+                  : `Cashout completed: ${walletText} arrived at bank`,
               },
             })
           : { unavailable: true as const }
@@ -191,6 +206,9 @@ export async function handleConnectPayoutEvent(admin: SupabaseClient, event: Str
         method: payout.method,
         bankName: bank?.bank_name || null,
         last4: bank?.last4 || null,
+        /* The names the payout emails read (lib/notify/templates/catalog.ts), as app/api/stripe/webhook sends them (r35). */
+        bankLast4: bank?.last4 || null,
+        reason: (payout as { failure_code?: string }).failure_code || null,
         failureCode: (payout as { failure_code?: string }).failure_code || null,
         failureMessage: (payout as { failure_message?: string }).failure_message || null,
         first,

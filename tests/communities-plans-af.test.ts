@@ -227,6 +227,55 @@ async function main() {
     const paid = (await finishPlanChange(db as never, community, person, { tierId: "t-pre", interval: "month" }, deps({ retrieve: async () => ({ id: "sub_1", customer: "cus_1", status: "active", items: { data: [{ id: "si_1", price: { id: `price_${PRE}_month` } }] } }) }))) as { ok: boolean; value?: { kind: string } }
     check("once Stripe shows it paid, the finish moves the member to the new plan", !!paid.ok && paid.value?.kind === "upgrade" && db.tables.memberships[0].product_id === PRE)
   }
+  /*
+    r35: THE FEE FOLLOWS THE NEW PRICE. The subscription's fee percent was worked out on the old price (the fixed part
+    spread over it), and the upgrade's own invoice was charged at it, out of the creator's money.
+  */
+  {
+    const db = world()
+    const sent: Record<string, unknown>[] = []
+    const subWith = async () => ({ id: "sub_1", customer: "cus_1", status: "active", application_fee_percent: 13, items: { data: [{ id: "si_1", price: { id: "price_std_m" } }] } })
+    const fee = { feePercent: async () => 8.4, retrieve: subWith }
+    const up = (await applyPlanChange(db as never, community, person, { tierId: "t-pre", interval: "month" }, deps({ ...fee, update: async (_id, params) => { sent.push(params); return {} } }))) as { ok: boolean }
+    const feeAt = sent.findIndex((x) => x.application_fee_percent === 8.4)
+    const itemsAt = sent.findIndex((x) => Array.isArray(x.items))
+    check("r35 upgrade: the new price's fee percent is set in its own call, before the held change", !!up.ok && feeAt >= 0 && itemsAt > feeAt && !("application_fee_percent" in sent[itemsAt]) && sent[itemsAt].payment_behavior === "pending_if_incomplete", sent)
+
+    const sent2: Record<string, unknown>[] = []
+    const declined = (await applyPlanChange(world() as never, community, person, { tierId: "t-pre", interval: "month" }, deps({ ...fee, update: async (_id, params) => {
+      sent2.push(params)
+      if (Array.isArray(params.items)) throw Object.assign(new Error("Your card was declined."), { type: "StripeCardError", raw: { message: "Your card was declined." } })
+      return {}
+    } }))) as { ok: boolean }
+    check("r35 upgrade refused: the old fee percent is put back", !declined.ok && sent2[0]?.application_fee_percent === 8.4 && sent2[sent2.length - 1]?.application_fee_percent === 13, sent2)
+
+    const sent3: Record<string, unknown>[] = []
+    const secretless = (await applyPlanChange(world() as never, community, person, { tierId: "t-pre", interval: "month" }, deps({ ...fee, update: async (_id, params) => {
+      sent3.push(params)
+      return Array.isArray(params.items) ? { pending_update: { expires_at: 1 }, latest_invoice: {} } : {}
+    } }))) as { ok: boolean }
+    check("r35 upgrade the card could not pay: the old fee percent is put back", !secretless.ok && sent3[sent3.length - 1]?.application_fee_percent === 13, sent3)
+
+    const sent4: Record<string, unknown>[] = []
+    await applyPlanChange(world() as never, community, person, { tierId: "t-pre", interval: "month" }, deps({ retrieve: subWith, update: async (_id, params) => { sent4.push(params); return {} } }))
+    check("r35 no fee worked out (an older caller): the subscription keeps its percent, nothing extra sent", !sent4.some((x) => "application_fee_percent" in x), sent4)
+
+    const sent5: Record<string, unknown>[] = []
+    await applyPlanChange(world() as never, community, person, { tierId: "t-pre", interval: "month" }, deps({ retrieve: subWith, feePercent: async () => { throw new Error("db down") }, update: async (_id, params) => { sent5.push(params); return {} } }))
+    check("r35 the fee could not be read: the change still goes through on the old percent", sent5.some((x) => Array.isArray(x.items)) && !sent5.some((x) => "application_fee_percent" in x), sent5)
+
+    const sent6: Record<string, unknown>[] = []
+    await applyPlanChange(world() as never, community, person, { tierId: "t-pre", interval: "month" }, deps({ retrieve: subWith, feePercent: async () => 13, update: async (_id, params) => { sent6.push(params); return {} } }))
+    check("r35 the same percent: nothing extra sent", !sent6.some((x) => "application_fee_percent" in x), sent6)
+  }
+  {
+    /* A change that is not paid first (here: monthly to yearly on the same plan) carries the percent in the same call. */
+    const sent: Record<string, unknown>[] = []
+    const r = (await applyPlanChange(world() as never, community, person, { tierId: "t-std", interval: "year" }, deps({ feePercent: async () => 7.9, retrieve: async () => ({ id: "sub_1", customer: "cus_1", status: "active", application_fee_percent: 9.1, items: { data: [{ id: "si_1", price: { id: "price_std_m" } }] } }), update: async (_id, params) => { sent.push(params); return {} } }))) as { ok: boolean }
+    const items = sent.find((x) => Array.isArray(x.items))
+    const together = items && !items.payment_behavior ? items.application_fee_percent === 7.9 : sent.findIndex((x) => x.application_fee_percent === 7.9) < sent.indexOf(items as never)
+    check("r35 every kind of change ends on the new price's percent", !!r.ok && !!items && together, sent)
+  }
   {
     calls.update = undefined
     const db = world()

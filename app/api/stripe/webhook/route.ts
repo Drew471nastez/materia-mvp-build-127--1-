@@ -1711,6 +1711,10 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
           method: payout.method,
           bankName: bank?.bank_name || null,
           last4: bank?.last4 || null,
+          /* The names the payout emails read (lib/notify/templates/catalog.ts). `reason` is Stripe's code, which the
+             template turns into a sentence (PAYOUT_FAILURES); Stripe's own message is never shown. Changed on purpose (r35). */
+          bankLast4: bank?.last4 || null,
+          reason: (payout as any).failure_code || null,
           failureCode: (payout as any).failure_code || null,
           failureMessage: (payout as any).failure_message || null,
           first,

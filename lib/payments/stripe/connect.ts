@@ -544,6 +544,13 @@ async function createConnectedAccount(
     console.error(JSON.stringify({ evt: "stripe_platform_country_unknown", ...stripeErrorFacts(error) }))
     return ""
   })
+  /*
+    NOT KNOWING IS NOT "SAME COUNTRY" (r35). payoutRoute reads an empty platform as domestic, so a Stripe that did not
+    answer here opened a card-payments account for a seller in any country, one Stripe then refused every sale on while
+    Storelib showed it as ready. An account is opened only once the platform's country is known; until then the seller
+    is asked to try again, and nothing is made. With STRIPE_PLATFORM_COUNTRY set in Vercel this never waits on Stripe.
+  */
+  if (!platform) throw new PaymentsProblem("Stripe did not answer just now. Nothing was set up. Try again in a minute.", 503, "retry")
   const route: PayoutRoute = payoutRoute(platform, country, settlementCountries())
   if (route === "unsupported") {
     console.warn(JSON.stringify({ evt: "stripe_connect_country_unsupported", creator: options.creatorId ?? null, country, platform, why: payoutPlan(platform, country, settlementCountries()).blocker }))

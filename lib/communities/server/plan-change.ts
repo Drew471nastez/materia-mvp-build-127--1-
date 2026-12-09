@@ -76,6 +76,8 @@ export interface StripeSub {
   customer: string | { id: string }
   status: string
   items: { data: { id: string; price?: { id: string } | null }[] }
+  /** The fee Stripe takes on every invoice of this subscription (lib/memberships/billing membershipFee). */
+  application_fee_percent?: number | null
 }
 
 export interface PlanChangeDeps {
@@ -85,12 +87,23 @@ export interface PlanChangeDeps {
   ensurePrice: (plan: PlanRow, product: { id: string; title: string | null }, interval: PlanInterval) => Promise<{ priceId: string; amountCents: number }>
   sync: (subscriptionId: string) => Promise<unknown>
   reconcile: (communityId: string, userId: string) => Promise<unknown>
+  /**
+   * The fee percent for the new price, as a new subscription to it would carry (lib/memberships/billing membershipFee).
+   * Null when it could not be worked out: the subscription then keeps the percent it has. Optional, so older callers keep working.
+   */
+  feePercent?: (amountCents: number, currency: string) => Promise<number | null>
   /** The member's email that their plan changed (MEMBERSHIP_PLAN_CHANGED), from the row as it now is. Never throws. */
   tell: (membershipId: string, extra: { fromTitle: string; changeKind: ChangeKind; changeId: string }) => Promise<unknown>
 }
 
-export function defaultPlanChangeDeps(db: Db): PlanChangeDeps {
+export function defaultPlanChangeDeps(db: Db, creatorId?: string | null): PlanChangeDeps {
   return {
+    feePercent: async (amountCents, currency) => {
+      if (!creatorId || !(amountCents > 0)) return null
+      const { membershipFee } = await import("@/lib/memberships/billing")
+      const fee = await membershipFee(db as never, creatorId, amountCents, currency.toUpperCase())
+      return Number.isFinite(fee.percent) ? fee.percent : null
+    },
     retrieve: async (id) => {
       const { stripe } = await import("@/lib/stripe")
       return (await stripe.subscriptions.retrieve(id)) as unknown as StripeSub
@@ -247,7 +260,7 @@ function customerOf(sub: StripeSub): string {
 }
 
 /** What the change costs now and later, from Stripe's preview. Changes nothing. */
-export async function previewPlanChange(db: Db, community: CommunityRow, person: PersonRef, input: { tierId: unknown; interval: unknown }, deps: PlanChangeDeps = defaultPlanChangeDeps(db)): Promise<Answer<PlanChangePreview>> {
+export async function previewPlanChange(db: Db, community: CommunityRow, person: PersonRef, input: { tierId: unknown; interval: unknown }, deps: PlanChangeDeps = defaultPlanChangeDeps(db, community.creator_id)): Promise<Answer<PlanChangePreview>> {
   const p = await prepare(db, community, person, input, deps)
   if (!p.ok) return p as Answer<never>
   const v = p.value
@@ -300,13 +313,43 @@ type UpdatedSub = { pending_update?: unknown; latest_invoice?: { confirmation_se
  * (3-D Secure) the answer carries the payment's secret for the page to confirm in Stripe's own window, and the page then
  * calls finishPlanChange. Unpaid, Stripe drops the held change by itself: nothing changes.
  */
-export async function applyPlanChange(db: Db, community: CommunityRow, person: PersonRef, input: { tierId: unknown; interval: unknown }, deps: PlanChangeDeps = defaultPlanChangeDeps(db)): Promise<Answer<PlanChangeDone>> {
+export async function applyPlanChange(db: Db, community: CommunityRow, person: PersonRef, input: { tierId: unknown; interval: unknown }, deps: PlanChangeDeps = defaultPlanChangeDeps(db, community.creator_id)): Promise<Answer<PlanChangeDone>> {
   const p = await prepare(db, community, person, input, deps)
   if (!p.ok) return p as Answer<never>
   const v = p.value
   const interval: PlanInterval = input.interval === "year" ? "year" : "month"
   const paidFirst = v.proration === "always_invoice"
   const metadata = { product_id: v.target.productId, title: String(v.target.name).slice(0, 200), interval }
+  /*
+    THE FEE FOLLOWS THE NEW PRICE (r35). The subscription carries its fee as a percent worked out on the OLD price, the
+    fixed part of the fee spread over it, so on a small price that percent is high. Left alone, the upgrade's own invoice
+    (billing_reason subscription_update, which the renewal correction in lib/memberships/webhook.ts does not touch) was
+    charged at it: a $5 to $500 upgrade took about 13% instead of about 8%, out of the creator's money. Now the percent
+    is the one a new subscription to this price would carry. Stripe takes no fee percent with a held change
+    (pending_if_incomplete), so an upgrade gets it in its own call just before, and gets the old one back if the
+    upgrade does not go through. Not worked out, the percent stays as it was, exactly as before.
+  */
+  const oldPercent = typeof v.sub.application_fee_percent === "number" ? v.sub.application_fee_percent : null
+  let newPercent: number | null = null
+  try {
+    newPercent = deps.feePercent ? await deps.feePercent(v.amountCents, (v.plan.currency || "usd").toLowerCase()) : null
+  } catch {
+    newPercent = null
+  }
+  if (newPercent !== null && (!(newPercent >= 0) || newPercent > 100 || newPercent === oldPercent)) newPercent = null
+  let percentMoved = false
+  if (paidFirst && newPercent !== null) {
+    try {
+      await deps.update(v.sub.id, { application_fee_percent: newPercent }, `plan-change-fee:${v.row.id}:${v.target.productId}:${interval}:${newPercent}`)
+      percentMoved = true
+    } catch {
+      /* The upgrade still goes ahead on the percent it had, as it always did. */
+    }
+  }
+  const putPercentBack = async () => {
+    if (!percentMoved || oldPercent === null) return
+    await deps.update(v.sub.id, { application_fee_percent: oldPercent }, `plan-change-fee-back:${v.row.id}:${v.target.productId}:${interval}:${v.prorationDate}`).catch(() => null)
+  }
   let updated: UpdatedSub | null = null
   try {
     updated = (await deps.update(
@@ -316,11 +359,12 @@ export async function applyPlanChange(db: Db, community: CommunityRow, person: P
         proration_behavior: v.proration,
         ...(v.proration === "none" ? {} : { proration_date: v.prorationDate }),
         /* Stripe takes no metadata with a held change: it moves in the finish, once paid. */
-        ...(paidFirst ? { payment_behavior: "pending_if_incomplete", expand: ["latest_invoice.confirmation_secret"] } : { metadata }),
+        ...(paidFirst ? { payment_behavior: "pending_if_incomplete", expand: ["latest_invoice.confirmation_secret"] } : { metadata, ...(newPercent !== null ? { application_fee_percent: newPercent } : {}) }),
       },
       `plan-change:${v.row.id}:${v.target.productId}:${interval}:${v.row.product_id}:${v.row.billing_interval}`,
     )) as UpdatedSub | null
   } catch (e) {
+    await putPercentBack()
     const err = e as { type?: string; code?: string; raw?: { message?: string }; message?: string }
     if (err?.type === "StripeCardError" || err?.code === "card_declined") return no(402, "card", `${err.raw?.message || "Your card was declined."} Nothing changed.`)
     return no(502, "stripe", "That did not go through. Nothing changed. Try again in a moment.")
@@ -328,7 +372,11 @@ export async function applyPlanChange(db: Db, community: CommunityRow, person: P
   if (paidFirst && updated?.pending_update) {
     const invoice = updated.latest_invoice && typeof updated.latest_invoice === "object" ? updated.latest_invoice : null
     const secret = invoice?.confirmation_secret?.client_secret
-    if (!secret) return no(402, "card", "Your card could not pay the difference. Nothing changed. Update your card under Card and invoices, then try again.")
+    if (!secret) {
+      await putPercentBack()
+      return no(402, "card", "Your card could not pay the difference. Nothing changed. Update your card under Card and invoices, then try again.")
+    }
+    /* Waiting on the bank: an upgrade never confirmed is dropped by Stripe, and the next renewal's fee is set exactly anyway (lib/memberships/webhook.ts). */
     return { ok: true, value: { kind: v.kind, toName: v.target.name, interval, needsAction: { clientSecret: secret } } }
   }
   if (paidFirst) {
@@ -369,7 +417,7 @@ async function settle(db: Db, community: CommunityRow, person: PersonRef, row: M
  * After the page confirmed an upgrade's payment with the bank: finished only when Stripe shows the new price on the
  * subscription and nothing held, so a page that says "paid" cannot move anybody by itself.
  */
-export async function finishPlanChange(db: Db, community: CommunityRow, person: PersonRef, input: { tierId: unknown; interval: unknown }, deps: PlanChangeDeps = defaultPlanChangeDeps(db)): Promise<Answer<PlanChangeDone>> {
+export async function finishPlanChange(db: Db, community: CommunityRow, person: PersonRef, input: { tierId: unknown; interval: unknown }, deps: PlanChangeDeps = defaultPlanChangeDeps(db, community.creator_id)): Promise<Answer<PlanChangeDone>> {
   const interval: PlanInterval | null = input.interval === "year" ? "year" : input.interval === "month" ? "month" : null
   if (!interval || typeof input.tierId !== "string") return no(400, "bad_request", "Choose a plan and how often to pay.")
   const lite = await membershipFor(db, community.id, person)

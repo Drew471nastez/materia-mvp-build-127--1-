@@ -118,6 +118,14 @@ export function stripeRowReady(row: Parameters<typeof rowCanAcceptPayments>[0]):
 export function paymentUxStateOf(s: StripeCreatorSnapshot): PaymentUxState {
   if (!s.accountId) return "PAYMENTS_NOT_CONFIGURED"
   if (s.pastDue.length > 0 || (s.currentlyDue.length > 0 && s.detailsSubmitted)) return "ACTION_REQUIRED"
+  /*
+    A TRANSFERS-ONLY ACCOUNT THAT CHECKOUT TAKES PAYMENTS FOR IS ACTIVE (r35). Storelib sells with destination charges,
+    so what a sale needs is the transfers capability (./readiness), not card_payments. A seller whose account Stripe set
+    up without card payments (./account-attempts, a refused card_payments) never has chargesEnabled, and was read as
+    PAYMENTS_RESTRICTED while checkout sold for them: Settings showed "action needed" and left their balance out. Only
+    an account the one readiness rule already calls ready, with nothing disabled, moves; every other answer is as before.
+  */
+  if (!s.disabledReason && stripeCheckoutReady(s)) return "PAYMENTS_ACTIVE"
   if (s.disabledReason || (!s.chargesEnabled && s.detailsSubmitted)) return "PAYMENTS_RESTRICTED"
   if (s.chargesEnabled && !s.payoutsEnabled) return "PAYOUTS_RESTRICTED"
   if (stripeCheckoutReady(s)) return "PAYMENTS_ACTIVE"
