@@ -503,6 +503,8 @@ export async function runAgentInvocation(jobId: string, deps: AgentRunDeps): Pro
       }
       const ok = await save({ status: "running", step: "agent", phase, iteration: run.usage.iterations, checkpoint, run: { ...run, usage: { ...run.usage, activeMs: activeMs() } }, costUsd: run.usage.usd, error: null, leaseUntil: lease() })
       if (!ok) return { outcome: "lost" }
+      /* Round 85: the next call needs more time than this request has left (lib/ai-builder/agent/loop.ts): chain now. */
+      if (result.waiting) break
     } catch (e) {
       if (await readFlags(true)) return end("cancelled", null, { stopped: "cancelled" })
       const c = classify(e)

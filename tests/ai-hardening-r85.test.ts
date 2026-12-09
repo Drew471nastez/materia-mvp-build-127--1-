@@ -10,6 +10,9 @@
  *   2. every tool a surface is told to call is one it has
  *   3. an edit job whose change is a menu, a page's search text or the theme's
  *      settings is a change: never "Nothing was changed"
+ *   4. a model call cut short by the invocation's own deadline is not the
+ *      service failing: it does not end the job, and the next call waits for
+ *      an invocation with the time the last one needed
  */
 import * as esbuild from "esbuild"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
@@ -182,6 +185,47 @@ async function main() {
     const first = answers(model).get("call_1_0") ?? ""
     check(`${label}: the tool answered ok`, /"ok":true/.test(first), first.slice(0, 300))
     check(`  the job is not ended as "Nothing was changed"`, r.status !== "failed" && !/Nothing was changed/.test(r.summary ?? "") && !JSON.stringify(model.requests.map((q) => q.turns.slice(-1))).includes("NOTHING HAS CHANGED"), { status: r.status, summary: r.summary })
+  }
+
+  /* ── 4. the invocation's deadline is not the service failing ─────────── */
+  console.log("\n4. a call cut short by the invocation's own deadline")
+  {
+    const store = memoryStore()
+    let calls = 0
+    /* A model that answers only after the invocation is over: every call is aborted by the deadline. */
+    const slow: AgentProvider = {
+      id: "slow",
+      async complete(req: ProviderRequest): Promise<ProviderTurn> {
+        calls++
+        return await new Promise<ProviderTurn>((_, reject) => {
+          const sig = req.signal
+          if (sig?.aborted) return reject(sig.reason)
+          sig?.addEventListener("abort", () => reject(sig.reason ?? new Error("This operation was aborted")), { once: true })
+        })
+      },
+    }
+    const deps: AgentDeps = { store, models: { plan: { provider: slow, model: "plan-model" }, loop: { provider: slow, model: "loop-model" }, small: { provider: slow, model: "small-model" }, ownKey: false }, capabilities: async () => CAPS }
+    const budget = { ...DEFAULT_JOB_BUDGET, callReserveMs: 1_000 }
+    let saved: Awaited<ReturnType<typeof runAgentSlice>>["checkpoint"] | null = null
+    const statuses: string[] = []
+    const errors: unknown[] = []
+    const started = Date.now()
+    /* AbortSignal.timeout does not hold the process open; this does, while the calls wait for it. */
+    const keep = setInterval(() => undefined, 1_000)
+    for (let i = 0; i < 3; i++) {
+      const r = await runAgentSlice(jobOf({ budget, startedAt: started }), saved, deps, { deadline: Date.now() + 1_500, maxIterations: 1 })
+      statuses.push(r.status)
+      errors.push(...r.events.filter((e) => e.kind === "error"))
+      saved = r.checkpoint
+    }
+    check("three calls cut by the deadline do not end the job as failed", statuses.every((x) => x === "running"), statuses)
+    check("  none is reported as the AI service failing", errors.length === 0, errors)
+    check("  the provider failure count stays at zero", (saved as { failures?: number } | null)?.failures === 0, (saved as { failures?: number } | null)?.failures)
+    /* The next invocation has less time than the last call needed: it starts no call, and waits for a fresh one. */
+    const before = calls
+    const r = await runAgentSlice(jobOf({ budget, startedAt: started }), saved, deps, { deadline: Date.now() + 1_500, maxIterations: 1 })
+    clearInterval(keep)
+    check("  an invocation with less time than the call needed starts no call", calls === before && r.status === "running", { calls: calls - before, status: r.status })
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

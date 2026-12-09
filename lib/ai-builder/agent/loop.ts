@@ -82,6 +82,8 @@ export interface SliceResult {
   /** For the creator, when the job ended. */
   summary?: string
   error?: string
+  /** Round 85: this invocation has less time left than the next call needs: save and chain, start no call. */
+  waiting?: boolean
   /** The live provider turns at the end of this slice, for `SliceOptions.live` of the next one in the same request. */
   live: AgentTurn[]
 }
@@ -418,6 +420,13 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
     if (t + job.budget.callReserveMs > opts.deadline || (opts.maxIterations !== undefined && sliceCalls >= opts.maxIterations)) {
       return result("running")
     }
+    /*
+      Round 85: A CALL STARTS ONLY WITH THE TIME THE LAST ONE NEEDED. A call that outlives the invocation is cut by
+      its deadline: its tokens are spent and nothing comes back. The time the last call took (or was given before it
+      was cut) is the room the next one waits for, up to a fresh invocation's.
+    */
+    const need = Math.max(job.budget.callReserveMs, Math.min(cp.callMs ?? 0, Math.max(job.budget.callReserveMs, job.budget.perInvocationMs - 30_000)))
+    if (t + need > opts.deadline) return { ...result("running"), waiting: true }
 
     /* Round P (P5): by phase. Plan on the strong model, the build (the components) on the strong model at effort high, fixes on the loop model (./model-routing.ts). */
     const role: ModelRole = roleFor(cp.phase, deps.models)
@@ -427,6 +436,8 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
     if (spent >= capOf(job, deps) || spent + worstCaseUsd(role.model, inputChars, maxOutputTokens) > capOf(job, deps)) return stopFor("spend")
 
     let turn: ProviderTurn
+    const timer = AbortSignal.timeout(Math.max(5_000, opts.deadline - t))
+    const callStart = Date.now()
     try {
       turn = await role.provider.complete({
         model: role.model,
@@ -436,9 +447,23 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
         maxOutputTokens,
         effort: role.effort,
         cacheKey: `ai-builder:${job.installId}`,
-        signal: AbortSignal.timeout(Math.max(5_000, opts.deadline - t)),
+        signal: timer,
       })
     } catch (thrown) {
+      /*
+        Round 85: CUT BY THIS INVOCATION'S OWN DEADLINE, not the service failing. Three of those in a row ended a
+        working job as "The AI service failed 3 times". It waits for an invocation with the time this call was given
+        and more; only a call that does not fit even a fresh invocation, three times running, ends the job.
+      */
+      if (timer.aborted) {
+        cp.callMs = Math.max(cp.callMs ?? 0, Date.now() - callStart + 15_000)
+        cp.deadlineCuts = (cp.deadlineCuts ?? 0) + 1
+        if (cp.deadlineCuts >= MAX_FAILURES && cp.callMs >= job.budget.perInvocationMs - 30_000) {
+          return finished(madeSomething() ? "partial" : "failed", `Each step of the AI took longer than the server gives one step, ${MAX_FAILURES} times in a row.${madeSomething() ? " What was made is kept as a draft." : ""}`, [], undefined, "step_too_long")
+        }
+        emit({ kind: "note", text: "That step needed more time than was left. It starts again with more." })
+        return { ...result("running"), waiting: true }
+      }
       cp.failures += 1
       const message = thrown instanceof Error ? thrown.message.slice(0, 300) : "The model did not answer."
       emit({ kind: "error", message, retryable: cp.failures < MAX_FAILURES })
@@ -448,6 +473,8 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       continue
     }
     cp.failures = 0
+    cp.deadlineCuts = 0
+    cp.callMs = Date.now() - callStart
     cp.iteration += 1
     sliceCalls += 1
     const callUsd = costOf(rateFor(role.model) ? role.model : OPUS_FALLBACK, turn.usage).usd

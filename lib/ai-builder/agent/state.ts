@@ -59,6 +59,10 @@ export interface LoopCheckpoint extends AgentCheckpoint {
   actPushed?: boolean
   /** Provider failures in a row. */
   failures: number
+  /** Round 85: how long the last model call took, or was given before this invocation's deadline cut it (ms). */
+  callMs?: number
+  /** Round 85: calls cut by the invocation's deadline in a row. */
+  deadlineCuts?: number
   /** What list_capabilities answered, kept so every slice binds against the same facts. */
   caps?: RuntimeCapabilities | null
   /** Round O (O4): the visual critic's rounds and what it still finds. */
