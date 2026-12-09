@@ -30,6 +30,11 @@
       "why": "the social proof avatars are drawn by the server with their pictures and sizes instead of hidden spans the script fills, so the row is its final height from the first frame",
       "sha256": "95966f421dcdff4346febf34365e8d4aaf88194c3105c121d82dbe41b79c47d8"
     },
+    "assets/animation.js": {
+      "round": "r85",
+      "why": "a part holding a link stretched over its card (an absolute ::after or ::before placed against the card) is not moved on its own: the card is the part. Moving the title held the cover to the title until the reveal ended, then threw it out to the card (Sound packs home shifted 0.146 at 390 and 0.169 at 1280 while scrolling)",
+      "sha256": "122ff1077faaf92770d0f7013bef890200aae87eee2a51c94a53bdfe27997ad9"
+    },
     "snippets/hp3-block-type.liquid": {
       "round": "r85",
       "why": "Storelib's own file: writes the per-block CSS variables hero-product-three.js sets (phone values, and desktop values at 900px and wider) as a style tag",

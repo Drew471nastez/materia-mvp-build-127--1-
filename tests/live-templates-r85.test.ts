@@ -128,17 +128,29 @@ async function heroType() {
   check("  a hero whose blocks keep the theme's type gets only their widths", !/--hp3-size/.test(otherStyle) && /max-width:620px/.test(otherStyle), otherStyle.slice(0, 300))
 }
 
+function cardCover() {
+  console.log("\nCARD COVER: a link stretched over its card moves with the card, never with its title")
+  const anim = readFileSync("theme-packages/materia/base/assets/animation.js", "utf8")
+  check("animation.js parses", (() => { try { new Function(anim); return true } catch { return false } })())
+  const pick = /function pickParts[\s\S]*?\n}\n/.exec(anim)?.[0] ?? ""
+  check("  a part is checked for a link cover placed against something outside it (::after and ::before)", /function overlayCard\(el\)/.test(anim) && /\['::after', '::before'\]/.test(anim) && /a\.offsetParent/.test(anim))
+  check("  pickParts takes the card in place of the part, dropping what of the card it already picked", /const card = overlayCard\(el\)/.test(pick) && /card\.contains\(picked\[k\]\)/.test(pick) && /el = card/.test(pick))
+  check("  a cover held by the section itself or above it leaves the part still", /card === section \|\| !section\.contains\(card\)/.test(pick))
+  const row = readFileSync("theme-packages/materia/base/sections/soundpacks-pack-row.liquid", "utf8")
+  check("  the case measured: the pack row's title link covers its card, and the card is positioned", /\.spr__title a::after \{ content: ""; position: absolute; inset: 0;/.test(row) && /\.spr__card \{ position: relative;/.test(row))
+}
+
 function record() {
   console.log("\nRECORD: the owner's files Storelib changed in round 85, listed")
   const audit = JSON.parse(readFileSync("tests/fixtures/materia-export-r79-audit.json", "utf8")) as { storelib?: Record<string, { round: string; why: string; sha256: string }> }
   const sha = (t: string) => createHash("sha256").update(t, "utf8").digest("hex")
-  for (const f of ["sections/hero-product3.liquid", "snippets/hero-product-three-block.liquid", "snippets/hp3-block-type.liquid"]) {
+  for (const f of ["sections/hero-product3.liquid", "snippets/hero-product-three-block.liquid", "snippets/hp3-block-type.liquid", "assets/animation.js"]) {
     const e = audit.storelib?.[f]
     check(`${f}: listed as a Storelib change of round 85, with why, and the file is the one listed`, !!e && e.round === "r85" && e.why.length > 20 && e.sha256 === sha(readFileSync("theme-packages/materia/base/" + f, "utf8")), e)
   }
 }
 
-main().then(() => pictureBox()).then(() => heroType()).then(() => record()).then(() => {
+main().then(() => pictureBox()).then(() => heroType()).then(() => cardCover()).then(() => record()).then(() => {
   console.log(`\n${passed} passed, ${failed} failed`)
   process.exit(failed ? 1 : 0)
 }, (e) => { console.error(e); process.exit(1) })

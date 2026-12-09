@@ -100,7 +100,7 @@ function withRelease(html) {
 const RECORDER = `(() => {
   if (window.__r85) return;
   const R = window.__r85 = { shifts: [], phase: 'load', mutations: 0 };
-  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) R.shifts.push({ phase: R.phase, v: e.value, src: (e.sources || []).slice(0, 2).map((s) => { const n = s.node; return n && n.tagName ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className.trim() ? '.' + n.className.trim().split(/\\s+/).slice(0, 2).join('.') : '') : '?'; }) }); }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) R.shifts.push({ phase: R.phase, v: e.value, src: (e.sources || []).slice(0, 2).map((s) => { const n = s.node; return n && n.tagName ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className.trim() ? '.' + n.className.trim().split(/\\s+/).slice(0, 2).join('.') : '') + ' ' + Math.round(s.previousRect.y) + '>' + Math.round(s.currentRect.y) + 'h' + Math.round(s.currentRect.height) : '?'; }) }); }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
   const start = () => { try { new MutationObserver((l) => { R.mutations += l.length; }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true }); } catch (e) {} };
   if (document.documentElement) start(); else addEventListener('DOMContentLoaded', start);
 })();`
@@ -248,18 +248,27 @@ const UNSIZED = async () => {
 }
 
 /* A candidate for invisible text, looked at where it is: what is really drawn under it at that point. */
-const UNDER = (x, cy) => {
-  scrollTo({ top: Math.max(0, cy - innerHeight / 2), behavior: "instant" })
-  const y = cy - scrollY
-  const stack = document.elementsFromPoint(x, y)
+const UNDER = async (x, cy, text) => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
   const parse = (c) => { const m = /^rgba?\(([^)]+)\)$/.exec(c); if (!m) return null; const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1] }
-  const out = []
+  let el = null
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let t = w.nextNode(); t; t = w.nextNode()) if (t.nodeValue.trim().startsWith(text) && t.parentElement) { el = t.parentElement; break }
+  for (let i = 0; i < 4; i++) {
+    if (el) el.scrollIntoView({ block: "center", behavior: "instant" })
+    else scrollTo({ top: Math.max(0, cy - innerHeight / 2), behavior: "instant" })
+    await wait(400)
+  }
+  const box = el ? el.getBoundingClientRect() : null
+  const px = box ? box.left + box.width / 2 : x
+  const py = box ? box.top + box.height / 2 : cy - scrollY
+  const stack = document.elementsFromPoint(px, py)
+  const color = el ? getComputedStyle(el).color : null
   for (const n of stack) {
     const cs = getComputedStyle(n)
     if (/^(img|video|canvas|iframe|picture|svg)$/.test(n.localName) || cs.backgroundImage !== "none") return { media: n.localName }
     const c = parse(cs.backgroundColor)
-    if (c && c[3] > 0.5) return { bg: cs.backgroundColor, by: n.localName + (n.className && typeof n.className === "string" ? "." + n.className.trim().split(/\s+/)[0] : "") }
-    out.push(n.localName)
+    if (c && c[3] > 0.5) return { bg: cs.backgroundColor, color, by: n.localName + (n.className && typeof n.className === "string" ? "." + n.className.trim().split(/\s+/)[0] : "") }
   }
   return { bg: null }
 }
@@ -392,6 +401,8 @@ async function runWidth(browser, base, built, width, carts, posted, defined) {
       status = res?.status() ?? 0
     } catch (e) { find("page did not open", `${path} ${String(e.message ?? e).slice(0, 120)}`); return null }
     await settle(page, 1500)
+    /* A page the browser had already prerendered is shown without the scripts set for each new document: the recorder goes in now (its observer is buffered, so the load's shifts still count). */
+    if (!(await page.evaluate(() => !!window.__r85).catch(() => true))) { await page.evaluate(RECORDER).catch(() => {}); if (!tab.notes.includes("a page came prerendered")) tab.notes.push("a page came prerendered") }
     if (!opts.keepPopups) await dismiss(page)
     if (status >= 400 && label !== "404") find("page answers an error", `${status} ${path}`)
     if (label === "404" && status !== 404) find("404 page status", `${status} for ${path}`)
@@ -418,10 +429,10 @@ async function runWidth(browser, base, built, width, carts, posted, defined) {
         if (still) unseen.push(c)
         continue
       }
-      const u = await page.evaluate(UNDER, c.x, c.cy).catch(() => null)
+      const u = await page.evaluate(UNDER, c.x, c.cy, c.text).catch(() => null)
       if (!u || u.media) continue
       /* What is really under it, where that is not what its own boxes said. */
-      if (u.bg) { const real = contrast(c.color, u.bg); if (real === null || real >= 1.5) continue; c.bg = u.bg; c.ratio = Math.round(real * 100) / 100 }
+      if (u.bg) { const real = contrast(u.color || c.color, u.bg); if (real === null || real >= 1.5) continue; c.bg = u.bg; c.ratio = Math.round(real * 100) / 100 }
       unseen.push(c)
     }
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" })).catch(() => {})
