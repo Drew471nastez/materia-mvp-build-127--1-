@@ -89,7 +89,10 @@ import { agentLoop, type LoopResult } from "@/lib/sites/agent/loop"
 import { ProjectWorkspace } from "@/lib/sites/agent/tools"
 import { blankProject } from "@/lib/sites/starter"
 import type { AgentEvent, AgentProvider, AgentTurn, ProviderRequest, ProviderTurn } from "@/lib/sites/agent/types"
-import { CAPS, HERO, scripted, type Step } from "./ai-builder-agent-fixtures"
+import { CAPS, CONCEPT, FOOTER, HEADER, HERO, scripted, type Step } from "./ai-builder-agent-fixtures"
+import { createToolSet } from "@/lib/ai-builder/agent/tools-impl"
+import { newCheckpoint } from "@/lib/ai-builder/agent/state"
+import { runTool, verify } from "@/lib/ai-builder/agent/loop"
 import { AGENT_SYSTEM } from "@/lib/ai-builder/agent/prompts"
 import { TOOL_LIST } from "@/lib/ai-builder/agent/tool-specs"
 import { platformKnowledge } from "@/lib/ai-builder/agent/knowledge"
@@ -357,6 +360,77 @@ async function main() {
     const cs = readFileSync("lib/website-builder/agent/creative-section.ts", "utf8")
     const pt = readFileSync("lib/storelib-ai/patterns.ts", "utf8")
     check("  the unused look defaults are gone (DESIGN_CRAFT, DESIGN_RUBRIC, DESIGN_DEFAULTS)", !/export const DESIGN_(CRAFT|RUBRIC)/.test(cs) && !/export const DESIGN_DEFAULTS/.test(pt))
+  }
+
+  /* ── 8. each finish code's own suggested fix clears it ───────────────── */
+  console.log("\n8. a finish check's suggested fix, run as written, clears that check")
+  {
+    const store = memoryStore({
+      files: { [HERO_PATH]: HERO, "sections/ai_coach_header.storelib": HEADER, "sections/ai_coach_footer.storelib": FOOTER },
+      pages: {
+        home: [],
+        about: [{ id: "ab", type: "ai_coach_hero", name: "Hero", settings: { heading: "Your heading here", kicker: "Every block only $49", photo_alt: "x" }, blocks: [] }],
+      } as never,
+      settings: {},
+    })
+    const { deps } = depsOf(store, [])
+    const cp = { ...newCheckpoint(), concept: CONCEPT as never, sitePlan: { pages: [] } as never, filesTouched: [HERO_PATH], pagesTouched: ["home", "about"], caps: CAPS }
+    const job = jobOf()
+    const tools = createToolSet({ job, deps, cp, emit: () => undefined, onFinish: async () => ({ ok: true }), setPhase: () => undefined })
+    const before = await verify(job, deps, cp)
+    const codes = ["page.empty", "copy.placeholder", "truth.price"]
+    check("the three checks are raised on this site", codes.every((c) => before.some((i) => i.code === c)), before.map((i) => i.code))
+    /* Each fix is read out of the message itself: the tool, then the page and section it names. */
+    for (const code of codes) {
+      const issue = before.find((i) => i.code === code)
+      if (!issue) continue
+      const tool = /\b(set_page_sections|set_section_settings)\b/.exec(issue.message)?.[1] ?? ""
+      const page = /page "([^"]+)"/.exec(issue.message)?.[1] ?? /The page (\w+)/.exec(issue.message)?.[1] ?? ""
+      const sectionId = /sectionId "([^"]+)"/.exec(issue.message)?.[1] ?? ""
+      const settingId = / "(\w+)" (?:still says|says)/.exec(issue.message)?.[1] ?? ""
+      const args =
+        tool === "set_page_sections"
+          ? { page, sections: [{ type: "ai_coach_hero", settings: { heading: "Lift with a plan", photo_alt: "x" } }] }
+          : { page, sectionId, settings: { [settingId]: settingId === "heading" ? "Lift with a plan" : "Small groups, a written plan" } }
+      const out = await runTool(tools, tool, JSON.stringify(args), () => undefined)
+      const after = await verify(job, deps, cp)
+      const still = after.filter((i) => i.code === code)
+      check(`  ${code}: ${tool} as the message says clears it`, !!tool && still.length === 0, { tool, args, out: out.slice(0, 200), still: still.map((i) => i.message.slice(0, 160)) })
+    }
+  }
+
+  /* The whole site checks, each fixed with the tool and the arguments its own message names. */
+  {
+    const store = memoryStore({
+      files: { [HERO_PATH]: HERO, "sections/ai_coach_header.storelib": HEADER, "sections/ai_coach_footer.storelib": FOOTER },
+      pages: {
+        home: [{ id: "h1", type: "ai_coach_hero", name: "Hero", settings: { photo_alt: "x" }, blocks: [] }],
+        about: [{ id: "ab", type: "ai_coach_hero", name: "Hero", settings: { photo_alt: "x" }, blocks: [] }],
+      } as never,
+      settings: {},
+    })
+    const { deps } = depsOf(store, [])
+    const cp = { ...newCheckpoint(), concept: CONCEPT as never, sitePlan: { pages: [] } as never, filesTouched: [HERO_PATH], pagesTouched: ["home", "about"], caps: CAPS }
+    const job = jobOf()
+    const tools = createToolSet({ job, deps, cp, emit: () => undefined, onFinish: async () => ({ ok: true }), setPhase: () => undefined })
+    const msg = async (code: string) => (await verify(job, deps, cp)).find((i) => i.code === code)?.message ?? ""
+    const steps: { before?: () => Promise<unknown>; codes: string[]; says: RegExp; tool: string; args: Record<string, unknown>[] }[] = [
+      /* "Write one ... and place it on home with group "header"" (the files are written; placing them is the step). */
+      { codes: ["site.header_own", "site.footer_own", "site.need_cart"], says: /place it on home with group "header"/, tool: "set_page_sections", args: [{ page: "home", sections: [{ type: "ai_coach_header", group: "header" }, { id: "h1", type: "ai_coach_hero" }, { type: "ai_coach_footer", group: "footer" }] }] },
+      /* "set_seo { "page": "<key>", "title", "description" }" for each page */
+      { codes: ["site.seo_missing"], says: /set_seo \{ "page": "<key>", "title"/, tool: "set_seo", args: ["home", "about"].map((page) => ({ page, title: `Iron and Chalk ${page}`, description: "Strength coaching in small groups, with a written plan." })) },
+      /* "Use one of list_capabilities' pages" for a button's link, and "link its address from a button" to sell the service */
+      { codes: ["render.broken_link", "site.need_sell_service"], says: /link its address from a button/, tool: "set_section_settings", args: [{ page: "home", sectionId: "h1", settings: { cta_url: "/products/8-week-strength-block" } }, { page: "about", sectionId: "ab", settings: { cta_url: "/" } }] },
+    ]
+    for (const step of steps) {
+      await step.before?.()
+      const said = (await Promise.all(step.codes.map(msg))).join(" ")
+      const raised = (await Promise.all(step.codes.map(msg))).every(Boolean)
+      const outs: string[] = []
+      for (const a of step.args) outs.push(await runTool(tools, step.tool, JSON.stringify(a), () => undefined))
+      const left = (await verify(job, deps, cp)).filter((i) => step.codes.includes(i.code))
+      check(`  ${step.codes.join(", ")}: ${step.tool} as the message says clears ${step.codes.length === 1 ? "it" : "them"}`, raised && step.says.test(said) && left.length === 0, { raised, said: said.slice(0, 300), outs: outs.map((o) => o.slice(0, 160)), left: left.map((i) => i.message.slice(0, 200)) })
+    }
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)
