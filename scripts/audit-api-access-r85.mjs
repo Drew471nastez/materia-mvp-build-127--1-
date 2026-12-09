@@ -51,7 +51,7 @@ const GATES = [
   ["secret", /\b(requireBearerSecret|matchesSecret|CRON_SECRET|INTERNAL_[A-Z_]*SECRET|REVALIDATE_SECRET|verifyCron\w*)\b/],
   ["signature", /\b(constructEvent\w*|verifyWebhook\w*|verifySignature\w*|timingSafeEqual|createHmac|svix|verifyHmac\w*)\b/],
   ["key", /\b(authenticateAgent|agentFromRequest|resolveToken|hashToken|apiKeyFrom\w*|verifyApiKey|bearerToken\w*)\b/],
-  ["user", /\b(routeUser|readUserForRoute|readerForRequest|fullReaderForRequest|strictUserForRequest|requestUserId|currentUserForRequest|fullUserForRequest|readCurrentUser|auth\.getUser|getUser\(|physicalCaller|shopCaller|requireCreator|sessionUserId|signedOutOrRetry|userFor\w*|requireUser\w*|requireSeller\w*|sellerFor\w*|creatorCaller|teamCaller\w*|callerFor\w*|requireTeam\w*|requireMember\w*|withCreator\w*|requireOwner\w*)\b/],
+  ["user", /\b(resolveSite|routeUser|readUserForRoute|readerForRequest|fullReaderForRequest|strictUserForRequest|requestUserId|currentUserForRequest|fullUserForRequest|readCurrentUser|auth\.getUser|getUser\(|physicalCaller|shopCaller|requireCreator|sessionUserId|signedOutOrRetry|userFor\w*|requireUser\w*|requireSeller\w*|sellerFor\w*|creatorCaller|teamCaller\w*|callerFor\w*|requireTeam\w*|requireMember\w*|withCreator\w*|requireOwner\w*)\b/],
   ["token", /\b(verify\w*Token|readClaim|guestAccess\w*|receiptToken\w*|verifyReceipt\w*|verifyLink\w*|verifyUnsubscribe\w*|verifyOrderLink\w*|downloadAccess\w*|checkGuest\w*|signedLink\w*|verifyAccess\w*|accessLink\w*|siteAccount\w*|siteSession\w*|readSiteSession\w*|buyerSession\w*)\b/],
 ]
 const BODY = /\b(request|req|r)\.(json|formData|text|arrayBuffer)\(\)|\breadBody\(|\breadJson\(|\bparseBody\(/
@@ -202,8 +202,8 @@ const REVIEWED = {
   "POST /api/perf/beacon": "fine: performance rows behind a daily cap in perf_ingest",
   "POST /api/public/vitals": "fine: web vitals for the host's own site, bots skipped, limited per address and per site each minute",
   "POST /api/security/verify-email": "fine: limited per address before the order is read (d13064027)",
-  "GET /api/sites/[siteId]/run": "fine: resolveSite reads the site through the user's own client (RLS) first; the audit does not see resolveSite as a gate",
-  "DELETE /api/sites/[siteId]/run": "fine: resolveSite reads the site through the user's own client (RLS) first; the audit does not see resolveSite as a gate",
+  "GET /api/sites/[siteId]/run": "fine: resolveSite reads the site through the user's own client (RLS) first, so the admin call is on the caller's own site",
+  "DELETE /api/sites/[siteId]/run": "fine: resolveSite reads the site through the user's own client (RLS) first, so the admin call is on the caller's own site",
   "POST /api/track/ai-visit": "fine: a platform counter, limited",
 }
 

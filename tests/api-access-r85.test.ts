@@ -256,6 +256,7 @@ async function main() {
     const covered = new Set(rows.map((r) => r.route)).size
     check("one row per handler, and every route file with a handler is in it", rows.length > 1000 && covered >= routeFiles - 30, { rows: rows.length, covered, routeFiles })
     check("the MCP endpoint is read as key gated", rows.some((r) => r.route === "/api/mcp" && r.method === "POST" && r.gate.includes("key")))
+    check("a route that reads its site through resolveSite (the user's own client, under RLS) is read as user gated", ["GET", "DELETE"].every((m) => rows.some((r) => r.route === "/api/sites/[siteId]/run" && r.method === m && r.gate.includes("user"))))
     /* Every handler with the riskiest flags was read by hand and has a verdict; a new one fails here until somebody reads it. */
     const RISKY = ["service role behind a user gate, no owner scope seen", "service role read with no gate", "writes with no gate"]
     const unread = rows.filter((r) => r.flags.some((f) => RISKY.includes(f)) && !r.review)
