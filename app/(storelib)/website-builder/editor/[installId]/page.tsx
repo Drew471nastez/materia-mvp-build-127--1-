@@ -3541,8 +3541,17 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
    * while it was on its way, and leaving gave no warning for it.
    */
   const editRev = useRef(0)
+  /*
+    Unsaved as of the last call, not the last render (round 85): a field's
+    edit reaches the editor in a transition, and a tab closed or reloaded in
+    the moment before it commits was let go without the browser's question,
+    and the edit with it (reload-mid-edit, linkbio at 1280: asked at 300 ms
+    after the last key, not at 0).
+  */
+  const dirtyNow = useRef(false)
   const setIsDirty = useCallback((dirty: boolean) => {
     if (dirty) editRev.current++
+    dirtyNow.current = dirty
     setIsDirtyState(dirty)
   }, [])
 
@@ -5391,7 +5400,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (leaveAnswered.current) return
-      if (isDirty || codeDirty || saving || publishing) { e.preventDefault(); e.returnValue = "" }
+      if (isDirty || dirtyNow.current || codeDirty || saving || publishing) { e.preventDefault(); e.returnValue = "" }
     }
     window.addEventListener("beforeunload", handler)
     return () => window.removeEventListener("beforeunload", handler)
@@ -7750,7 +7759,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       }),
     }, 20_000)).catch(() => null)
     if (!res?.ok) {
-      console.warn("Failed to sync header/footer to other pages")
+      /* What the route said, for the save banner (round 85): a copy that did not land is an unsaved edit, not a warning in the console. */
+      chromeFailure.current = { status: res?.status ?? null, body: res ? ((await res.json().catch(() => null)) as { error?: unknown } | null) : null }
       return false
     }
     /* Each page it wrote, before and after: a page held at the version before takes the one after (round 81). */
@@ -7871,6 +7881,18 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
         // working for an hour against a server that stopped accepting writes.
         return { ok: false, problem: explainSaveProblem(sectionsRes.status, d, sent), reason: `http_${sectionsRes.status}` }
       }
+      /*
+        THE HEADER AND FOOTER ON THE OTHER PAGES ARE PART OF THE SAVE (round 85).
+        A copy that failed was a console warning and the bar said Saved: every
+        other page kept the old header, nothing tried again (nothing was left
+        unsaved), and Publish put the old header live on all of them. It is an
+        unsaved edit like any other now: said, and tried again on its own.
+      */
+      if (!chromeOk) {
+        const failed = chromeFailure.current
+        const offline = typeof navigator !== "undefined" && navigator.onLine === false
+        return { ok: false, problem: explainSaveProblem(failed?.status ?? (offline ? null : 503), failed?.body ?? null), reason: failed?.status ? `chrome_http_${failed.status}` : offline ? "offline" : "network" }
+      }
       return { ok: true }
     } catch {
       const offline = typeof navigator !== "undefined" && navigator.onLine === false
@@ -7884,6 +7906,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     is new objects, so the next save after it sends them all.
   */
   const lastWritten = useRef<{ settings: { settings: ThemeSettingsValues; groups: unknown } | null; chrome: unknown[] | null }>({ settings: null, chrome: null })
+  /** The last header and footer copy that failed: its status (null when nothing answered) and what the route said. */
+  const chromeFailure = useRef<{ status: number | null; body: { error?: unknown } | null } | null>(null)
   /** The header, footer and overlay groups' sections, and which of them were deleted here, as one list to compare. */
   const chromeKeyOf = (list: SectionInstance[]): unknown[] => {
     const g = splitGroups(list)

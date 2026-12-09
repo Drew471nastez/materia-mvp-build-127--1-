@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils"
 import { ScrollRow } from "@/components/app/rich-text/scroll-row"
 import { tt } from "@/lib/i18n/text"
 import { ZWSP, caretAfter, copyWithPills, pillHtml, pillKeyDown, pillsFromText, stripZw } from "@/components/website-builder/value-pills"
+import { ownEcho } from "@/components/website-builder/echo-field"
 
 /**
  * NO ASSISTANT BUTTON IN HERE.
@@ -84,6 +85,10 @@ export function withoutValueChips(html: string): string {
   return plain.replace(CHIP, (_m, expr: string) => `{{ ${expr.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&amp;/g, "&")} }}`)
 }
 
+/** What the caret is in, for the toolbar. */
+type Formatting = { bold: boolean; italic: boolean; ul: boolean; ol: boolean; link: boolean; block: string }
+const NO_FORMATTING: Formatting = { bold: false, italic: false, ul: false, ol: false, link: false, block: "p" }
+
 export function RichTextField({
   value,
   onChange,
@@ -125,14 +130,7 @@ export function RichTextField({
   const ref = React.useRef<HTMLDivElement>(null)
   const [empty, setEmpty] = React.useState(!value || value === "<p></p>")
   /** What the caret is in, so the toolbar shows it: bold lit while in bold, the style's name in the select. */
-  const [active, setActive] = React.useState<{ bold: boolean; italic: boolean; ul: boolean; ol: boolean; link: boolean; block: string }>({
-    bold: false,
-    italic: false,
-    ul: false,
-    ol: false,
-    link: false,
-    block: "p",
-  })
+  const [active, setActive] = React.useState<Formatting>(NO_FORMATTING)
   /** The link being written, in a row under the toolbar instead of the browser's prompt, which a phone draws as a system alert. */
   const [linkDraft, setLinkDraft] = React.useState<string | null>(null)
   const savedRange = React.useRef<Range | null>(null)
@@ -167,13 +165,31 @@ export function RichTextField({
     const el = ref.current
     if (!el) return
     const incoming = value ?? ""
+    /*
+      AN ECHO COMES BACK ONCE (round 85). Each one is taken off the list as it
+      arrives, with every older one, as useEchoedValue does (echo-field.ts),
+      before anything else is asked of it. Kept until something came from
+      outside, the list held every value typed since the field was focused:
+      Ctrl+Z to the end of an earlier run of typing matched one of them and
+      was skipped, the field went on showing the run Undo took away, and the
+      next letter typed wrote it back.
+    */
+    const own = ownEcho(recent.current, incoming)
+    if (own) { recent.current = own.rest; return }
     if (incoming === sent.current) return
-    if (recent.current.includes(incoming)) return
     recent.current = []
     sent.current = null
     const shown = withValueChips(incoming)
     if (el.innerHTML !== shown) el.innerHTML = shown
     setEmpty(!stripZw(el.textContent ?? "").trim())
+    /*
+      The toolbar follows a value from outside too (round 85): Heading chosen,
+      then Undo, and the text was a paragraph again while Text style went on
+      saying Heading. What the caret is in now, or nothing when it is not here.
+    */
+    const sel = typeof window !== "undefined" ? window.getSelection() : null
+    if (sel && sel.rangeCount > 0 && el.contains(sel.anchorNode)) readActiveRef.current()
+    else setActive(NO_FORMATTING)
   }, [value])
 
   const publish = React.useCallback(() => {
@@ -238,6 +254,9 @@ export function RichTextField({
       return prev.bold === next.bold && prev.italic === next.italic && prev.ul === next.ul && prev.ol === next.ol && prev.link === next.link && prev.block === next.block ? prev : next
     })
   }, [])
+  /* For the value effect above, which runs before this is declared on the first render. */
+  const readActiveRef = React.useRef(readActive)
+  readActiveRef.current = readActive
 
   React.useEffect(() => {
     document.addEventListener("selectionchange", readActive)

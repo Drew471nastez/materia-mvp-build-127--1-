@@ -62,6 +62,12 @@ import { scrolledRecently, touchIntent, waitsForIntent, watchScrolls } from "@/l
 const SETTLE_MS = 140
 const SETTLE_EASE = "cubic-bezier(0.2, 0, 0, 1)"
 
+/** One arrow key's step from `cur`, inside the range, with the step's own decimals (0.1 + 0.2 is not 0.3). */
+export function arrowStep(cur: number, dir: 1 | -1, { min, max, step }: { min: number; max: number; step: number }): number {
+  const decimals = step > 0 && step < 1 ? String(step).split(".")[1]?.length ?? 0 : 0
+  return Math.min(max, Math.max(min, Number((cur + dir * step).toFixed(decimals))))
+}
+
 type Drag = {
   pointerId: number
   wrap: HTMLElement
@@ -398,8 +404,18 @@ export function SliderNumberControl({
           onKeyDown={e => {
             const cur = live.current.shown
             if (e.key === "Enter") (e.target as HTMLInputElement).blur()
-            if (e.key === "ArrowUp") { e.preventDefault(); set(Math.min(max, cur + step)); flush() }
-            if (e.key === "ArrowDown") { e.preventDefault(); set(Math.max(min, cur - step)); flush() }
+            /*
+              The box shows the step too (round 85). It kept the number it had when it was
+              focused: ArrowUp moved the thumb and the box stayed, the next digit typed was added
+              to the old number, and leaving the box wrote that old number back over the steps.
+            */
+            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+              e.preventDefault()
+              const next = arrowStep(cur, e.key === "ArrowUp" ? 1 : -1, { min, max, step })
+              set(next)
+              flush()
+              setInputStr(String(next))
+            }
           }}
         />
       </div>
