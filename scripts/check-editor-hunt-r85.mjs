@@ -741,6 +741,78 @@ const CASES = {
     }
     return { ok: !bad.length, got: { panels: ids.length, bad: bad.slice(0, 6) }, want: "every panel inside the sidebar" }
   },
+  /**
+   * 22. THE HEADER GROUP IS EVERY PAGE'S: a text typed into it on Home is on the product page's
+   * header when that page is opened; an Undo there takes it out there and, once saved, on Home too.
+   */
+  async "header-group-across-pages"(E, host) {
+    const heads = await E.rows("header")
+    if (!heads.length) return { skip: "no header group" }
+    const m = mark()
+    let at = null
+    for (const id of heads) {
+      await E.openSection(id)
+      const field = await E.typeFirst(` ${m}`)
+      if (field) { at = { id, field }; break }
+    }
+    if (!at) return { skip: "no text in the header group" }
+    await E.eval(() => document.activeElement?.blur?.())
+    const other = Object.keys(host.store.pages).find((k) => /^product/.test(k)) ?? Object.keys(host.store.pages).find((k) => k !== "home")
+    await until(async () => has(host.store.pages[other], m), 15_000)
+    await E.esc()
+    for (let i = 0; i < 3; i++) {
+      await E.eval(() => { const s = [...document.querySelectorAll("[data-page-switcher]")].find((e) => e.getBoundingClientRect().height > 0); if (s) { s.click(); return } const t = [...document.querySelectorAll("[role=tab]")].find((e) => /Pages/.test(e.textContent ?? "")); t?.click() })
+      if (await E.page.waitForSelector(`[data-page-row="${other}"]`, { timeout: 2500 }).then(() => true, () => false)) break
+      await E.esc()
+    }
+    await E.eval((k) => document.querySelector(`[data-page-row="${k}"]`)?.click(), other)
+    await sleep(2500)
+    await E.esc()
+    await E.tab("Sections")
+    const shownThere = await until(async () => (await E.frameText()).includes(m), 10_000)
+    return { ok: shownThere, got: { ...at, other, savedThere: has(host.store.pages[other], m), shownThere }, want: "the header's text on the other page too" }
+  },
+  /** 23. Publish refused with a 500: said, nothing live, the button free; pressed again once the route answers: live. */
+  async "publish-500"(E, host) {
+    await E.typeSomewhere(` ${mark()}`)
+    await E.eval(() => document.activeElement?.blur?.())
+    await E.back()
+    await E.chaos(`return m === "POST" && /\\/publish$/.test(u) ? { status: 500, body: { error: "Publishing failed on our side" } } : null`)
+    const press = async () => {
+      const opened = await E.eval(() => { const b = document.querySelector("[data-editor-first-publish]") ?? [...document.querySelectorAll("button")].find((x) => /^Publish$/.test((x.getAttribute("aria-label") ?? x.textContent ?? "").trim())); b?.click(); return !!b })
+      await sleep(700)
+      await E.eval(() => { const b = [...document.querySelectorAll("[role=dialog] button, [data-publish-panel] button")].find((x) => /^(Publish|Go live|Publish now|Publish website|Try again)/.test((x.textContent ?? "").trim()) && !x.disabled); b?.click() })
+      return opened
+    }
+    await press()
+    const said = await until(async () => /couldn.t publish|failed|try again/i.test(await E.eval(() => document.body.innerText)), 15_000)
+    const words = await E.eval(() => document.body.innerText.match(/.{0,40}(couldn.t publish|Publishing failed|failed).{0,60}/i)?.[0] ?? null)
+    const notLive = host.store.status !== "published"
+    await E.chaos(null)
+    await sleep(800)
+    await E.esc()
+    await press()
+    const live = await until(async () => host.store.status === "published", 15_000)
+    return { ok: said && notLive && live, got: { said, words, notLive, liveOnSecondPress: live }, want: "the refusal said, then live on the next press" }
+  },
+  /** 24. A theme setting whose save fails with a 500: the banner, then saved on its own. */
+  async "theme-save-500"(E, host) {
+    await E.back()
+    if (!(await E.tab("Theme"))) return { skip: "no Theme tab" }
+    await sleep(600)
+    await E.chaos(`if (m === "PUT" && /\\/settings$/.test(u)) { window.__r85s = (window.__r85s || 0) + 1; if (window.__r85s <= 2) return { status: 500 } } return null`)
+    const groupRows = () => { const g = [...document.querySelectorAll("button")].find((b) => (b.textContent ?? "").trim() === "General" && b.getBoundingClientRect().width > 0); return g ? [...g.parentElement.querySelectorAll(":scope > button")] : [] }
+    await E.eval(`(${groupRows})().find((b) => /general/i.test(b.textContent))?.click()`)
+    await sleep(600)
+    const sw = await E.eval(() => { const s = [...document.querySelectorAll("[data-compat-setting] [role=switch]")].find((e) => e.getBoundingClientRect().height > 0); if (!s) return null; const was = s.getAttribute("aria-checked"); s.click(); return { id: s.closest("[data-compat-setting]").getAttribute("data-compat-setting"), now: String(was !== "true") } })
+    if (!sw) return { skip: "no switch" }
+    const told = await until(async () => !!(await E.problem()), 12_000)
+    const valueOf = () => { const s = host.store.settings.draft_settings ?? host.store.settings.settings; return String(s.shopify?.[sw.id] ?? s[sw.id] ?? "(unset)") }
+    const saved = await until(async () => valueOf() === sw.now, 30_000, 500)
+    const cleared = await until(async () => !(await E.problem()), 6000)
+    await E.chaos(null)
+    return { ok: told && saved && cleared, got: { setting: sw.id, told, saved, cleared }, want: "said, then saved on its own" }
+  },
   /** 9. An edit on Home, another page opened, Home again: the edit is there in the canvas. */
   async "page-switch-keeps-edit"(E, host) {
     const id = (await E.rows())[0]
