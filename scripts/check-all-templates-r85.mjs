@@ -415,13 +415,16 @@ async function runWidth(browser, base, built, width, carts, posted, defined) {
       if (c.why !== "same colour") {
         /* Looked at again where it is, after the time a reader gives it: a reveal still running under load is not a page that never shows it. */
         const still = await page.evaluate(async (y, text) => {
-          scrollTo({ top: Math.max(0, y - innerHeight / 2), behavior: "instant" })
-          await new Promise((r) => setTimeout(r, 1800))
+          const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+          const found = []
           const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-          for (let t = w.nextNode(); t; t = w.nextNode()) {
-            if (!t.nodeValue.trim().startsWith(text)) continue
+          for (let t = w.nextNode(); t && found.length < 4; t = w.nextNode()) if (t.nodeValue.trim().startsWith(text) && t.parentElement) found.push(t.parentElement)
+          if (!found.length) { scrollTo({ top: Math.max(0, y - innerHeight / 2), behavior: "instant" }); await wait(1800); return false }
+          for (const el of found) {
+            for (let i = 0; i < 3; i++) { el.scrollIntoView({ block: "center", behavior: "instant" }); await wait(400) }
+            await wait(1400)
             let o = 1
-            for (let p = t.parentElement; p; p = p.parentElement) o *= +getComputedStyle(p).opacity
+            for (let p = el; p; p = p.parentElement) o *= +getComputedStyle(p).opacity
             if (o < 0.12) return true
           }
           return false
