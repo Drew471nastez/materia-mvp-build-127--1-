@@ -154,6 +154,58 @@ async function main() {
     check("  and the answer says to try again, in our words", typeof broke.json?.error === "string" && /Try again/.test(String(broke.json?.error)) && !/57014|statement/.test(broke.text))
   }
 
+  console.log("\n7. Connecting a domain another store already has")
+  {
+    const domains = (await import("@/app/api/domains/route")) as unknown as { POST: Handler }
+    const URL_ = "https://storelib.com/api/domains"
+    for (const c of j.rows("creators")) if (c.id === MIA_CREATOR) Object.assign(c, { subscription_plan_id: "grow", subscription_status: "active" })
+    process.env.VERCEL_TOKEN = "test-token"
+    process.env.VERCEL_PROJECT_ID = "prj_test"
+    /* Vercel's project: every host asked for is already on it (Ola's), and what is taken off is written down. */
+    const removed: string[] = []
+    j.net.routes.push({
+      match: (u) => u.host === "api.vercel.com",
+      answer: (req) => {
+        const path = new URL(req.url).pathname
+        if (req.method === "DELETE") { removed.push(decodeURIComponent(path.split("/").pop() ?? "")); return new Response("{}") }
+        if (req.method === "POST" && /\/domains$/.test(path)) return new Response(JSON.stringify({ error: { code: "domain_already_in_use" } }), { status: 409 })
+        return new Response(JSON.stringify({ name: path.split("/").pop(), verified: true }))
+      },
+    })
+    j.rows("custom_domains").push({ id: "a7777777-7777-4777-8777-777777777777", creator_id: OLA_CREATOR, domain: "ola-shop.com", status: "active", purpose: "website", is_primary: true, verification_token: "t", created_at: now })
+    const plain = await hit(domains.POST, "POST", URL_, { as: mia, body: { domain: "ola-shop.com" } })
+    check("asking for another store's domain is refused, and nothing of theirs is taken off Vercel", plain.status === 409 && removed.length === 0, { status: plain.status, json: plain.json, removed })
+
+    /* The read that asks whose the name is breaks (a timeout): the list of Mia's own domains reads first and is answered. */
+    const realHandle = j.db.handle.bind(j.db)
+    let reads = 0
+    j.db.handle = async (req: Request) => {
+      if (req.method === "GET" && new URL(req.url).pathname === "/rest/v1/custom_domains" && ++reads === 2) j.db.failNext("custom_domains", { method: "GET" })
+      return realHandle(req)
+    }
+    const blind = await hit(domains.POST, "POST", URL_, { as: mia, body: { domain: "ola-shop.com" } })
+    j.db.handle = realHandle
+    check("when that read breaks, Ola's live domain is not taken off Vercel", removed.length === 0, { status: blind.status, json: blind.json, removed })
+    check("  and the answer is 503 Try again", blind.status === 503 && /Try again/.test(String(blind.json?.error)), blind)
+
+    /* Two stores asking for the same new name at once: Ola's request commits its row between Mia's check and Mia's insert. */
+    j.db.handle = async (req: Request) => {
+      if (req.method === "POST" && new URL(req.url).pathname === "/rest/v1/custom_domains" && !j.rows("custom_domains").some((r) => r.domain === "race-shop.com")) {
+        j.rows("custom_domains").push({ id: "a8888888-8888-4888-8888-888888888888", creator_id: OLA_CREATOR, domain: "race-shop.com", status: "pending", purpose: "website", is_primary: false, verification_token: "t2", created_at: now })
+      }
+      return realHandle(req)
+    }
+    const race = await hit(domains.POST, "POST", URL_, { as: mia, body: { domain: "race-shop.com" } })
+    j.db.handle = realHandle
+    check("losing that race does not take the winner's domain off Vercel", race.status === 409 && removed.length === 0, { status: race.status, json: race.json, removed })
+
+    j.db.failNext("custom_domains", { method: "GET" })
+    const list = await hit(domains.POST, "POST", URL_, { as: mia, body: { domain: "mia-new.com" } })
+    check("when the store's own domains cannot be read, nothing is added past the limit or the one primary (503)", list.status === 503 && !j.rows("custom_domains").some((r) => r.domain === "mia-new.com"), { status: list.status, json: list.json })
+    delete process.env.VERCEL_TOKEN
+    delete process.env.VERCEL_PROJECT_ID
+  }
+
   console.log("\n5. The audit lists every route")
   {
     const out = execFileSync(process.execPath, ["scripts/audit-api-access-r85.mjs", "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
