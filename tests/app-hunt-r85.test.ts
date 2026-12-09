@@ -12,6 +12,20 @@
  *    none, with no way to try again. When the ORDERS read failed the page
  *    drew every customer with 0 orders and nothing spent. Either failing is
  *    now a line that says the customers could not be loaded, with Try again.
+ *
+ * 2. Products, the same: a failed list read was "No products yet" with
+ *    Create product; a failed later page a short list with nothing said.
+ *
+ * 3. Upsells and bundles, the same ("No offers yet"), and an offer's own
+ *    page sent to that empty list as if the offer were gone.
+ *
+ * 4. Coupons, the same ("No coupons yet"), and a code's page sent to it.
+ *
+ * 5. Community, the same: a failed read was "Start a community".
+ *
+ * scripts/check-app-hunt-r85.mjs draws each of these screens failed, empty
+ * and full in Chromium at 390 and 1280 (no page error, nothing wider than
+ * the window, the alert there and Try again asking the page again).
  */
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -92,6 +106,29 @@ async function main() {
     const one = read("app/(storelib)/app/coupons/[id]/page.tsx")
     check("both pages pass it, and a code's page is not sent to the list when the read failed", /readFailed=\{load\.failed\}/.test(list) && /if \(load\.failed\)/.test(one) && one.indexOf("if (load.failed)") < one.indexOf('redirect("/app/coupons")', one.indexOf("loadCouponArea(id)")))
     check("  the sentence is in every catalog", translated("Coupons could not be loaded."))
+  }
+
+  console.log("\n5. Communities that could not be read are not 'Start a community'")
+  {
+    const { loadCreatorCommunities } = await import("@/lib/communities/server/creator")
+    /* Every table answers empty, except `communities`, which answers what is given. */
+    const db = (communities: unknown) => ({
+      from: (table: string) => {
+        const result = table === "communities" ? communities : { data: table === "creators" ? { id: "c1", subscription_plan_id: null } : [], error: null }
+        const proxy: Record<string, unknown> = new Proxy({}, { get: (_t, k) => (k === "then" ? (ok: (v: unknown) => unknown, no: (e: unknown) => unknown) => Promise.resolve(result).then(ok, no) : () => proxy) })
+        return proxy
+      },
+      rpc: () => Promise.resolve({ data: null, error: null }),
+    }) as never
+    const broke = await loadCreatorCommunities(db({ data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } }), "c1", "u1").catch((e: Error) => ({ threw: e.message }))
+    check("a read that broke is marked failed, not an empty list", (broke as { failed?: boolean }).failed === true, broke)
+    const fine = await loadCreatorCommunities(db({ data: [], error: null }), "c1", "u1").catch((e: Error) => ({ threw: e.message }))
+    check("an account with none is not a failure", (fine as { failed?: boolean }).failed !== true && (fine as { available?: boolean }).available === true, fine)
+    const list = read("components/community/creator/community-list.tsx")
+    check("the list says so with Try again before any empty words", /failed \? \([\s\S]{0,250}<div role="alert"[\s\S]{0,400}Your communities could not be loaded\.[\s\S]{0,400}router\.refresh\(\)/.test(list))
+    const page = read("app/(storelib)/app/community/page.tsx")
+    check("the page passes it, for the owner and for a team member", (page.match(/failed=\{list\.failed\}/g) ?? []).length === 2)
+    check("  the sentence is in every catalog", translated("Your communities could not be loaded."))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

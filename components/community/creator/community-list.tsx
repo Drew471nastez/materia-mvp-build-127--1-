@@ -72,7 +72,7 @@ function shortDate(iso: string): string {
 }
 
 /** `canCreate`: false for a store's team member (lib/communities/server/team.ts), who runs the store's communities but makes none. */
-export function CommunityList(props: { rows: CommunityListRow[]; available: boolean; limit: CommunityLimitView; canCreate?: boolean }) {
+export function CommunityList(props: { rows: CommunityListRow[]; available: boolean; limit: CommunityLimitView; canCreate?: boolean; failed?: boolean }) {
   return (
     <ToastHost>
       <List {...props} />
@@ -80,7 +80,7 @@ export function CommunityList(props: { rows: CommunityListRow[]; available: bool
   )
 }
 
-function List({ rows: given, available, limit, canCreate = true }: { rows: CommunityListRow[]; available: boolean; limit: CommunityLimitView; canCreate?: boolean }) {
+function List({ rows: given, available, limit, canCreate = true, failed = false }: { rows: CommunityListRow[]; available: boolean; limit: CommunityLimitView; canCreate?: boolean; failed?: boolean }) {
   const router = useRouter()
   const toast = useToast()
   /* A community just deleted from its Settings is gone from the rows the router kept, before the refresh brings them. */
@@ -183,7 +183,15 @@ function List({ rows: given, available, limit, canCreate = true }: { rows: Commu
       </PaneBar>
 
       <div className={cn("mx-auto pb-24 md:pb-8", LIST_WIDTH, GUTTER)}>
-        {!available ? (
+        {failed ? (
+          /* Round 85: the list could not be read (lib/communities/server/creator loadCreatorCommunities `failed`): said so, never "Start a community". */
+          <div role="alert" data-read-failed="" className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#fde8e7] bg-[#fff7f6] px-4 py-3">
+            <p className="min-w-0 text-[14px] text-[#8a1c0f] md:text-[13px]">{tt("Your communities could not be loaded.")}</p>
+            <button type="button" onClick={() => router.refresh()} className="h-10 shrink-0 cursor-pointer rounded-lg px-3 text-[14px] font-medium text-[#8a1c0f] hover:bg-[#fde8e7] md:h-8 md:text-[13px]">
+              {tt("Try again")}
+            </button>
+          </div>
+        ) : !available ? (
           <div className={cn(card, "mt-3 px-6 py-10 text-center text-[14px] text-[#6b7280]")}>{tt("Communities are not set up on Storelib yet. They appear here once they are.")}</div>
         ) : rows.length === 0 && !canCreate ? (
           <div className={cn(card, "mt-3 px-6 py-10 text-center text-[14px] text-[#6b7280]")} data-empty="team">{tt("This store has no communities yet. The owner makes them.")}</div>
