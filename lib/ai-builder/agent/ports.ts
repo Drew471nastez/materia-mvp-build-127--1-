@@ -26,9 +26,6 @@ import type { GenerateImageInput, ImageAspect, ImageOutcome, ImageProviderId } f
 import type { SectionInstance } from "@/lib/website-builder/types"
 import type { RuntimeCapabilities } from "../runtime-contract"
 import type { VisualCriticRunner } from "../visual-critic/critic"
-import type { SiteTemplate } from "@/lib/storelib-ai/templates"
-import type { CreativeBrief } from "@/lib/storelib-ai/direction/brief"
-import type { DirectionChoice } from "@/lib/storelib-ai/direction/choose"
 import type { AgentEvent, DesignTokens, FileAuthor, GenerationMode, JobBudget, KnowledgeEntry, KnowledgeKind, StartOptions, ValidationIssue } from "../types"
 
 /* ── the website ──────────────────────────────────────────────────────── */
@@ -161,25 +158,6 @@ export interface ReferenceSource {
 }
 
 /**
- * Round P (P2 + P5): the starting templates (lib/storelib-ai/templates, P2's). The agent starts a new website
- * from the closest one, then adapts it. ./templates.ts defaultTemplates adapts P2's module to this shape.
- */
-export interface TemplateLibrary {
-  /** The closest template for the job's creative brief and chosen direction, or null. */
-  choose(brief: CreativeBrief, choice: DirectionChoice | null): SiteTemplate | null | Promise<SiteTemplate | null>
-  byId(id: string): SiteTemplate | null
-  /** Writes the template into the install (drafts). `files` and `pages` are what it wrote; `next` its adaptation notes. */
-  apply(store: ProjectStore, template: SiteTemplate, brief: CreativeBrief, meta: { jobId: string; choice: DirectionChoice | null }): Promise<{ ok: boolean; files: string[]; pages: string[]; next?: string; problems?: string[] }>
-  /** What is still the template's own: copy (files and placed sections, named) and picture slots still empty. */
-  untouched(project: { files: Record<string, string>; pages: StoredPage[] }, template: SiteTemplate): { copy: string[]; images: string[] }
-  /**
-   * Round AZ: worked examples from the AI source bank for the first brief (./bank-templates.ts), "" when none.
-   * `chosen` is the template poured in, or null.
-   */
-  patterns?(brief: CreativeBrief, chosen: SiteTemplate | null): Promise<string>
-}
-
-/**
  * Round P (P1): pictures for the job, bound to its creator and store owner
  * (lib/storelib-ai/images generateImage / findPhoto; ./server.ts). The tools
  * add the art direction, keep to the job's picture limit and spend, and run
@@ -250,8 +228,6 @@ export interface AgentDeps {
    * back as repair work. Absent: no design review (and nothing is claimed about one).
    */
   visualCritic?: VisualCriticRunner
-  /** Round P (P5): the starting templates. Absent: lib/storelib-ai/templates (./templates.ts defaultTemplates). */
-  templates?: TemplateLibrary
   /**
    * Round P (P5): overrides whether this job can make or find pictures (default: `images.available()`, a
    * generator or stock search). True: every image slot the design has must hold a picture before finish.
