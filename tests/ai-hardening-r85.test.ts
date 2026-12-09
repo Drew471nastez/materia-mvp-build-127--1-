@@ -13,7 +13,71 @@
  *   4. a model call cut short by the invocation's own deadline is not the
  *      service failing: it does not end the job, and the next call waits for
  *      an invocation with the time the last one needed
+ *   5. Ask AI building another page while the creator saves that page in a
+ *      second tab: the creator's save is not written over
  */
+
+/**
+ * A database for page-builder-server: store_theme_pages rows with updated_at, filters honoured on update, and an
+ * `onBackup` hook that runs while the backup is taken (the window between the AI's read and its write).
+ */
+function pagesDb(rows: { page_key: string; sections: unknown; draft_sections: unknown; updated_at: string }[], onBackup: () => void) {
+  let backups = 0
+  const query = (table: string) => {
+    const filters: [string, unknown][] = []
+    let op: "select" | "update" | "insert" = "select"
+    let patch: Record<string, unknown> = {}
+    let selected = false
+    const run = () => {
+      if (table === "store_theme_pages") {
+        const match = (r: Record<string, unknown>) => filters.every(([k, v]) => k === "install_id" || r[k] === v)
+        if (op === "update") {
+          const hit = rows.filter(match)
+          for (const r of hit) Object.assign(r, patch, { updated_at: `t${Date.now()}${Math.random()}` })
+          return { data: selected ? hit.map((r) => ({ ...r })) : null, error: null }
+        }
+        if (op === "insert") {
+          if (rows.some((r) => r.page_key === patch.page_key)) return { data: null, error: { message: "duplicate key", code: "23505" } }
+          rows.push({ ...(patch as never), updated_at: "t-new" })
+          return { data: selected ? [{ ...patch }] : null, error: null }
+        }
+        return { data: rows.filter(match).map((r) => ({ ...r })), error: null }
+      }
+      if (table === "store_theme_backups" && op === "insert") {
+        backups++
+        onBackup()
+        return { data: { id: `b${backups}`, install_id: "install-a", label: "x", source: "ai", created_at: "now" }, error: null }
+      }
+      return { data: op === "select" ? [] : null, error: null }
+    }
+    const b: Record<string, unknown> = {
+      select: () => ((selected = op !== "select" ? true : selected), b),
+      eq: (k: string, v: unknown) => (filters.push([k, v]), b),
+      in: () => b,
+      is: () => b,
+      order: () => b,
+      limit: () => b,
+      range: () => b,
+      neq: () => b,
+      lt: () => b,
+      not: () => b,
+      delete: () => ((op = "update"), (patch = {}), b),
+      update: (p: Record<string, unknown>) => ((op = "update"), (patch = p), b),
+      insert: (p: Record<string, unknown>) => ((op = "insert"), (patch = p), b),
+      maybeSingle: async () => {
+        const r = run()
+        return { ...r, data: Array.isArray(r.data) ? (r.data[0] ?? null) : r.data }
+      },
+      single: async () => {
+        const r = run()
+        return { ...r, data: Array.isArray(r.data) ? (r.data[0] ?? null) : r.data }
+      },
+      then: (ok: (v: unknown) => unknown, bad: (e: unknown) => unknown) => Promise.resolve(run()).then(ok, bad),
+    }
+    return b
+  }
+  return { from: query }
+}
 import * as esbuild from "esbuild"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
@@ -29,6 +93,8 @@ import { TOOL_LIST } from "@/lib/ai-builder/agent/tool-specs"
 import { platformKnowledge } from "@/lib/ai-builder/agent/knowledge"
 import { AGENT_TOOL_NAMES } from "@/lib/ai-builder/types"
 import { referenceTopics, sharedKnowledge } from "@/lib/agent-access/reference"
+import { sitePages } from "@/lib/website-builder/agent/page-builder-server"
+import { schemaMapFor } from "@/lib/website-builder/agent/schemas"
 
 let passed = 0
 let failed = 0
@@ -226,6 +292,31 @@ async function main() {
     const r = await runAgentSlice(jobOf({ budget, startedAt: started }), saved, deps, { deadline: Date.now() + 1_500, maxIterations: 1 })
     clearInterval(keep)
     check("  an invocation with less time than the call needed starts no call", calls === before && r.status === "running", { calls: calls - before, status: r.status })
+  }
+
+  /* ── 5. the creator saves the page Ask AI is building ──────────────── */
+  console.log("\n5. Ask AI builds a page while the creator saves that page in another tab")
+  {
+    const header = { id: "header", type: "header", settings: {}, blocks: [] }
+    const footer = { id: "footer", type: "footer", settings: {}, blocks: [] }
+    const theirs = [header, { id: "rich_text_mine", type: "rich_text", settings: { heading: "Our story, in my words" }, blocks: [] }, footer]
+    const rows = [
+      { page_key: "home", sections: [header, footer], draft_sections: null, updated_at: "t0" },
+      { page_key: "about", sections: [header, footer], draft_sections: null, updated_at: "t1" },
+    ]
+    /* While the AI takes its backup, the creator's save of "about" lands (the editor's own conditional write). */
+    const db = pagesDb(rows, () => {
+      const about = rows.find((r) => r.page_key === "about")!
+      about.draft_sections = theirs
+      about.updated_at = "t-creator"
+    })
+    const pages = sitePages(db as never, "install-a", "home")
+    const r = await pages.build({ page: "about", sections: [{ type: "rich_text", settings: { heading: "About the studio" } }] }, schemaMapFor({}))
+    const about = rows.find((x) => x.page_key === "about")!
+    check("the creator's save is still the draft (the AI did not write over it)", JSON.stringify(about.draft_sections).includes("Our story, in my words"), JSON.stringify(about.draft_sections).slice(0, 300))
+    check("  the AI is told the page changed and to build it again", r.ok === false && /changed/i.test(r.text), r.text)
+    const again = await pages.build({ page: "about", sections: [{ type: "rich_text", settings: { heading: "About the studio" } }] }, schemaMapFor({}))
+    check("  built again from the creator's version, it lands and keeps their section", again.ok === true && JSON.stringify(about.draft_sections).includes("About the studio") && JSON.stringify(about.draft_sections).includes("Our story, in my words"), { ok: again.ok, text: again.text.slice(0, 200), draft: JSON.stringify(about.draft_sections).slice(0, 400) })
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)
