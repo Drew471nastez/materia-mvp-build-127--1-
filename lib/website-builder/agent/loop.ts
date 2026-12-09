@@ -720,7 +720,7 @@ function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts:
     {
       name: "read_design_patterns",
       description:
-        "Read what the built-in sections can draw: a pattern id (hero_immersive, marquee, event_spotlight, schedule, gallery, team, tickets, before_after, stats, venue, menu, cta_final...) for the built-in types that draw it and how to write it yourself, or \"\" for every pattern.",
+        "Read what the built-in sections can draw: a pattern id (hero_immersive, marquee, event_spotlight, schedule, gallery, team, tickets, before_after, stats, venue, menu, cta_final...) for the built-in types that draw it and how they are set, or \"\" for every pattern.",
       parameters: {
         type: "object",
         properties: { topic: { type: "string", description: "A pattern id, or \"\"." } },
@@ -3321,16 +3321,9 @@ export function selfCheckNote(withPicture: boolean, designed = false): string {
  * WHAT THIS TYPE LOOKS LIKE FINISHED, said before its controls are listed.
  *
  * The preset was already handed over, but as a JSON dump trimmed to 2,000
- * characters — a rich preset's blocks are the first thing that trimming
- * takes, so the one number that says "this is how many entries a finished
- * one has" was the thing most likely to be missing. The review says it
- * afterwards (./review, thinFindings) and being told at the end to go back
- * and add three more entries is a worse run than being told at the start.
- *
- * Taken from the type's own first preset, so it cannot drift from what the
- * section actually ships with, and phrased as the standard rather than as a
- * limit: more entries than the preset is fine, fewer is a section that looks
- * unfinished.
+ * characters, and a rich preset's blocks are the first thing that trimming
+ * takes. Round 85: said as a fact (the preset's entries are demo copy), not
+ * as a count the section is held to.
  */
 function finishedLooksLike(type: string, schemas?: SchemaMap): string {
   const schema = schemaOf(schemas, type)

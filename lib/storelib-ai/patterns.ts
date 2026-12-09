@@ -332,7 +332,9 @@ export function patternById(id: string): DesignPattern | undefined {
 /** One pattern as a model reads it. */
 export function describePattern(p: DesignPattern): string {
   const built = p.builtIn.length ? p.builtIn.map((b) => `${b.type} (${b.how})`).join("; ") : "none: see below"
-  return `${p.id}: ${p.label}. ${p.purpose}\n  Built in: ${built}\n  Your own: ${p.custom}`
+  /* Changed on purpose (round 85): the "Your own" recipe (huge display type, generous whitespace, an asymmetric grid) was a look the AI was handed. By the owner's decision it designs by its own judgement, so only a fact stays: where a part must never be written by hand. */
+  const never = /^Never/.test(p.custom) ? `\n  ${p.custom}` : ""
+  return `${p.id}: ${p.label}. ${p.purpose}\n  Built in: ${built}${never}`
 }
 
 /**
@@ -346,7 +348,7 @@ export function patternIndex(): string {
 /**
  * Round 84, by the owner's decision (the AI designs by its own judgement): what a build is held to that is not a
  * look. Pictures and people are real or absent, text can be read, motion can stop, a phone fits it, and an empty
- * slot breaks nothing. It replaces DESIGN_DEFAULTS in everything Storelib's own AI is sent.
+ * slot breaks nothing. It replaced the old look defaults in everything Storelib's own AI is sent.
  */
 export const BUILD_FACTS = `WHAT HOLDS WHATEVER THE DESIGN IS:
 - Images: real slots the creator fills (image_picker with an in editor placeholder of the right shape) or the store's own product pictures. Never stock addresses, never invented people.
@@ -361,19 +363,4 @@ export function describePatterns(ids?: string[]): string {
   return chosen.map(describePattern).join("\n")
 }
 
-/**
- * THE DEFAULTS A STUDIO WOULD WORK TO, for anything nobody specified. Shared
- * by the builder's planner and the redesign skill outside agents read.
- */
-export const DESIGN_DEFAULTS = `DEFAULTS FOR ANYTHING THE BRIEF DOES NOT SAY:
-- Rhythm: vary the layouts down the page. No two sections in a row with the same shape (centred heading, paragraph, button). Alternate full bleed media with contained text, dense with open, light with dark.
-- Width: text lines at 55 to 75 characters; content at the theme's page width; media may go edge to edge.
-- Type: one display face and one text face from the theme's fonts. Display sizes for the hero only; section headings smaller and consistent. A small label only where it carries information, never above every heading.
-- Spacing: section padding on one scale (48, 64, 80, 96, 120), larger on desktop than on a phone, the same value for sections of the same weight.
-- Buttons: one primary action per section, named for what happens. Radius from the theme.
-- Images: real slots the creator fills (image_picker with an in editor placeholder of the right shape) or the store's own product pictures. Never stock addresses, never invented people.
-- Colour: two or three schemes doing all the work, the accent saved for actions and key facts. Text at 4.5:1 or better.
-- Motion: entrances once, 200 to 600ms, opacity and translate; a marquee or a counter only where it adds pace or meaning; everything stops under reduced motion.
-- Phone: designed, not shrunk. Stack in reading order, keep the hero's action in the first screen, 44px tap targets, no sideways scroll.
-- Selling (what the best converting online stores do): products and prices in the first two screens, the buy button always visible on a product, trust points (shipping, returns, secure checkout) near the price, real reviews close to the products, one clear path from campaign image to collection to product to cart, and nothing between a shopper and checkout.
-- Empty states: a section that needs a picture or a product the creator has not added yet shows a quiet placeholder in the editor and nothing broken on the live site.`
+/* Changed on purpose (round 85): DESIGN_DEFAULTS (rhythm, type, spacing and selling defaults) is gone; nothing read it since round 84, and BUILD_FACTS holds the facts it had. */

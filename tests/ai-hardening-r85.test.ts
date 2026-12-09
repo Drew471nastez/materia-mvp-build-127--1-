@@ -101,6 +101,7 @@ import { reviewSections } from "@/lib/website-builder/agent/review"
 import { describeHouseStyle, readHouseStyle } from "@/lib/website-builder/agent/house-style"
 import { buildSection } from "@/lib/website-builder/agent/operations"
 import { readFileSync } from "node:fs"
+import { describePatterns } from "@/lib/storelib-ai/patterns"
 
 let passed = 0
 let failed = 0
@@ -343,6 +344,19 @@ async function main() {
     const loop = readFileSync("lib/website-builder/agent/loop.ts", "utf8")
     const gone = ["MATCH THE PAGE YOU ARE ON", "A WHOLE PAGE IS AN ORDER, NOT A PILE", "NOT DECORATION", "a section a designer would ship", "FINISHED MEANS"]
     check("  the Ask AI prompt carries none of the removed design lines", gone.every((g) => !loop.includes(g)), gone.filter((g) => loop.includes(g)))
+  }
+
+  /* ── 7. read_design_patterns answers which built-in type draws a part, not how it should look ── */
+  console.log("\n7. read_design_patterns: which built-in types draw it, no recipe for the look")
+  {
+    const all = describePatterns()
+    const taste = ["generous whitespace", "huge display heading", "Asymmetric grid", "hover that lifts the row", "Your own:"]
+    check("no look recipe in what the tool returns", taste.every((t) => !all.includes(t)), taste.filter((t) => all.includes(t)))
+    check("  the built-in types that draw each part are still named", /hero_immersive: Immersive hero\..*\n  Built in: hero_media/.test(all))
+    check("  a fact about where content comes from stays", /products come from the store/.test(all))
+    const cs = readFileSync("lib/website-builder/agent/creative-section.ts", "utf8")
+    const pt = readFileSync("lib/storelib-ai/patterns.ts", "utf8")
+    check("  the unused look defaults are gone (DESIGN_CRAFT, DESIGN_RUBRIC, DESIGN_DEFAULTS)", !/export const DESIGN_(CRAFT|RUBRIC)/.test(cs) && !/export const DESIGN_DEFAULTS/.test(pt))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)
