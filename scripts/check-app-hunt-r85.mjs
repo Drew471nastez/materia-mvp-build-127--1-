@@ -40,6 +40,8 @@ const SCREENS = {
   "products-partial": { text: ["Not every product could be loaded.", "Try again", "Preset pack 1"], not: ["No products yet"], alert: true },
   customers: { text: ["Ana Popescu"], not: ["No customers yet", "could not be loaded"] },
   "customers-failed": { text: ["Customers could not be loaded.", "Try again"], not: ["No customers yet"], alert: true },
+  "offers-empty": { text: ["No offers yet", "Create bundle"], not: ["could not be loaded"] },
+  "offers-failed": { text: ["Your offers could not be loaded.", "Try again"], not: ["No offers yet", "Create bundle"], alert: true },
 }
 
 try {

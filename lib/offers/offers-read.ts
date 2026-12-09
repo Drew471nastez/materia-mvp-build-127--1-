@@ -79,7 +79,7 @@ export const offerOf = (r: Row): Offer => {
  * failed read has none too, so a checkout never stops on it. `settings`
  * says whether part 230's columns are there.
  */
-export async function loadOffers(db: Db, creatorId: string, opts: { activeOnly?: boolean } = {}): Promise<{ offers: Offer[]; ready: boolean; settings: boolean; breaks: boolean }> {
+export async function loadOffers(db: Db, creatorId: string, opts: { activeOnly?: boolean } = {}): Promise<{ offers: Offer[]; ready: boolean; settings: boolean; breaks: boolean; failed?: boolean }> {
   try {
     const { data, error, dropped } = await selectTolerant("offers", COLUMNS, OPTIONAL_COLUMNS, (columns) => {
       let q = db.from("store_offers").select(columns).eq("creator_id", creatorId)
@@ -88,14 +88,15 @@ export async function loadOffers(db: Db, creatorId: string, opts: { activeOnly?:
     })
     if (error) {
       if (!MISSING.has(error.code ?? "")) console.error(`[offers] read failed: ${loggable(error)}`)
-      return { offers: [], ready: !MISSING.has(error.code ?? ""), settings: false, breaks: false }
+      /* `failed` (round 85): a read that broke, not a table that is not there yet; Upsells and bundles says so rather than "No offers yet". */
+      return { offers: [], ready: !MISSING.has(error.code ?? ""), settings: false, breaks: false, failed: !MISSING.has(error.code ?? "") }
     }
     /* `breaks`: part 304's tiers are there, so a quantity break can be saved (and one read without them applies nothing). */
     const settings = !dropped.some((c) => (PART_230_COLUMNS as readonly string[]).includes(c))
     return { offers: ((data ?? []) as Row[]).filter((r) => OFFER_KINDS.includes(r?.kind)).map(offerOf), ready: true, settings, breaks: settings && !dropped.includes("tiers") }
   } catch (e) {
     console.error(`[offers] read failed: ${loggable(e)}`)
-    return { offers: [], ready: true, settings: false, breaks: false }
+    return { offers: [], ready: true, settings: false, breaks: false, failed: true }
   }
 }
 

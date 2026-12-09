@@ -57,6 +57,31 @@ async function main() {
     check("  both sentences are in every catalog", translated("Products could not be loaded.") && translated("Not every product could be loaded."))
   }
 
+  console.log("\n3. Offers that could not be read are not 'No offers yet'")
+  {
+    const { loadOffers } = await import("@/lib/offers/offers-read")
+    /* A query chain that answers every step and ends in the given result. */
+    const answering = (result: unknown) => {
+      const chain: Record<string, unknown> = {}
+      const handler: ProxyHandler<Record<string, unknown>> = {
+        get: (_t, k) => (k === "then" ? (ok: (v: unknown) => unknown) => Promise.resolve(result).then(ok) : () => proxy),
+      }
+      const proxy: Record<string, unknown> = new Proxy(chain, handler)
+      return { from: () => proxy } as never
+    }
+    const broke = await loadOffers(answering({ data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } }), "c1")
+    check("a read that broke is marked failed", broke.failed === true && broke.offers.length === 0, broke)
+    const missing = await loadOffers(answering({ data: null, error: { code: "42P01", message: 'relation "store_offers" does not exist' } }), "c1")
+    check("a table not there yet is not a failure (the SQL line says what to run)", !missing.failed && missing.ready === false, missing)
+    const fine = await loadOffers(answering({ data: [], error: null }), "c1")
+    check("an empty store is not a failure", !fine.failed && fine.ready === true, fine)
+    const client = read("app/(storelib)/app/offers/offers-client.tsx")
+    check("the list says so with Try again and draws no empty words", /readFailed \? \(\s*<div role="alert"[\s\S]{0,400}Your offers could not be loaded\.[\s\S]{0,400}router\.refresh\(\)/.test(client) && /readFailed && list\.length === 0 \? null/.test(client))
+    const screen = read("app/(storelib)/app/offers/offers-screen.tsx")
+    check("an offer's own page waits for a read that worked, not a redirect to the list", /if \(opening && !area\.failed\)/.test(screen) && /readFailed=\{area\.failed\}/.test(screen))
+    check("  the sentence is in every catalog", translated("Your offers could not be loaded."))
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     console.log(failures.map((f) => `  - ${f}`).join("\n"))

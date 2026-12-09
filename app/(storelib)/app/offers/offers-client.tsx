@@ -85,6 +85,7 @@ export function OffersClient({
   ready,
   sold,
   choose = false,
+  readFailed = false,
 }: {
   initialOffers: Offer[]
   products: OfferProduct[]
@@ -102,6 +103,8 @@ export function OffersClient({
   physical?: boolean
   /** Land with the kind chooser open (the address was /app/offers/new with no kind). */
   choose?: boolean
+  /** Round 85: the offers or their products could not be read: said so with Try again, never "No offers yet". */
+  readFailed?: boolean
 }) {
   const router = useRouter()
   /* A save or a delete on an offer's page, laid over the rows the router kept (./list-return). */
@@ -255,6 +258,16 @@ export function OffersClient({
           </p>
         ) : null}
 
+        {readFailed ? (
+          <div role="alert" data-read-failed="" className="mb-3 mt-1 flex items-center justify-between gap-3 rounded-xl border border-[#fde8e7] bg-[#fff7f6] px-4 py-3">
+            <p className="min-w-0 text-[14px] text-[#8a1c0f] md:text-[13px]">{tt("Your offers could not be loaded.")}</p>
+            <button type="button" onClick={() => router.refresh()} className="h-10 shrink-0 cursor-pointer rounded-lg px-3 text-[14px] font-medium text-[#8a1c0f] hover:bg-[#fde8e7] md:h-8 md:text-[13px]">
+              {tt("Try again")}
+            </button>
+          </div>
+        ) : null}
+
+        {readFailed && list.length === 0 ? null : (
         <section ref={sectionRef} aria-label={tt("Upsells and bundles")} data-offers-card="" className="relative mt-1 overflow-hidden rounded-2xl border border-[#e5e7eb]/60 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] md:mt-2 lg:mt-[9px]">
           {list.length === 0 ? (
             <div data-empty="" className="flex flex-col items-center px-6 py-16 text-center md:py-14 lg:py-[62px]">
@@ -399,6 +412,7 @@ export function OffersClient({
             </>
           )}
         </section>
+        )}
       </div>
 
       {chooser}
