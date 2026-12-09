@@ -37,7 +37,7 @@ import { buildSection, describeStore, type StoreFacts, type ThemeState } from "@
 import { applySourceEdits } from "@/lib/website-builder/agent/code-edits"
 import { readAsk, questionText, MAX_BUILDER_ASKS } from "@/lib/website-builder/agent/ask"
 import { describeRecent, lastQuestion } from "@/lib/website-builder/agent/memory"
-import { copyProblem, reviewSections } from "@/lib/website-builder/agent/review"
+import { reviewSections } from "@/lib/website-builder/agent/review"
 import { ADDABLE_SECTIONS } from "@/lib/website-builder/section-schemas"
 import { EFFORT, ENGINES } from "@/lib/website-builder/ask-engines"
 import { requestMessages, toMessages } from "@/lib/sites/agent/anthropic-provider"
@@ -387,18 +387,14 @@ async function main() {
   }
 
   // ═══════════════════════════════════════════════════════════════════════
-  section("Copy the rules ban is caught in what the run wrote")
+  section("Copy the product AI writes is its own (round 85)")
   // ═══════════════════════════════════════════════════════════════════════
   {
-    check("an em dash is caught", copyProblem("Presets — made on real shoots") === "an em dash")
-    check("a banned word is caught", copyProblem("Unlock your best edits") === '"Unlock"')
-    check("plain copy passes", copyProblem("Presets made on real shoots.") === null)
+    /* Changed on purpose (round 85): the owner decided the product AI gets no banned lists. The review no longer hands back a word or an em dash. */
     const state = page()
     state.sections[1].settings.heading = "Elevate every photo"
     const findings = reviewSections({ state, touched: [state.sections[1].id], added: [], written: { [state.sections[1].id]: ["heading"] } })
-    check("the review hands it back to be rewritten", findings.some((f) => /copy rules/.test(f.message)))
-    const untouched = reviewSections({ state, touched: [state.sections[1].id], added: [], written: {} })
-    check("but not a creator's own words the run did not write", !untouched.some((f) => /copy rules/.test(f.message)))
+    check("a word from the old banned list is not handed back", !findings.some((f) => /copy rules/.test(f.message)))
   }
 
   // ═══════════════════════════════════════════════════════════════════════

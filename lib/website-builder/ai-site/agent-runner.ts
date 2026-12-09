@@ -92,6 +92,8 @@ export interface AgentJobPatch {
   /** ISO, or null to let go. */
   leaseUntil?: string | null
   finished?: boolean
+  /** Round 85: the job ended failed with nothing made, so the AI edit it reserved is given back (lib/ai-usage/job-reservation.ts). */
+  refundEdit?: boolean
 }
 
 /** An event to add. The database numbers it (seq) and stamps it (created_at). */
@@ -284,7 +286,7 @@ function infoOf(job: AgentJobRecord): AgentJobInfo {
 }
 
 function madeSomething(cp: AgentCheckpoint | null, counts: AgentCounts): boolean {
-  return !!cp && (cp.filesTouched.length > 0 || cp.pagesTouched.length > 0 || (counts.pagesDone ?? 0) > 0 || (counts.componentsWritten ?? 0) > 0)
+  return !!cp && (cp.filesTouched.length > 0 || cp.pagesTouched.length > 0 || ((cp as { otherChanges?: string[] }).otherChanges?.length ?? 0) > 0 || (counts.pagesDone ?? 0) > 0 || (counts.componentsWritten ?? 0) > 0)
 }
 
 /** Which budget, if any, is used up before the next iteration. */
@@ -379,6 +381,7 @@ export async function runAgentInvocation(jobId: string, deps: AgentRunDeps): Pro
       error: code ? extra.detail ?? errorWords(code) : null,
       leaseUntil: null,
       finished: true,
+      ...(status === "failed" && !madeSomething(checkpoint, run.counts) ? { refundEdit: true } : {}),
     })
     return ok ? { outcome: "ended", status } : { outcome: "lost" }
   }
@@ -503,6 +506,8 @@ export async function runAgentInvocation(jobId: string, deps: AgentRunDeps): Pro
       }
       const ok = await save({ status: "running", step: "agent", phase, iteration: run.usage.iterations, checkpoint, run: { ...run, usage: { ...run.usage, activeMs: activeMs() } }, costUsd: run.usage.usd, error: null, leaseUntil: lease() })
       if (!ok) return { outcome: "lost" }
+      /* Round 85: the next call needs more time than this request has left (lib/ai-builder/agent/loop.ts): chain now. */
+      if (result.waiting) break
     } catch (e) {
       if (await readFlags(true)) return end("cancelled", null, { stopped: "cancelled" })
       const c = classify(e)

@@ -34,20 +34,9 @@ import {
   typeSystemCss,
   suggestTypeSystems,
 } from "@/lib/storelib-ai/library/type-systems"
-import {
-  DIRECTIONS,
-  allExamples,
-  allKnowledge,
-  conceptFromDirection,
-  contrastRatio,
-  exampleById,
-  knowledgeById,
-  matchExamples,
-  runSearchKnowledge,
-  suggestDirections,
-  validateConcept,
-  type VisualConcept,
-} from "@/lib/storelib-ai/library"
+import { DIRECTIONS, conceptFromDirection, contrastRatio, suggestDirections, validateConcept, type VisualConcept } from "@/lib/storelib-ai/library/concept"
+import { allExamples, exampleById, matchExamples } from "@/lib/storelib-ai/library/examples"
+import { allKnowledge, knowledgeById } from "@/lib/storelib-ai/library/retrieve"
 import { EXAMPLE_SOURCES } from "@/lib/storelib-ai/library/examples.generated"
 import { evaluateSlop, slopIssues, SLOP_RULES } from "@/lib/ai-builder/slop"
 import { validateFile } from "@/lib/ai-builder/agent/validate"
@@ -252,10 +241,8 @@ async function main() {
     check("the before and after script only sets a style, as the sandbox allows", /style\.setProperty\("--pos"/.test(exampleById("ai_before_after")!.source) && !/innerHTML|document|window/.test(exampleById("ai_before_after")!.source))
     check("counters print only a number the creator typed", /block\.settings\.value != 0/.test(exampleById("ai_counters")!.source) && !/"default": \d/.test(/"id": "value"[^}]*/.exec(exampleById("ai_counters")!.source)![0]))
 
-    const byId = runSearchKnowledge({ query: "ai_site_header" })
-    check("search_knowledge hands over an example by id, in full", byId.entries[0]?.id === "ai_site_header" && byId.entries[0].body.includes("<schema>") && byId.entries[0].body.includes("data-storelib-cart-panel"))
+    /* Changed on purpose (round 85): the old search_knowledge tool (storelib-ai/library/tool.ts) is deleted; no product path called it since round 83. */
     check("and by \"example\" with what it does", matchExamples("example of a marquee")[0]?.id === "ai_marquee" && matchExamples("example tabs keyboard")[0]?.id === "ai_tabs" && matchExamples("example before after slider")[0]?.id === "ai_before_after")
-    check("an ordinary search is not crowded by source code", !runSearchKnowledge({ query: "pricing table for coaching packages" }).entries.some((e) => e.id.startsWith("ai_")))
     const lib = knowledgeById("component-interactive-library")
     check("the library entry lists every example", !!lib && ex.every((e) => lib.body.includes(e.id)))
   }

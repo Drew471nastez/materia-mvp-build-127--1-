@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server"
 import { reserveJobEdit } from "@/lib/ai-usage/jobs-server"
+import { rememberJobReservation } from "@/lib/ai-usage/job-reservation"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -118,7 +119,8 @@ export async function POST(req: Request, { params }: Params) {
   if (liveRows.length >= MAX_RUNNING_JOBS) return NextResponse.json({ error: "Another AI build is running. Wait for it to finish, then try again.", code: "ai_busy" }, { status: 429 })
 
   /* One of the plan's AI edits, reserved before anything is written (wave 19, lib/ai-usage/jobs-server.ts): over the month's edits or cost cap, nothing starts. */
-  const aiRefused = await reserveJobEdit(admin as never, site.creatorId, key)
+  let reservation: string | null = null
+  const aiRefused = await reserveJobEdit(admin as never, site.creatorId, key, { reserved: (ref) => void (reservation = ref) })
   if (aiRefused) return aiRefused
 
   /* THE BACKUP FIRST, the Backups route's own mechanism, read back before anything else happens. */
@@ -158,6 +160,8 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Could not start. Your website was not changed. Try again." }, { status: 500 })
   }
   const id = (made as { id: string }).id
+  /* Round 85: the reserved edit's reference on the job, so a failure that made nothing gives it back (a no-op until ai_site_jobs.ai_reservation exists). */
+  await rememberJobReservation(admin as never, id, reservation)
   const origin = ownOrigin(req.url) /* storelib.com itself: a deployment address sits behind Vercel protection */
   after(() => kickJob(origin, id))
   return NextResponse.json({ job: { id }, backup: { id: backupId } }, { status: 202 })

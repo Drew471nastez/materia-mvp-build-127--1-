@@ -30,19 +30,9 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import {
-  CHROME_KIT,
-  CHROME_ROLES,
-  chooseChrome,
-  chromeExamples,
-  chromeKitByRole,
-  chromeKitForPrompt,
-  exampleById,
-  exampleCatalog,
-  knowledgeById,
-  runSearchKnowledge,
-  type VisualConcept,
-} from "@/lib/storelib-ai/library"
+import { chromeExamples, exampleById, exampleCatalog } from "@/lib/storelib-ai/library/examples"
+import { knowledgeById } from "@/lib/storelib-ai/library/retrieve"
+import { type VisualConcept } from "@/lib/storelib-ai/library/concept"
 import { CHROME_SOURCES, EXAMPLE_SOURCES } from "@/lib/storelib-ai/library/examples.generated"
 import { slopIssues } from "@/lib/ai-builder/slop"
 import { validateFile } from "@/lib/ai-builder/agent/validate"
@@ -128,6 +118,9 @@ function draw(id: string): { id: string; html: string; css: string; group?: stri
   return { id, html: out.html, css: out.css, ...(group ? { group } : {}) }
 }
 
+/* Changed on purpose (round 85): the kit's catalogue for the agent (library/chrome-kit.ts) is deleted; no product path read it since round BB. The files stay as fixtures for the platform's hooks; a piece's role is in its name (ai_chrome_<role>_...). */
+const roleOf = (id: string) => id.split("_")[2]
+const KIT_IDS = disk.map((d) => d.file.replace(/\.storelib$/, ""))
 /** Six pages composed from the kit: every piece used at least once. */
 const PAGES: { name: string; ids: string[] }[] = [
   { name: "overlay", ids: ["ai_chrome_header_overlay", "ai_chrome_menu_fullscreen", "ai_chrome_cart_side", "ai_chrome_search_full", "ai_chrome_footer_wordmark"] },
@@ -142,18 +135,17 @@ async function main() {
   section("1. The kit")
   check("examples.generated.ts carries the kit as it is on disk (node scripts/build-ai-knowledge.mjs)", JSON.stringify(disk) === JSON.stringify(CHROME_SOURCES))
   check("the round N examples list is unchanged by the kit (no chrome file in it)", EXAMPLE_SOURCES.every((e) => !e.file.startsWith("ai_chrome_")))
-  const count = (role: string) => chromeKitByRole(role as never).length
-  check("at least 6 headers, 3 menu drawers, 3 carts, 2 search windows, the switches and 6 footers", count("header") >= 6 && count("menu") >= 3 && count("cart") >= 3 && count("search") >= 2 && count("locale") >= 1 && count("footer") >= 6, CHROME_ROLES.map((r) => `${r}:${count(r)}`))
-  check("every kit piece has its file, and every file is in the kit", CHROME_KIT.every((p) => disk.some((d) => d.file === `${p.id}.storelib`)) && disk.every((d) => CHROME_KIT.some((p) => `${p.id}.storelib` === d.file)))
+  const count = (role: string) => KIT_IDS.filter((id) => roleOf(id) === role).length
+  check("at least 6 headers, 3 menu drawers, 3 carts, 2 search windows, the switches and 6 footers", count("header") >= 6 && count("menu") >= 3 && count("cart") >= 3 && count("search") >= 2 && count("locale") >= 1 && count("footer") >= 6, ["header", "menu", "cart", "search", "locale", "footer"].map((r) => `${r}:${count(r)}`))
   check("served through the example machinery, marked as the kit", chromeExamples().length === disk.length && chromeExamples().every((e) => e.kit === "chrome" && exampleById(e.id) === e))
   check("the round N catalogue line stays without them (the kit has its own block)", !/ai_chrome_/.test(exampleCatalog()))
-  check("every page composition uses every piece at least once", CHROME_KIT.every((p) => PAGES.some((pg) => pg.ids.includes(p.id))))
+  check("every page composition uses every piece at least once", KIT_IDS.every((id) => PAGES.some((pg) => pg.ids.includes(id))))
 
   section("2. Each file through the agent's checks")
   const parse = await esbuildScriptParser()
   for (const { file, source } of disk) {
     const id = file.replace(/\.storelib$/, "")
-    const piece = CHROME_KIT.find((p) => p.id === id)!
+    const piece = { role: roleOf(id) }
     const schema = schemaOf(source)
     const inst = instanceOf(id)
     const path = `sections/${id}.storelib`
@@ -194,7 +186,7 @@ async function main() {
     if (/show_flags/.test(source)) check(`${id}: flags off by default`, schema.settings.find((s) => s.id === "show_flags")?.default === false)
   }
   check("products come from product pickers in the mega menu, the search window and the cart's upsell", /"type": "product_list"/.test(sourceOf("ai_chrome_header_mega")) && /"type": "product_list"/.test(sourceOf("ai_chrome_search_full")) && /"type": "product_list"/.test(sourceOf("ai_chrome_cart_side")) && /data-storelib-add-to-cart="\{\{ p\.id \}\}"/.test(sourceOf("ai_chrome_cart_side")))
-  check("the logo comes from Theme settings in every header", chromeKitByRole("header").every((p) => /theme\.logo\.url/.test(sourceOf(p.id))))
+  check("the logo comes from Theme settings in every header", KIT_IDS.filter((id) => roleOf(id) === "header").every((id) => /theme\.logo\.url/.test(sourceOf(id))))
 
   section("3. The site's own menu drawer (data-storelib-menu-panel)")
   check("the names", STOREFRONT_HOOKS.menuPanel === "data-storelib-menu-panel" && STOREFRONT_HOOKS.menuClose === "data-storelib-menu-close")
@@ -218,18 +210,7 @@ async function main() {
 
   section("4. What the agent is told")
   const entry = knowledgeById("chrome-kit")
-  check("a chrome-kit knowledge entry lists every piece and says adapt, never verbatim", !!entry && CHROME_KIT.every((p) => entry.body.includes(p.id)) && /never ship a kit file unchanged/i.test(entry.body))
-  check("search_knowledge hands a kit file over in full by id", (() => { const r = runSearchKnowledge({ query: "ai_chrome_cart_side" }); return r.entries[0]?.id === "ai_chrome_cart_side" && r.entries[0].body.includes("<schema>") })())
-  check("search_knowledge finds the kit entry by what it is", runSearchKnowledge({ query: "chrome kit mega menu header cart drawer" }).entries.some((e) => e.id === "chrome-kit"))
-  const block = chromeKitForPrompt({ text: "boutique hotel on the coast, cinematic photography" })
-  check("chromeKitForPrompt lists every piece by role", CHROME_KIT.every((p) => block.includes(p.id)) && /Headers:/.test(block) && /Footers:/.test(block))
-  check("  says adapt, not copy, and how to compose on the hooks", /ADAPT/.test(block) && /Never ship one verbatim/.test(block) && /header group/.test(block) && /product_list/.test(block))
-  check("  and fits the brief: a hotel gets the header over the hero and the image footer", /header ai_chrome_header_overlay/.test(block) && /footer ai_chrome_footer_image/.test(block), block.split("\n").pop())
-  check("  stays small (under 3,600 characters) and has no em dash", block.length < 3600 && !/—/.test(block), block.length)
-  const grocer = chooseChrome({ text: "online grocery marketplace with a large catalog", international: true })
-  check("a grocery marketplace gets the shop header and the switches", grocer.header?.id === "ai_chrome_header_shop" && grocer.locale?.id === "ai_chrome_locale", { header: grocer.header?.id, locale: grocer.locale?.id })
-  check("one market only: no switches suggested", chooseChrome({ text: "a pottery studio" }).locale === null)
-  check("deterministic", JSON.stringify(chooseChrome({ text: "studio portfolio" })) === JSON.stringify(chooseChrome({ text: "studio portfolio" })))
+  check("a chrome-kit knowledge entry lists every piece and says adapt, never verbatim", !!entry && KIT_IDS.every((id) => entry.body.includes(id)) && /never ship a kit file unchanged/i.test(entry.body))
   const job = { jobId: "j", installId: "i", creatorId: "c1", prompt: "A personal trainer in Leeds, strength coaching and booking", mode: "blank", options: { generation: "blank", category: "fitness_coach" } }
   const brief = briefMessage({ job: job as never, caps: null, pages: [{ key: "home", sections: [] }], files: [] })
   /* Changed on purpose (round BB): the header, drawer, cart and search come from the owner's AI source bank, never a stock kit. */

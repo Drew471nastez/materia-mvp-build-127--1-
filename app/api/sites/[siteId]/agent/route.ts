@@ -20,7 +20,7 @@ import { type NextRequest, NextResponse } from "next/server"
 
 import { createAdminClient } from "@/lib/supabase/admin"
 import { creatorSitePlan } from "@/lib/sites/plan-server"
-import { getSite } from "@/lib/sites/projects"
+import { resolveSite } from "@/lib/sites/resolve"
 import { routeCreatorId } from "@/lib/creators/current"
 import { authUnavailableResponse, routeUser } from "@/lib/auth/route-user"
 import { plainRunError } from "@/lib/sites/agent/plain-errors"
@@ -54,8 +54,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ si
 
   // RLS decides. A site somebody else owns reads as absent, which is the right
   // answer to both "does not exist" and "not yours".
-  const site = await getSite(siteId)
-  if (!site) return NextResponse.json({ error: "Site not found." }, { status: 404 })
+  /* Round 85: through resolveSite, so a read that broke is 503 Try again rather than getSite's throw as a bare 500. */
+  const found = await resolveSite(siteId)
+  if (!found.ok) return found.response
 
   let body: { prompt?: unknown }
   try {

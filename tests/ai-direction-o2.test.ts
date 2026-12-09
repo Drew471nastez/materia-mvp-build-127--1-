@@ -18,7 +18,7 @@ import { checkConceptAgainstDirection, chooseDirection, directionForPrompt, dire
 import { DESIGN_MD_PATH, SECTION_ORDER, parseDesignMd, parseYaml, renderDesignMd } from "@/lib/storelib-ai/direction/design-md"
 import { DIRECTIONS, contrastRatio, type VisualConcept } from "@/lib/storelib-ai/library/concept"
 import { TYPE_SYSTEMS, suggestTypeSystems } from "@/lib/storelib-ai/library/type-systems"
-import { layoutStoryFor } from "@/lib/storelib-ai/layout"
+import { layoutStoryFor } from "@/lib/storelib-ai/layout/stories"
 import { OFFERED_FAMILIES, FAMILY_WEIGHTS } from "@/lib/website-builder/font-link"
 import { DESIGN_CONTRACT_SETTING, askedGroups, contractFromPlan, designMdFromSettings, protectOverrides, readContractMeta, recordAiTokens, renderContract, settingsPatchFromDesignMd, tokensFromPlan, userOverrides } from "@/lib/ai-builder/design-contract"
 import { themeSettingsToTokens } from "@/lib/ai-builder/tokens"

@@ -45,7 +45,7 @@ export async function GET(request?: Request) {
   } catch (error: any) {
     console.error("[Stripe Payouts Error]", error)
     return NextResponse.json(
-      { error: error.message || "Failed to fetch payouts" },
+      { error: "Payouts could not be loaded. Try again in a moment." },
       { status: 500 }
     )
   }

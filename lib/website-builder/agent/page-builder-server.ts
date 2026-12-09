@@ -64,9 +64,9 @@ export function sitePages(db: Db, installId: string, openPage: string): SitePage
     return backedUp
   }
 
-  async function rows(): Promise<{ page_key: string; sections: unknown; draft_sections: unknown }[]> {
-    const { data } = await db.from("store_theme_pages").select("page_key, sections, draft_sections").eq("install_id", installId)
-    return (data ?? []) as { page_key: string; sections: unknown; draft_sections: unknown }[]
+  async function rows(): Promise<{ page_key: string; sections: unknown; draft_sections: unknown; updated_at?: string }[]> {
+    const { data } = await db.from("store_theme_pages").select("page_key, sections, draft_sections, updated_at").eq("install_id", installId)
+    return (data ?? []) as { page_key: string; sections: unknown; draft_sections: unknown; updated_at?: string }[]
   }
 
   const sectionsOf = (row: { sections: unknown; draft_sections: unknown } | undefined): SectionInstance[] => {
@@ -119,9 +119,24 @@ export function sitePages(db: Db, installId: string, openPage: string): SitePage
 
       if (!(await backupOnce())) return { ok: false, text: "Could not take a backup of the site first, so no page was written. Say so in your reply." }
       const sections = sanitizeSections(plan.state.sections)
-      const write = existing
-        ? await db.from("store_theme_pages").update({ draft_sections: sections }).eq("install_id", installId).eq("page_key", key)
-        : await db.from("store_theme_pages").insert({ install_id: installId, page_key: key, sections: [], draft_sections: sections })
+      /*
+        Round 85: WRITTEN ONLY OVER THE DRAFT IT WAS BUILT FROM. The page was read before the backup, and a save from
+        the creator's other tab that landed in between was written over without a word. Conditional on updated_at,
+        as the editor's own save is (lib/website-builder/draft-version.ts): a page that changed meanwhile is not
+        written, and the model builds it again from what is there now.
+      */
+      let changedMeanwhile = false
+      let write: { error?: unknown } | null
+      if (existing) {
+        let q = db.from("store_theme_pages").update({ draft_sections: sections }).eq("install_id", installId).eq("page_key", key)
+        if (existing.updated_at) q = q.eq("updated_at", existing.updated_at)
+        write = await q.select("page_key")
+        if (!write?.error && existing.updated_at && Array.isArray((write as { data?: unknown }).data) && !((write as { data: unknown[] }).data.length > 0)) changedMeanwhile = true
+      } else {
+        write = await db.from("store_theme_pages").insert({ install_id: installId, page_key: key, sections: [], draft_sections: sections })
+        if ((write?.error as { code?: string } | undefined)?.code === "23505") changedMeanwhile = true
+      }
+      if (changedMeanwhile) return { ok: false, text: `Nothing was written to "${key}": it changed while you were building it (saved in the editor). list_pages shows it as it is now; build it again with what it has kept.` }
       if (write?.error) return { ok: false, text: `"${key}" could not be saved just now. Nothing reached visitors. Say so in your reply.` }
 
       const title = typeof args.title === "string" && args.title.trim() ? args.title.replace(/\s+/g, " ").trim().slice(0, 80) : pageTitleFromKey(key)

@@ -37,8 +37,10 @@ import {
   tierFromStance,
   type MotionTier,
 } from "@/lib/storelib-ai/motion"
-import { LAYOUT_COMPOSITIONS, SITE_STORIES, classifyStory, layoutStoryFor, planSkeletonIssue, skeletonMatch, compositionById, motionAndLayoutBrief } from "@/lib/storelib-ai/layout"
-import { exampleById, knowledgeById } from "@/lib/storelib-ai/library"
+import { LAYOUT_COMPOSITIONS, compositionById } from "@/lib/storelib-ai/layout/grammar"
+import { SITE_STORIES, classifyStory, layoutStoryFor, planSkeletonIssue, skeletonMatch } from "@/lib/storelib-ai/layout/stories"
+import { exampleById } from "@/lib/storelib-ai/library/examples"
+import { knowledgeById } from "@/lib/storelib-ai/library/retrieve"
 import { THEME_ROOT_ATTRIBUTE, themeStylesheet, themeVars } from "@/lib/website-builder/theme-css"
 import { THEME_SETTINGS_GROUPS } from "@/lib/website-builder/theme-settings-schema"
 import { tokensToThemeSettings as fullMapper, themeSettingsToTokens, tokenPatch } from "@/lib/ai-builder/tokens"

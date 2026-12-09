@@ -48,7 +48,9 @@ import {
 import { NOVELTY_THRESHOLD, fingerprintSimilarity, noveltyIssues, readFingerprints, siteFingerprint, type SiteFingerprint } from "@/lib/ai-builder/novelty"
 import { sectionSlopFindings } from "@/lib/website-builder/agent/slop-gate"
 import { checkSectionSource } from "@/lib/website-builder/agent/compile-feedback"
-import { allExamples, exampleById, knowledgeById, type VisualConcept } from "@/lib/storelib-ai/library"
+import { allExamples, exampleById } from "@/lib/storelib-ai/library/examples"
+import { knowledgeById } from "@/lib/storelib-ai/library/retrieve"
+import { type VisualConcept } from "@/lib/storelib-ai/library/concept"
 
 let passed = 0
 let failed = 0

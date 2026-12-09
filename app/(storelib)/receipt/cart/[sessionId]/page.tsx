@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { stripe } from "@/lib/stripe"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { isCheckoutSessionId, isPlausibleToken } from "@/lib/receipts/rules"
+import { CART_WAIT_PARAM, isCheckoutSessionId, isPlausibleToken } from "@/lib/receipts/rules"
 import { PaymentStatus } from "@/components/receipt/payment-status"
 import { STRIPE_RENDER_WAIT_MS, isStripeUnreachable } from "@/lib/stripe-wait"
 
@@ -24,8 +24,10 @@ export const metadata: Metadata = {
  * was paid: paid goes back through fulfilment, which is idempotent on the
  * session, and anything else is shown as not paid.
  */
-export default async function CartReceiptPage({ params }: { params: Promise<{ sessionId: string }> }) {
+export default async function CartReceiptPage({ params, searchParams }: { params: Promise<{ sessionId: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const { sessionId } = await params
+  /* Sent here by the return, which could not write the basket yet (round 85): a paid basket waits here for the order the webhook writes, never back to the return and here again. */
+  const returned = (await searchParams)?.[CART_WAIT_PARAM] === "1"
   if (!isCheckoutSessionId(sessionId)) notFound()
 
   const admin = createAdminClient()
@@ -39,18 +41,20 @@ export default async function CartReceiptPage({ params }: { params: Promise<{ se
   const token = orders?.[0]?.receipt_token
   if (isPlausibleToken(token)) redirect(`/receipt/${token}`)
 
-  let state: "paid" | "unpaid" | "expired" | "waiting" = "expired"
+  let state: "paid" | "unpaid" | "expired" | "waiting" | "processing" = "expired"
   try {
     /* Bounded: Stripe's own default is 80s, and the buyer stared at a blank page for it. */
     const session = await stripe.checkout.sessions.retrieve(sessionId, undefined, { timeout: STRIPE_RENDER_WAIT_MS })
     if (session.metadata?.cart !== "1") notFound()
-    state = session.payment_status === "paid" ? "paid" : session.status === "expired" ? "expired" : "unpaid"
+    /* Finished on Stripe's page with a bank payment still clearing: processing, never "nothing was charged" (components/receipt/payment-status). */
+    state = session.payment_status === "paid" ? "paid" : session.status === "expired" ? "expired" : session.status === "complete" ? "processing" : "unpaid"
   } catch (error) {
     /* Stripe slow or unreachable is not "no such checkout": wait and ask again (PaymentStatus asks every few seconds). */
     if (isStripeUnreachable(error)) return <PaymentStatus state="waiting" />
     notFound()
   }
 
+  if (state === "paid" && returned) return <PaymentStatus state="waiting" />
   if (state === "paid") redirect(`/api/checkout/cart/complete?session_id=${encodeURIComponent(sessionId)}`)
   return <PaymentStatus state={state} />
 }

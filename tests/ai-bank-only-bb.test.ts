@@ -18,16 +18,11 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { chooseUploadFiles, isUploadable, motionOf, motionScore, uploadSnapshot, UPLOAD_MAX_CHARS } from "@/lib/storelib-ai/bank/upload"
-import { listingOf } from "@/lib/storelib-ai/bank/fit"
 import { bankRowView } from "@/lib/storelib-ai/bank/admin"
-import { bankTemplateLibrary, type BankReader } from "@/lib/ai-builder/agent/bank-templates"
-import { briefFrom } from "@/lib/storelib-ai/direction/brief"
-import { runSearchKnowledge, isRuleEntry } from "@/lib/storelib-ai/library/tool"
 import { rankReferences, searchReferences } from "@/lib/storelib-ai/references/search"
 import { LIMITS } from "@/lib/api/rate-limit"
 import { AGENT_LIMITS, THEME_AGENT_LIMITS } from "@/lib/sites/rate-limit"
 import { DEFAULT_JOB_BUDGET } from "@/lib/ai-builder/types"
-import type { SiteTemplate } from "@/lib/storelib-ai/templates"
 
 let failed = 0
 function check(name: string, ok: boolean, detail?: unknown) {
@@ -86,42 +81,11 @@ check("two uploads of different themes get different ids", uploadSnapshot("A", f
 const view = bankRowView({ id: "1", install_id: null, template_id: snap.template.id, name: "Northwind", kind: "reference", enabled: true, industries: null, keywords: null, profile: snap.profile, snapshot_at: "2026-11-16T00:00:00Z" })
 check("the admin view of an upload has no website id", view.installId === "" && view.counts.files === 5)
 
+/* Changed on purpose (round 85): the bank as a template library for AI jobs (ai-builder/agent/bank-templates.ts) and the old knowledge search (storelib-ai/library/tool.ts) are deleted; no product path read them since round 83. What the agent searches now is still checked here. */
 async function main() {
-/* ── 2. the agent's templates ──────────────────────────────────────────── */
-console.log("2. the agent's templates")
-const reader = (entries: { template: SiteTemplate; profile: typeof snap.profile }[]): BankReader => ({
-  list: async () => entries.map((e) => listingOf(e.template.id, e.template.name, e.profile)),
-  load: async (id) => entries.find((e) => e.template.id === id) ?? null,
-})
-const coach = briefFrom("A personal strength coach in Bucharest. People book a free first call, then train with me in the gym or online.")
-const shop = briefFrom("An online store for my supplements: clean energy powders, sold with a cart and checkout.")
-const empty = bankTemplateLibrary(reader([]))
-check("an empty bank starts no new site from a built-in template", (await empty.choose(shop, null)) === null && (await empty.choose(coach, null)) === null)
-check("an empty bank has no worked examples", (await empty.patterns(shop, null)) === "")
-const withUpload = bankTemplateLibrary(reader([snap]))
-check("an uploaded theme is never poured in", (await withUpload.choose(coach, null)) === null)
-const pat = await withUpload.patterns(coach, null)
-check("it is read on a brief its words do not match", pat.includes("Northwind coffee"), pat.slice(0, 200))
-check("its motion is shown and named", pat.includes("how it moves") && pat.includes("@keyframes rise"))
-check("its page is shown", pat.includes("Roasted on Tuesdays") || pat.includes("northwind/index.html"))
-check("it is called the owner's standard", /uploaded as the standard/.test(pat))
-check("an old job's built-in template still reads back", typeof withUpload.byId === "function")
-}
-
-/* ── 3. knowledge search ───────────────────────────────────────────────── */
 console.log("3. knowledge search")
-const queries = ["header menu drawer cart", "hero section layout", "product card grid", "testimonials carousel", "pricing table", "footer", "colour palette dark luxury", "type pairing display serif", "scroll reveal motion"]
-const ids = queries.flatMap((q) => runSearchKnowledge({ query: q, limit: 6 }, { bankOnly: true }).entries.map((e) => e.id))
-check("never the chrome kit", !ids.includes("chrome-kit"), ids)
-check("never the stock component library", !ids.includes("component-interactive-library"))
-check("never a look (hero, cards, pricing, testimonials)", !ids.some((id) => /^component-(hero|cards|pricing|testimonials|product-showcase|stats|gallery)$/.test(id)))
-check("never a palette, a pairing, a layout or a style", !ids.some((id) => /^(color|style|layout|header|footer|industry|motion)-/.test(id)))
-check("never a site template", !ids.some((id) => /^template[:-]/.test(id)))
-check("every answer is a working rule", ids.every(isRuleEntry), ids.filter((id) => !isRuleEntry(id)))
-const drawer = runSearchKnowledge({ query: "drawer focus trap scroll lock", limit: 4 }, { bankOnly: true }).entries.map((e) => e.id)
-check("the rules are still there (a drawer's behaviour)", drawer.length > 0, drawer)
-/* Changed on purpose (round 83): the agent no longer searches any design bank; search_knowledge answers how the platform works. */
 check("the agent searches no design bank at all", !/runSearchKnowledge|bankOnly/.test(read("lib/ai-builder/agent/knowledge.ts")) && /storelibKnowledgeSearch/.test(read("lib/ai-builder/agent/knowledge.ts")))
+}
 
 /* ── 4. design references ──────────────────────────────────────────────── */
 console.log("4. design references")

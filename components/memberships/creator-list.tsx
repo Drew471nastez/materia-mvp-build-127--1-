@@ -18,6 +18,7 @@
  * card and near black action: app/app/orders/order-parts).
  */
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { GUTTER, LIST_BAR, LIST_WIDTH, PaneBar, StatusBadge, card } from "@/app/(storelib)/app/orders/order-parts"
@@ -30,7 +31,8 @@ function priceLine(r: CreatorMembershipRow): string {
   return parts.length ? parts.join(" or ") : tt("No price yet")
 }
 
-export function CreatorMembershipsList({ rows }: { rows: CreatorMembershipRow[] }) {
+export function CreatorMembershipsList({ rows, failed = false }: { rows: CreatorMembershipRow[]; failed?: boolean }) {
+  const router = useRouter()
   return (
     <div className="orders-pane h-full overflow-y-auto overflow-x-hidden page-scroll bg-[#f8f9fa] app-page-enter" data-creator-memberships="">
       <PaneBar width={LIST_WIDTH} className={LIST_BAR}>
@@ -38,7 +40,15 @@ export function CreatorMembershipsList({ rows }: { rows: CreatorMembershipRow[] 
       </PaneBar>
 
       <div className={cn("mx-auto pb-24 md:pb-8", LIST_WIDTH, GUTTER)}>
-        {rows.length === 0 ? (
+        {failed ? (
+          /* Round 85: the list could not be read (lib/memberships/creator loadCreatorMemberships `failed`): said so, never 0 members or nothing a month. */
+          <div role="alert" data-read-failed="" className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#fde8e7] bg-[#fff7f6] px-4 py-3">
+            <p className="min-w-0 text-[14px] text-[#8a1c0f] md:text-[13px]">{tt("Memberships could not be loaded.")}</p>
+            <button type="button" onClick={() => router.refresh()} className="h-10 shrink-0 cursor-pointer rounded-lg px-3 text-[14px] font-medium text-[#8a1c0f] hover:bg-[#fde8e7] md:h-8 md:text-[13px]">
+              {tt("Try again")}
+            </button>
+          </div>
+        ) : rows.length === 0 ? (
           <div className={cn(card, "mt-3 px-6 py-10 text-center text-[14px] text-[#6b7280]")}>{tt("No memberships.")}</div>
         ) : (
           <ul className={cn(card, "mt-3 divide-y divide-[#f1f2f4] overflow-hidden")}>

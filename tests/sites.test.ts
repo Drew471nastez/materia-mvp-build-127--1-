@@ -6166,9 +6166,12 @@ section("The agent asks one thing and waits for it")
        * getSite read through the user's own client is. A question id is not a
        * secret, so the update is scoped by site as well.
        */
+      /* Changed on purpose (round 85): the route reads the site through resolveSite, which is getSite through the user's own client with the same 404 "Site not found." for absent or not yours, and a 503 Try again for a read that broke where getSite's throw was a bare 500. */
+      const resolve = strip(read("lib/sites/resolve.ts"))
       return (
-        /const site = await getSite\(siteId\)/.test(route) &&
-        /return NextResponse\.json\(\{ error: "Site not found\." \}, \{ status: 404 \}\)/.test(route) &&
+        /const found = await resolveSite\(siteId\)\s*if \(!found\.ok\) return found\.response/.test(route) &&
+        /site = await getSite\(siteId\)/.test(resolve) &&
+        /\{ error: "Site not found\." \},\s*\{ status: 404/.test(resolve) &&
         /\.eq\("site_id", input\.siteId\)/.test(asking)
       )
     })(),

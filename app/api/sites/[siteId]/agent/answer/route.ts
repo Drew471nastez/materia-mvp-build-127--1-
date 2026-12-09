@@ -10,7 +10,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 
 import { recordAnswer } from "@/lib/sites/agent/asking"
-import { getSite } from "@/lib/sites/projects"
+import { resolveSite } from "@/lib/sites/resolve"
 import { routeCreatorId } from "@/lib/creators/current"
 import { authUnavailableResponse, routeUser } from "@/lib/auth/route-user"
 
@@ -39,8 +39,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ si
    * write below uses the service role, so this is what stands between one
    * creator and another creator's run.
    */
-  const site = await getSite(siteId)
-  if (!site) return NextResponse.json({ error: "Site not found." }, { status: 404 })
+  /* Round 85: through resolveSite, so a read that broke is 503 Try again rather than getSite's throw as a bare 500. */
+  const found = await resolveSite(siteId)
+  if (!found.ok) return found.response
 
   let body: { questionId?: unknown; answer?: unknown; skipped?: unknown }
   try {

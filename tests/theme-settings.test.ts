@@ -375,8 +375,9 @@ section("The header, the announcement bar, and the space between them")
     offenders.length ? `        ${offenders.length} file(s), e.g. ${offenders[0]}` : undefined,
   )
   check(
-    "and the agent is told never to write one",
-    /Never use an em dash/.test(
+    /* Changed on purpose (round 85): the product AI gets no banned lists; Storelib's own copy above is still held to it. */
+    "and the product AI is not given a banned list",
+    !/Never use an em dash/.test(
       readFileSync(join(root, "lib/website-builder/agent/house-style.ts"), "utf8"),
     ),
   )

@@ -906,6 +906,7 @@ export async function completePhysicalIntent(db: Db, paymentIntentId: string, ba
     facts: paymentFacts(pi),
     paidTotal: pi.amount_received || pi.amount,
     baseUrl,
+    charge: pi.latest_charge,
   })
 }
 
@@ -1019,6 +1020,7 @@ export async function completeStripeSession(db: Db, sessionId: string, baseUrl: 
     paidTotal: session.amount_total ?? null,
     baseUrl,
     buyerName: session.customer_details?.name ?? null,
+    charge: pi?.latest_charge ?? null,
   })
 }
 
@@ -1050,6 +1052,8 @@ export async function completeCheckout(
     paidTotal?: number | null
     baseUrl: string
     buyerName?: string | null
+    /** The payment's charge as Stripe answered it, to see a refund or dispute made before these orders existed. */
+    charge?: Stripe.Charge | string | null
   },
 ): Promise<CompleteResult> {
   const { data: co, error: readError } = await db.from("commerce_checkouts").select("*").eq("id", c.checkoutId).maybeSingle()
@@ -1299,6 +1303,23 @@ export async function completeCheckout(
       console.error("[physical] sold out refund failed for order", o.id, e instanceof Error ? e.message : e)
       failed++
     }
+  }
+  /*
+    REFUNDED OR DISPUTED IN STRIPE BEFORE THESE ORDERS EXISTED (round 85): charge.refunded found no line and
+    restated nothing, so the order was written paid, waiting to be packed, its stock taken and the sale on the
+    seller's balance. The refund is put on the lines now (lib/checkout/early-refund), then the order is restated
+    as a refund made in Stripe's dashboard is (lib/physical/orders-server): refunded, its unshipped stock released
+    by the same keyed path, nothing left to pack. Nothing has shipped at this point, so the stock taken a moment
+    ago is all that goes back.
+  */
+  const paymentId = c.paymentIntentId ?? co.stripe_payment_intent_id ?? null
+  if (failed === 0 && paymentId && c.charge) {
+    const { applyEarlyDispute, applyEarlyRefund } = await import("@/lib/checkout/early-refund")
+    if (await applyEarlyRefund(db, c.charge, "physical")) {
+      const { syncCheckoutRefunds } = await import("./orders-server")
+      await syncCheckoutRefunds(db as never, paymentId).catch((e) => console.error("[physical] refund made before the order not restated:", e instanceof Error ? e.message : e))
+    }
+    await applyEarlyDispute(db, c.charge, "physical")
   }
   return { ok: true, receiptToken: co.receipt_token, sessionFingerprint: fingerprint, checkoutId: c.checkoutId, complete: failed === 0 }
 }

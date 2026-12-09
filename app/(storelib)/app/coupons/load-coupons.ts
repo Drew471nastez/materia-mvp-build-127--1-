@@ -42,5 +42,7 @@ export async function loadCouponArea(couponId: string | null) {
     products: products.data ?? [],
     coupons: coupons.data ?? [],
     currency: (store.currency || "USD").toUpperCase(),
+    /* Round 85: a read that failed, said on the page with Try again, never drawn as no codes. */
+    failed: !!(coupons.error || products.error),
   }
 }

@@ -36,7 +36,8 @@ export async function OffersScreen({ opening = null, from, choose = false }: { o
   /* No kind named: the question is asked over the list, as New offer asks it. */
   if (opening && "new" in opening && !opening.kind) redirect("/app/offers?choose=1")
   const [area, physical] = await Promise.all([offersArea(createAdminClient(), access.creatorId as string), isPhysicalCommerceEnabled().catch(() => false)])
-  if (opening) {
+  /* Round 85: a read that failed is the list saying so with Try again, on whichever address was asked (a refresh opens it as asked), never an offer page without its offer or products. */
+  if (opening && !area.failed) {
     const offer = "id" in opening ? area.offers.find((o) => o.id === opening.id) : null
     if ("id" in opening && !offer) redirect("/app/offers")
     const kind: OfferKind = offer ? offer.kind : (opening as { kind: OfferKind }).kind
@@ -57,5 +58,5 @@ export async function OffersScreen({ opening = null, from, choose = false }: { o
       />
     )
   }
-  return <OffersClient initialOffers={area.offers} products={area.products} collections={area.collections} currency={area.currency} ready={area.ready} sold={area.sold} choose={choose} />
+  return <OffersClient initialOffers={area.offers} products={area.products} collections={area.collections} currency={area.currency} ready={area.ready} sold={area.sold} choose={choose && !area.failed} readFailed={area.failed} />
 }

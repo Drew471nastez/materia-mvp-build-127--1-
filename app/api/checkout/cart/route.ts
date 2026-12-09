@@ -307,16 +307,24 @@ async function handlePOST(request: Request) {
     buyer pays for; what was left out is named here for the cart to say.
   */
   if (!ui) {
-    const sentItems = Array.isArray(body.items) ? body.items : []
-    const kept = new Set(lines.map((l) => `${l.item.productId}::${l.item.variantId ?? ""}`))
-    const items = sentItems
-      .map((i) => ({
-        productId: typeof i?.productId === "string" ? i.productId : "",
-        variantId: typeof i?.variantId === "string" && i.variantId ? i.variantId : null,
-        quantity: Math.max(1, Math.floor(Number(i?.quantity)) || 1),
-        ...(typeof (i as { customPriceCents?: unknown })?.customPriceCents === "number" ? { customPriceCents: (i as { customPriceCents: number }).customPriceCents } : {}),
-      }))
-      .filter((i) => kept.has(`${i.productId}::${i.variantId ?? ""}`))
+    const sentItems = (Array.isArray(body.items) ? body.items : []) as (IncomingItem & { customPriceCents?: unknown })[]
+    /*
+      THE LINES PRICED, NOT THE LINES SENT (round 85). priceCart names a product's only option itself when the page
+      sent none (a code site's add to cart button without data-variant-id), so a sent line's key no longer matched its
+      priced line and the product was left out of the checkout's address without being named in `dropped`: the buyer
+      paid for less than the cart held, and the site emptied the whole cart after. Each priced line goes on, with the
+      amount the buyer named for it when it is pay what you want.
+    */
+    const items = lines.map((l) => {
+      const asSent = sentItems.find((i) => i?.productId === l.item.productId && (i?.variantId === l.item.variantId || !i?.variantId))
+      const custom = asSent?.customPriceCents
+      return {
+        productId: l.item.productId,
+        variantId: l.item.variantId ?? null,
+        quantity: l.item.quantity,
+        ...(typeof custom === "number" ? { customPriceCents: custom } : {}),
+      }
+    })
     const touches = body.origin && typeof body.origin === "object" ? (body.origin as { touches?: unknown }).touches : undefined
     /* The shop's own website asked: its own checkout, on its own address (app/checkout/site, lib/checkout/site-checkout). */
     if (siteServes) {

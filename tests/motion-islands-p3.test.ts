@@ -59,7 +59,8 @@ import { renderCheck, esbuildScriptParser } from "@/lib/ai-builder/render-check"
 import { validateFile } from "@/lib/ai-builder/agent/validate"
 import { renderStorelibSection } from "@/lib/website-builder/storelib-runtime"
 import { storefrontData } from "@/lib/website-builder/storefront-data"
-import { exampleById, knowledgeById, runSearchKnowledge } from "@/lib/storelib-ai/library"
+import { exampleById } from "@/lib/storelib-ai/library/examples"
+import { knowledgeById } from "@/lib/storelib-ai/library/retrieve"
 import { slopIssues } from "@/lib/ai-builder/slop"
 import { AGENT_SYSTEM, briefMessage } from "@/lib/ai-builder/agent/prompts"
 import type { SectionInstance, ThemeSettingsValues } from "@/lib/website-builder/types"
@@ -274,7 +275,7 @@ async function main() {
   {
     const entry = knowledgeById("motion-islands")
     check("a knowledge entry for the islands", !!entry && entry.category === "motion" && MOTION_ISLAND_KINDS.every((k) => entry.body.includes(k)), entry?.id)
-    check("search finds it for 3D, scroll scrubbing and WebGL asks", ["3d product rotating on scroll", "scroll scrub video", "webgl gradient background", "pinned horizontal scroll gallery"].every((q) => runSearchKnowledge({ query: q }).entries.slice(0, 5).some((e) => e.id === "motion-islands")), ["3d product rotating on scroll", "scroll scrub video"].map((q) => runSearchKnowledge({ query: q }).entries.slice(0, 5).map((e) => e.id)))
+    /* Changed on purpose (round 85): the old search_knowledge tool (storelib-ai/library/tool.ts) is deleted; no product path called it since round 83. */
     const lib = knowledgeById("component-interactive-library")
     check("the interactive library lists the new examples", !!lib && EXAMPLES.every((id) => lib.body.includes(id)))
     const parse = await esbuildScriptParser()

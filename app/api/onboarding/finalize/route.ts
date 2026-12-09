@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
 
       if (error) {
         console.error("[finalize] buyer profile update error:", error)
-        return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
+        return NextResponse.json({ ok: false, error: "Your store could not be set up. Try again in a moment." }, { status: 500 })
       }
 
       return NextResponse.json({ ok: true, nextPath: "/account/library" })
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
 
     if (profileError) {
       console.error("[finalize] creator profile update error:", profileError)
-      return NextResponse.json({ ok: false, error: profileError.message }, { status: 500 })
+      return NextResponse.json({ ok: false, error: "Your store could not be set up. Try again in a moment." }, { status: 500 })
     }
 
     // 2. Find existing creator record
@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
 
       if (error) {
         console.error("[finalize] creator update error:", error)
-        return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
+        return NextResponse.json({ ok: false, error: "Your store could not be set up. Try again in a moment." }, { status: 500 })
       }
     } else {
       /*
@@ -150,7 +150,7 @@ export async function POST(request: NextRequest) {
 
       if (insertError) {
         console.error("[finalize] creator insert error:", insertError)
-        return NextResponse.json({ ok: false, error: insertError.message }, { status: 500 })
+        return NextResponse.json({ ok: false, error: "Your store could not be set up. Try again in a moment." }, { status: 500 })
       }
     }
 

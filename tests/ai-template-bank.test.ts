@@ -31,11 +31,8 @@ import { briefFrom } from "@/lib/storelib-ai/direction/brief"
 import { snapshotSite, isImportedSnapshot, isPourable, lookSettings, withoutContact, roleOf, type SnapshotInput } from "@/lib/storelib-ai/bank/snapshot"
 import { chooseBankEntry, fitTemplate, listingOf, wantsOf, refitTemplate } from "@/lib/storelib-ai/bank/fit"
 import { bankRowView } from "@/lib/storelib-ai/bank/admin"
-import { bankTemplateLibrary, preloadBankTemplate, type BankReader } from "@/lib/ai-builder/agent/bank-templates"
-import { defaultTemplates } from "@/lib/ai-builder/agent/templates"
-import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { WRITABLE_PATH } from "@/lib/ai-builder/agent-tools"
-import { SITE_TEMPLATES, TEMPLATE_SETTING, untouchedTemplateParts, type SiteTemplate } from "@/lib/storelib-ai/templates"
+import { SITE_TEMPLATES, type SiteTemplate } from "@/lib/storelib-ai/templates"
 import { CHROME_SOURCES } from "@/lib/storelib-ai/library/examples.generated"
 import type { SectionInstance } from "@/lib/website-builder/types"
 
@@ -124,12 +121,13 @@ function coachSite(): SnapshotInput {
   }
 }
 
-const reader = (entries: { template: SiteTemplate; profile: ReturnType<typeof snapshotSite>["profile"] }[]): BankReader & { loads: string[] } => {
+/* Changed on purpose (round 85): ai-builder/agent/bank-templates.ts (the bank as a template library for AI jobs) is deleted; no job read it since round 83. The bank itself (snapshot, fit, choice) stays for the admin page. */
+const reader = (entries: { template: SiteTemplate; profile: ReturnType<typeof snapshotSite>["profile"] }[]) => {
   const loads: string[] = []
   return {
     loads,
     async list() { return entries.map((e) => listingOf(e.template.id, e.template.name, e.profile)) },
-    async load(id) { loads.push(id); const e = entries.find((x) => x.template.id === id); return e ? JSON.parse(JSON.stringify(e)) : null },
+    async load(id: string) { loads.push(id); const e = entries.find((x) => x.template.id === id); return e ? JSON.parse(JSON.stringify(e)) : null },
   }
 }
 
@@ -198,20 +196,8 @@ async function main() {
   const forCoach = chooseBankEntry(listings, coachBrief)
   check("a coach brief with the coaching site, never the shop-led one", forCoach?.entry.id === coach.template.id, forCoach)
   check("with only the shop-led site, a coach gets none from the bank", chooseBankEntry([listings[0]], coachBrief) === null)
-  const bank = reader([{ template, profile }, { template: coach.template, profile: coach.profile }])
-  const lib = bankTemplateLibrary(bank)
-  const chosenShop = await lib.choose(shopBrief, null)
-  /* Changed on purpose (round BB): no built-in template answers; the agent writes the site on the plan. */
-  check("the library pours none of it in, and no built-in template answers", chosenShop === null, chosenShop?.id)
-  const plan = await lib.patterns(shopBrief, chosenShop)
-  check("  its structure is the plan in the brief: Materia's pages in order, the product page's included", /THE PLAN FROM THE OWNER'S LIBRARY: Materia Themes/.test(plan) && /- product:/.test(plan) && /never Storelib's built-in sections, header or footer/.test(plan), plan.slice(0, 500))
-  check("  the plan names no source words or pictures", !plan.includes("Fuel your focus") && !plan.includes("cdn.materia.example"))
-  const coachPlan = await lib.patterns(coachBrief, await lib.choose(coachBrief, null))
-  check("  a coach gets the coaching site's plan, with no shop in it", /Radu Coaching/.test(coachPlan) && !/product/.test(coachPlan), coachPlan.slice(0, 400))
-  const broken = bankTemplateLibrary({ async list() { throw new Error("db down") }, async load() { throw new Error("db down") } })
-  check("a bank that cannot be read is no bank, and no built-in template answers either", (await broken.choose(shopBrief, null)) === null && (await broken.patterns(shopBrief, null)) === "")
 
-  section("5. A site written as code is poured in, fitted, and resumed")
+  section("5. A site written as code can be poured in")
   const built = SITE_TEMPLATES.find((t) => t.id === "course-coach")!
   const codeSite = snapshotSite({
     installId: "77777777-6666-4555-8444-333322221111",
@@ -221,28 +207,6 @@ async function main() {
     settings: { color_schemes: { a: { name: "Ink", background: "#fbf8f2", text: "#1b1a17", primary_button_background: "#2f4f3a", primary_button_text: "#ffffff" } }, default_color_scheme: "a", font_heading: "Fraunces", font_body: "Inter" },
   })
   check("its own code: pourable", isPourable(codeSite.profile) && codeSite.profile.kind === "starting")
-  const courseBrief = briefFrom("An online course teaching beginners to sketch, with lessons, a curriculum and enrolment.")
-  const codeEntry = { template: codeSite.template, profile: codeSite.profile }
-  const codeReader: BankReader = { async list() { return [listingOf(codeSite.template.id, codeSite.template.name, codeSite.profile, { industries: [courseBrief.business.kind] })] }, async load(id) { return id === codeSite.template.id ? JSON.parse(JSON.stringify(codeEntry)) : null } }
-  const codeLib = bankTemplateLibrary(codeReader)
-  const poured = await codeLib.choose(courseBrief, null)
-  check("a course brief starts from it", poured?.id === codeSite.template.id && poured?.source?.kind === "bank", poured?.id)
-  const store = memoryStore({ pages: { home: [] }, settings: { site_chrome: "home" } })
-  const r = await codeLib.apply(store, poured!, courseBrief, { jobId: "job-1", choice: null })
-  check("applied: its pages and its own code written, under the bank's prefix", r.ok && r.pages.includes("home") && r.files.length > 0 && r.files.every((f) => f.startsWith(`sections/ai_${codeSite.template.prefix}_`) && WRITABLE_PATH.test(f)), { ok: r.ok, files: r.files.slice(0, 3), problems: r.problems })
-  const settings = store.project.settings
-  check("  its look written as Theme settings, its schemes beside the agent's own", !!(settings.color_schemes as Record<string, unknown>)?.a && settings.font_heading === "Fraunces", Object.keys((settings.color_schemes as object) ?? {}))
-  check("  its own palette, not a chosen direction's", JSON.stringify(settings).includes("#fbf8f2"))
-  check("  the site still its own chrome (site_chrome kept)", settings.site_chrome === "home")
-  const mark = settings[TEMPLATE_SETTING] as { id: string; bank?: { removed: unknown } }
-  check("  the fit recorded on the site", mark?.id === codeSite.template.id && !!mark.bank)
-  check("  the adaptation notes say it is a library site written as code", /real website from the Storelib library, written as its own code/.test(r.next ?? ""), (r.next ?? "").slice(0, 300))
-  const u = untouchedTemplateParts(poured!, { files: store.project.files, pages: await store.listPages() })
-  check("the finish gate sees the source's words as untouched copy", u.sections.length > 0, { sections: u.sections.length })
-  const resumed = await preloadBankTemplate(codeReader, settings)
-  check("a later slice reads back the same fitted template", JSON.stringify(resumed) === JSON.stringify(poured))
-  check("  and the library hands it to the finish gate by id", bankTemplateLibrary(codeReader, { preloaded: [resumed!] }).byId(codeSite.template.id)?.pages.length === poured!.pages.length)
-  check("  a site not started from the bank reads back nothing", (await preloadBankTemplate(codeReader, { [TEMPLATE_SETTING]: { id: "coffee-house", v: 1 } })) === null)
 
   section("6. An imported theme is a pattern, never poured in")
   const imported = snapshotSite({
@@ -258,15 +222,8 @@ async function main() {
   })
   check("recognised as imported", isImportedSnapshot({ "layout/theme.storelib": "<template compat></template>" }) && imported.profile.kind === "reference")
   check("its product page first among the examples, contact details out", imported.profile.examples[0] === "sections/main-product.storelib" && !imported.template.files["sections/main-product.storelib"].includes(SOURCE_EMAIL))
-  const withRef = bankTemplateLibrary(reader([{ template, profile }, imported]))
   const refListings = await reader([imported]).list()
   check("never chosen as a starting site", chooseBankEntry(refListings, shopBrief) === null)
-  const shopChosen = await withRef.choose(shopBrief, null)
-  const patterns = await withRef.patterns(shopBrief, shopChosen)
-  check("its product page is shown as a worked example", /WORKED EXAMPLES/.test(patterns) && patterns.includes("sections/main-product.storelib") && /never copy its words/.test(patterns), patterns.slice(0, 300))
-  const noneChosen = await bankTemplateLibrary(reader([{ template, profile }])).patterns(shopBrief, null)
-  check("with no bank site poured in, the closest store's composition is shown", /A composition that works/.test(noneChosen) && /product/.test(noneChosen), noneChosen.slice(0, 300))
-  check("patterns stay small", patterns.length <= 9_100)
 
   section("7. Where the app expects it")
   const sql = readFileSync(join(root, "supabase/sql/run-now/467_ai_template_bank.sql"), "utf8")

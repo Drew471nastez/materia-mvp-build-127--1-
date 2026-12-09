@@ -93,7 +93,7 @@ export async function GET() {
   } catch (error: any) {
     console.error("[Seller Balance Error]", error)
     return NextResponse.json(
-      { error: error.message || "Failed to fetch balance" },
+      { error: "Your balance could not be loaded. Try again in a moment." },
       { status: 500 },
     )
   }

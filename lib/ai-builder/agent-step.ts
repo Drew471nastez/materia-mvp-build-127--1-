@@ -134,6 +134,8 @@ export interface AgentStepResult {
   counts?: AgentCounts
   /** Model calls this step made (default 1). A step that only prepared, or ran out of time before calling, says 0. */
   calls?: number
+  /** Round 85: the next call needs more time than this invocation has left: the runner saves and chains now. */
+  waiting?: boolean
   /**
    * The job ends. `complete` / `partial` when the agent finished (partial: gaps remain); the loop may also end it
    * itself: `stopped` on a budget it enforces, `cancelled`, or `failed` with `error` (its own words, for the logs).

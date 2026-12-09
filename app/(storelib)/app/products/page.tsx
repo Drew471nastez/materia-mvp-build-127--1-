@@ -34,13 +34,13 @@ export default async function ProductsPage() {
   if (team.kind === "denied") return null
   if (team.kind === "store" && !team.isOwner) {
     const admin = createAdminClient()
-    const [{ data: rows }, handle] = await Promise.all([
+    const [{ data: rows, error: rowsError }, handle] = await Promise.all([
       /* Only the list's columns, every product a page at a time (lib/products/list-read). */
       readProductList<ListedRow>(admin, team.creatorId),
       storeHandle(admin, team.creatorId, team.ownerUserId),
     ])
     const listed = (rows || []).filter((p: { community_id?: string | null }) => !p.community_id)
-    return <ProductsClient products={listed} creatorUsername={handle ?? ""} creatorId={team.creatorId} />
+    return <ProductsClient products={listed} creatorUsername={handle ?? ""} creatorId={team.creatorId} readFailed={!!rowsError} />
   }
 
   const user = await pageUser()
@@ -65,7 +65,7 @@ export default async function ProductsPage() {
   if (!creator) redirect("/app")
   const creatorUsername = profile?.username || creator.slug || ""
 
-  const { data: products } = (await listRead) ?? { data: null }
+  const { data: products, error: listError } = (await listRead) ?? { data: null, error: null }
 
   /* A product that sells a community's access is managed in Community settings
      (its price, its members), so it is not listed here as a second copy. */
@@ -76,6 +76,8 @@ export default async function ProductsPage() {
       products={listed}
       creatorUsername={creatorUsername}
       creatorId={creator.id}
+      /* Round 85: a read that failed is said as that, not drawn as an empty shop. */
+      readFailed={!!listError}
     />
   )
 }

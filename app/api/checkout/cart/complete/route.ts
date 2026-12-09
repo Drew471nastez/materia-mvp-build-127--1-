@@ -7,6 +7,7 @@ import { checkoutReturnTarget, paidReturnUrl } from "@/lib/checkout/return-url"
 import { siteHostsFor } from "@/lib/checkout/site-hosts"
 import { rememberOnSiteUrl } from "@/lib/receipts/guest-access"
 import { routeUser } from "@/lib/auth/route-user"
+import { CART_WAIT_PARAM } from "@/lib/receipts/rules"
 
 export const runtime = "nodejs"
 
@@ -47,8 +48,15 @@ export async function GET(request: Request) {
 
     const result = await fulfilCartSession(createAdminClient(), sessionId, { baseUrl: platform, request })
     if (result.ok === false) {
-      const why = result.reason === "unpaid" ? "unpaid" : result.reason === "unreadable" ? "unreadable" : "failed"
-      return NextResponse.redirect(`${platform}/explore?checkout=${why}`)
+      /*
+        PAID, AND NOT WRITTEN YET (round 85). Stripe or the database did not answer, or the payment is still
+        processing: the buyer was sent to Explore, which says nothing, with their money taken and no order page. The
+        basket's own page (app/(storelib)/receipt/cart) asks Stripe what happened and waits for the order the webhook
+        writes; `wait` keeps it from sending a paid basket straight back here. Only a session that is no basket at all
+        still ends on Explore.
+      */
+      if (result.reason === "not_found" || result.reason === "unreadable") return NextResponse.redirect(`${platform}/explore?checkout=${result.reason === "unreadable" ? "unreadable" : "failed"}`)
+      return NextResponse.redirect(cartWaitUrl(platform, sessionId))
     }
     if (!result.complete) console.error("[checkout/cart/complete] some lines could not be written for session", sessionId)
 
@@ -81,6 +89,12 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${platform}/receipt/${encodeURIComponent(result.receiptToken)}`)
   } catch (error) {
     console.error("[checkout/cart/complete] error:", error instanceof Error ? error.message : error)
-    return NextResponse.redirect(`${platform}/explore?checkout=error`)
+    /* The basket's own page, which asks Stripe and waits, never Explore (above). */
+    return NextResponse.redirect(/^cs_[A-Za-z0-9_]+$/.test(sessionId) ? cartWaitUrl(platform, sessionId) : `${platform}/explore?checkout=error`)
   }
+}
+
+/** The basket's own page, told the return already tried to write it, so a paid basket waits there for its order. */
+function cartWaitUrl(platform: string, sessionId: string): string {
+  return `${platform}/receipt/cart/${encodeURIComponent(sessionId)}?${CART_WAIT_PARAM}=1`
 }

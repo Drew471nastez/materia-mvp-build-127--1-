@@ -113,6 +113,6 @@ export async function DELETE(request: Request) {
     })
   } catch (error: any) {
     console.error("Error in DELETE /api/billing/payment-method:", error)
-    return NextResponse.json({ error: error.message || "Failed to remove payment method" }, { status: 500 })
+    return NextResponse.json({ error: "The card was not removed. Try again in a moment." }, { status: 500 })
   }
 }

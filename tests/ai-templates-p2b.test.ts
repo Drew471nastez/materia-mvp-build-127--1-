@@ -25,7 +25,7 @@ import { completenessIssues, readSitePlan } from "@/lib/ai-builder/agent/site-pl
 import { OFFERED_FAMILIES } from "@/lib/website-builder/font-link"
 import { isSlopDisplayFont } from "@/lib/storelib-ai/library/type-systems"
 import { BUSINESS_KINDS } from "@/lib/storelib-ai/direction/brief"
-import { SITE_STORIES } from "@/lib/storelib-ai/layout"
+import { SITE_STORIES } from "@/lib/storelib-ai/layout/stories"
 import { CAPS, PIXEL, PRODUCTS, SVG, dataFor, filled, pageHtml, schemaOf, templateFor, themeOf } from "./ai-templates-p2b-kit"
 import type { SiteTemplate } from "@/lib/storelib-ai/templates/types"
 import { validateFile } from "@/lib/ai-builder/agent/validate"

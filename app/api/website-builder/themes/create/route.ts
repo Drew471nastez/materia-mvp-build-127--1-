@@ -1,5 +1,6 @@
 import { ownOrigin } from "@/lib/website-builder/ai-site/own-origin"
 import { reserveJobEdit } from "@/lib/ai-usage/jobs-server"
+import { rememberJobReservation } from "@/lib/ai-usage/job-reservation"
 import { aiStaffRequest } from "@/lib/ai-usage/staff-server"
 import { after, NextResponse } from "next/server"
 import { websiteCaller } from "@/lib/team/website"
@@ -125,9 +126,10 @@ export async function POST(req: Request) {
 
   /* Wave 20: Storelib staff testing the product (the admin session, read on the server) are not counted or capped; the job is marked so its later turns are not either. */
   const aiStaff = generating ? await aiStaffRequest() : false
+  let reservation: string | null = null
   if (generating) {
     /* One of the plan's AI edits, reserved before the website is made (wave 19, lib/ai-usage/jobs-server.ts): the press's own key, so the same press twice is one edit. */
-    const aiRefused = await reserveJobEdit(admin as never, creatorId, key ?? null, { staff: async () => aiStaff })
+    const aiRefused = await reserveJobEdit(admin as never, creatorId, key ?? null, { staff: async () => aiStaff, reserved: (ref) => void (reservation = ref) })
     if (aiRefused) return aiRefused
   }
 
@@ -185,6 +187,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Could not start the AI. Your description is still here, try again.", code: "job_failed" }, { status: 500 })
   }
   /* Started on the server now; the editor's progress view polls it, and starts it again itself if this call is lost. */
+  /* Round 85: the reserved edit's reference on the job, so a failure that made nothing gives it back (a no-op until ai_site_jobs.ai_reservation exists). */
+  await rememberJobReservation(admin as never, job.id, reservation)
   const origin = ownOrigin(req.url) /* storelib.com itself: a deployment address sits behind Vercel protection */
   after(() => kickJob(origin, job.id))
   return NextResponse.json({ install: made.install, ...first, job: { id: job.id } })

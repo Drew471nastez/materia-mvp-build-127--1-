@@ -365,6 +365,8 @@ export async function* agentLoop(input: LoopInput): AsyncGenerator<AgentEvent, L
   /** Why the run stopped early, when it did. Not in itself a failure. */
   let ranOut: string | null = null
   let warnedAboutBudget = false
+  /* Round 85: a reply cut off at the output limit with no tool call is asked once to go on. */
+  let continuedAfterCut = false
   const OUT_OF_TIME = "The edit ran out of time and was stopped."
 
   try {
@@ -481,12 +483,35 @@ export async function* agentLoop(input: LoopInput): AsyncGenerator<AgentEvent, L
         break
       }
 
+      /*
+        Round 85: CUT OFF INSIDE A TOOL CALL. A turn stopped at max_tokens can end inside a write_file whose content is
+        only half written, and running it wrote half a component over the creator's file. None of it runs; the model
+        is told, and sends it again in smaller steps.
+      */
+      if (turn.stop === "length" && turn.toolCalls.length) {
+        turns.push({ role: "assistant", content: turn.text.trim() || "(cut off)", toolCalls: [] })
+        turns.push({ role: "user", content: "Your last reply was cut off at the output limit inside a tool call, so none of its tool calls ran and no file changed. Send them again in smaller steps: one file per call, and replace_in_file for a small change to a large file." })
+        continue
+      }
+
       turns.push({
         role: "assistant",
         content: turn.text,
         toolCalls: turn.toolCalls,
         raw: turn.raw,
       })
+
+      /*
+        Round 85: CUT OFF IN THE MIDDLE OF A SENTENCE. A reply stopped at max_tokens with words and no tool call was
+        taken as the model saying it was done, so the run ended on half a sentence and whatever it was about to do
+        next never happened. It is asked once to go on; a second cut in a row is taken as it stands.
+      */
+      if (turn.stop === "length" && turn.toolCalls.length === 0 && !continuedAfterCut) {
+        continuedAfterCut = true
+        turns.push({ role: "user", content: "Your last reply was cut off at the output limit. Go on from where it stopped: make any change still to make, then reply with your closing summary." })
+        continue
+      }
+      continuedAfterCut = false
 
       if (turn.toolCalls.length === 0) {
         /**

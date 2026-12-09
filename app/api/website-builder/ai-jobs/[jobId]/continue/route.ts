@@ -1,5 +1,6 @@
 import { ownOrigin } from "@/lib/website-builder/ai-site/own-origin"
 import { isStaffJob, reserveJobEdit } from "@/lib/ai-usage/jobs-server"
+import { rememberJobReservation } from "@/lib/ai-usage/job-reservation"
 import { aiStaffRequest } from "@/lib/ai-usage/staff-server"
 import { after, NextResponse } from "next/server"
 import { websiteCaller } from "@/lib/team/website"
@@ -93,7 +94,8 @@ async function agentContinue(req: Request, row: AgentJobRow, creatorId: string):
     const capped = await rateLimit({ bucket: "site-generate", subjects: [`creator:${creatorId}`], windows: LIMITS.siteGenerate, message: "You have started several AI websites in a short time. Wait a few minutes, then try again." })
     if (capped) return capped
     /* A whole new build is one of the plan's AI edits (wave 19, lib/ai-usage/jobs-server.ts), keyed by the press. */
-    const aiRefused = await reserveJobEdit(admin as never, creatorId, key)
+    let reservation: string | null = null
+    const aiRefused = await reserveJobEdit(admin as never, creatorId, key, { reserved: (ref) => void (reservation = ref) })
     if (aiRefused) return aiRefused
     const { data: made, error } = await admin
       .from(JOBS_TABLE)
@@ -107,6 +109,8 @@ async function agentContinue(req: Request, row: AgentJobRow, creatorId: string):
     }
     if (error || !made) return NextResponse.json({ error: "Could not start again. Try once more." }, { status: 500 })
     const id = (made as { id: string }).id
+    /* Round 85: the reserved edit's reference on the job, so a failure that made nothing gives it back (a no-op until ai_site_jobs.ai_reservation exists). */
+    await rememberJobReservation(admin as never, id, reservation)
     after(() => kickJob(origin, id))
     return NextResponse.json({ job: { id } }, { status: 202 })
   }
@@ -122,7 +126,8 @@ async function agentContinue(req: Request, row: AgentJobRow, creatorId: string):
   if (await othersLive()) return NextResponse.json(BUSY, { status: 429 })
   /* Continuing is more of Storelib's AI: one of the plan's AI edits (wave 19), keyed by the job and its turn count so a double press is one. */
   const aiStaff = await aiStaffRequest()
-  const aiRefused = await reserveJobEdit(admin as never, creatorId, `continue-${job.id}-${job.attempts}`, { staff: async () => aiStaff })
+  let reservation: string | null = null
+  const aiRefused = await reserveJobEdit(admin as never, creatorId, `continue-${job.id}-${job.attempts}`, { staff: async () => aiStaff, reserved: (ref) => void (reservation = ref) })
   if (aiRefused) return aiRefused
   /* A job undone (Redesign with AI's Undo, round M) and continued is working again: its undo mark goes. */
   const { undo: _undone, ...kept } = (row.state ?? {}) as Record<string, unknown>
@@ -145,6 +150,10 @@ async function agentContinue(req: Request, row: AgentJobRow, creatorId: string):
   if (error?.code === "23505") return NextResponse.json(SAME_SITE, { status: 409 })
   if (error) return NextResponse.json({ error: "Could not continue. Try once more." }, { status: 500 })
   /* Zero rows: another press revived it first. Either way it is going now. */
-  if (Array.isArray(revived) && revived.length === 1) after(() => driveJob(job.id, origin))
+  if (Array.isArray(revived) && revived.length === 1) {
+    /* Round 85: the reserved edit's reference on the job, so a failure that made nothing gives it back (a no-op until ai_site_jobs.ai_reservation exists). */
+    await rememberJobReservation(admin as never, job.id, reservation)
+    after(() => driveJob(job.id, origin))
+  }
   return NextResponse.json({ ok: true, status: "queued", extended: plan.extended }, { status: 202 })
 }

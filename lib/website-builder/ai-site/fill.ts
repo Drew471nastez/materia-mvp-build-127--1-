@@ -23,7 +23,6 @@
  */
 import { z } from "zod"
 import { checkSettings, fieldsFor, blockSpecs, maxBlocks, describeField, type ThemeOp } from "../agent/operations"
-import { copyProblem } from "../agent/review"
 import { extractJson } from "../agent/creative-plan"
 import { schemaOf, type SchemaMap } from "../agent/schemas"
 import type { SitePlan, SitePlanSection } from "../agent/site-plan"
@@ -300,8 +299,7 @@ function valueProblems(id: string, value: unknown, where: string, facts: ReturnT
   const text = textOf(value)
   if (!text.trim()) return []
   const out: string[] = []
-  const copy = copyProblem(value)
-  if (copy) out.push(`${where} "${id}" uses ${copy}; say it in plain words`)
+  /* Changed on purpose (round 85): no banned words or em dash check; the owner decided the product AI gets no banned lists. */
   if (PLACEHOLDER.test(text)) out.push(`${where} "${id}" reads like a placeholder`)
   for (const m of text.match(PRICE) ?? []) if (!facts.prices.has(norm(m))) out.push(`${where} "${id}" names a price (${m.trim()}) the store does not have; remove it`)
   if (statField) for (const m of text.match(NUMBERISH) ?? []) if (!facts.numbers.has(norm(m))) out.push(`${where} "${id}" states a number (${m}) that is not in the store facts or the brief; use a real fact or no number`)
