@@ -293,6 +293,11 @@ const CASES = {
       if (!d) return "no doc"
       return [...d.querySelectorAll("[id^='shopify-section'], .shopify-section, [data-section-id]")].slice(0, 8).map((e) => `${e.tagName}#${e.id} .${String(e.className).slice(0, 60)} ${[...e.attributes].filter((a) => a.name.startsWith("data-")).map((a) => `${a.name}=${a.value.slice(0, 30)}`).join(" ")}`)
     })
+    if (process.env.HERO) {
+      await sleep(4000)
+      await E.shot("dump-hero")
+      return { ok: true, got: await E.inFrame(() => { const s = document.querySelector(".shopify-section[data-section-id='hero']"); const r = s?.getBoundingClientRect(); const texts = [...(s?.querySelectorAll("h1, h2, p, a") ?? [])].slice(0, 5).map((e) => { const cs = getComputedStyle(e); const b = e.getBoundingClientRect(); return `${e.tagName} "${(e.textContent ?? "").trim().slice(0, 30)}" op=${cs.opacity} vis=${cs.visibility} color=${cs.color} y=${Math.round(b.top)} h=${Math.round(b.height)} tr=${cs.transform}` }); return { r: r && [r.top, r.height], cls: s?.className, bodyCls: document.body.className.slice(0, 120), texts, html: document.documentElement.className.slice(0, 120) } }) }
+    }
     const tabs = await E.eval(() => [...document.querySelectorAll("[role=tab]")].map((e) => (e.textContent ?? "").trim()))
     const h = await E.page.$("iframe[data-compat-frame='front']")
     const f = await h.contentFrame()
@@ -879,6 +884,43 @@ const CASES = {
     await sleep(500)
     const shown2 = await E.eval(() => (document.querySelector("[data-r85-font]")?.textContent ?? "").trim())
     return { ok: stored && shown1 !== at.shown && undone && shown2 === at.shown, got: { ...at, start, picked, stored, shown1, focusBack, undone, shown2 }, want: "picked by keyboard: saved and named; Undo: the name and the save back" }
+  },
+  /**
+   * 27. Theme > Colors: a scheme's colour typed as hex in its picker; saved, the chip shows it, and
+   * the canvas uses it; Undo puts the chip, the save and the canvas back.
+   */
+  async "theme-colour"(E, host) {
+    await E.back()
+    if (!(await E.tab("Theme"))) return { skip: "no Theme tab" }
+    await sleep(600)
+    const groupRows = () => { const g = [...document.querySelectorAll("button")].find((b) => (b.textContent ?? "").trim() === "General" && b.getBoundingClientRect().width > 0); return g ? [...g.parentElement.querySelectorAll(":scope > button")] : [] }
+    if (!(await E.eval(`(() => { const b = (${groupRows})().find((b) => /^colou?rs$/i.test(b.textContent.trim())); b?.click(); return !!b })()`))) return { skip: "no Colors group" }
+    await sleep(800)
+    const chip = await E.eval(() => { const c = [...document.querySelectorAll("[data-compat-setting] button")].find((e) => e.getBoundingClientRect().height > 0 && /#[0-9A-F]{6}/i.test(e.textContent ?? "")); if (!c) return null; c.setAttribute("data-r85-chip", ""); c.scrollIntoView({ block: "center" }); return { id: c.closest("[data-compat-setting]").getAttribute("data-compat-setting"), label: (c.textContent ?? "").trim() } })
+    if (!chip) return { skip: "no colour chip" }
+    const settingsNow = () => JSON.stringify(host.store.settings.draft_settings ?? host.store.settings.settings)
+    const start = settingsNow()
+    const hex = "#1F7A4C"
+    const canvasHas = async (h) => !!(await E.inFrame((h) => { const want = h.toLowerCase(); const css = [...document.querySelectorAll("style")].map((s) => s.textContent).join(" ").toLowerCase(); return css.includes(want) || css.includes("31, 122, 76") || css.includes("31,122,76") }, h))
+    const had = await canvasHas(hex)
+    await E.eval(() => document.querySelector("[data-r85-chip]").click())
+    await sleep(400)
+    const input = (await E.page.$$("input[placeholder='#FFFFFF'], [data-compat-setting] input[type=text]")).find(Boolean) ?? null
+    if (!input) return { ok: false, got: { ...chip, picker: "no hex box" }, want: "a hex box" }
+    await input.evaluate((e) => { e.focus(); e.select() })
+    await E.page.keyboard.type(hex, { delay: 10 })
+    await E.page.keyboard.press("Enter")
+    await sleep(300)
+    await E.esc(1)
+    const saved = await until(async () => settingsNow().toLowerCase().includes(hex.toLowerCase()), 8000)
+    const drawn = await until(() => canvasHas(hex), 8000)
+    const label1 = await E.eval(() => (document.querySelector("[data-r85-chip]")?.textContent ?? "").trim())
+    await E.eval(() => document.querySelector('button[aria-label="Undo"]')?.click())
+    const undone = await until(async () => settingsNow() === start || !settingsNow().toLowerCase().includes(hex.toLowerCase()), 8000)
+    await sleep(800)
+    const label2 = await E.eval(() => (document.querySelector("[data-r85-chip]")?.textContent ?? "").trim())
+    const gone = had || !(await canvasHas(hex))
+    return { ok: saved && drawn && /1F7A4C/i.test(label1 ?? "") && undone && label2 === chip.label && gone, got: { setting: chip.id, saved, drawn, label1, undone, labelBack: label2 === chip.label, canvasBack: gone }, want: "saved, named and drawn; Undo: all three back" }
   },
   /** 9. An edit on Home, another page opened, Home again: the edit is there in the canvas. */
   async "page-switch-keeps-edit"(E, host) {
