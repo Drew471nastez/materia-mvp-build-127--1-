@@ -185,11 +185,16 @@ const IMAGE_TAG_KEYS = new Set(["widths", "sizes", "preload", "alt", "class", "l
 */
 function kept(ctx: Ctx | undefined, image: unknown, url: string): string {
   if (!ctx || !url || !image || typeof image !== "object") return url
-  const { alt, width } = imageAttrs(image)
+  const { alt, width, height } = imageAttrs(image)
   /* Round 78: its width too, so image_tag after it labels each candidate by the file the visitor gets (pictureSet). */
   if (width) {
     const widths = (ctx.registers.imageWidths ??= new Map<string, number>()) as Map<string, number>
     if (widths.size < 2000) widths.set(url, width)
+  }
+  /* Round 85: and its height, so the tag holds the picture's box before the file arrives (a width alone with `height: auto` held none). */
+  if (height) {
+    const heights = (ctx.registers.imageHeights ??= new Map<string, number>()) as Map<string, number>
+    if (heights.size < 2000) heights.set(url, height)
   }
   if (alt === undefined) return url
   const map = (ctx.registers.imageAlts ??= new Map<string, string>()) as Map<string, string>
@@ -270,7 +275,7 @@ function drawnSize(kwargs: Record<string, unknown>, asked: number): number {
 function imageTag(input: unknown, kwargs: Record<string, unknown>, ctx?: Ctx): string {
   const src = typeof input === "string" ? input : imageSrc(input)
   if (!src) return ""
-  const meta = typeof input === "string" ? { alt: ((ctx?.registers.imageAlts as Map<string, string> | undefined)?.get(input)), width: (ctx?.registers.imageWidths as Map<string, number> | undefined)?.get(input) } : imageAttrs(input)
+  const meta = typeof input === "string" ? { alt: ((ctx?.registers.imageAlts as Map<string, string> | undefined)?.get(input)), width: (ctx?.registers.imageWidths as Map<string, number> | undefined)?.get(input), height: (ctx?.registers.imageHeights as Map<string, number> | undefined)?.get(input) } : imageAttrs(input)
   const widthsRaw = kwargs.widths !== undefined ? str(kwargs.widths) : ""
   const asked = fileWidth(src)
   const widths = widthsRaw ? widthsRaw.split(",").map((x) => Math.trunc(Number(x.trim()))).filter((x) => x > 0) : defaultWidths(asked)
@@ -288,8 +293,16 @@ function imageTag(input: unknown, kwargs: Record<string, unknown>, ctx?: Ctx): s
   if (srcset) parts.push(`srcset="${attr(srcset)}"`)
   const alt = kwargs.alt !== undefined ? str(kwargs.alt) : meta.alt ?? ""
   parts.push(`alt="${attr(alt)}"`)
-  const w = kwargs.width !== undefined ? kwargs.width : meta.width
-  const h = kwargs.height !== undefined ? kwargs.height : meta.height
+  let w: unknown = kwargs.width !== undefined ? kwargs.width : meta.width
+  let h: unknown = kwargs.height !== undefined ? kwargs.height : meta.height
+  /*
+    Round 85: a width or a height the theme names alone takes the other from
+    the picture's own shape, as Shopify's image_tag does: a 48 wide
+    thumbnail of a 1600x1200 photo was width 48 and height 1200.
+  */
+  const shape = Number(meta.width) > 0 && Number(meta.height) > 0 ? Number(meta.height) / Number(meta.width) : 0
+  if (shape && kwargs.height === undefined && kwargs.width !== undefined && Number(str(kwargs.width)) > 0) h = Math.round(Number(str(kwargs.width)) * shape)
+  if (shape && kwargs.width === undefined && kwargs.height !== undefined && Number(str(kwargs.height)) > 0) w = Math.round(Number(str(kwargs.height)) / shape)
   if (w !== undefined && w !== null && str(w) !== "") parts.push(`width="${attr(w)}"`)
   if (h !== undefined && h !== null && str(h) !== "") parts.push(`height="${attr(h)}"`)
   if (kwargs.preload === true) parts.push(`fetchpriority="high"`)

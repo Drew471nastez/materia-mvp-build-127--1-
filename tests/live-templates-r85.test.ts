@@ -18,11 +18,25 @@
  *                   now says max 1, the line's input carries max="1", and
  *                   theme.js's QuantityInput turns + off at it.
  *
+ *   2. PICTURE BOX  `image | image_url: width: 2000 | image_tag` wrote the
+ *                   picture's width and no height: image_url kept only the
+ *                   width for the tag after it. With a width alone and the
+ *                   theme's `height: auto`, the browser cannot hold the box,
+ *                   so it stood empty and grew when the file came (Poster
+ *                   shop's wave bands 560x420 drawn 36x36 before, Sample
+ *                   packs' bundle covers, any theme writing pictures the way
+ *                   Dawn and Horizon do). The height is kept beside the width
+ *                   now, and a width or height the theme names alone takes
+ *                   the other from the picture's own shape, as Shopify's
+ *                   image_tag does (a 48 wide thumbnail of a 1600x1200 photo
+ *                   was width 48 and height 1200).
+ *
  *   npx tsx tests/live-templates-r85.test.ts
  */
 import { importTemplate } from "../scripts/theme-templates/site"
 import { auditSite } from "../scripts/theme-templates/fixtures"
 import { answer, type CartEntry } from "@/lib/storelib-theme/compat/site"
+import { compatFilter } from "@/lib/storelib-theme/compat/filters"
 
 let passed = 0
 let failed = 0
@@ -61,7 +75,30 @@ async function main() {
   check("a physical product's variant has no most", pj.variants?.[0]?.quantity_rule?.max == null, pj.variants?.[0]?.quantity_rule ?? ph.slice(0, 200))
 }
 
-main().then(() => {
+function pictureBox() {
+  console.log("\n2. PICTURE BOX: image_tag holds the picture's shape")
+  const url = compatFilter("image_url")!, tag = compatFilter("image_tag")!
+  const attr = (t: string, n: string) => new RegExp(`\\s${n}="([^"]*)"`).exec(t)?.[1] ?? null
+  const photo = { src: "https://storelib.com/media/p/band.webp", width: 1600, height: 1200, alt: "" }
+  const chained = (kw: Record<string, unknown>, ask = 2000) => { const ctx = { registers: {} } as never; return String(tag(url(photo, [], { width: ask }, ctx), [], kw, ctx)) }
+  const direct = (kw: Record<string, unknown>) => String(tag(photo, [], kw, { registers: {} } as never))
+  const band = chained({ widths: "600, 900, 1200", sizes: "50vw", loading: "lazy" })
+  check("image_url then image_tag writes the picture's width and height", attr(band, "width") === "1600" && attr(band, "height") === "1200", band)
+  const thumb = chained({ width: 48 }, 160)
+  check("  a width the theme names takes its height from the picture's shape", attr(thumb, "width") === "48" && attr(thumb, "height") === "36", thumb)
+  const tall = direct({ height: 300 })
+  check("  a height alone takes its width the same way", attr(tall, "height") === "300" && attr(tall, "width") === "400", tall)
+  const both = direct({ width: 64, height: 64 })
+  check("  both named: both kept as the theme wrote them", attr(both, "width") === "64" && attr(both, "height") === "64", both)
+  const plain = direct({})
+  check("  the picture itself: its own size", attr(plain, "width") === "1600" && attr(plain, "height") === "1200", plain)
+  const none = chained({ width: null }, 800)
+  check("  width: nil leaves the width out", attr(none, "width") === null, none)
+  const unknown = String(tag("https://storelib.com/media/p/other.webp", [], {}, { registers: {} } as never))
+  check("  an address with no picture known: no size made up", attr(unknown, "width") === null && attr(unknown, "height") === null, unknown)
+}
+
+main().then(() => pictureBox()).then(() => {
   console.log(`\n${passed} passed, ${failed} failed`)
   process.exit(failed ? 1 : 0)
 }, (e) => { console.error(e); process.exit(1) })

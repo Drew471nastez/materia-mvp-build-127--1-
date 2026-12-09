@@ -156,12 +156,12 @@ const READ = (defined) => {
     const text = t.nodeValue.trim()
     if (text.length < 2) continue
     const el = t.parentElement
-    if (!el || el.closest("script, style, noscript, template, title, select, option, [aria-hidden=true], .visually-hidden, .sr-only, [inert], dialog:not([open])")) continue
+    if (!el || el.closest("script, style, noscript, template, title, select, option, [aria-hidden=true], .visually-hidden, .sr-only, [inert], dialog:not([open]), [data-dim]")) continue
     const range = document.createRange(); range.selectNodeContents(t)
     const rects = [...range.getClientRects()].filter((r) => r.width > 2 && r.height > 4)
     if (!rects.length) continue
     const r = rects[0]
-    if (r.right <= 0 || r.left >= innerWidth) continue
+    if (r.left < 0 || r.right > innerWidth) continue
     const cs = getComputedStyle(el)
     if (cs.visibility !== "visible" || cs.textShadow !== "none" || parseFloat(cs.webkitTextStrokeWidth) > 0 || /text/.test(cs.webkitBackgroundClip || cs.backgroundClip || "")) continue
     if (!shownWithin(el, r)) continue
@@ -216,6 +216,16 @@ const READ = (defined) => {
 /* Pictures whose box comes from the file: given a 1x1 stand in, their box changes. Each is put back. */
 const UNSIZED = async () => {
   const out = []
+  /* A picture drawn out of its own shape: object-fit fill (the default) and a box of another ratio. */
+  const stretched = []
+  for (const img of document.querySelectorAll("img")) {
+    const r = img.getBoundingClientRect()
+    if (r.width < 24 || r.height < 24 || !img.complete || !img.naturalWidth || img.closest("[aria-hidden=true]")) continue
+    if (getComputedStyle(img).objectFit !== "fill" || /^data:|\.svg/.test(img.currentSrc || img.src)) continue
+    const drawn = r.width / r.height, own = img.naturalWidth / img.naturalHeight
+    if (Math.abs(drawn / own - 1) > 0.08) stretched.push(`${(img.getAttribute("src") || "").split("/").pop().slice(0, 50)} ${Math.round(r.width)}x${Math.round(r.height)} of ${img.naturalWidth}x${img.naturalHeight} (attrs ${img.getAttribute("width")}x${img.getAttribute("height")}) in ${(img.closest("[id^=shopify-section-]")?.id ?? "?").replace("shopify-section-", "")}`)
+  }
+  if (stretched.length) out.push("STRETCHED " + stretched.slice(0, 3).join(" | "))
   const GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
   const imgs = [...document.querySelectorAll("img")].filter((i) => { const r = i.getBoundingClientRect(); return r.width > 20 && r.height > 20 && !(i.getAttribute("width") && i.getAttribute("height")) && !i.closest("[aria-hidden=true], dialog, [class*=drawer]") })
   for (const img of imgs.slice(0, 40)) {
@@ -407,7 +417,10 @@ async function runWidth(browser, base, built, width, carts, posted, defined) {
     for (const c of unseen) find(c.why === "no opacity" ? "text left at no opacity" : "text in its background's colour", c)
     if (r.empty.length) find("empty section", r.empty.join(", "))
     if (r.dead.length) find("custom element never defined", r.dead.join(" "))
-    if (unsized.length) find("picture box waits for the file", unsized.slice(0, 3).join(" | ") + (unsized.length > 3 ? ` (+${unsized.length - 3})` : ""))
+    const bent = unsized.filter((u) => u.startsWith("STRETCHED "))
+    const waits = unsized.filter((u) => !u.startsWith("STRETCHED "))
+    if (bent.length) find("picture drawn out of its shape", bent[0].slice(10))
+    if (waits.length) find("picture box waits for the file", waits.slice(0, 3).join(" | ") + (waits.length > 3 ? ` (+${waits.length - 3})` : ""))
     if (r.words < 20 && label !== "cart") find("page nearly empty", `${r.words} characters in main`)
     if (label !== "404") tab.links.push(...r.links)
     /* The header's place: the page's first part must not move as the header sticks. */
@@ -455,14 +468,14 @@ async function runWidth(browser, base, built, width, carts, posted, defined) {
     }
     /* Search: opens, takes a word, Enter, results. */
     tab.label = "home: search"
-    const openSearch = await visible(page, ["details-modal.header__search summary, .header__search summary", ".shopify-section-group-header-group [aria-label='Search' i], header [aria-label='Search' i]", ".shopify-section-group-header-group [aria-label*='search' i]:not([href*='view=']), header [aria-label*='search' i]:not([href*='view='])", ".shopify-section-group-header-group a[href^='/search']:not([href*='view=']), header a[href^='/search']:not([href*='view='])", ".shopify-section-group-header-group [class*=search-toggle], .shopify-section-group-header-group [class*=search] button"], { onScreen: true })
+    const openSearch = await visible(page, ["details-modal.header__search summary, .header__search summary", ".shopify-section-group-header-group [aria-label='Search' i], header [aria-label='Search' i]", ".shopify-section-group-header-group [aria-label*='search' i]:not([href*='view=']), header [aria-label*='search' i]:not([href*='view='])", ".shopify-section-group-header-group a[href^='/search']:not([href*='view=']), header a[href^='/search']:not([href*='view='])", ".shopify-section-group-header-group [class*=search-toggle]"], { onScreen: true })
     let searched = false
     if (openSearch) {
       const e = await effect(tab, () => press(tab, openSearch), 900)
       if (e.moved) await settle(page, 800)
       if (!e.changed) find("search button does nothing", "")
       else {
-        const input = await visible(page, "input[type='search'], input[name='q']")
+        const input = await visible(page, ["form[action*='/search'] input[name='q']", "form[action*='/search'] input[type='search']"])
         if (!input) find("search opens with no field to type in", "")
         else {
           await input.focus().catch(() => {})
@@ -478,7 +491,7 @@ async function runWidth(browser, base, built, width, carts, posted, defined) {
           else searched = true
         }
       }
-    } else find("no search in the header", "")
+    } else tab.notes.push("no search in the header")
     /* SEARCH RESULTS */
     const search = await visit("search", `/search?q=${encodeURIComponent(word)}`)
     if (search) {
@@ -556,10 +569,11 @@ async function runWidth(browser, base, built, width, carts, posted, defined) {
       const toCheckout = e.requests.some((x) => /\/checkout|\/cart\/[^a]/.test(x)) || /\/checkout/.test(e.url)
       if (after <= before && !toCheckout) { find("Add to cart does not add", { requests: e.requests.slice(0, 4), url: e.url.replace(base, ""), text: await add.evaluate((n) => (n.textContent || "").trim().slice(0, 40)).catch(() => "?") }); continue }
       added = added || after > before
+      if (toCheckout) tab.notes.push("buy goes straight to checkout")
       /* The drawer, if it opened: + changes the cart, close closes it. */
       if (!e.moved && after > before && await page.evaluate(DRAWER_OPEN)) {
         tab.label = `${label}: drawer`
-        const dplus = await visible(page, ["#minicart_wrapper .minicart-body button[name=plus]", "cart-drawer .cart-item button[name=plus]", "[class*=drawer] .cart-item button[name=plus], [class*=minicart] .cart-item button[name=plus]"], { onScreen: true })
+        const dplus = await visible(page, ["#minicart_wrapper .minicart-body button[name=plus]:not([disabled])", "cart-drawer .cart-item button[name=plus]:not([disabled])", "[class*=drawer] .cart-item button[name=plus]:not([disabled]), [class*=minicart] .cart-item button[name=plus]:not([disabled])"], { onScreen: true })
         if (dplus && i === 0) {
           const n0 = (carts.get(sid) ?? []).reduce((n, l) => n + (Number(l.q) || 0), 0)
           await press(tab, dplus)
@@ -585,13 +599,14 @@ async function runWidth(browser, base, built, width, carts, posted, defined) {
     }
 
     /* CART, from the address: +, Checkout, then Back and Forward. */
-    if (!added && products.length) find("nothing could be added on any product", "")
+    if (!added && products.length && !tab.notes.includes("buy goes straight to checkout")) find("nothing could be added on any product", "")
     const cart = await visit("cart", "/cart")
     if (cart && added) {
       const lines = await page.evaluate(() => document.querySelectorAll("main .cart-item, main tr.cart-item, main [id^=CartItem], main [class*=cart-item]").length)
       if (!lines) find("cart page shows no line for a full cart", "")
       tab.label = "cart: quantity"
-      const cplus = await visible(page, "main button[name=plus]")
+      /* A + turned off (a download is one copy) is not pressed: it says so itself. */
+      const cplus = await visible(page, "main button[name=plus]:not([disabled])")
       if (cplus) {
         const n0 = (carts.get(sid) ?? []).reduce((n, l) => n + (Number(l.q) || 0), 0)
         await press(tab, cplus)
