@@ -44,7 +44,7 @@ import { ownedCommunities, ownedCommunity, type OwnedCommunity } from "@/lib/cus
 import { isServiceUnavailable } from "@/lib/net/service-error"
 import { storeUnavailableResponse } from "@/lib/team/server"
 
-/** A read a connect depends on did not answer: stop before anything changes on Vercel or here. */
+/** A read a change depends on did not answer: stop before anything changes on Vercel or here. */
 const DOMAINS_UNREADABLE = "Your domains could not be checked just now. Try again in a moment."
 
 /**
@@ -359,7 +359,9 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Nothing to change" }, { status: 400 })
     }
 
-    const { rows, schema, targets } = await listCreatorDomains(admin, creatorId)
+    const { rows, schema, targets, error: listError } = await listCreatorDomains(admin, creatorId)
+    /* Round 85: a list that could not be read is not "Domain not found". */
+    if (listError && listError !== "missing_table") return NextResponse.json({ error: DOMAINS_UNREADABLE }, { status: 503 })
     const row = rows.find((r) => r.id === body.domainId)
     if (!row) return NextResponse.json({ error: "Domain not found" }, { status: 404 })
     const communityOn = schema === "current" && targets === true
@@ -436,7 +438,9 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Domain ID is required" }, { status: 400 })
     }
 
-    const { rows } = await listCreatorDomains(admin, creatorId)
+    const { rows, error: listError } = await listCreatorDomains(admin, creatorId)
+    /* Round 85: a list that could not be read is not "Domain not found". */
+    if (listError && listError !== "missing_table") return NextResponse.json({ error: DOMAINS_UNREADABLE }, { status: 503 })
     const domainRecord = rows.find((r) => r.id === domainId)
     if (!domainRecord) return NextResponse.json({ error: "Domain not found" }, { status: 404 })
     const purpose = purposeOf(domainRecord)

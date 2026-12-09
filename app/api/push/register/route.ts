@@ -62,8 +62,9 @@ export async function POST(req: Request) {
 
   if (error) {
     console.error("[push/register] Insert/upsert failed:", error.message, error.details, error.hint)
-    /* The database's own words, so Settings' test can say which part is missing (scripts/060_create_push_tokens.sql, run-now 23). */
-    return NextResponse.json({ error: "Failed to save token", detail: error.message }, { status: 500 })
+    /* Round 85: our words, never the database's (they reached the phone's notification test as they came). The log above keeps them; a missing table (scripts/060_create_push_tokens.sql, run-now 23) is still told apart. */
+    const missing = error.code === "42P01" || error.code === "PGRST205"
+    return NextResponse.json({ error: missing ? "Phone notifications are not set up on Storelib yet." : "This phone was not saved. Try again." }, { status: missing ? 503 : 500 })
   }
 
   console.log(`[push/register] Insert/upsert SUCCESS`)
