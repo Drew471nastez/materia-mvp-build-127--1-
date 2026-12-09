@@ -140,6 +140,20 @@ async function main() {
     check("no key: 401", none.status === 401, none.status)
   }
 
+  console.log("\n6. A template made twice when the check for it could not be read")
+  {
+    const flows = (await import("@/app/api/automations/flows/route")) as unknown as { POST: Handler }
+    const WELCOME = "f6666666-6666-4666-8666-666666666666"
+    j.rows("email_flows").push({ id: WELCOME, creator_id: MIA_CREATOR, name: "Welcome", trigger_type: "new_subscriber", trigger_config: { template: "welcome" }, status: "active", steps: [], created_at: now })
+    const mine = () => j.rows("email_flows").filter((r) => r.creator_id === MIA_CREATOR).length
+    const again = await hit(flows.POST, "POST", "https://storelib.com/api/automations/flows", { as: mia, body: { template: "welcome" } })
+    check("choosing a template already made opens it", again.status === 200 && again.json?.id === WELCOME && mine() === 1, again)
+    j.db.failNext("email_flows", { method: "GET" })
+    const broke = await hit(flows.POST, "POST", "https://storelib.com/api/automations/flows", { as: mia, body: { template: "welcome" } })
+    check("when that check cannot be read, no second Welcome is made (once on, both would send)", mine() === 1 && broke.status === 503, { status: broke.status, json: broke.json, flows: mine() })
+    check("  and the answer says to try again, in our words", typeof broke.json?.error === "string" && /Try again/.test(String(broke.json?.error)) && !/57014|statement/.test(broke.text))
+  }
+
   console.log("\n5. The audit lists every route")
   {
     const out = execFileSync(process.execPath, ["scripts/audit-api-access-r85.mjs", "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
