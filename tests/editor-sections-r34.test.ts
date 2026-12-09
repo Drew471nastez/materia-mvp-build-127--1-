@@ -158,7 +158,8 @@ console.log("\nWIRED: the editor's saves")
   check("the settings, and the header and footer, are sent only when not the ones last written", /settingsSame \? Promise\.resolve\(new Response\(null, \{ status: 200 \}\)\) : putJsonWithRetry/.test(editor) && /chromeSame \? Promise\.resolve\(true\) : syncHeaderFooterToAllPages/.test(editor) && /if \(settingsRes\.ok\) last\.settings = settingsKey\s*\n\s*if \(chromeOk\) last\.chrome = chromeKey/.test(editor))
   check("  a deleted header or footer counts as a change", /\.\.\.g\.overlay, "\|", gone\.header, gone\.footer, gone\.overlay\]/.test(editor))
   check("the header and footer copy is of the snapshot's page", /syncHeaderFooterToAllPages\("draft", snap\.sections, snap\.page\)/.test(editor) && /current_page: page,/.test(editor))
-  check("leaving still asks while something is unsaved", /if \(isDirty \|\| codeDirty \|\| saving \|\| publishing\) \{ e\.preventDefault\(\); e\.returnValue = "" \}/.test(editor))
+  /* Changed on purpose (round 85): the ref is read too, so a reload in the same frame as the first key still asks. */
+  check("leaving still asks while something is unsaved", /if \(isDirty \|\| dirtyNow\.current \|\| codeDirty \|\| saving \|\| publishing\) \{ e\.preventDefault\(\); e\.returnValue = "" \}/.test(editor))
 }
 
 console.log("\nWIRED: undo by reference, keyed by what is edited")

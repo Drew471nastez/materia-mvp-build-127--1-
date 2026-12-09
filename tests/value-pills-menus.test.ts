@@ -48,8 +48,9 @@ console.log("\nTyping never stops\n")
   check("a text setting that is one source keeps its box: only a picture, link or number is connected whole", /const bound = whole \? wholeSource\(value\) : null/.test(ds))
   check("an insert into a box that draws pills goes in at its caret, on the DOM", /insertPill\(box, range\.current, s\.id, !phone\)/.test(ds))
   check("a pressed pill opens its list with Remove, a pick replaces it", /data-pill-remove/.test(ds) && /replacePill\(old, s\.id\)/.test(ds) && /removePill\(pill\)/.test(ds))
-  check("the heading editor skips its own echo instead of rewriting itself under the caret", /if \(sent\.current\.includes\(incoming\)\) return/.test(ir) && /withoutValueChips\(el\.innerHTML\)/.test(ir))
-  check("the rich text field skips an older echo too", /if \(recent\.current\.includes\(incoming\)\) return/.test(rt))
+  /* Changed on purpose (round 85): an own echo is consumed with everything sent before it, so Undo back to an older value is not mistaken for one. */
+  check("the heading editor skips its own echo instead of rewriting itself under the caret", /const own = ownEcho\(sent\.current, incoming\)/.test(ir) && /withoutValueChips\(el\.innerHTML\)/.test(ir))
+  check("the rich text field skips an older echo too", /const own = ownEcho\(recent\.current, incoming\)/.test(rt))
   check("braces typed or pasted become a pill where they stand, not by rewriting the field", /pillsFromText\(el, VALUE_IN_TEXT\)/.test(rt) && !/el\.innerHTML = withValueChips\(el\.innerHTML\)/.test(rt))
   check("every pill box answers Backspace, Delete and the arrows as one piece, and copies its placeholder", [rt, ir, read("components/website-builder/editor/controls/chip-text-input.tsx")].every((s) => /pillKeyDown\(e, /.test(s) && /copyWithPills\(e, /.test(s)))
 }
