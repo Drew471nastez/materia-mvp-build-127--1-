@@ -2,6 +2,25 @@
  * ===========================================================================
  *  ROUND 85: THE MONEY PATH, THROUGH THE REAL ROUTES (tests/_journey)
  * ===========================================================================
+ * Stripe and Supabase faked as every journey suite fakes them (an in-memory
+ * PostgREST, a Stripe world whose webhooks are signed and delivered to the
+ * real webhook route). What each section pins:
+ *
+ *  1. A cart line that named no option, for a product with one option: the
+ *     cart route's address for the checkout used to leave it out (its key
+ *     no longer matched the priced line), unnamed in `dropped`, and the site
+ *     emptied the whole cart after payment. A saved cart priced again shows
+ *     that option's price, which is what checkout charges.
+ *  2. A basket paid, replayed, one line refunded: library and status per line.
+ *  3. A paid basket whose return could not write it yet (Stripe or the
+ *     database not answering) went to Explore, which says nothing. Now the
+ *     basket's own page waits there for the order. A bank payment still
+ *     clearing says processing there, never "nothing was charged".
+ *  4. A basket with a code and tax on top: Stripe's total, the order lines,
+ *     the seller's balance against Stripe's transfers, a line refunded.
+ *  5. A free product that ships is not claimed as a download (quick-free).
+ *  6, 7. A payment refunded in Stripe before its order was written: the
+ *     order was written completed, in the library and on the balance.
  */
 import "./_journey/env"
 import { Journey } from "./_journey/harness"
@@ -112,7 +131,7 @@ async function main() {
       ;(globalThis as { __PUSH_TEST_REDIRECTS__?: string[] }).__PUSH_TEST_REDIRECTS__ = redirects
       const waiting = (await CartReceiptPage({ params: Promise.resolve({ sessionId: session.id }), searchParams: Promise.resolve({ wait: "1" }) })) as { props?: { state?: string } } | null
       check("  that page, Stripe saying paid and no order yet, waits there (no redirect back to the return)", waiting?.props?.state === "waiting" && redirects.length === 0, { props: waiting?.props, redirects })
-      await j.webhook("checkout.session.completed", j.world.expand(j.world.sessions.get(session.id))!)
+      await j.webhook("checkout.session.completed", j.world.expand(j.world.sessions.get(session.id) ?? null)!)
       const order = j.rows("orders").find((o) => o.stripe_session_id === session.id)
       redirects.length = 0
       await CartReceiptPage({ params: Promise.resolve({ sessionId: session.id }), searchParams: Promise.resolve({ wait: "1" }) })
@@ -152,30 +171,21 @@ async function main() {
     const b = newProduct(j, creatorId, { title: "Pad Kit", priceCents: 1000 })
     const r = await j.call("POST /api/checkout/cart", { body: { items: [{ productId: a, quantity: 1 }, { productId: b, quantity: 1 }], couponCode: "TENOFF", ui: "hosted", returnPath: "/cart" }, headers: { "x-forwarded-for": "198.51.100.76" } })
     const session = [...j.world.sessions.values()].find((s) => s.metadata?.coupon_code === "TENOFF")
-    const pid = session?.__params?.payment_intent_data
-    console.log("    session", session?.amount_total, (session?.__params?.line_items ?? []).map((l: any) => [l.price_data.product_data.name, l.price_data.unit_amount, l.quantity]), "fee", pid?.application_fee_amount)
     check("Stripe's page: 27.00 after the code, and 19% tax on it, 32.13", r.status === 200 && session?.amount_total === 3213, { status: r.status, body: r.json, total: session?.amount_total })
     if (session) {
       const paid = j.world.pay(session.id)
       await j.webhook("checkout.session.completed", j.world.expand(paid.session)!)
       const rows = j.rows("orders").filter((o) => o.stripe_session_id === session.id)
-      console.log("    rows", rows.map((o) => [o.amount_cents, o.discount_cents, o.tax_cents, o.platform_fee_cents]))
       check("  the order lines add up to what was charged", rows.reduce((n, o) => n + (Number(o.amount_cents) || 0), 0) === 3213, rows.map((o) => [o.amount_cents, o.tax_cents]))
       const transfer = j.world.transfers.get(paid.charge!.transfer)!
       const sales = j.rows("ledger_events").filter((e) => e.event_type === "sale" && rows.some((o) => o.id === e.order_id))
-      console.log("    ledger", sales.map((e) => [e.amount_cents, e.net_seller_cents, e.fee_cents]), "transfer", transfer.amount)
       check("  the seller's sale is what Stripe moved to them", sales.reduce((n, e) => n + (Number(e.net_seller_cents) || 0), 0) === transfer.amount, { sales: sales.map((e) => e.net_seller_cents), transfer: transfer.amount })
       await j.cron()
-      const mail = j.net.to("bob-r85@example.com").length
-      void mail
       const lineA = rows.find((o) => o.product_id === a)!
       const refund = await j.call("POST /api/stripe/refund", { as: seller, body: { orderId: lineA.id, amount: (Number(lineA.amount_cents) || 0) / 100, reason: "requested_by_customer" } })
       await j.webhook("charge.refunded", j.world.charges.get(paid.charge!.id)!)
       const ch = j.world.charges.get(paid.charge!.id)!
       check("  refunding the Synth Kit line in full sends back its share with its tax", refund.status === 200 && ch.amount_refunded === lineA.amount_cents, { status: refund.status, body: refund.json, refunded: ch.amount_refunded, line: lineA.amount_cents })
-      const t2 = j.world.transfers.get(paid.charge!.transfer)!
-      const refunds = j.rows("ledger_events").filter((e) => e.event_type === "refund" && e.order_id === lineA.id)
-      console.log("    refund ledger", refunds.map((e) => [e.amount_cents, e.net_seller_cents]), "reversed", t2.amount_reversed)
       const ledger = j.rows("seller_ledger").find((l) => l.creator_id === creatorId)
       const stripeNet = [...j.world.transfers.values()].filter((t) => t.destination === acct).reduce((n, t) => n + t.amount - t.amount_reversed, 0)
       check("  the seller's balance matches every transfer Stripe made to them, less what was reversed", Number(ledger?.pending_amount) + Number(ledger?.available_amount ?? 0) === stripeNet, { ledger: ledger && [ledger.pending_amount, ledger.available_amount], stripeNet, transfers: [...j.world.transfers.values()].map((t) => [t.amount, t.amount_reversed]) })
@@ -208,8 +218,7 @@ async function main() {
       const row = j.rows("orders").find((o) => o.stripe_session_id === session.id)
       const owns = j.rows("entitlements").some((e) => e.buyer_id === buyer.id && e.product_id === a)
       const sale = j.rows("ledger_events").filter((e) => e.order_id === row?.id)
-      console.log("    ", early.status, done.status, row && [row.status, row.amount_cents, row.refund_amount_cents], sale.map((e) => [e.event_type, e.net_seller_cents]))
-      check("the order is written as refunded, not completed", row?.status === "refunded", row && { status: row.status })
+      check("the order is written as refunded, not completed", early.status === 200 && done.status === 200 && row?.status === "refunded", { early: early.status, done: done.status, status: row?.status })
       check("  nothing in the library", !owns)
       const net = sale.reduce((n, e) => n + (e.event_type === "sale" ? Number(e.net_seller_cents) || 0 : -(Number(e.net_seller_cents) || 0)), 0)
       check("  and the seller's balance is not credited for money that went back", net === 0, sale.map((e) => [e.event_type, e.net_seller_cents]))
