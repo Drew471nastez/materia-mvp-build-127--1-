@@ -6,6 +6,7 @@
 import "./_journey/env"
 import { Journey } from "./_journey/harness"
 import { readBasketParams } from "@/lib/checkout/basket-link"
+import { instantOrderBody } from "@/lib/onepage/product-block"
 
 let passed = 0
 let failed = 0
@@ -190,6 +191,51 @@ async function main() {
     check("the free sample that ships is refused, nothing written", shipped.status === 400 && j.rows("orders").filter((o) => o.product_id === sample).length === 0, { status: shipped.status, body: shipped.json, orders: j.rows("orders").filter((o) => o.product_id === sample).map((o) => [o.status, o.amount_cents]) })
     const download = await claim(guide, "gus-r85@example.com")
     check("  a free download is still claimed", download.status === 200 && j.rows("orders").some((o) => o.product_id === guide), { status: download.status, body: download.json })
+  }
+
+  console.log("\n6. A basket refunded in Stripe before its order was written (charge.refunded first, then the completion)")
+  {
+    const buyer = await j.signUp("cara-r85@example.com", { name: "Cara Buyer" })
+    const a = newProduct(j, creatorId, { title: "Tape Kit", priceCents: 1600 })
+    await j.call("POST /api/checkout/cart", { as: buyer, body: { items: [{ productId: a, quantity: 1 }], ui: "hosted", returnPath: "/cart" }, headers: { "x-forwarded-for": "198.51.100.78" } })
+    const session = [...j.world.sessions.values()].find((s) => s.metadata?.buyer_id === buyer.id)
+    if (session) {
+      const paid = j.world.pay(session.id)
+      /* Refunded in the Stripe dashboard while the order was not written yet (the write failing, Stripe retrying it). */
+      j.world.refund({ payment_intent: paid.intent.id, reverse_transfer: true, refund_application_fee: true })
+      const early = await j.webhook("charge.refunded", j.world.charges.get(paid.charge!.id)!)
+      const done = await j.webhook("checkout.session.completed", j.world.expand(paid.session)!)
+      const row = j.rows("orders").find((o) => o.stripe_session_id === session.id)
+      const owns = j.rows("entitlements").some((e) => e.buyer_id === buyer.id && e.product_id === a)
+      const sale = j.rows("ledger_events").filter((e) => e.order_id === row?.id)
+      console.log("    ", early.status, done.status, row && [row.status, row.amount_cents, row.refund_amount_cents], sale.map((e) => [e.event_type, e.net_seller_cents]))
+      check("the order is written as refunded, not completed", row?.status === "refunded", row && { status: row.status })
+      check("  nothing in the library", !owns)
+      const net = sale.reduce((n, e) => n + (e.event_type === "sale" ? Number(e.net_seller_cents) || 0 : -(Number(e.net_seller_cents) || 0)), 0)
+      check("  and the seller's balance is not credited for money that went back", net === 0, sale.map((e) => [e.event_type, e.net_seller_cents]))
+    }
+  }
+
+  console.log("\n7. The same for one product paid in Storelib's card form")
+  {
+    const buyer = await j.signUp("dan-r85@example.com", { name: "Dan Buyer" })
+    const p = newProduct(j, creatorId, { title: "Brass Kit", priceCents: 2500 })
+    const started = await j.call("POST /api/checkout/stripe-session", { as: buyer, body: instantOrderBody({ productId: p, email: "dan-r85@example.com", name: "Dan Buyer" }, false), headers: { "x-forwarded-for": "198.51.100.79" } })
+    const piId = started.json?.paymentIntentId as string | undefined
+    check("a card payment started", started.status === 200 && !!piId, { status: started.status, body: started.json })
+    if (piId) {
+      const paid = j.world.payIntent(piId)
+      j.world.refund({ payment_intent: piId, reverse_transfer: true, refund_application_fee: true })
+      await j.webhook("charge.refunded", j.world.charges.get(paid.charge!.id)!)
+      const done = await j.webhook("payment_intent.succeeded", j.world.intents.get(piId)!)
+      const row = j.rows("orders").find((o) => o.stripe_payment_intent_id === piId)
+      const owns = j.rows("entitlements").some((e) => e.buyer_id === buyer.id && e.product_id === p)
+      check("the order is written, as refunded, out of the library", done.status === 200 && row?.status === "refunded" && !owns, { status: done.status, row: row && [row.status, row.refund_amount_cents], owns })
+      const back = await j.call("POST /api/checkout/confirm-payment", { as: buyer, body: { paymentIntentId: piId, clientSecret: started.json?.clientSecret } })
+      check("  the buyer's page, confirming after, changes nothing back", j.rows("orders").filter((o) => o.stripe_payment_intent_id === piId).length === 1 && j.rows("orders").find((o) => o.stripe_payment_intent_id === piId)?.status === "refunded", { status: back.status })
+      const ledger = j.rows("ledger_events").filter((e) => e.order_id === row?.id)
+      check("  one sale and one refund on the seller's balance, never two", ledger.filter((e) => e.event_type === "sale").length === 1 && ledger.filter((e) => e.event_type === "refund").length === 1, ledger.map((e) => e.event_type))
+    }
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)
