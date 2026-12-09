@@ -77,6 +77,8 @@ function richEchoes() {
   const effect = block.slice(block.indexOf("const recent = React.useRef<string[]>([])"), block.indexOf("const publish = React.useCallback"))
   check("rich text: consumed before the last-sent check, which used to return before any was taken off", effect.indexOf("ownEcho(recent.current, incoming)") > 0 && effect.indexOf("ownEcho(recent.current, incoming)") < effect.indexOf("if (incoming === sent.current) return") && !/recent\.current\.includes\(incoming\)/.test(effect))
   const inline = readFileSync(join(root, "components/website-builder/editor/controls/inline-richtext-control.tsx"), "utf8")
+  const valueEffect = block.slice(block.indexOf("const own = ownEcho(recent.current, incoming)"), block.indexOf("}, [value])"))
+  check("Text style follows a value from outside (Heading, then Undo, says Paragraph again)", /el\.contains\(sel\.anchorNode\)\) readActiveRef\.current\(\)\s*else setActive\(NO_FORMATTING\)/.test(valueEffect))
   check("inline rich text: the same", /const own = ownEcho\(sent\.current, incoming\)\s*if \(own\) \{ sent\.current = own\.rest; return \}/.test(inline) && !/sent\.current\.includes\(incoming\)/.test(inline))
 }
 

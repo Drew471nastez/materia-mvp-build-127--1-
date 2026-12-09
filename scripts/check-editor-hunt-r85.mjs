@@ -443,6 +443,32 @@ const CASES = {
     const saved = await until(async () => has(host.store.pages.home, m), 10_000)
     return { ok: inCanvas && !fieldAfterUndo && !canvasAfterUndo && fieldAfterRedo && canvasAfterRedo && saved, got: { field, inCanvas, fieldAfterUndo, canvasAfterUndo, fieldAfterRedo, canvasAfterRedo, saved }, want: "Undo takes the text out of the field and the canvas, Redo puts it back, saved" }
   },
+  /** 8b. A plain text field typed in twice with a pause, then Ctrl+Z and Ctrl+Shift+Z with the caret in it. */
+  async "text-ctrlz"(E, host) {
+    const ids = await E.rows()
+    let field = null
+    const a = mark(), b = mark()
+    for (const id of ids.slice(0, 4)) {
+      await E.openSection(id)
+      field = await E.typeFirst(` ${a}`)
+      if (field) break
+    }
+    if (!field) return { skip: "no text field" }
+    await sleep(1300)
+    await E.page.keyboard.type(` ${b}`, { delay: 10 })
+    await sleep(1300)
+    const ctrl = async (shift) => { await E.page.keyboard.down("Control"); if (shift) await E.page.keyboard.down("Shift"); await E.page.keyboard.press("z"); if (shift) await E.page.keyboard.up("Shift"); await E.page.keyboard.up("Control"); await sleep(1200) }
+    const value = () => E.eval(() => document.activeElement?.value ?? `(focus on ${document.activeElement?.tagName})`)
+    await ctrl(false)
+    const afterUndo = await value()
+    const canvasUndo = await E.frameText()
+    await ctrl(true)
+    const afterRedo = await value()
+    const canvasRedo = await E.frameText()
+    const ok = afterUndo.includes(a) && !afterUndo.includes(b) && canvasUndo.includes(a) && !canvasUndo.includes(b) && afterRedo.includes(b) && canvasRedo.includes(b)
+    void host
+    return { ok, got: { field, undoField: afterUndo.slice(-24), undoCanvas: canvasUndo.includes(b) ? "has run 2" : "no run 2", redoField: afterRedo.slice(-24), redoCanvas: canvasRedo.includes(b) }, want: "Ctrl+Z takes the second run out of the field and the canvas, Ctrl+Shift+Z brings it back" }
+  },
   /** 9. An edit on Home, another page opened, Home again: the edit is there in the canvas. */
   async "page-switch-keeps-edit"(E, host) {
     const id = (await E.rows())[0]
