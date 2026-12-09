@@ -325,7 +325,8 @@ export function productObject(card: CardLike, extra: { descriptionHtml?: string;
       matched: true,
       incoming: false,
       next_incoming_date: null,
-      quantity_rule: { min: 1, max: stock.max, increment: 1 },
+      /* Round 85: a download is one copy (./site.ts oneCopy holds its line to one), so its quantity stops at one: a theme's + turns off there instead of asking for a second the cart refuses. */
+      quantity_rule: { min: 1, max: String(s.kind ?? "") === "digital" ? 1 : stock.max, increment: 1 },
       quantity_price_breaks: [],
       unit_price_measurement: null,
       selling_plan_allocations: [],
