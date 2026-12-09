@@ -40,6 +40,7 @@ import { useLightChrome } from "@/lib/ui/light-chrome"
 import { countryLabel, countryOf } from "@/lib/account/country"
 import { personalIssues } from "@/lib/payments/stripe/onboarding-steps"
 import { cannotPayOutLine, payoutPlan, payoutPlanLine, type PayoutPlan } from "@/lib/payments/stripe/payout-regions"
+import { cleanRouting } from "@/lib/payments/stripe/own-form-rules"
 import { setupStepOf, type StorelibPaymentsStatus } from "@/lib/payments/stripe/status"
 import type { Overview } from "@/components/app/settings/payments-hub-shared"
 import { isNativeApp, openInApp } from "@/lib/native-bridge"
@@ -2058,7 +2059,7 @@ function DetailsStep({
     ? holderName.trim().length < 2 ||
       (bank.kind === "iban"
         ? !ibanLooksValid(iban, form.country)
-        : accountNumber.replace(/[\s-]/g, "").length < 4 || (!!bank.routingPattern && !new RegExp(bank.routingPattern).test(routing.replace(/\s/g, "").toUpperCase())))
+        : accountNumber.replace(/[\s-]/g, "").length < 4 || (!!bank.routingPattern && !new RegExp(bank.routingPattern).test(cleanRouting(routing, bank.routingPattern))))
     : false
   const bankBody = () => (bank.kind === "iban" ? { holderName, iban } : { holderName, accountNumber, routingNumber: routing })
 
@@ -2465,7 +2466,7 @@ function DetailsStep({
               </Field>
             ) : (
               <>
-                <Field label={bank.routingLabel ?? tt("Bank code")} error={tried && !!bank.routingPattern && !new RegExp(bank.routingPattern).test(routing.replace(/\s/g, "").toUpperCase()) ? tt("Check your {value}.", { value: (bank.routingLabel ?? "bank code").toLowerCase() }) : undefined}>
+                <Field label={bank.routingLabel ?? tt("Bank code")} error={tried && !!bank.routingPattern && !new RegExp(bank.routingPattern).test(cleanRouting(routing, bank.routingPattern)) ? tt("Check your {value}.", { value: (bank.routingLabel ?? "bank code").toLowerCase() }) : undefined}>
                   <input className={FIELD} autoComplete="off" spellCheck={false} inputMode={form.country === "IN" ? undefined : "numeric"} value={routing} onChange={(e) => setRouting(e.target.value)} />
                 </Field>
                 <Field label={bank.accountLabel ?? tt("Account number")} error={tried && accountNumber.replace(/[\s-]/g, "").length < 4 ? tt("Enter your account number.") : undefined}>
@@ -2570,7 +2571,7 @@ function BankForm({ failed = false, onBack, backLabel = tt("Back"), onDone, onDa
   const line = failed ? tt("A payout didn't go through. Add the account you want paid into.") : bank.last4 ? tt("The new account is used for your next payout.") : tt("Where your payouts are sent.")
   const name = holder ?? bank.holderName
   const ibanOk = ibanLooksValid(iban, form.country)
-  const routingOk = !bank.routingPattern || new RegExp(bank.routingPattern).test(routing.replace(/\s/g, "").toUpperCase())
+  const routingOk = !bank.routingPattern || new RegExp(bank.routingPattern).test(cleanRouting(routing, bank.routingPattern))
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()

@@ -146,7 +146,8 @@ export async function stripeOverview(creator: CreatorRef, options?: { sync?: boo
     payoutDestination = { bankName: kept.bankName ?? null, country: kept.country ?? null, currency: kept.currency ?? null, last4: kept.last4 ?? null, holder: null }
   }
 
-  if (row?.stripe_account_id && snapshot.chargesEnabled) {
+  /* A transfers-only account that sells holds a balance too (r35): read it like any other. */
+  if (row?.stripe_account_id && (snapshot.chargesEnabled || stripeCheckoutReady(snapshot))) {
     try {
       balances = await fetchStripeBalances(row.stripe_account_id)
       balancesAt = new Date().toISOString()

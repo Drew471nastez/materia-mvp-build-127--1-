@@ -267,6 +267,17 @@ const ROUTING: Record<string, { label: string; pattern: string; account?: string
   BR: { label: "Bank and branch", pattern: "^\\d{3}-?\\d{4,5}$" },
 }
 
+/**
+ * A bank code as typed, ready to check and send (r35). Banks print a UK sort code as 12-34-56, a Canadian one as
+ * 11000-000, Singapore's as 1100-000; the patterns above are digits only, so the dashes a seller copied from their bank
+ * app were refused with "Check your sort code". Spaces and dashes go, unless the country's own pattern has a dash in
+ * it (Brazil's bank-branch), where the dash is part of the code and is kept as typed.
+ */
+export function cleanRouting(raw: string, pattern?: string | null): string {
+  const keepDash = !!pattern && pattern.includes("-")
+  return raw.replace(keepDash ? /\s/g : /[\s-]/g, "").toUpperCase()
+}
+
 export function bankFormat(country: string): BankFormat {
   const c = country.toUpperCase()
   if (IBAN_COUNTRIES.has(c)) return { kind: "iban" }

@@ -30,7 +30,7 @@ import { stripeIdempotencyKey } from "@/lib/stripe/resilience"
 import { PaymentsProblem } from "../errors"
 import { creatorBusinessProfile } from "./business-profile"
 import { platformBusinessUrl, readCreatorStripe, runsInStorelib, syncStripeAccount, type PaymentsCreatorRef } from "./connect"
-import { bankFormat, cleanIban, cleanPhone, detailIssues, ibanValid, idNumberName, needsOf, type BankFormat, type DetailField, type DetailsInput, type DetailsNeeds } from "./own-form-rules"
+import { bankFormat, cleanIban, cleanRouting, cleanPhone, detailIssues, ibanValid, idNumberName, needsOf, type BankFormat, type DetailField, type DetailsInput, type DetailsNeeds } from "./own-form-rules"
 import { stripeErrorMessage } from "./setup-errors"
 import { idOutstanding } from "./status"
 
@@ -363,7 +363,7 @@ export async function addBank(creator: PaymentsCreatorRef, raw: unknown): Promis
     bank.account_number = iban
   } else {
     const number = (typeof r.accountNumber === "string" ? r.accountNumber : "").replace(/[\s-]/g, "")
-    const routing = (typeof r.routingNumber === "string" ? r.routingNumber : "").replace(/[\s]/g, "").toUpperCase()
+    const routing = cleanRouting(typeof r.routingNumber === "string" ? r.routingNumber : "", format.routingPattern)
     if (!/^[A-Za-z0-9]{4,34}$/.test(number)) throw new PaymentsProblem(`Enter your ${(format.accountLabel ?? "account number").toLowerCase()}.`)
     if (format.routingPattern && !new RegExp(format.routingPattern).test(routing)) throw new PaymentsProblem(`Check your ${(format.routingLabel ?? "bank code").toLowerCase()}.`)
     bank.account_number = number
