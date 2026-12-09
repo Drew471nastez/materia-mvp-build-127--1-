@@ -459,11 +459,23 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
     cp.outputTokens += turn.usage.outputTokens
     emit({ kind: "spend", usd: callUsd, inputTokens: turn.usage.inputTokens, outputTokens: turn.usage.outputTokens, iteration: cp.iteration })
 
-    turns.push({ role: "assistant", content: turn.text, toolCalls: turn.toolCalls, raw: turn.raw })
-
     if (turn.stop === "refusal") {
+      turns.push({ role: "assistant", content: turn.text, toolCalls: turn.toolCalls, raw: turn.raw })
       return finished(madeSomething() ? "partial" : "failed", "The AI declined this request.", [], undefined, "refusal")
     }
+
+    /*
+      Round 85: CUT OFF INSIDE A TOOL CALL. A turn stopped at max_tokens can end inside a tool call whose arguments are
+      only partly written (the provider parses what arrived). Run, a page list cut short replaced the whole page with
+      its first section. Nothing of such a turn is run: it is kept as text, and the model is asked for smaller steps.
+    */
+    if (turn.stop === "length" && turn.toolCalls.length) {
+      turns.push({ role: "assistant", content: turn.text.trim() || "(cut off)", toolCalls: [] })
+      turns.push({ role: "user", content: `Your last reply was cut off at the output limit inside a tool call, so none of its ${turn.toolCalls.length} tool call${turn.toolCalls.length === 1 ? "" : "s"} ran and nothing changed. Send them again in smaller steps: one file per write_file, one page per call.` })
+      continue
+    }
+
+    turns.push({ role: "assistant", content: turn.text, toolCalls: turn.toolCalls, raw: turn.raw })
 
     if (!turn.toolCalls.length) {
       cp.nudges += 1

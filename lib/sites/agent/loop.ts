@@ -481,6 +481,17 @@ export async function* agentLoop(input: LoopInput): AsyncGenerator<AgentEvent, L
         break
       }
 
+      /*
+        Round 85: CUT OFF INSIDE A TOOL CALL. A turn stopped at max_tokens can end inside a write_file whose content is
+        only half written, and running it wrote half a component over the creator's file. None of it runs; the model
+        is told, and sends it again in smaller steps.
+      */
+      if (turn.stop === "length" && turn.toolCalls.length) {
+        turns.push({ role: "assistant", content: turn.text.trim() || "(cut off)", toolCalls: [] })
+        turns.push({ role: "user", content: "Your last reply was cut off at the output limit inside a tool call, so none of its tool calls ran and no file changed. Send them again in smaller steps: one file per call, and replace_in_file for a small change to a large file." })
+        continue
+      }
+
       turns.push({
         role: "assistant",
         content: turn.text,
