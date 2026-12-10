@@ -73,7 +73,8 @@ export function splitSiteName(segment: string): { name: string; locale: string |
 
 /** The pages drawn in a language: the website's own pages, products, collections and search. The rest (cart, account, checkout, files) are the same in every language. */
 /* Round AE: the cart, the wishlist and the account (sign in included) in the website's languages too; signing out and an order's own page are not pages to draw. */
-const PAGE_IN_LANGUAGE = /^\/(?:(?:products|collections)(?:\/[^/]+)?|search|cart|wishlist|account(?:\/login)?|(?!(?:cart|account|checkout|wishlist|password|receipt|review|preview|api|robots\.txt|sitemap\.xml)(?:\/|$))[^/.]+)?\/?$/i
+/* Round 88: a blog, its posts, its pages, categories and tags (app/(site)/w/[username]/blogs reads the language): /fr/blogs/news/a-post was sent on to the post in the website's own language, and every link after it too. */
+const PAGE_IN_LANGUAGE = /^\/(?:(?:products|collections)(?:\/[^/]+)?|blogs(?:\/(?!~)[^/]+){0,5}|search|cart|wishlist|account(?:\/login)?|(?!(?:cart|account|checkout|wishlist|password|receipt|review|preview|api|robots\.txt|sitemap\.xml)(?:\/|$))[^/.]+)?\/?$/i
 
 /**
  * Where the proxy sends an address of a built website that starts with one
