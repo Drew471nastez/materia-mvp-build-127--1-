@@ -259,7 +259,7 @@ export interface LinePrice {
  * The lines priced again in `currency`. A line whose product is gone is
  * dropped, as checkout would drop it. A pay what you want amount named in
  * another currency, or now under the minimum, is not kept: the line is its
- * minimum until the buyer names another. A line the answer does not mention is left as it is.
+ * minimum until the buyer names another; a kept amount is the line's price. A line the answer does not mention is left as it is.
  */
 export function repricedLines(lines: CartLine[], prices: LinePrice[], currency: string): CartLine[] {
   const now = currency.toUpperCase()
@@ -276,7 +276,8 @@ export function repricedLines(lines: CartLine[], prices: LinePrice[], currency: 
     const { customPriceCents: named, ...rest } = l
     /* The amount the buyer named stays theirs in the same currency, while it is still at least the price (the minimum). */
     const keep = typeof named === "number" && (l.currency ?? "").toUpperCase() === now && named >= priceCents
-    out.push({ ...rest, priceCents, currency: now, ...(keep ? { customPriceCents: named } : {}) })
+    /* A kept amount is also the line's price: the drawer, the cart page and the subtotal read the price, and checkout charges the amount (round 88). */
+    out.push({ ...rest, priceCents: keep ? named : priceCents, currency: now, ...(keep ? { customPriceCents: named } : {}) })
   }
   return out
 }
