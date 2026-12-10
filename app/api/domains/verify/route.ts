@@ -131,7 +131,7 @@ export async function POST(request: Request) {
   try {
     const owner = await domainOwner()
     if (owner instanceof NextResponse) return owner
-    const { admin, creatorId, userId } = owner
+    const { admin, creatorId, userId, actorId } = owner
 
     const { domainId } = (await request.json().catch(() => ({}))) as { domainId?: unknown }
     if (typeof domainId !== "string" || !domainId) {
@@ -140,7 +140,7 @@ export async function POST(request: Request) {
 
     const limited = await rateLimit({
       bucket: "domain-verify",
-      subjects: [`user:${userId}`],
+      subjects: [`user:${actorId}`],
       windows: VERIFY_LIMITS,
       message: "Checked a lot just now. DNS changes take a few minutes; try again shortly.",
     })

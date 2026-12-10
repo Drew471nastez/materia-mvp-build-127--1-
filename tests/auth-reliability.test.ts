@@ -360,7 +360,8 @@ async function run() {
       "lib/sites/agent/run.ts",
     ]
     const NON_FRESH = /routeUser\(\)|routeUser\(\{ full: true \}\)|routeUser\(\{ fresh: false|readUserForRoute\(|readerForRequest\(|fullReaderForRequest\(|currentUserForRequest\(|fresh: false/
-    const weakened = WAS_GET_USER.filter((f) => NON_FRESH.test(code(read(f))) || !/routeUser\(\{ fresh: true \}\)|requestUserId\(\)|sessionUserId\(\)|requestUser\(|requestViewer\(|pushRequestUser\(|ownInstall\(/.test(code(read(f))))
+    /* Changed on purpose (round 87): app/api/payments/disputes reads the store through lib/team/money moneyCaller, still asking Auth itself: { fresh: true } on its view, and every "manage" is fresh. */
+    const weakened = WAS_GET_USER.filter((f) => NON_FRESH.test(code(read(f))) || !/routeUser\(\{ fresh: true \}\)|requestUserId\(\)|sessionUserId\(\)|requestUser\(|requestViewer\(|pushRequestUser\(|ownInstall\(|moneyCaller\("payouts", "view", \{ fresh: true \}\)/.test(code(read(f))))
     check(`every route and helper that asked Supabase Auth itself on main still does (${WAS_GET_USER.length} files, fresh), never the signature alone`, weakened.length === 0, weakened)
     const ru = code(read("lib/auth/route-user.ts"))
     check("  requestUserId (sessionUserId's) asks fresh, and signedOutOrRetry asks the same read by default", /export async function requestUserId\(\)[^{]*\{\s*const who = await routeUser\(\{ fresh: true \}\)/.test(ru) && /authUnavailableForRequest\(\{ full = false, fresh = !full \}/.test(ru))

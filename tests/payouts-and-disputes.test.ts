@@ -146,7 +146,8 @@ console.log("\nWhat the creator sees and may do")
 {
   const route = read("app/api/payments/disputes/route.ts")
   const client = read("app/(storelib)/app/payouts/payouts-client.tsx")
-  check("a creator reads only their own cases, found by their own creator row", /\.eq\("creator_id", id\)/.test(route) && /\.eq\("user_id", user\.id\)/.test(route))
+  /* Changed on purpose (round 87): the store is read through lib/team/money moneyCaller, so a team member with Payouts sees the store's cases, never their own account's. */
+  check("a creator reads only their own cases, found by their own creator row", /\.eq\("creator_id", id\)/.test(route) && /const id = caller\.creatorId/.test(route) && /moneyCaller\("payouts", "view"/.test(route))
   check("  and may only write to one of their own, while it is open", /\.eq\("id", disputeId\)\n\s*\.eq\("creator_id", id\)/.test(route) && /already closed/.test(route))
   check("no Stripe id ever reaches the browser", !/stripe_dispute_id/.test(route.slice(route.indexOf("function shown"))) && !/dp_|du_/.test(client))
   check("the page has a disputes card, and the dispute emails land on it", /<DisputesCard \/>/.test(client) && /id="disputes"/.test(client) && /disputes: "\/app\/payouts#disputes"/.test(read("lib/notify/templates/catalog.ts")))

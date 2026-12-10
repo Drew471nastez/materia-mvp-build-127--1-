@@ -164,7 +164,8 @@ export async function GET() {
     /* Whether POST would let this creator connect one, by the same gate, so the
        builder's Publish panel can offer Add domain or the upgrade before a press is refused. */
     const gate = siteGate(await creatorSitePlan(owner.creatorId), "customDomain")
-    return NextResponse.json({ ...views(rows, schema, { targets, communities }), canConnect: gate === null })
+    /* ownerOnly: a team member reads the store's domains and the owner changes them (lib/custom-domains/owner, round 87). */
+    return NextResponse.json({ ...views(rows, schema, { targets, communities }), canConnect: gate === null, ownerOnly: owner.ownerOnly })
   } catch (error) {
     /* The plan (or another row) could not be read: 503 Try again, never "upgrade" to a paying store (round rel2-auth). */
     if (isServiceUnavailable(error)) return storeUnavailableResponse()
@@ -178,7 +179,7 @@ export async function POST(request: Request) {
   try {
     const owner = await domainOwner()
     if (owner instanceof NextResponse) return owner
-    const { admin, creatorId, userId } = owner
+    const { admin, creatorId, userId, actorId } = owner
 
     const body = (await request.json().catch(() => ({}))) as { domain?: unknown; purpose?: unknown; replace?: unknown; communityId?: unknown }
     const cleanDomain = cleanHostname(body.domain)
@@ -191,7 +192,7 @@ export async function POST(request: Request) {
 
     const limited = await rateLimit({
       bucket: "domain-add",
-      subjects: [`user:${userId}`, addressSubject(request)],
+      subjects: [`user:${actorId}`, addressSubject(request)],
       windows: ADD_LIMITS,
       message: "That is a lot of domains in a short time. Try again in a few minutes.",
     })

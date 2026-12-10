@@ -5,6 +5,13 @@ import { effectiveHandle, handleProblem, normalizeHandle } from "@/lib/website-b
 import { handleTakenFor, websiteHandleOf } from "@/lib/website-builder/site-address-data"
 import { revalidatePublishedSite } from "@/lib/website-builder/published-site"
 import { routeUser, signedOutOrRetry } from "@/lib/auth/route-user"
+import { actingStoreRead, NO_ACCESS } from "@/lib/team/server"
+import { permits } from "@/lib/team/permissions"
+import { DOMAIN_READ_AREAS } from "@/lib/custom-domains/owner"
+
+/* Said in English as the route's other answers are. i18n-ignore-start */
+const DOMAINS_OWNER_ONLY_ADDRESS = "Only the store's owner can change the website's address."
+/* i18n-ignore-end */
 
 /**
  * ===========================================================================
@@ -23,19 +30,41 @@ import { routeUser, signedOutOrRetry } from "@/lib/auth/route-user"
  * so a link already given out keeps working and nobody else can take it.
  */
 
-async function owner() {
-  const supabase = await createClient()
+/*
+  WHOSE WEBSITE (round 87). This read the signed in account's own creator row,
+  so a team member working in a store saw their own website's address in the
+  store's Website settings, and "Change address" renamed their own website.
+  Now a member reads the store's address (the store the team cookie names,
+  checked against the database), and changing it is the owner's, as
+  connecting a domain is (lib/custom-domains/owner).
+*/
+type Me = { creatorId: string; username: string; member: boolean }
+
+async function owner(): Promise<Me | NextResponse | null> {
   const who = await routeUser({ fresh: true })
   const user = who.kind === "user" ? who.user : null
   if (!user) return null
+  const admin = createAdminClient()
+  const { acting, failed } = await actingStoreRead(admin, user.id)
+  if (failed) return NextResponse.json({ error: "Storelib could not reach your store just now. Try again in a moment." }, { status: 503 })
+  if (acting) {
+    if (!DOMAIN_READ_AREAS.some((area) => permits(acting.permissions, area))) return NextResponse.json({ error: NO_ACCESS }, { status: 403 })
+    const { data: store } = await admin.from("creators").select("id, user_id").eq("id", acting.creatorId).maybeSingle()
+    const row = store as { id: string; user_id: string | null } | null
+    if (!row?.user_id) return null
+    const { data: profile } = await admin.from("profiles").select("username").eq("id", row.user_id).maybeSingle()
+    return { creatorId: row.id, username: String((profile as { username?: string } | null)?.username ?? ""), member: true }
+  }
+  const supabase = await createClient()
   const { data: creator } = await supabase.from("creators").select("id").eq("user_id", user.id).maybeSingle()
   if (!creator) return null
   const { data: profile } = await supabase.from("profiles").select("username").eq("id", user.id).maybeSingle()
-  return { creatorId: (creator as { id: string }).id, username: String((profile as { username?: string } | null)?.username ?? "") }
+  return { creatorId: (creator as { id: string }).id, username: String((profile as { username?: string } | null)?.username ?? ""), member: false }
 }
 
 export async function GET() {
   const me = await owner()
+  if (me instanceof NextResponse) return me
   if (!me) return signedOutOrRetry(NextResponse.json({ error: "Sign in first." }, { status: 401 }))
   const own = await websiteHandleOf(me.creatorId)
   return NextResponse.json({ handle: effectiveHandle(own, me.username), username: me.username, own: Boolean(own) })
@@ -43,7 +72,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const me = await owner()
+  if (me instanceof NextResponse) return me
   if (!me) return signedOutOrRetry(NextResponse.json({ error: "Sign in first." }, { status: 401 }))
+  if (me.member) return NextResponse.json({ error: DOMAINS_OWNER_ONLY_ADDRESS }, { status: 403 })
   const body = (await request.json().catch(() => ({}))) as { handle?: unknown }
   const wanted = normalizeHandle(typeof body.handle === "string" ? body.handle : "")
   const problem = handleProblem(wanted)
