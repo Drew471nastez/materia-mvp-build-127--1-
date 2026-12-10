@@ -7643,9 +7643,9 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     const leftOk = await leftSaved.catch(() => false)
     clearHistory()
     keepPageLeft(leaving, leavingSections, leftOk, leavingDirty)
-    forgetPage(pageKey)
     /* Written above without a version: no version held from an earlier page of this name goes with its first save. */
     draftVersions.current.pages.delete(pageKey)
+    forgetPage(pageKey)
     setCustomPages(prev => [...prev, newPage])
     setAddPageOpen(false)
     setNewPageTitle("")
