@@ -102,7 +102,7 @@ export async function POST(request: Request) {
       bucket: "password-reset",
       subjects: [addressSubject(request), emailSubject(email)],
       windows: LIMITS.email,
-      message: "A reset link was already sent. Check your inbox, then try again shortly.",
+      message: "Too many tries from here. Try again in a few minutes.",
     })
     if (limited) return limited
 
