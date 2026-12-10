@@ -7609,6 +7609,21 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       `page_content-${Date.now()}`,
     )
 
+    /*
+      THE PAGE ON SCREEN IS LEFT AS A PAGE SWITCH LEAVES IT (round 86,
+      scripts/check-editor-hunt-r86.mjs). Making a page opens it, and this
+      path skipped what handlePageChange does on the way out: the history
+      stayed, so Undo on the new page put the page left behind onto it and
+      autosave wrote that there; and the copy held of the page left was not
+      renewed, so going back to it within ten minutes showed it as it was
+      before the edit, and the next save wrote the edit away. Its unsaved
+      edit is saved now, while `currentPage` and `sections` still describe it.
+    */
+    const leaving = currentPage
+    const leavingSections = sections
+    const leavingDirty = isDirty && !saving && !publishing
+    const leftSaved: Promise<boolean> = leavingDirty ? saveDraft({ quiet: true }) : Promise.resolve(true)
+
     // Save sections for the new page. A page that did not save is not a
     // page, so the switcher is not told about one.
     try {
@@ -7624,6 +7639,9 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       return
     }
 
+    const leftOk = await leftSaved.catch(() => false)
+    clearHistory()
+    keepPageLeft(leaving, leavingSections, leftOk, leavingDirty)
     forgetPage(pageKey)
     setCustomPages(prev => [...prev, newPage])
     setAddPageOpen(false)
