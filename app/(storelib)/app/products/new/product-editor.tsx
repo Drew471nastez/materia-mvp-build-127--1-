@@ -2080,21 +2080,41 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
   }
   saveDraftRef.current = saveDraftForLeave
 
-  // Handle publish/unpublish toggle
+  /*
+    PUBLISH AND UNPUBLISH, from the Status card and the more menu.
+
+    PUBLISH IS THE BAR'S SAVE (round 86). It used to set the status column
+    and nothing else: whatever was typed since the last save (a price, a
+    title) stayed on the screen while the row as last saved went live, and
+    none of Save's checks ran. A draft kept on the way to Settings, with no
+    file, photo or category, went on sale from one press, and a buyer paid
+    for a download with nothing in it. Now publishing saves the form and
+    publishes it, through the same checks as Save.
+
+    Unpublish only takes it off the page: it needs nothing checked, and the
+    edits on the screen stay there to be saved.
+  */
   const handleTogglePublish = async () => {
     if (!productId || !creatorId) return
+    if (!isPublished) {
+      await handleSaveChanges()
+      return
+    }
 
     setIsLoading(true)
     const supabase = createClient()
 
     try {
       const newStatus = isPublished ? "draft" : "published"
-      const { error: updateError } = await supabase
+      const { data: changedRows, error: updateError } = await supabase
         .from("products")
         .update({ status: newStatus })
         .eq("id", productId)
+        .select("id")
 
       if (updateError) throw updateError
+      /* An update row level security turned down changes nothing and says nothing: not "unpublished" when it is still live. */
+      if (!changedRows?.length) throw new Error(tt("That did not change. Try again."))
 
       announceChange({ product: productId })
       /* The list's row has a new status: its badge is corrected in the list's kept copy (../list-return updateListCopy). */

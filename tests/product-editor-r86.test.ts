@@ -1,0 +1,105 @@
+/**
+ * ===========================================================================
+ *  ROUND 86: WHAT A HUNT THROUGH THE PRODUCT EDITOR FOUND, PINNED
+ * ===========================================================================
+ *
+ * 1. Publish published the row as last saved, unchecked. The Status card's
+ *    Publish (and the more menu's) set products.status and nothing else.
+ *    Edits on the screen (a price just typed) stayed unsaved while the old
+ *    row went live, and none of Save's checks ran: a draft kept on the way
+ *    to Settings with no file, photo or category went on sale in one press,
+ *    and checkout sells a download with no files. Publish is now the bar's
+ *    Save (handleSaveChanges): the form saved, checked, and published.
+ *
+ * 2. The cover changed on its own. The editor opened every product with its
+ *    YouTube video first, wherever the creator had put it. A product saved
+ *    with a photo first (the photo is the shop's cover) opened with the
+ *    video first, and the next Save, of anything, made the YouTube
+ *    thumbnail the cover. Measured with the editor's save before the fix:
+ *    3 of 3 photo-first orders came back with the YouTube thumbnail as the
+ *    cover after one reopen and save. Also, the editor took five YouTube
+ *    videos and saved only the first (video_url is one column): it now
+ *    takes one.
+ */
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import { MAX_YOUTUBE_VIDEOS, mediaColumns, mediaOf, type MediaItem } from "@/app/(storelib)/app/products/new/editor-form"
+
+let passed = 0
+let failed = 0
+const failures: string[] = []
+function check(name: string, ok: boolean, detail: unknown = "") {
+  if (ok) { passed++; console.log(`  ok    ${name}`) }
+  else { failed++; failures.push(name); console.log(`  FAIL  ${name}${detail ? `\n        ${typeof detail === "string" ? detail : JSON.stringify(detail).slice(0, 700)}` : ""}`) }
+}
+const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8")
+const CATALOGS = ["de", "es", "it", "pl", "fr", "pt-BR"].map((l) => read(`lib/i18n/catalog/${l}.ts`))
+const translated = (s: string) => CATALOGS.every((c) => c.includes(`\n ${JSON.stringify(s)}:`))
+
+/** The body of a function in a source file, up to the next one at its own indent. */
+function bodyOf(src: string, start: string): string {
+  const at = src.indexOf(start)
+  if (at < 0) return ""
+  const rest = src.slice(at + start.length)
+  const end = rest.search(/\n {2}(const|function) \w+/)
+  return end < 0 ? rest : rest.slice(0, end)
+}
+
+console.log("\n1. Publish saves the form and runs Save's checks")
+{
+  const editor = read("app/(storelib)/app/products/new/product-editor.tsx")
+  const toggle = bodyOf(editor, "const handleTogglePublish = async () => {")
+  check("the handler is there", toggle.length > 0)
+  const goLive = toggle.indexOf("if (!isPublished)")
+  const save = toggle.indexOf("await handleSaveChanges()")
+  const statusOnly = toggle.indexOf('.update({ status: newStatus })')
+  check("going live goes through handleSaveChanges (the bar's Save, with its checks)", goLive >= 0 && save > goLive && save < goLive + 120, toggle.slice(0, 400))
+  check("  and returns before the status-only update, which is left to Unpublish", save >= 0 && statusOnly > save && /await handleSaveChanges\(\)\s*\n\s*return\s*\n/.test(toggle))
+  const saveChanges = bodyOf(editor, "const handleSaveChanges = async (): Promise<boolean> => {")
+  check("handleSaveChanges checks a file, a photo and a category, and saves with publish", /Upload a file/.test(saveChanges) && /Add a photo or video/.test(saveChanges) && /Pick a category/.test(saveChanges) && /saveProduct\(true\)/.test(saveChanges))
+  check("Unpublish says so only when a row changed", /\.select\("id"\)/.test(toggle) && /!changedRows\?\.length/.test(toggle))
+  check("  in words every catalog has", translated("That did not change. Try again."))
+  check("both buttons still call it", (editor.match(/handleTogglePublish/g) ?? []).length >= 3)
+}
+
+console.log("\n2. The media list opens as it was saved: the cover stays the cover")
+{
+  const Y = "https://www.youtube.com/embed/abcdefghijk"
+  const Y_THUMB = "https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg"
+  const A: MediaItem = { id: "a", type: "image", url: "https://x/a.jpg" }
+  const B: MediaItem = { id: "b", type: "image", url: "https://x/b.jpg", original: "https://x/b-original.jpg" }
+  const V: MediaItem = { id: "v", type: "video", url: "https://x/u/products/1-a-37s.mp4" }
+  const YT: MediaItem = { id: "y", type: "youtube", url: Y }
+  const orders: Record<string, MediaItem[]> = {
+    "photo, YouTube": [A, YT],
+    "photo, YouTube, photo": [A, YT, B],
+    "photo, photo, YouTube": [A, B, YT],
+    "YouTube, photo": [YT, A],
+    "YouTube alone": [YT],
+    "video file, YouTube, photo": [V, YT, A],
+    "photo, video file": [A, V],
+  }
+  for (const [name, items] of Object.entries(orders)) {
+    const saved = mediaColumns(items)
+    const reopened = mediaOf(saved as never)
+    const again = mediaColumns(reopened)
+    check(`${name}: saved again unchanged, cover ${saved.thumbnail_url}`, JSON.stringify(again) === JSON.stringify(saved), { saved, reopened: reopened.map((m) => m.type), again })
+    check(`  the first item opens first`, reopened[0]?.type === items[0].type, reopened.map((m) => m.type))
+  }
+  check("a YouTube video first is the cover by its thumbnail", mediaColumns([YT, A]).thumbnail_url === Y_THUMB)
+  check("a photo first is the cover, never the YouTube thumbnail", mediaColumns([A, YT]).thumbnail_url === A.url)
+  check("a photo after the first is saved as uploaded", JSON.stringify(mediaColumns([A, B]).gallery_urls) === JSON.stringify([A.url, B.original]))
+  check("an older row with no cover opens with its video first", mediaOf({ video_url: Y, thumbnail_url: null, gallery_urls: ["https://x/a.jpg"] } as never)[0]?.type === "youtube")
+
+  check("one YouTube video, the one video_url holds", MAX_YOUTUBE_VIDEOS === 1)
+  const editor = read("app/(storelib)/app/products/new/product-editor.tsx")
+  check("the editor saves its media through mediaColumns", /const media = mediaColumns\(mediaItems\)/.test(editor) && /thumbnail_url: media\.thumbnail_url/.test(editor) && /video_url: media\.video_url/.test(editor))
+  check("  and has no limit of its own", !/const MAX_YOUTUBE_VIDEOS = /.test(editor))
+  check("  a second video is refused in words every catalog has", editor.includes('tt("A product has one YouTube video. Remove this one to add another.")') && translated("A product has one YouTube video. Remove this one to add another."))
+}
+
+console.log(`\n${passed} passed, ${failed} failed`)
+if (failed) {
+  console.log("Failures:\n  " + failures.join("\n  "))
+  process.exit(1)
+}
