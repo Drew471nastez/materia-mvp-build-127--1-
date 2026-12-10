@@ -33,6 +33,16 @@
  *    templates, 23 of them printed in the header or footer). The live site
  *    and the canvas now leave such a link out, as Shopify takes a deleted
  *    page out of its menus; the stored menus are untouched.
+ *
+ * 3. A template's pictures drawn square on an installed website. The
+ *    import stores each picture under the hash of its bytes
+ *    (lib/themes/imported-theme-store.ts), a name that says no size, and
+ *    the live route gives the engine no other way to know it, so every one
+ *    was an image object 1600 by 1600: square width and height on the
+ *    <img>, a square aspect_ratio, while the preview, given each file's
+ *    size, drew it right (scripts/check-picture-shape-r86.mjs: layout
+ *    shift on load up to 0.042 installed against 0 in the preview). The
+ *    import now names a picture with its size, as a product photo is named.
  */
 import { readFileSync } from "node:fs"
 import { importTemplate } from "../scripts/theme-templates/site"
@@ -102,7 +112,63 @@ async function menus() {
   check("  and so does the builder's canvas, with the pages it has just made", /compatMenus\(canvasMenus as never, \[\.\.\.rowPageKeys, \.\.\.customPages[^\n]*onlyPagesItHas/.test(editor))
 }
 
-logo().then(menus).then(() => {
+/* Each <img> drawn from one of the template's pictures, in the page's order: the picture's file name and the width and height it is given. */
+function pictureBoxes(html: string, fileOf: (name: string) => string | undefined): string[] {
+  const out: string[] = []
+  for (const m of html.matchAll(/<img\b[^>]*>/g)) {
+    const src = decodeURIComponent(m[0].match(/\bsrc="([^"]+)"/)?.[1] ?? "")
+    const name = src.match(/\/(?:__media|u1\/imported)\/([^?&"]+)/)?.[1]
+    const file = name ? fileOf(name) : undefined
+    if (!file) continue
+    out.push(`${file} ${m[0].match(/\bwidth="(\d+)"/)?.[1] ?? "-"}x${m[0].match(/\bheight="(\d+)"/)?.[1] ?? "-"}`)
+  }
+  return out
+}
+
+async function pictures() {
+  console.log("\n3. PICTURES: a template's pictures keep their shape on an installed website")
+  const { importedMediaName } = await import("@/lib/themes/imported-theme-store")
+  const { themeOfInstall } = await import("@/lib/storelib-theme/compat/page")
+  const { ASSET_MAP_PATH } = await import("@/lib/storelib-theme/compat/install")
+  const { createHash } = await import("node:crypto")
+  const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex").slice(0, 32)
+  const wide = new Uint8Array(readFileSync("scripts/theme-templates/wide-logo-r86.png"))
+  check("a picture is stored under its hash and its size", importedMediaName(wide, "png", "image") === `${sha(wide)}.sl800x200.png`, importedMediaName(wide, "png", "image"))
+  check("  a video, or a file whose size cannot be read, under its hash alone", importedMediaName(wide, "mp4", "video") === `${sha(wide)}.mp4` && importedMediaName(new Uint8Array(40), "png", "image") === `${sha(new Uint8Array(40))}.png`)
+  check("  the import names what it uploads so", /const file = importedMediaName\(asset\.bytes, ext, type\.kind\)/.test(readFileSync("lib/themes/imported-theme-store.ts", "utf8")))
+  const home = async (site: ReturnType<typeof auditSite>["site"]) => String((await answer(site, { method: "GET", path: "/", query: new URLSearchParams(), body: null, cart: [] })).body)
+  for (const template of ["merch", "clothing", "coach"]) {
+    const imported = await importTemplate(`materia/${template}`)
+    /* The preview: the engine given each picture's size from its file (scripts/theme-templates/site.ts). */
+    const preview = pictureBoxes(await home(auditSite(imported, template, false).site), (n) => (imported.media.has(n) ? n : undefined))
+    /* Installed: the theme as the live route makes it (lib/website-builder/compat-site.ts compatThemeFor), no imageSize, each picture at the address the import stored it. */
+    const installed = async (name: (bytes: Uint8Array, ext: string) => string) => {
+      const urls: Record<string, string> = {}
+      const fileOf = new Map<string, string>()
+      for (const [file, bytes] of imported.media) {
+        const stored = name(bytes, file.split(".").pop() ?? "")
+        urls[file] = `https://cdn.test/u1/imported/${stored}`
+        fileOf.set(stored, file)
+      }
+      const built = auditSite(imported, template, false)
+      const files = { ...imported.files, [ASSET_MAP_PATH]: JSON.stringify(urls) }
+      built.site.theme = themeOfInstall(files, imported.theme.settings, {
+        assetUrl: (n) => urls[n] ?? `/__asset/${encodeURIComponent(n)}`,
+        assetText: (n) => files[`shopify/assets/${n}`] ?? null,
+        imageUrl: (v) => (/^https?:\/\//.test(v) || v.startsWith("/") ? v : urls[decodeURIComponent(v.match(/^shopify:\/\/shop_images\/([^?#]+)/)?.[1] ?? "")] ?? ""),
+      })
+      const boxes = pictureBoxes(await home(built.site), (n) => fileOf.get(n))
+      return { boxes, differ: boxes.filter((b, i) => b !== preview[i]).concat(boxes.length === preview.length ? [] : ["a different number of pictures"]) }
+    }
+    const before = await installed((bytes, ext) => `${sha(bytes)}.${ext}`)
+    const now = await installed((bytes, ext) => importedMediaName(bytes, ext, "image"))
+    console.log(`        ${template}: ${preview.length} pictures; named by hash alone, ${before.differ.length} drawn at another width and height than in the preview; by hash and size, ${now.differ.length}`)
+    check(`${template}: its pictures are drawn`, preview.length > 0 && now.boxes.length === preview.length, { preview: preview.length, installed: now.boxes.length })
+    check(`  ${template}: each with the width and height the preview gives it`, now.differ.length === 0, now.differ.slice(0, 4))
+  }
+}
+
+logo().then(menus).then(pictures).then(() => {
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) console.log(failures.map((f) => `  - ${f}`).join("\n"))
   process.exit(failed ? 1 : 0)
