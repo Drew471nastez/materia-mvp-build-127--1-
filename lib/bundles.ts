@@ -215,9 +215,15 @@ export async function ensureProductBundle(
       .from(bucket)
       .createSignedUrl(asset.file_path, 300) // 5-min window to download
 
+    /*
+      EVERY FILE OR NO ZIP (round 88). A file storage would not sign, or answered with an error (a 503, a 429),
+      was skipped and the ZIP saved under the hash of all the files, so every later buyer got it with that file
+      missing until the creator changed the files. Now nothing is saved: this download gets the files one by one,
+      and the next one builds the ZIP again.
+    */
     if (!signed?.signedUrl) {
-      console.warn(`[bundles] Could not sign URL for asset ${asset.id}`)
-      continue
+      console.warn(`[bundles] Could not sign URL for asset ${asset.id}; no ZIP this time`)
+      return null
     }
 
     /*
@@ -231,8 +237,8 @@ export async function ensureProductBundle(
     })
     if (!res) return null
     if (!res.ok) {
-      console.warn(`[bundles] Could not fetch asset ${asset.id}: HTTP ${res.status}`)
-      continue
+      console.warn(`[bundles] Could not fetch asset ${asset.id}: HTTP ${res.status}; no ZIP this time`)
+      return null
     }
 
     const bytes = await res.arrayBuffer().catch(() => null)
