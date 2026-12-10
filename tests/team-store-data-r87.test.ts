@@ -100,6 +100,8 @@ async function main() {
     check("  adding evidence needs Change payouts", /moneyCaller\("payouts", "manage"/.test(disputes))
     const timeline = code("app/api/stripe/order-timeline/route.ts")
     check("a sale's payout steps are read for the store (moneyCaller)", /moneyCaller\("payouts", "view"/.test(timeline) && !/\.eq\("user_id", user\.id\)/.test(timeline))
+    const invoice = code("app/api/stripe/invoice/route.ts")
+    check("a sale's invoice is the store's (moneyCaller), never refused for a member with Payouts", /moneyCaller\("payouts", "view"/.test(invoice) && /\.eq\("id", caller\.creatorId\)/.test(invoice) && !/\.eq\("user_id", user\.id\)/.test(invoice))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)
