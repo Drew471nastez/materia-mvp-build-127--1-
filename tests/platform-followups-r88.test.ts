@@ -7,11 +7,21 @@
  *    nothing the person was told to try again, and each try used another,
  *    until the link said its limit was reached with no file ever sent. Now
  *    the files are signed first and the download counted only after.
+ *
+ * 2. A segment by what people bought (lib/email-campaigns/segments-server.ts
+ *    boughtByEmail) read the store's orders and, when that read failed,
+ *    stopped and carried on with what it had: nobody, or the first pages
+ *    only. A "never bought" segment then held every buyer, and an email
+ *    meant for people who had not bought went to customers. Now the read
+ *    failing fails the segment, and the send says try again, as a failed
+ *    subscriber read already did.
  */
 import "./_journey/env"
 import { Journey } from "./_journey/harness"
 import { createAdminClient } from "../lib/supabase/admin"
 import { serveTokenDownload } from "../lib/storage/token-download"
+import { segmentMemberIds } from "../lib/email-campaigns/segments-server"
+import { fakeDb } from "./_fake-db"
 import { randomUUID } from "node:crypto"
 
 let passed = 0
@@ -56,7 +66,40 @@ async function tokenDownloads(j: Journey) {
   j.net.routes.pop()
 }
 
+async function segments() {
+  console.log("\n2. A segment by what people bought, when the orders cannot be read")
+  const CREATOR = "33333333-3333-4333-8333-333333333333"
+  const subscribers = [
+    { id: "s-buyer", creator_id: CREATOR, email: "buyer@example.com", status: "subscribed", is_active: true, source: "checkout", subscribed_at: "2026-11-01T00:00:00Z" },
+    { id: "s-new", creator_id: CREATOR, email: "new@example.com", status: "subscribed", is_active: true, source: "onepage", subscribed_at: "2026-11-02T00:00:00Z" },
+  ]
+  const orders = [{ id: "o1", creator_id: CREATOR, buyer_email: "buyer@example.com", product_id: "p1", status: "completed" }]
+  const ok = fakeDb({ subscribers, orders })
+  const picked = await segmentMemberIds(ok as never, CREATOR, { purchased: "not_bought" })
+  check("orders read: \"never bought\" holds only the subscriber who never bought", picked.join() === "s-new", picked)
+
+  const down = fakeDb({ subscribers, orders }, { failWith: { orders: { code: "57014", message: "canceling statement due to statement timeout" } } })
+  let outcome: string
+  try {
+    outcome = `picked ${JSON.stringify(await segmentMemberIds(down as never, CREATOR, { purchased: "not_bought" }))}`
+  } catch {
+    outcome = "failed"
+  }
+  console.log(`  measured: orders read timing out, "never bought" segment: ${outcome}`)
+  check("orders not read: the segment fails, it does not take everyone for a non buyer", outcome === "failed", outcome)
+  let boughtOutcome: string
+  try {
+    boughtOutcome = `picked ${JSON.stringify(await segmentMemberIds(down as never, CREATOR, { purchased: "bought" }))}`
+  } catch {
+    boughtOutcome = "failed"
+  }
+  check("  nor everyone for nobody (\"bought something\")", boughtOutcome === "failed", boughtOutcome)
+  const anyone = await segmentMemberIds(down as never, CREATOR, { purchased: "any" })
+  check("  a segment that does not ask what was bought still works without the orders", anyone.length === 2, anyone)
+}
+
 async function main() {
+  await segments()
   const j = await Journey.start()
   await tokenDownloads(j)
   console.log(`\n${passed} passed, ${failed} failed`)

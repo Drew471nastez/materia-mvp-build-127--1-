@@ -16,7 +16,12 @@ export async function boughtByEmail(db: Db, creatorId: string): Promise<{ anyByE
   const byProduct = new Map<string, Set<string>>()
   for (let from = 0; from < 200_000; from += 1000) {
     const { data, error } = await db.from("orders").select("buyer_email, product_id").eq("creator_id", creatorId).eq("status", "completed").not("buyer_email", "is", null).order("id", { ascending: true }).range(from, from + 999)
-    if (error) break
+    /*
+      A READ THAT FAILED IS NOT "BOUGHT NOTHING" (round 88). It stopped here and went on with what it had (nobody,
+      or the first pages): a "never bought" segment then held every buyer, and its email went to customers. It
+      throws, as the subscribers' read below does, and the send says try again (lib/email-campaigns/queue.ts).
+    */
+    if (error) throw new Error("segment orders")
     for (const o of (data ?? []) as { buyer_email: string | null; product_id: string | null }[]) {
       const email = (o.buyer_email ?? "").trim().toLowerCase()
       if (!email) continue
