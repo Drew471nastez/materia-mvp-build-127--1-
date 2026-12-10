@@ -13403,6 +13403,7 @@ const words: Record<string, string> = {
  "{value} stars": "{value} estrellas",
  "{value} this order{where}": "{value} este pedido{where}",
  "{value} transactions total": "{value} transacciones en total",
+ "Lost disputes: -{amount}, already taken off net earnings": "Disputas perdidas: -{amount}, ya descontadas de las ganancias netas",
  "{value} video": "Vídeo de {value}",
  "{value} was taken back from your balance. New sales cover it first, with nothing for you to do, and Cash out comes back once your balance is above zero.": "Se descontaron {value} de tu saldo. Las ventas nuevas lo cubren primero, sin que hagas nada, y Retirar vuelve cuando tu saldo supere cero.",
  "{value}% off": "{value} % de descuento",

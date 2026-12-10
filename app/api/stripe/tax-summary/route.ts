@@ -70,6 +70,7 @@ export async function GET(request: Request) {
         platformFees: 0,
         netEarnings: 0,
         refunds: 0,
+        disputesLost: 0,
         transactionCount: 0,
         monthlyBreakdown: [],
         productBreakdown: [],
@@ -117,20 +118,43 @@ export async function GET(request: Request) {
     const usd = await inStoreCurrency(adminSupabase, creator.id, (orders || []) as Array<{ amount_cents: number | null; fee_cents: number | null; created_at: string; status: string; product_id: string; refund_amount_cents: number | null; currency: string | null }>, "USD")
     const allOrders = usd.rows
 
+    /*
+      DISPUTES THE SELLER LOST (round 88): the bank took that money back, so it is not earnings. Each is taken off in
+      the month it was lost, converted to dollars at that day's rate exactly as the sales are. A won dispute gives the
+      money back and an inquiry never took any, so neither counts. A database without the disputes table (part 82)
+      has none to take off; any other failure fails the summary rather than leave a loss out of a tax figure.
+    */
+    const { data: disputeRows, error: disputeError } = await adminSupabase
+      .from("payment_disputes")
+      .select("amount_minor, currency, closed_at")
+      .eq("creator_id", creator.id)
+      .eq("outcome", "lost")
+      .eq("inquiry", false)
+      .gte("closed_at", startDate)
+      .lt("closed_at", endDate)
+    if (disputeError && !/payment_disputes|42P01|PGRST205/i.test(`${disputeError.code ?? ""} ${disputeError.message ?? ""}`)) throw new Error(`disputes read failed: ${disputeError.message}`)
+    const lostUsd = await inStoreCurrency(
+      adminSupabase,
+      creator.id,
+      ((disputeError ? [] : disputeRows) ?? []).map((d: { amount_minor: number | null; currency: string | null; closed_at: string }) => ({ amount_cents: Number(d.amount_minor) || 0, currency: d.currency, created_at: d.closed_at })),
+      "USD",
+    )
+
     // Aggregate totals
     let grossEarnings = 0
     let platformFees = 0
     let refunds = 0
+    let disputesLost = 0
     let transactionCount = 0
 
     // Monthly breakdown
-    const monthly: Record<string, { gross: number; fees: number; refunds: number; count: number }> = {}
+    const monthly: Record<string, { gross: number; fees: number; refunds: number; disputesLost: number; count: number }> = {}
     // Product breakdown
     const byProduct: Record<string, { gross: number; fees: number; count: number }> = {}
 
     for (const order of allOrders) {
       const month = new Date(order.created_at).toISOString().slice(0, 7) // "2025-01"
-      if (!monthly[month]) monthly[month] = { gross: 0, fees: 0, refunds: 0, count: 0 }
+      if (!monthly[month]) monthly[month] = { gross: 0, fees: 0, refunds: 0, disputesLost: 0, count: 0 }
       if (!byProduct[order.product_id]) byProduct[order.product_id] = { gross: 0, fees: 0, count: 0 }
 
       const amount = order.amount_cents || 0
@@ -146,14 +170,29 @@ export async function GET(request: Request) {
       byProduct[order.product_id].fees += fee
       byProduct[order.product_id].count += 1
 
-      if (order.status === "refunded") {
-        const refundAmt = order.refund_amount_cents || amount
+      /*
+        What went back to the buyer, whatever the row reads now (round 88): a row refunded in part and then disputed
+        reads "disputed" with its refund still recorded, and that refund went out of the figures. A "refunded" row with
+        no amount recorded is a refund in full, as before.
+      */
+      const recorded = Math.max(0, Number(order.refund_amount_cents) || 0)
+      const refundAmt = recorded > 0 ? Math.min(recorded, amount) : order.status === "refunded" ? amount : 0
+      if (refundAmt > 0) {
         refunds += refundAmt
         monthly[month].refunds += refundAmt
       }
     }
 
-    const netEarnings = grossEarnings - platformFees - refunds
+    for (const lost of lostUsd.rows) {
+      const cents = Math.max(0, Number(lost.amount_cents) || 0)
+      if (cents <= 0) continue
+      const month = new Date(lost.created_at).toISOString().slice(0, 7)
+      if (!monthly[month]) monthly[month] = { gross: 0, fees: 0, refunds: 0, disputesLost: 0, count: 0 }
+      disputesLost += cents
+      monthly[month].disputesLost += cents
+    }
+
+    const netEarnings = grossEarnings - platformFees - refunds - disputesLost
 
     // Format monthly breakdown
     const monthlyBreakdown = Object.entries(monthly)
@@ -164,7 +203,8 @@ export async function GET(request: Request) {
         grossCents: data.gross,
         feesCents: data.fees,
         refundsCents: data.refunds,
-        netCents: data.gross - data.fees - data.refunds,
+        disputesLostCents: data.disputesLost,
+        netCents: data.gross - data.fees - data.refunds - data.disputesLost,
         transactionCount: data.count,
       }))
 
@@ -192,10 +232,11 @@ export async function GET(request: Request) {
       platformFees,
       netEarnings,
       refunds,
+      disputesLost,
       transactionCount,
       isEligible,
       currency: "usd",
-      unconverted: usd.unconverted,
+      unconverted: usd.unconverted + lostUsd.unconverted,
       monthlyBreakdown,
       productBreakdown,
       generatedAt: new Date().toISOString(),

@@ -2642,6 +2642,11 @@ function TaxDocumentsSection({
                 <p className="text-[11px] text-[#9ca3af] mt-2">
                   {tt("{value} transactions total", { value: summaryData.transactionCount.toLocaleString(appLocale()) })}
                 </p>
+                {summaryData.disputesLost > 0 ? (
+                  <p className="text-[11px] text-[#9ca3af] mt-1" data-disputes-lost="">
+                    {tt("Lost disputes: -{amount}, already taken off net earnings", { amount: fmtUsd(summaryData.disputesLost) })}
+                  </p>
+                ) : null}
               </div>
 
               {/* Monthly breakdown */}
