@@ -8,6 +8,7 @@ import "server-only"
  */
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { canDeliver, decideAccess, isPlausibleToken, type AccessDecision } from "./rules"
+import { standingEntitlements } from "@/lib/memberships/standing"
 
 export interface DownloadAsset {
   id: string
@@ -116,7 +117,8 @@ export async function resolveDownloadAccess(
     ])
     isCreator = !!(creatorRes as any).data
     accountOrders = ((ordersRes as any).data ?? []) as any[]
-    entitlements = ((entRes as any).data ?? []) as any[]
+    /* A row a membership gave counts only while that membership gives access (lib/memberships/standing.ts). */
+    entitlements = await standingEntitlements(admin, ((entRes as any).data ?? []) as any[])
   }
 
   /*

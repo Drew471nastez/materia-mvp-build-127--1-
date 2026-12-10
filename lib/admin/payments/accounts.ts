@@ -5,6 +5,7 @@ import { fetchStripeBalances, maskExternalAccount, readCreatorStripe, syncStripe
 import { getStorelibPaymentsStatus, statusFactsOf } from "@/lib/payments/stripe/status"
 import { canAcceptPayments, sellerFactsOfAccount } from "@/lib/payments/stripe/readiness"
 import { stripe } from "@/lib/stripe"
+import { orSearchWords } from "@/lib/search/or-words"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -17,7 +18,11 @@ export async function listPaymentAccounts(db: Db, q: string | null, page: number
   if (q?.trim()) {
     const t = q.trim()
     if (/^[0-9a-f-]{36}$/i.test(t)) query = query.or(`id.eq.${t},stripe_account_id.eq.${t}`)
-    else query = query.or(`slug.ilike.%${t}%,display_name.ilike.%${t}%`)
+    else {
+      /* The words never as filter syntax (lib/search/or-words). */
+      const words = orSearchWords(t)
+      query = query.or(`slug.ilike.%${words}%,display_name.ilike.%${words}%`)
+    }
   }
   const from = (Math.max(1, page) - 1) * pageSize
   const { data, error, count } = await query.range(from, from + pageSize - 1)

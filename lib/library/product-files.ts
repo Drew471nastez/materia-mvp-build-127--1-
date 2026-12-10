@@ -1,6 +1,7 @@
 import "server-only"
 
 import { decideAccess } from "@/lib/receipts/rules"
+import { standingEntitlements } from "@/lib/memberships/standing"
 
 /**
  * ===========================================================================
@@ -44,7 +45,8 @@ export async function libraryProductFiles(
     /* Whole rows, as the download door reads them: variant_id arrived later. */
     db.from("entitlements").select("*").eq("buyer_id", input.userId).eq("product_id", input.productId),
   ])
-  const entitlements = ((entRes?.error ? [] : entRes?.data) ?? []) as { variant_id?: string | null }[]
+  /* A row a membership gave, only while that membership gives access, as at the door (lib/memberships/standing.ts). */
+  const entitlements = await standingEntitlements(db, ((entRes?.error ? [] : entRes?.data) ?? []) as { variant_id?: string | null; membership_id?: string | null }[])
 
   const variants = new Set<string>()
   for (const o of input.orders) if (o.variant_id) variants.add(o.variant_id)
