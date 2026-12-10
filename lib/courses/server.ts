@@ -23,6 +23,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { STORAGE_BUCKET } from "@/lib/storage/plans"
 import { isLessonMediaPath, lessonAccess, productLevel, type LessonAccess, type ProductLevel } from "./access"
 import { externalVideo } from "./external"
+import { standingEntitlements } from "@/lib/memberships/standing"
 import {
   progressMap,
   summarize,
@@ -121,10 +122,12 @@ export async function readProduct(db: Db, productId: string): Promise<ProductRow
  */
 export async function ownsProduct(db: Db, userId: string, productId: string): Promise<boolean> {
   const [ent, ord] = await Promise.all([
-    db.from("entitlements").select("id").eq("buyer_id", userId).eq("product_id", productId).limit(1),
+    /* Whole rows: membership_id says a membership gave it, and then it counts only while that membership gives access (lib/memberships/standing.ts). */
+    db.from("entitlements").select("*").eq("buyer_id", userId).eq("product_id", productId).limit(20),
     db.from("orders").select("id").eq("buyer_id", userId).eq("product_id", productId).eq("status", "completed").limit(1),
   ])
-  if (((ent.data as unknown[] | null)?.length ?? 0) > 0 || ((ord.data as unknown[] | null)?.length ?? 0) > 0) return true
+  if (((ent.data as unknown[] | null)?.length ?? 0) > 0 && (await standingEntitlements(db, (ent.data as { membership_id?: string | null }[] | null) ?? [])).length > 0) return true
+  if (((ord.data as unknown[] | null)?.length ?? 0) > 0) return true
   return communityGrant(db, userId, productId)
 }
 

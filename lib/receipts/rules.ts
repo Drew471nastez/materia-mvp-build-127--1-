@@ -340,8 +340,12 @@ export interface AccessEvidence {
   receiptOrder?: { product_id: string; variant_id: string | null; status: string | null; amount_cents?: number | null; refund_amount_cents?: number | null } | null
   /** The signed-in person's own orders for this product. */
   accountOrders?: Array<{ variant_id: string | null; status: string | null; amount_cents?: number | null; refund_amount_cents?: number | null }>
-  /** Their entitlements for this product. */
-  entitlements?: Array<{ variant_id?: string | null }>
+  /**
+   * Their entitlements for this product. One carrying `membership_id` came
+   * with a membership, and the caller passes it only while that membership
+   * gives access (lib/memberships/standing.ts).
+   */
+  entitlements?: Array<{ variant_id?: string | null; membership_id?: string | null }>
   /** They created the product. */
   isCreator?: boolean
   /** variant id to the asset ids mapped to it. */
@@ -389,6 +393,7 @@ export function decideAccess(e: AccessEvidence): AccessDecision {
   const orders = e.accountOrders ?? []
   if (orders.length > 0) {
     const paid = orders.filter((o) => canDeliver(o))
+    let refusal: AccessDecision
     if (paid.length === 0) {
       const states = orders.map((o) => accessStateOf(o))
       const worst: AccessState = states.includes("refunded")
@@ -398,12 +403,23 @@ export function decideAccess(e: AccessEvidence): AccessDecision {
           : states.includes("pending")
             ? "pending"
             : "failed"
-      return { ok: false, reason: receiptDenial && receiptDenial !== "denied" ? receiptDenial : reasonFor(worst) }
+      refusal = { ok: false, reason: receiptDenial && receiptDenial !== "denied" ? receiptDenial : reasonFor(worst) }
+    } else if (assetAllowedForVariants(e.assetId, paid.map((o) => o.variant_id ?? null), e.variantFiles)) {
+      return { ok: true, via: "account" }
+    } else {
+      refusal = { ok: false, reason: "variant" }
     }
-    if (assetAllowedForVariants(e.assetId, paid.map((o) => o.variant_id ?? null), e.variantFiles)) {
+    /*
+      A MEMBERSHIP THAT STANDS OPENS WHAT IT INCLUDES, whatever happened to
+      an order of the buyer's own (round 86): refunded once, then included
+      in a membership they pay for. Only a membership's row: a refund leaves
+      the purchase's own row in place, and that one never outvotes the order.
+    */
+    const granted = (e.entitlements ?? []).filter((x) => !!x.membership_id)
+    if (granted.length > 0 && assetAllowedForVariants(e.assetId, granted.map((x) => x.variant_id ?? null), e.variantFiles)) {
       return { ok: true, via: "account" }
     }
-    return { ok: false, reason: "variant" }
+    return refusal
   }
 
   const ents = e.entitlements ?? []

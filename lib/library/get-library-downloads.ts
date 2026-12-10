@@ -3,12 +3,15 @@ import { personName } from "@/lib/profile/display-name"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 import { fillOwnedProducts } from "@/lib/library/owned-products"
+import { standingEntitlements } from "@/lib/memberships/standing"
 import { CREATOR_WITH_PROFILE, PROFILE_CARD } from "@/lib/security/public-columns"
 
 type EntitlementRow = {
   id: string
   product_id: string
   created_at: string
+  /** Set when a membership gave it. */
+  membership_id?: string | null
   product: any
   creator: any
 }
@@ -78,6 +81,7 @@ export async function getLibraryDownloads(
         id,
         product_id,
         created_at,
+        membership_id,
         product:products(*),
         creator:creators(${CREATOR_WITH_PROFILE})
       ` as const)
@@ -100,7 +104,8 @@ export async function getLibraryDownloads(
     product and the purchase left the library. Filled back in by id with the
     server's client, only when one is missing (lib/library/owned-products).
   */
-  const owned = await fillOwnedProducts(admin, entitlements as EntitlementRow[] | null)
+  /* A row a membership gave is listed while that membership gives access, as the download door decides (lib/memberships/standing.ts). */
+  const owned = await standingEntitlements(admin, await fillOwnedProducts(admin, entitlements as EntitlementRow[] | null))
 
   owned.forEach((row) => {
     if (row.product?.type === "digital") {

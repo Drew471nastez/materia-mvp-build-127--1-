@@ -35,6 +35,8 @@
  * purchases" is a cap on sales, not a per buyer allowance, so it is not one.
  */
 
+import { standingEntitlements } from "@/lib/memberships/standing"
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = { from: (table: string) => any }
 
@@ -90,8 +92,9 @@ export async function ownershipRows(db: Db, who: OwnerIdentity, productIds: stri
   const reads: Promise<OwnedRow[]>[] = []
   if (who.userId) {
     reads.push(
-      Promise.resolve(db.from("entitlements").select("product_id, variant_id").eq("buyer_id", who.userId).in("product_id", ids)).then(
-        (r: { data?: OwnedRow[] | null; error?: unknown }) => (r?.error ? [] : r?.data ?? []),
+      /* A row a membership gave owns the product only while that membership gives access: a member whose membership ended can buy it outright (lib/memberships/standing.ts). */
+      Promise.resolve(db.from("entitlements").select("product_id, variant_id, membership_id").eq("buyer_id", who.userId).in("product_id", ids)).then(
+        (r: { data?: (OwnedRow & { membership_id?: string | null })[] | null; error?: unknown }) => (r?.error ? [] : standingEntitlements(db, r?.data ?? [])),
         () => [],
       ),
     )
