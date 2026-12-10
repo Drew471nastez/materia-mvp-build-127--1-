@@ -55,6 +55,7 @@ import {
   parseYouTubeUrl,
   mediaColumns,
   MAX_YOUTUBE_VIDEOS,
+  freeWithPricedOptions,
   snapshotOf,
   type DirtyFields,
   type EditorCreator,
@@ -1942,6 +1943,13 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
     if (productType !== "physical" && limitSalesEnabled && readSalesLimit(salesLimit) === null) {
       showToast(tt("Enter how many copies can be sold"))
       document.getElementById("sales-limit")?.focus()
+      return false
+    }
+
+    /* Free with an option that costs money: a buyer is charged the option's price (./editor-form freeWithPricedOptions). */
+    if (productType !== "physical" && freeWithPricedOptions(priceMode, variants)) {
+      showToast(tt("Free products need every option at 0"))
+      scrollToSection("variants")
       return false
     }
 

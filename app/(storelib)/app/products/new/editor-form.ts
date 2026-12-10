@@ -226,6 +226,18 @@ export function seoDescriptionFrom(description: string | null | undefined): stri
   return plain.length > 155 ? plain.substring(0, 152) + "..." : plain
 }
 
+/**
+ * FREE WITH A PRICED OPTION (round 86). Free saved the product at 0 and kept
+ * its options' prices. The shop, the product page and checkout price a
+ * product by its options (lib/pricing/variant-price), so a buyer was shown
+ * and charged the option's price while the editor and Products said Free.
+ * Save refuses it: free means every option is free too.
+ */
+export function freeWithPricedOptions(mode: string, variants: ReadonlyArray<Pick<ProductVariant, "price"> & Partial<Pick<ProductVariant, "payWhatYouWant">>>): boolean {
+  if (mode !== "free") return false
+  return variants.some((v) => !!v.payWhatYouWant || (Number.parseFloat(v.price || "0") || 0) > 0)
+}
+
 /** A YouTube address's video id, or null. */
 export const parseYouTubeUrl = (url: string): string | null => {
   const patterns = [/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/, /^([a-zA-Z0-9_-]{11})$/]
