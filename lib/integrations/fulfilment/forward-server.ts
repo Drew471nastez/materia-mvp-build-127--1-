@@ -34,7 +34,7 @@ import "server-only"
  */
 
 import { createHmac, hkdfSync, randomBytes, timingSafeEqual } from "node:crypto"
-import { orderNumber } from "@/lib/physical/status"
+import { leftToShip, orderNumber } from "@/lib/physical/status"
 import { regionCode } from "@/lib/physical/regions"
 import { carrierOf } from "@/lib/physical/carriers"
 import { openSecret, sealSecret } from "@/lib/physical/secrets"
@@ -302,7 +302,7 @@ async function integrationById(db: Db, creatorId: string, integrationId: string)
  * partner variant the seller matched it to, or by its SKU where the partner confirms it; one with neither is refused here.
  */
 export function providerOrderFor(order: ForwardOrder, locationId: string, autoConfirm: boolean, links?: Map<string, VariantLink> | null, printFiles?: Map<string, { name: string; url: string }> | null): ProviderOrderInput | { error: string } {
-  const open = order.lines.filter((l) => l.requiresShipping && l.locationId === locationId && l.quantity - l.fulfilled > 0)
+  const open = order.lines.filter((l) => l.locationId === locationId && leftToShip(l) > 0)
   if (open.length === 0) return { error: "" }
   const linkOf = (l: ForwardOrderLine) => (links && l.variantId ? (links.get(l.variantId) ?? null) : null)
   const noSku = open.filter((l) => (!l.sku || !String(l.sku).trim()) && !linkOf(l))
@@ -333,7 +333,7 @@ export function providerOrderFor(order: ForwardOrder, locationId: string, autoCo
     },
     lines: open.map((l) => {
       const p = personalizationOf(l.properties, printFiles)
-      return { sku: String(l.sku ?? "").trim(), quantity: l.quantity - l.fulfilled, title: l.variantName ? `${l.title} (${l.variantName})` : l.title, lineId: externalIdOf(l.orderId), variantId: l.variantId ?? null, link: linkOf(l), ...(p.text.length ? { personalization: p.text } : {}), ...(p.files.length ? { printFiles: p.files } : {}) }
+      return { sku: String(l.sku ?? "").trim(), quantity: leftToShip(l), title: l.variantName ? `${l.title} (${l.variantName})` : l.title, lineId: externalIdOf(l.orderId), variantId: l.variantId ?? null, link: linkOf(l), ...(p.text.length ? { personalization: p.text } : {}), ...(p.files.length ? { printFiles: p.files } : {}) }
     }),
     /* A line the buyer personalised goes as a draft, so the seller sees what was asked before it is made (each partner takes only part of it: see personalizationOf). */
     autoConfirm: autoConfirm && !open.some((l) => hasPersonalization(l.properties)),

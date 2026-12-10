@@ -33,6 +33,8 @@ export function fulfillmentStatusOf(lines: LineProgress[], cancelled = false, ex
   if (cancelled) return "cancelled"
   const want = shippable.reduce((n, l) => n + l.quantity, 0)
   const done = shippable.reduce((n, l) => n + Math.min(l.quantity, l.fulfilled), 0)
+  /* Every item that ships was refunded before it left (leftToShip): nothing is owed, so it is not waiting to ship. */
+  if (want <= 0) return "cancelled"
   if (done <= 0) return extra.processing ? "processing" : "unfulfilled"
   if (done < want) return "partially_fulfilled"
   return extra.allDelivered ? "delivered" : "fulfilled"
@@ -74,6 +76,27 @@ export function mergeItemQuantities<T extends { orderId: string; quantity: numbe
     byLine.set(item.orderId, had ? { ...had, quantity: had.quantity + quantity } : { ...item, quantity })
   }
   return [...byLine.values()]
+}
+
+/** A line paid back in full. A free line (nothing paid) never reads as refunded. */
+export function lineRefundedInFull(l: { amountCents?: number | null; refundedCents?: number | null }): boolean {
+  const paid = Number(l.amountCents) || 0
+  return paid > 0 && (Number(l.refundedCents) || 0) >= paid
+}
+
+/**
+ * The units a line still owes the buyer: what was ordered, or, once the line was refunded in full, only what had
+ * already gone out (round 88). A mug refunded because it ran out is not shipped afterwards, does not hold the order
+ * at Partially fulfilled, and its unit goes back on sale (orders-server releaseRefundedLines). A part refund keeps
+ * every unit owed: money alone doesn't say which unit it was for.
+ */
+export function owedQuantity(l: { quantity: number; fulfilled: number; amountCents?: number | null; refundedCents?: number | null }): number {
+  return lineRefundedInFull(l) ? Math.min(l.quantity, l.fulfilled) : l.quantity
+}
+
+/** What is left to ship on one line, by the rule above: every screen and route that ships reads this. */
+export function leftToShip(l: { quantity: number; fulfilled: number; requiresShipping: boolean; amountCents?: number | null; refundedCents?: number | null }): number {
+  return l.requiresShipping ? Math.max(0, owedQuantity(l) - l.fulfilled) : 0
 }
 
 /** What is still to ship on each line: ordered minus already in a fulfillment that was not cancelled. */

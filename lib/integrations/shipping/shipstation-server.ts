@@ -37,7 +37,7 @@ import "server-only"
  */
 
 import type { Db } from "@/lib/physical/auth"
-import { orderNumber } from "@/lib/physical/status"
+import { leftToShip, orderNumber } from "@/lib/physical/status"
 import { regionCode } from "@/lib/physical/regions"
 import { readMethod } from "@/lib/physical/fulfillment"
 import { ProviderError, checkoutIdOf, externalIdOf } from "../fulfilment/http"
@@ -263,7 +263,8 @@ export async function applyShipments(db: Db, ctx: { creatorId: string; checkoutI
       continue
     }
     if (existing) continue
-    const open = new Map(shipStationLines(order).map((l) => [l.orderId, Math.max(0, l.quantity - l.fulfilled)]))
+    /* What is still owed (lib/physical/status leftToShip): a line refunded in full before it shipped is never marked shipped from here. */
+    const open = new Map(shipStationLines(order).map((l) => [l.orderId, leftToShip(l)]))
     const listed = (s.items ?? [])
       .map((i) => ({ orderId: checkoutIdOf(i.lineItemKey) ?? "", quantity: Math.min(i.quantity, open.get(checkoutIdOf(i.lineItemKey) ?? "") ?? 0) }))
       .filter((i) => i.orderId && i.quantity > 0)
@@ -276,7 +277,7 @@ export async function applyShipments(db: Db, ctx: { creatorId: string; checkoutI
       shipped++
     }
   }
-  const done = (order.cancelledAt !== null || shipStationLines(order).every((l) => l.fulfilled >= l.quantity))
+  const done = (order.cancelledAt !== null || shipStationLines(order).every((l) => leftToShip(l) <= 0))
   return { shipped, done }
 }
 

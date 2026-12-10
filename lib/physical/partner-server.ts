@@ -29,7 +29,7 @@ import "server-only"
 
 import type { Db } from "./auth"
 import { fulfilItems, loadOrder, updateShipment, type PhysicalOrder } from "./orders-server"
-import { canMoveShipment, orderNumber } from "./status"
+import { canMoveShipment, leftToShip, orderNumber } from "./status"
 import { normaliseTrackingNumber } from "./carriers"
 import { openSecret } from "./secrets"
 import { openItemsAt, readPartnerStatus } from "./partner-link"
@@ -135,7 +135,7 @@ export function partnerView(order: PhysicalOrder, locationId: string) {
   return {
     number: orderNumber(order.id),
     cancelled: !!order.cancelledAt,
-    lines: mine.map((l) => ({ title: l.title, variantName: l.variantName, sku: l.sku, quantity: l.quantity, left: Math.max(0, l.quantity - l.fulfilled) })),
+    lines: mine.map((l) => ({ title: l.title, variantName: l.variantName, sku: l.sku, quantity: l.quantity, left: leftToShip(l) })),
     shipped: order.shipments.filter((s) => s.status !== "cancelled" && (s.locationId === locationId || s.items.some((i) => mine.some((l) => l.orderId === i.orderId)))).map((s) => ({ carrier: s.carrier, trackingNumber: s.trackingNumber, status: s.status })),
   }
 }

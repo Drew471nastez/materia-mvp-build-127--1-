@@ -22,7 +22,7 @@ import { applyInventory } from "./inventory-server"
 import { queueCancelledEmail, queueOrderUpdatedEmail, queueRefundEmail, queueReturnEmail, queueShipmentEmail, releaseHeldJobs } from "./jobs-server"
 import { HOLD, HOLD_RELEASED, holdOf, holdReason, holdReasonLabel } from "./fulfilment-state"
 import { addressLines, readAddress } from "./address"
-import { canMoveShipment, fulfillmentStatusOf, mergeItemQuantities, refundReleasesStock, returnStatusOf, returnableQuantities, trackingUrl, unfulfilledQuantities, type LineProgress } from "./status"
+import { canMoveShipment, fulfillmentStatusOf, leftToShip, lineRefundedInFull, mergeItemQuantities, owedQuantity, refundReleasesStock, returnStatusOf, returnableQuantities, trackingUrl, unfulfilledQuantities, type LineProgress } from "./status"
 import { readMethod, sellerNextStep } from "./fulfillment"
 import { CANCEL_DECLINED, CANCEL_REQUESTED, CANCELLED_BY_BUYER, FORWARDED, buyerCancelState, cleanCancelReason, openCancelRequest } from "./buyer-cancel"
 import { normaliseTrackingNumber } from "./carriers"
@@ -367,7 +367,8 @@ export async function loadOrder(db: Db, where: { creatorId: string; checkoutId: 
 }
 
 export function progressOf(order: Pick<PhysicalOrder, "lines">): LineProgress[] {
-  return order.lines.map((l) => ({ orderId: l.orderId, quantity: l.quantity, requiresShipping: l.requiresShipping, fulfilled: l.fulfilled, returned: l.returned }))
+  /* What each line still owes (./status owedQuantity): a line refunded in full before it shipped is not waiting to ship. */
+  return order.lines.map((l) => ({ orderId: l.orderId, quantity: owedQuantity(l), requiresShipping: l.requiresShipping, fulfilled: l.fulfilled, returned: l.returned }))
 }
 
 /** The stored statuses, recomputed from what the rows prove. */
@@ -742,6 +743,8 @@ export async function updateShipment(
     }
   }
   const updated = await restate(db, creatorId, f.checkout_id)
+  /* A cancelled shipment of a line refunded in full: its units were held for the order again above, and nothing will ship them. */
+  if (updated && to === "cancelled") await releaseRefundedLines(db, creatorId, updated, input.partner ? "webhook" : "creator")
   return updated ? { ok: true, order: updated } : { ok: false, error: "Order not found." }
 }
 
@@ -827,7 +830,7 @@ export async function holdOrder(db: Db, creatorId: string, checkoutId: string, i
   const order = await loadOrder(db, { creatorId, checkoutId })
   if (!order) return { ok: false, error: "Order not found.", status: 404 }
   if (order.cancelledAt) return { ok: false, error: "This order was cancelled." }
-  if (!order.lines.some((l) => l.requiresShipping && l.quantity - l.fulfilled > 0)) return { ok: false, error: "Nothing on this order is left to fulfil." }
+  if (!order.lines.some((l) => leftToShip(l) > 0)) return { ok: false, error: "Nothing on this order is left to fulfil." }
   if (holdOf(order.events)) return { ok: true, order }
   const reason = holdReason(input.reason) ?? "other"
   const note = cleanText(input.note, 200)
@@ -1033,6 +1036,52 @@ async function releaseRefundedStock(db: Db, creatorId: string, order: PhysicalOr
 }
 
 /**
+ * ONE LINE REFUNDED IN FULL BEFORE IT SHIPPED (round 88): its unshipped units go back on sale, while the rest of
+ * the order still ships. Only a refund of the whole order released stock before, so a mug refunded because it ran
+ * out stayed committed to an order that would never send it. The units come off the order's reservation as well,
+ * so cancelling or refunding the rest later (physical_cancel_unfulfilled) does not release them a second time.
+ * Keyed by the line and what had shipped of it: the page's follow-up and Stripe's event after it change nothing
+ * more, and a shipment of it cancelled afterwards (updateShipment), which holds its units again, releases them. A part refund keeps its
+ * stock (./status owedQuantity). Never throws: the refund itself has gone through.
+ */
+async function releaseRefundedLines(db: Db, creatorId: string, order: PhysicalOrder, actor: "creator" | "webhook"): Promise<void> {
+  if (order.cancelledAt) return
+  for (const l of order.lines) {
+    if (l.type !== "physical" || !l.requiresShipping || !l.variantId || !l.locationId || !lineRefundedInFull(l)) continue
+    const unshipped = Math.max(0, l.quantity - l.fulfilled)
+    if (unshipped <= 0) continue
+    try {
+      /* What the order holds for it: a line that was never held (stock not tracked, made to order) has nothing to give back. */
+      const { data: held } = await db
+        .from("inventory_reservations")
+        .select("id, quantity, fulfilled_quantity")
+        .eq("checkout_id", order.id)
+        .eq("variant_id", l.variantId)
+        .eq("location_id", l.locationId)
+        .in("status", ["held", "sold"])
+        .limit(1)
+        .maybeSingle()
+      const res = held as { id: string; quantity: number; fulfilled_quantity: number } | null
+      if (!res) continue
+      const owed = Math.max(0, (Number(res.quantity) || 0) - (Number(res.fulfilled_quantity) || 0))
+      const back = Math.min(unshipped, owed)
+      if (back <= 0) continue
+      const done = await applyInventory(db, { creatorId, variantId: l.variantId, locationId: l.locationId, committed: -back, reason: "order_cancelled", refType: "checkout", refId: order.id, key: `refund_line:${l.orderId}:${l.fulfilled}`, actor, note: "Refunded before it shipped" })
+      if (!(done.ok && done.applied)) continue
+      const quantity = (Number(res.quantity) || 0) - back
+      const fulfilled = Number(res.fulfilled_quantity) || 0
+      await db
+        .from("inventory_reservations")
+        .update({ quantity, status: quantity <= 0 ? "released" : fulfilled >= quantity ? "fulfilled" : "sold", updated_at: new Date().toISOString() })
+        .eq("id", res.id)
+      await addOrderEvent(db, { checkoutId: order.id, creatorId, kind: "inventory.released", message: `${l.title}: refunded before it shipped, ${back} back in stock`, actor, key: `refund_line_release:${l.orderId}:${l.fulfilled}` })
+    } catch (e) {
+      console.error("[physical] refunded line not released:", e instanceof Error ? e.message : e)
+    }
+  }
+}
+
+/**
  * The return a refund was for: the one named, else the one return waiting
  * on its money (received, else the only one approved or on its way back).
  * Its refunded total grows by the refund, so "Return complete" says what
@@ -1078,6 +1127,7 @@ export async function noteRefund(db: Db, creatorId: string, checkoutId: string, 
   /* Against the stored total: the lines already carry this refund (the refund route wrote them first), so `before` does too and nothing was ever queued. */
   if (updated.refundedCents > storedBefore) await queueRefundEmail(db, checkoutId, creatorId, updated.refundedCents, updated.refundedCents - storedBefore)
   await countRefundOnReturn(db, creatorId, before.returns, returnId, updated.refundedCents - Math.min(storedBefore, before.refundedCents))
+  await releaseRefundedLines(db, creatorId, updated, "creator")
   await releaseRefundedStock(db, creatorId, updated, "creator")
   const fresh = await loadOrder(db, { creatorId, checkoutId })
   return fresh ? { ok: true, order: fresh } : { ok: false, error: "Order not found." }
@@ -1128,6 +1178,7 @@ export async function restateCheckoutRefunds(db: Db, checkoutIds: string[], acto
       actor,
       key: `refund_total:${checkoutId}:${updated.refundedCents}`,
     })
+    await releaseRefundedLines(db, creatorId, updated, actor)
     await releaseRefundedStock(db, creatorId, updated, actor)
     done++
   }

@@ -60,7 +60,7 @@ import { loadPackages, type ShippingPackage } from "@/lib/physical/config-server
 import { carrierOf } from "@/lib/physical/carriers"
 import { regionCode } from "@/lib/physical/regions"
 import { addressLines } from "@/lib/physical/address"
-import { trackingUrl } from "@/lib/physical/status"
+import { leftToShip, trackingUrl } from "@/lib/physical/status"
 import { providerInfo } from "@/lib/physical/providers"
 import { holdOf } from "@/lib/physical/fulfilment-state"
 import { ProviderError } from "../fulfilment/http"
@@ -326,7 +326,8 @@ export const referenceFor = (checkoutId: string) => `storelib:${checkoutId}`
 function openItems(order: LabelOrder, locationId: string | null): { orderId: string; quantity: number }[] {
   return order.lines
     .filter((l) => l.requiresShipping && (!locationId || l.locationId === locationId))
-    .map((l) => ({ orderId: l.orderId, quantity: Math.max(0, l.quantity - l.fulfilled) }))
+    /* A line refunded in full before it shipped gets no label (lib/physical/status leftToShip). */
+    .map((l) => ({ orderId: l.orderId, quantity: leftToShip(l) }))
     .filter((i) => i.quantity > 0)
 }
 
@@ -345,7 +346,7 @@ export function canShip(order: LabelOrder | null): string | null {
 
 /** The chosen items, each cut to what is still to ship on its line: a stale dialog can't ship more than is left. */
 function boundedItems(order: LabelOrder, items: { orderId: string; quantity: number }[]): { orderId: string; quantity: number }[] {
-  const left = new Map(order.lines.filter((l) => l.requiresShipping).map((l) => [l.orderId, Math.max(0, l.quantity - l.fulfilled)]))
+  const left = new Map(order.lines.filter((l) => l.requiresShipping).map((l) => [l.orderId, leftToShip(l)]))
   const merged = new Map<string, number>()
   for (const i of items) merged.set(i.orderId, (merged.get(i.orderId) ?? 0) + i.quantity)
   return [...merged].map(([orderId, quantity]) => ({ orderId, quantity: Math.min(quantity, left.get(orderId) ?? 0) })).filter((i) => i.quantity > 0)
@@ -444,7 +445,7 @@ export async function labelOptions(db: Db, creatorId: string, checkoutId: string
     buyerPaidRate(db, creatorId, checkoutId).catch(() => null),
   ])
   const items = input.items?.length ? input.items : openItems(order, input.locationId)
-  const each = await gramsEach(db, order.lines.filter((l) => l.requiresShipping && l.quantity > l.fulfilled).map((l) => l.orderId))
+  const each = await gramsEach(db, order.lines.filter((l) => leftToShip(l) > 0).map((l) => l.orderId))
   const to = toAddress(order)
   const def = packages.find((p) => p.isDefault)?.id ?? (packages.some((p) => p.id === settings?.default_package_id) ? settings.default_package_id : null)
   return {

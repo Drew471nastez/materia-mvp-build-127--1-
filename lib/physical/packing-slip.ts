@@ -35,6 +35,7 @@
  */
 
 import { addressLines } from "./address"
+import { leftToShip } from "./status"
 import { formatMinor } from "@/lib/markets/money"
 import { buyerMoneyLocale } from "@/lib/markets/buyer-language"
 import { propertyText } from "@/lib/cart-uploads/rules"
@@ -91,7 +92,7 @@ export interface SlipOrder {
   buyerName: string | null
   buyerNote: string | null
   cartAttributes?: Record<string, string> | null
-  lines: { orderId: string; title: string; variantName: string | null; sku: string | null; imageUrl: string | null; quantity: number; fulfilled: number; requiresShipping: boolean; locationId: string | null; properties?: Record<string, string> | null; unitCents?: number | null; offers?: { title: string; savedCents: number }[] | null }[]
+  lines: { orderId: string; title: string; variantName: string | null; sku: string | null; imageUrl: string | null; quantity: number; fulfilled: number; requiresShipping: boolean; locationId: string | null; amountCents?: number | null; refundedCents?: number | null; properties?: Record<string, string> | null; unitCents?: number | null; offers?: { title: string; savedCents: number }[] | null }[]
   shipments: { id: string; status: string; locationId: string | null; carrier: string | null; trackingNumber: string | null; items: { orderId: string; quantity: number }[] }[]
 }
 
@@ -129,7 +130,7 @@ export function slipLines(order: SlipOrder, pick: { shipmentId?: string | null; 
   }
   const ships = order.lines.filter((l) => l.requiresShipping)
   const here = pick.locationId && order.deliveryMethod !== "pickup" ? ships.filter((l) => l.locationId === pick.locationId) : ships
-  const left = here.filter((l) => l.quantity - l.fulfilled > 0).map((l) => asLine(l, l.quantity - l.fulfilled))
+  const left = here.filter((l) => leftToShip(l) > 0).map((l) => asLine(l, leftToShip(l)))
   return left.length ? left : here.map((l) => asLine(l, l.quantity))
 }
 

@@ -8,6 +8,7 @@ import "server-only"
  */
 import { createHmac, timingSafeEqual } from "node:crypto"
 import type { ShipmentStatus } from "./types"
+import { leftToShip } from "./status"
 
 /* ── the signed link in the partner's email ─────────────────────────────── */
 
@@ -96,10 +97,11 @@ export function readPartnerStatus(value: unknown): ShipmentStatus | null {
 }
 
 /** The items of an order this location still has to ship, as fulfilItems takes them. */
-export function openItemsAt(order: { lines: { orderId: string; requiresShipping: boolean; locationId: string | null; quantity: number; fulfilled: number }[] }, locationId: string | null): { orderId: string; quantity: number }[] {
+/* A line refunded in full before it shipped is not handed to anyone (./status leftToShip). */
+export function openItemsAt(order: { lines: { orderId: string; requiresShipping: boolean; locationId: string | null; quantity: number; fulfilled: number; amountCents?: number | null; refundedCents?: number | null }[] }, locationId: string | null): { orderId: string; quantity: number }[] {
   return order.lines
     .filter((l) => l.requiresShipping && (!locationId || l.locationId === locationId))
-    .map((l) => ({ orderId: l.orderId, quantity: Math.max(0, l.quantity - l.fulfilled) }))
+    .map((l) => ({ orderId: l.orderId, quantity: leftToShip(l) }))
     .filter((i) => i.quantity > 0)
 }
 

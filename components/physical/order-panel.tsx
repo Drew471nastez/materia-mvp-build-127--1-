@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils"
 import { addressLines } from "@/lib/physical/address"
 import { countryName } from "@/lib/checkout/countries"
 import { deliveryEstimate } from "@/lib/physical/rates"
-import { RETURN_LABEL, canMoveShipment, guessCarrier, orderNumber, trackingUrl as trackingLink } from "@/lib/physical/status"
+import { RETURN_LABEL, canMoveShipment, guessCarrier, leftToShip, orderNumber, trackingUrl as trackingLink } from "@/lib/physical/status"
 import { NO_TRACKING, OTHER_CARRIER, carrierOf } from "@/lib/physical/carriers"
 import { METHODS, shippedByLabel } from "@/lib/physical/fulfillment"
 import { PICKUP_READY_LABEL } from "@/lib/physical/pickup"
@@ -270,7 +270,8 @@ export function PhysicalFulfillment({
   const pickup = order.deliveryMethod === "pickup"
   const request = openCancelRequest(order)
   const locName = (id: string | null) => locations.find((l) => l.id === id)?.name ?? null
-  const unfulfilled = order.lines.filter((l) => l.requiresShipping && l.quantity - l.fulfilled > 0)
+  /* What is left to ship (lib/physical/status leftToShip): a line refunded in full before it shipped is not. */
+  const unfulfilled = order.lines.filter((l) => leftToShip(l) > 0)
   /* Who sends what, and from where: one card per method and place, each fulfilled on its own. */
   const groups = new Map<string, { method: FulfillmentMethod; locationId: string | null; lines: PhysicalLine[] }>()
   for (const l of unfulfilled) {
@@ -322,13 +323,13 @@ export function PhysicalFulfillment({
     onNotice?.(r.label.status === "voided" ? tt("Label voided and refunded") : tt("Label void requested"))
   }
   const loose = labelsWithoutShipment(labels, order.shipments)
-  const leftToShip = order.lines.some((l) => l.requiresShipping && l.quantity - l.fulfilled > 0)
+  const anyToShip = order.lines.some((l) => leftToShip(l) > 0)
   /* Hold fulfillment (lib/physical/fulfilment-state.ts): nothing ships or goes to a partner until it is released. */
   const hold = order.cancelledAt ? null : holdOf(order.events)
 
   return (
     <div className={cn("grid min-w-0 gap-4", className)} data-physical-order="">
-      {hold && leftToShip ? (
+      {hold && anyToShip ? (
         <section className={cn(card, "min-w-0 px-4 py-3.5")} data-order-hold={hold.reason}>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge tone="attention">{tt("On hold")}</StatusBadge>
@@ -427,7 +428,7 @@ export function PhysicalFulfillment({
       ) : null}
 
       {[...groups.values()].map((g, gi) => {
-        const left = g.lines.reduce((n, l) => n + l.quantity - l.fulfilled, 0)
+        const left = g.lines.reduce((n, l) => n + leftToShip(l), 0)
         const from = pickup ? tt("Pickup at {value}", { value: order.pickup?.name ?? tt("your location") }) : g.method === "self" ? (locName(g.locationId) ? tt("Ships from {name}", { name: locName(g.locationId) }) : tt("Shipped by you")) : shippedByLabel(g.method, locName(g.locationId))
         const menu: ActionMenuItem[] = [
           slip({ loc: pickup ? null : g.locationId }),
@@ -451,7 +452,7 @@ export function PhysicalFulfillment({
             />
             <ul className="mx-4 mt-2 divide-y divide-[#f0f1f3] border-y border-[#f0f1f3]">
               {g.lines.map((l) => (
-                <LineRow key={l.orderId} line={l} quantity={l.quantity - l.fulfilled} currency={order.currency} />
+                <LineRow key={l.orderId} line={l} quantity={leftToShip(l)} currency={order.currency} />
               ))}
             </ul>
             {g.method !== "self" && !pickup ? <PartnerSendLine state={sendState} fallback={METHODS[g.method].afterSale} currency={order.currency} place={locName(g.locationId)} /> : null}
@@ -615,7 +616,7 @@ export function PhysicalFulfillment({
               </p>
             </div>
           </div>
-          <p className="mx-4 mt-2 text-[12.5px] leading-[18px] text-[#6b7280]">{leftToShip && l.status === "purchased" ? tt("Its items aren't marked shipped. Ship them with it, or void it to get the money back.") : tt("Nothing on this order is waiting for it. Void it to get the money back.")}</p>
+          <p className="mx-4 mt-2 text-[12.5px] leading-[18px] text-[#6b7280]">{anyToShip && l.status === "purchased" ? tt("Its items aren't marked shipped. Ship them with it, or void it to get the money back.") : tt("Nothing on this order is waiting for it. Void it to get the money back.")}</p>
           <div className="flex flex-wrap justify-end gap-2 px-4 py-3">
             <button type="button" className={cn(buttonSecondary, "h-9 sm:h-8")} disabled={busy} onClick={() => void voidOne(l)} data-label-loose-void="">
               {tt("Void label")}
@@ -626,7 +627,7 @@ export function PhysicalFulfillment({
                 {tt("Print label")}
               </a>
             ) : null}
-            {leftToShip && l.status === "purchased" ? (
+            {anyToShip && l.status === "purchased" ? (
               <button
                 type="button"
                 className={cn(buttonPrimary, "h-9 sm:h-8")}
@@ -1416,8 +1417,8 @@ interface ParcelDraft {
 function FulfilDialog({ order, only, from, locationId = null, onLabel, onLabelKept, onClose, onSubmit }: { order: PhysicalOrder; only: string[]; from: string | null; locationId?: string | null; onLabel?: (order: PhysicalOrder, label: LabelView) => void; onLabelKept?: (label: LabelView) => void; onClose: () => void; onSubmit: (b: Record<string, unknown>) => Promise<string | null> }) {
   const pickup = order.deliveryMethod === "pickup"
   const country = typeof order.address?.country === "string" ? order.address.country : null
-  const open = order.lines.filter((l) => l.requiresShipping && l.quantity - l.fulfilled > 0 && only.includes(l.orderId))
-  const leftOf = (l: PhysicalLine) => l.quantity - l.fulfilled
+  const open = order.lines.filter((l) => leftToShip(l) > 0 && only.includes(l.orderId))
+  const leftOf = (l: PhysicalLine) => leftToShip(l)
   /* An order the shop delivers itself starts on Local delivery / no tracking. */
   const startShip = (): Ship => ({ choice: order.delivery?.kind === "local" ? NO_TRACKING : "", other: "", url: "", tracking: "" })
   const nextId = React.useRef(1)
@@ -1455,7 +1456,7 @@ function FulfilDialog({ order, only, from, locationId = null, onLabel, onLabelKe
   const openUnits = open.reduce((n, l) => n + leftOf(l), 0)
   const emptyAt = split ? parcels.findIndex((p) => unitsOf(p) === 0) : -1
   /* Part of the order, not all of it: the buyer is told the rest follows. */
-  const left = order.lines.filter((l) => l.requiresShipping).reduce((n, l) => n + Math.max(0, l.quantity - l.fulfilled), 0)
+  const left = order.lines.reduce((n, l) => n + leftToShip(l), 0)
   const partial = chosen > 0 && chosen < left
   const verb = pickup ? tt("Mark ready") : tt("Fulfill")
   /* Buy a label (Shippo, EasyPost), beside Add tracking, while one is connected: ./buy-label.tsx. One parcel only. */
