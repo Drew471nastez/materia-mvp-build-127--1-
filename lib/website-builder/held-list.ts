@@ -15,7 +15,8 @@
  */
 
 /** What the catalogue reads from an address (lib/products/catalog-filters.ts parseCatalogQuery and paginate). */
-export const CATALOG_KEYS = ["q", "price_min", "price_max", "available", "type", "sort", "page"] as const
+/* With the Category, Brand and Tags filters (round 88): without them, ?tag=linen alone got the held page, every product and nothing ticked. */
+export const CATALOG_KEYS = ["q", "price_min", "price_max", "available", "type", "category", "vendor", "tag", "sort", "page"] as const
 
 /** The twin route's last segment: a name no product, collection or page can have. */
 export const LIST_SEGMENT = "~list"
