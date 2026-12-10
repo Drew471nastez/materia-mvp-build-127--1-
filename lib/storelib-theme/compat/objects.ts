@@ -29,7 +29,7 @@ import { isVideoUrl, videoDuration, videoMime, videoPosterUrl } from "@/lib/medi
 import { readSizeChart, sizeChartJson, type SizeChart } from "@/lib/size-charts/model"
 import { sizeChartTableHtml } from "@/lib/size-charts/html"
 import { COMPAT_HTML_EXPRS, COMPAT_SOURCE_EXPR } from "@/lib/storelib-theme/dynamic"
-import { safeHref } from "@/lib/storelib-theme/values"
+import { parseVideoUrl, safeHref } from "@/lib/storelib-theme/values"
 import { OFFERED_FAMILIES } from "@/lib/website-builder/font-link"
 import { blogPath, postPath } from "@/lib/site-blog/urls"
 import type { PublicPost, PublicPostCard, SiteBlogSettings } from "@/lib/site-blog/types"
@@ -1214,7 +1214,9 @@ export function typedValue(type: string, value: unknown, r: Resources, exact = f
     case "video":
       return typeof value === "string" && value ? { [OUTPUT]: value, media_type: "video", sources: [{ url: value, mime_type: "video/mp4" }], preview_image: null, alt: "" } : null
     case "video_url": {
-      const url = String(value ?? "")
+      const raw = String(value ?? "")
+      /* Pasted without https:// (round 86): the theme is given the address with it, so an iframe's src is not a path on this site. */
+      const url = (raw && parseVideoUrl(raw)?.url) || raw
       const yt = url.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{6,})/)
       const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)
       return url ? { [OUTPUT]: url, id: yt?.[1] ?? vm?.[1] ?? "", type: yt ? "youtube" : vm ? "vimeo" : "", url } : null

@@ -822,7 +822,10 @@ export async function heldShopCatalogue(db: Db, creatorId: string): Promise<Prod
   return readCards(db, creatorId, MAX_CATALOGUE_PRODUCTS, true, true)
 }
 
-async function readCards(db: Db, creatorId: string, n: number, listedOnly: boolean, strict = false): Promise<ProductCard[]> {
+/** Which of the creator's published rows a read takes: the newest `n`, unless a narrower read says otherwise (pickedCards, searchCatalogCards). */
+type RowsShape = (q: Filter) => PromiseLike<{ data: unknown[] | null; error?: unknown }>
+
+async function readCards(db: Db, creatorId: string, n: number, listedOnly: boolean, strict = false, shape?: RowsShape): Promise<ProductCard[]> {
   if (!creatorId) return []
   let lastError = ""
   try {
@@ -833,7 +836,10 @@ async function readCards(db: Db, creatorId: string, n: number, listedOnly: boole
     /* Each set fewer only when a column is missing, and the one that answered remembered ten minutes (lib/supabase/missing-memory.ts): a database without a part is not refused on every list. Any other error is the shop not read, as before. */
     const { data, error } = await readLadder(
       "products:cards",
-      PRODUCT_COLUMN_SETS.map((cols) => () => db.from("products").select(cols).eq("creator_id", creatorId).eq("status", "published").order("created_at", { ascending: false }).limit(n)),
+      PRODUCT_COLUMN_SETS.map((cols) => () => {
+        const mine = db.from("products").select(cols).eq("creator_id", creatorId).eq("status", "published")
+        return shape ? shape(mine) : mine.order("created_at", { ascending: false }).limit(n)
+      }),
     )
     if (error) lastError = (error as { code?: string; message?: string }).code || (error as { message?: string }).message || "error"
     else rows = listedOnly ? withoutCommunityProducts((data ?? []) as ProductRow[]) : ((data ?? []) as ProductRow[])
@@ -848,4 +854,54 @@ async function readCards(db: Db, creatorId: string, n: number, listedOnly: boole
     if (strict) throw e instanceof ShopReadFailed ? e : new ShopReadFailed(e instanceof Error ? e.message : String(e))
     return []
   }
+}
+
+/*
+  ═══════════════════════════════════════════════════════════════════════════
+   A PRODUCT CHOSEN IN A SECTION, WHEREVER IT SITS IN THE SHOP (round 86)
+  ═══════════════════════════════════════════════════════════════════════════
+  The catalogue a picker and a section resolve against is the newest
+  MAX_CATALOG_PRODUCTS. In a shop with more, a product chosen when it was
+  among them (or an older one) fell out of it: the builder named it "no
+  longer published" and could not find it, and the site drew another product
+  in its place. These read exactly the products a page names, and the ones a
+  picker's search asks for, with the same two filters as every other read
+  here (this creator's, published) and the same Online store rule. The
+  catalogue's own cap is unchanged.
+*/
+
+/** Most products chosen in sections read on top of the catalogue, per page. */
+export const MAX_PICKED_PRODUCTS = 48
+/** Most products a picker's search answers with. */
+export const MAX_SEARCHED_PRODUCTS = 24
+
+export interface ProductRefs {
+  ids: string[]
+  slugs: string[]
+}
+
+export const PRODUCT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+type Narrow = Filter & { in: (col: string, vals: string[]) => { limit: (n: number) => PromiseLike<{ data: unknown[] | null; error?: unknown }> } }
+
+/** The creator's published products named by id or by address (slug), at most MAX_PICKED_PRODUCTS. Never throws, unless `strict` (ShopReadFailed: a cache keeps no failed read). */
+export async function pickedCards(db: Db, creatorId: string, refs: ProductRefs, strict = false): Promise<ProductCard[]> {
+  const ids = [...new Set(refs.ids)].filter((x) => PRODUCT_UUID.test(x)).slice(0, MAX_PICKED_PRODUCTS)
+  const slugs = [...new Set(refs.slugs)].filter((x) => /^[\w.-]{1,200}$/.test(x)).slice(0, MAX_PICKED_PRODUCTS)
+  if (!creatorId || (ids.length === 0 && slugs.length === 0)) return []
+  const by = (col: string, vals: string[]) =>
+    vals.length ? readCards(db, creatorId, vals.length, false, strict, (q) => (q as Narrow).in(col, vals).limit(vals.length)) : Promise.resolve([] as ProductCard[])
+  const [a, b] = await Promise.all([by("id", ids), by("slug", slugs)])
+  const seen = new Set<string>()
+  return [...a, ...b].filter((c) => (seen.has(c.id) ? false : (seen.add(c.id), true))).slice(0, MAX_PICKED_PRODUCTS)
+}
+
+type Searching = Filter & { ilike: (col: string, pattern: string) => Filter }
+
+/** The creator's published products whose title holds `query`, newest first, at most MAX_SEARCHED_PRODUCTS. Never throws. */
+export async function searchCatalogCards(db: Db, creatorId: string, query: string): Promise<ProductCard[]> {
+  const words = query.trim().slice(0, 80)
+  if (!creatorId || words.length < 2) return []
+  const pattern = `%${words.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+  return readCards(db, creatorId, MAX_SEARCHED_PRODUCTS, false, false, (q) => (q as Searching).ilike("title", pattern).order("created_at", { ascending: false }).limit(MAX_SEARCHED_PRODUCTS))
 }

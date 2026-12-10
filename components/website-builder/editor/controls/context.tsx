@@ -64,6 +64,13 @@ export interface PickerCollection {
 
 export interface EditorFieldEnv {
   products: PickerProduct[]
+  /**
+   * A picker's search through the whole shop (round 86): `products` holds the
+   * newest MAX_CATALOG_PRODUCTS, so an older product is asked for by its
+   * words and joins `products` when found. Absent when `products` is the
+   * whole shop.
+   */
+  searchProducts?: (query: string) => void
   /** Every menu a section may name, the header's links as main-menu included. */
   menus: Record<string, Menu>
   /** The open page as `page.template` names it: "index", "product", "page.about". */

@@ -251,7 +251,8 @@ function allowed(type: ControlType, v: unknown, def: SettingDefinition, opts: Re
       if (typeof v !== "string") return undefined
       if (v.trim() === "") return ""
       const accept = Array.isArray(def.accept) ? (def.accept as string[]) : VIDEO_HOSTS
-      return parseVideoUrl(v, accept) ? v.trim() : ""
+      /* The address as read (round 86): one pasted without https:// is drawn with it. */
+      return parseVideoUrl(v, accept)?.url ?? ""
     }
     case "community_picker":
       return typeof v === "string" ? communityRef(v, opts) : undefined

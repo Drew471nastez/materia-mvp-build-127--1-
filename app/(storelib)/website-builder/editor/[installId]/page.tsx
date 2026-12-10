@@ -140,7 +140,8 @@ import { SECTION_SCHEMAS, ADDABLE_SECTIONS } from "@/lib/website-builder/section
 import { menuReaders, sameExceptMenus } from "@/lib/website-builder/menu-readers"
 import { controlFor, resolveControlType } from "@/lib/storelib-theme/controls/registry"
 import { fillResponsive } from "@/lib/storelib-theme/resolve"
-import { toCard, type ProductCard } from "@/lib/website-builder/shop-products"
+import { MAX_CATALOG_PRODUCTS, toCard, type ProductCard } from "@/lib/website-builder/shop-products"
+import { productRefsOf, refsMissingFrom, withPickedCards } from "@/lib/website-builder/picked-products"
 import { createUndoRun } from "@/lib/website-builder/undo-run"
 import { sectionDisplayName } from "@/lib/website-builder/section-name"
 import { PIN_AFTER_SELECT_MS, PIN_WHILE_OPENING_MS, REVEAL_EVENT, glideWithin, pinScroll, releaseStrayDrawerHold, resetClippedAncestors, revealWithin, reviveScroller, clearOf, settledInView } from "@/lib/website-builder/canvas-scroll"
@@ -5475,7 +5476,48 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
   )
   /* What a section reads as `products`, and what a picker may name. */
   const shopCards = liveCards?.shop ?? standIn
-  const catalogCardsForCanvas = liveCards?.catalog ?? standIn
+  /*
+    BEYOND THE NEWEST (round 86). The catalogue holds the shop's newest
+    MAX_CATALOG_PRODUCTS. In a shop with more, a product a section names
+    and the catalogue does not hold is read by itself (`picked`), and a
+    picker's search asks the whole shop (`q`); both join the catalogue
+    here, so the canvas draws that product and the picker shows and finds
+    it. Each address is asked for once.
+  */
+  const [extraCards, setExtraCards] = useState<ProductCard[]>([])
+  const askedRefs = useRef(new Set<string>())
+  const addExtraCards = useCallback((cards: unknown) => {
+    if (!Array.isArray(cards) || cards.length === 0) return
+    setExtraCards((was) => withPickedCards(was, cards as ProductCard[]))
+  }, [])
+  const catalogFull = (liveCards?.catalog.length ?? 0) >= MAX_CATALOG_PRODUCTS
+  const catalogCardsForCanvas = useMemo(() => withPickedCards(liveCards?.catalog ?? standIn, extraCards), [liveCards, standIn, extraCards])
+  const pickedAsk = useMemo(() => {
+    if (!catalogFull) return ""
+    const missing = refsMissingFrom(productRefsOf(sections, settingsDraft), catalogCardsForCanvas)
+    const asks = [...missing.ids, ...missing.slugs.map((s) => `/products/${encodeURIComponent(s)}`)].filter((x) => !askedRefs.current.has(x))
+    return asks.join(",")
+  }, [catalogFull, sections, settingsDraft, catalogCardsForCanvas])
+  useEffect(() => {
+    if (!pickedAsk) return
+    for (const x of pickedAsk.split(",")) askedRefs.current.add(x)
+    const t = setTimeout(() => {
+      void fetch(`/api/website-builder/products?cards=1&picked=${encodeURIComponent(pickedAsk)}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => addExtraCards(d?.catalog))
+        .catch(() => {})
+    }, 300)
+    return () => clearTimeout(t)
+  }, [pickedAsk, addExtraCards])
+  const searchProducts = useCallback((query: string) => {
+    const q = query.trim().toLowerCase()
+    if (q.length < 2 || askedRefs.current.has(`q:${q}`)) return
+    askedRefs.current.add(`q:${q}`)
+    void fetch(`/api/website-builder/products?cards=1&q=${encodeURIComponent(q)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => addExtraCards(d?.catalog))
+      .catch(() => {})
+  }, [addExtraCards])
 
   // Fetch products and collections for page browser
   const loadProducts = useCallback(async () => {
@@ -10748,6 +10790,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
   const fieldEnv = useMemo<EditorFieldEnv>(
     () => ({
       products: pickerProducts,
+      ...(catalogFull ? { searchProducts } : {}),
       menus: canvasMenus,
       template: templateForPage(currentPage),
       openMenus,
@@ -10785,7 +10828,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       },
       pictureMedia: compatInstall ? compatMedia : null,
     }),
-    [pickerProducts, canvasMenus, currentPage, openMenus, menuRequest, headerSection, linkHeaderToMain, builderCommunities, builderForms, builderCollections, createCollection, compatSchemes, compatInstall, compatMedia, isMobileView, settingsDraft],
+    [pickerProducts, catalogFull, searchProducts, canvasMenus, currentPage, openMenus, menuRequest, headerSection, linkHeaderToMain, builderCommunities, builderForms, builderCollections, createCollection, compatSchemes, compatInstall, compatMedia, isMobileView, settingsDraft],
   )
   /*
     THE CANVAS IN ANOTHER LANGUAGE OF THE WEBSITE (the language button beside

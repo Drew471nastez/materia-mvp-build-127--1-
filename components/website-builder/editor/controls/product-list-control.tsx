@@ -30,6 +30,15 @@ import { tt } from "@/lib/i18n/text"
 
 const DEFAULT_LIMIT = 12
 
+/** What is typed in the search, asked of the whole shop a moment after typing stops (round 86, EditorFieldEnv.searchProducts). */
+function useShopSearch(search: ((query: string) => void) | undefined, q: string) {
+  React.useEffect(() => {
+    if (!search || q.length < 2) return
+    const t = setTimeout(() => search(q), 250)
+    return () => clearTimeout(t)
+  }, [search, q])
+}
+
 function Thumb({ product }: { product?: PickerProduct }) {
   return product?.image ? (
     // eslint-disable-next-line @next/next/no-img-element
@@ -80,6 +89,7 @@ export function ProductListControl({
 
   const taken = new Set(chosen.map((k) => find(k)?.id ?? k))
   const q = query.trim().toLowerCase()
+  useShopSearch(env?.searchProducts, q)
   const offer = products.filter((p) => !taken.has(p.id) && (!q || p.title.toLowerCase().includes(q)))
 
   return (
@@ -198,6 +208,7 @@ export function ProductPickerControl({ value, onChange, label }: { value: string
   const current = value.trim()
   const chosen = current && current !== CURRENT_REF ? products.find((p) => p.url === current || p.id === current || p.url === `/products/${current}`) : undefined
   const q = query.trim().toLowerCase()
+  useShopSearch(env?.searchProducts, q)
   const offer = products.filter((p) => p.id !== chosen?.id && (!q || p.title.toLowerCase().includes(q)))
   const pick = (v: string) => {
     onChange(v)

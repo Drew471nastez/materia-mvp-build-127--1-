@@ -325,7 +325,9 @@ export interface VideoLink {
  */
 export function parseVideoUrl(value: unknown, accept: readonly string[] = VIDEO_HOSTS): VideoLink | null {
   if (typeof value !== "string") return null
-  const url = value.replace(CONTROL_CHARS, "").trim()
+  let url = value.replace(CONTROL_CHARS, "").trim()
+  /* Pasted without its https:// ("youtube.com/watch?v=…", "youtu.be/…", "vimeo.com/…"), as an address bar copies on some phones (round 86): read as https. */
+  if (/^(?:(?:www\.|m\.)?youtube(?:-nocookie)?\.com|youtu\.be|(?:www\.)?(?:player\.)?vimeo\.com)\//i.test(url)) url = `https://${url}`
   if (!/^https?:\/\//i.test(url) || url.length > 500) return null
   const yt =
     url.match(/^https?:\/\/(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)([\w-]{6,20})/i) ??

@@ -26,7 +26,8 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { productDescriptions, withDescriptions } from "@/lib/website-builder/product-descriptions"
 import { productExtras, withExtras } from "@/lib/website-builder/product-extras"
 import { creatorByName, creatorShopTag, creatorSiteTag, siteCatalogue } from "@/lib/website-builder/published-site"
-import { catalogCards } from "@/lib/website-builder/shop-products"
+import { MAX_CATALOG_PRODUCTS, catalogCards, pickedCards } from "@/lib/website-builder/shop-products"
+import { productRefsOf, refsKey, refsMissingFrom, withPickedCards } from "@/lib/website-builder/picked-products"
 import { siteCollections } from "@/lib/website-builder/storefront-collections-server"
 import { readStoreMenus, storeMenusOrNull } from "@/lib/website-builder/store-menus-server"
 import { mayPreview, pageSections, themeSettings as themeSettingsOf } from "@/lib/website-builder/preview-link"
@@ -685,9 +686,9 @@ async function compatSiteFresh(name: string, host: string, previewToken: string 
   /* And its own questions (round 13, ./product-extras.ts): a Featured product's `product.metafields.storelib.faqs`, as on its page. */
   /* Whether this page's catalogue came whole: one read without its offers (late) or that failed is passed on for this page and not held (heldUnless's skip). */
   let catalogShort = false
-  const readCatalog = () =>
-    catalogCards(admin as never, creator.creatorId)
-      .then(async (cards) => {
+  /* A catalogue's cards (or the picked ones, round 86) with their descriptions, questions and offers. */
+  const enrichCards = async (cards: Awaited<ReturnType<typeof catalogCards>>) => {
+        if (cards.length === 0) return cards
         /* And what each offers with it (lib/offers/offers-public catalogOffers): a Featured product's Bundles and upsells block and product.metafields.storelib.offers, as on its own page. */
         /* Waited for SITE_PART_MS on a live page: production logged "store_offers took longer than 20s" on live pages (round AP). */
         const readOffers = () => {
@@ -712,7 +713,10 @@ async function compatSiteFresh(name: string, host: string, previewToken: string 
           const settings = { ...c.settings, storelib_offers: mine } as Record<string, unknown>
           return { ...c, settings: block.withOffersShown({ id: c.id, settings }, block.cardOptions({ id: c.id, settings }, storeCurrency, minorUnits), { charge: null, currency: storeCurrency, locale: "en" }) } as typeof c
         })
-      })
+  }
+  const readCatalog = () =>
+    catalogCards(admin as never, creator.creatorId)
+      .then(enrichCards)
       .catch(() => {
         catalogShort = true
         return []
@@ -776,7 +780,7 @@ async function compatSiteFresh(name: string, host: string, previewToken: string 
         : false,
     ),
   )
-  const [pageRows, products, catalog, collections, menus, , store, sizeCharts] = await Promise.all([
+  const [pageRows, products, catalogRead, collections, menus, , store, sizeCharts] = await Promise.all([
     (draft || release ? readPages() : heldUnless(["compat-pages", row.id, version], siteTags, SITE_HOLD_S, readPages, (v) => v === null, "compat-pages:v1")).then((data) => ({ data })),
     productsAsked,
     catalogAsked,
@@ -795,6 +799,27 @@ async function compatSiteFresh(name: string, host: string, previewToken: string 
     part("store", storeOf(creator.creatorId), { name: null, email: null }),
     part("size charts", (draft ? readSizeCharts() : heldUnless(["compat-size-charts", creator.creatorId], [creatorShopTag(creator.creatorId)], SHOP_HOLD_S, readSizeCharts, () => false)).catch(() => ({})), {} as Awaited<ReturnType<typeof readSizeCharts>>),
   ])
+  /*
+    A PRODUCT A PAGE NAMES THAT THE CATALOGUE DOES NOT HOLD (round 86): in a
+    shop with more than MAX_CATALOG_PRODUCTS, one chosen in a featured
+    product or a product list and no longer among the newest was drawn as
+    another product. Exactly those are read (this creator's, published,
+    lib/website-builder/shop-products.ts pickedCards), held under the shop's
+    tag like the catalogue, and only when the catalogue is full (a shop of
+    fewer is all in it, so a theme's own demo handle costs no read) and a
+    page names one. An empty answer is held too; a failed read is not.
+  */
+  let catalog = catalogRead
+  const catalogFull = catalogRead.length >= MAX_CATALOG_PRODUCTS
+  const missingRefs = catalogFull ? refsMissingFrom(productRefsOf(pageRows.data, settings), [...products, ...catalogRead]) : { ids: [], slugs: [] }
+  if (missingRefs.ids.length || missingRefs.slugs.length) {
+    const readPicked = () => pickedCards(admin as never, creator.creatorId, missingRefs, true).then(enrichCards)
+    const picked = await (draft
+      ? readPicked()
+      : part("picked", heldUnless(["compat-picked", creator.creatorId, refsKey(missingRefs)], [creatorShopTag(creator.creatorId)], SHOP_HOLD_S, readPicked, () => false), [] as Awaited<ReturnType<typeof readPicked>>, SITE_SHOP_MS)
+    ).catch(() => [] as Awaited<ReturnType<typeof readPicked>>)
+    catalog = withPickedCards(catalog, picked)
+  }
   const physical = await physicalAsked
   if (!rows) return { kind: "missing" }
   if (!draft) {

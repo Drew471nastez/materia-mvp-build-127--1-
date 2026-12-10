@@ -3,7 +3,8 @@ import { NextResponse } from "next/server"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { productSectionData, type ProductSectionRow } from "@/lib/products/product-section-data"
-import { catalogCards, shopProducts } from "@/lib/website-builder/shop-products"
+import { MAX_PICKED_PRODUCTS, catalogCards, pickedCards, searchCatalogCards, shopProducts } from "@/lib/website-builder/shop-products"
+import { productRefsOf } from "@/lib/website-builder/picked-products"
 import { pageFactsFor } from "@/lib/storelib-theme/compat/product-facts-server"
 import { readLadder } from "@/lib/supabase/missing-memory"
 
@@ -71,7 +72,22 @@ export async function GET(request: Request) {
     */
     if (searchParams.get("cards") === "1") {
       const admin = createAdminClient() as never
-      const [shopRead, catalogRead] = await Promise.all([shopProducts(admin, creator.id), catalogCards(admin, creator.id)])
+      /*
+        BEYOND THE NEWEST (round 86). `picked`: the products the open page
+        names that the catalogue does not hold (ids and addresses, comma
+        separated); `q`: a picker's search through the whole shop. Both this
+        creator's published products only (shop-products.ts pickedCards and
+        searchCatalogCards), answered as `catalog` with no `shop`, for the
+        editor to add to the catalogue it has.
+      */
+      const pickedAsk = searchParams.get("picked")
+      const query = searchParams.get("q")
+      const narrow = pickedAsk !== null || query !== null
+      const [shopRead, catalogRead] = narrow
+        ? [[], pickedAsk !== null
+            ? await pickedCards(admin, creator.id, productRefsOf(pickedAsk.split(",").slice(0, MAX_PICKED_PRODUCTS * 2).map((x) => x.trim()).filter(Boolean)))
+            : await searchCatalogCards(admin, creator.id, query ?? "")]
+        : await Promise.all([shopProducts(admin, creator.id), catalogCards(admin, creator.id)])
       /* Each with its own description (round 12), so a section featuring a product shows that product's words from Products, in the canvas as on the website. */
       const { productDescriptions, withDescriptions } = await import("@/lib/website-builder/product-descriptions")
       const described = await productDescriptions(admin, creator.id, { ids: [...shopRead, ...catalogRead].map((c) => c.id) })
@@ -89,7 +105,7 @@ export async function GET(request: Request) {
       const extras = await productExtras(admin, creator.id, [...shopRead, ...catalogRead])
       const shop = charted(withExtras(withDescriptions(shopRead, described), extras))
       const catalog = charted(withExtras(withDescriptions(catalogRead, described), extras))
-      return NextResponse.json({ shop, catalog }, { headers: { "Cache-Control": "private, no-store" } })
+      return NextResponse.json(narrow ? { catalog } : { shop, catalog }, { headers: { "Cache-Control": "private, no-store" } })
     }
 
     // List all published products, with their own questions for the canvas's `product.faqs` (lib/products/product-faqs.ts); without them on a database that lacks the column.

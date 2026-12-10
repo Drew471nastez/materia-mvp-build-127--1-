@@ -185,7 +185,8 @@ async function main() {
   {
     const compat = read("lib/website-builder/compat-site.ts")
     const at = (s: string) => compat.indexOf(s)
-    const all = at("const [pageRows, products, catalog, collections, menus, , store, sizeCharts] = await Promise.all([")
+    /* Changed on purpose (round 86): the catalogue read is `catalogRead`, and the products a page names beyond it are added after (picked-products.ts). */
+    const all = at("const [pageRows, products, catalogRead, collections, menus, , store, sizeCharts] = await Promise.all([")
     check("the units sold are asked from the products and the catalogue as they come", at("const soldAsked = quiet(") > 0 && at("const soldAsked = quiet(") < all && /Promise\.all\(\[productsAsked, catalogAsked\]\)/.test(compat))
     check("the shop facts and the tax setting are asked before the files are awaited", at("const factsAsked = quiet(") > 0 && at("const factsAsked = quiet(") < all && at("const taxesAsked = quiet(") > 0 && at("const taxesAsked = quiet(") < all)
     check("and awaited where they were", /await Promise\.all\(\[part\("return facts", returnFactsAsked, ""\), factsAsked, taxesAsked\]\)/.test(compat))
