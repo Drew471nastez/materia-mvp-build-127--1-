@@ -301,7 +301,133 @@ async function createPage(E, title) {
 }
 const undoPress = (E) => E.eval(() => { const b = [...document.querySelectorAll('button[aria-label="Undo"]')].find((x) => x.getBoundingClientRect().width > 0) ?? document.querySelector('button[aria-label="Undo"]'); const was = !!b && !b.disabled; b?.click(); return was })
 
+/** The Publish button, then the panel's own Publish (as r85's publish case). */
+async function pressPublish(E) {
+  await E.eval(() => document.activeElement?.blur?.())
+  const opened = await E.eval(() => { const b = document.querySelector("[data-editor-first-publish]") ?? [...document.querySelectorAll("button")].find((x) => /^Publish$/.test((x.getAttribute("aria-label") ?? x.textContent ?? "").trim())); b?.click(); return !!b })
+  if (!opened) return false
+  await sleep(700)
+  await E.eval(() => { const b = [...document.querySelectorAll("[role=dialog] button, [data-publish-panel] button")].find((x) => /^(Publish|Go live|Publish now|Publish website)/.test((x.textContent ?? "").trim()) && !x.disabled); b?.click() })
+  return true
+}
+
+/** Delete a page from the page list: its bin, then Delete. */
+async function deletePage(E, key) {
+  await E.esc()
+  for (let i = 0; i < 3; i++) {
+    await E.eval(() => { const s = [...document.querySelectorAll("[data-page-switcher]")].find((e) => e.getBoundingClientRect().height > 0); if (s) { s.click(); return } const t = [...document.querySelectorAll("[role=tab]")].find((e) => /Pages/.test(e.textContent ?? "")); t?.click() })
+    await E.page.waitForSelector("[data-page-row]", { timeout: 2500 }).catch(() => {})
+    await E.eval(() => { for (const t of document.querySelectorAll("[data-page-group-toggle][aria-expanded='false']")) t.click() })
+    if (await E.page.waitForSelector(`[data-page-row="${key}"]`, { timeout: 1500 }).then(() => true, () => false)) break
+    await E.esc()
+  }
+  const binned = await E.eval((key) => { const r = document.querySelector(`[data-page-row="${key}"]`); const b = r?.parentElement?.querySelector("button[aria-label^='Delete']") ?? [...(r?.parentElement?.querySelectorAll("button") ?? [])].filter((x) => x !== r).pop(); b?.click(); return !!b }, key)
+  await sleep(300)
+  const sure = await E.eval(() => { const b = [...document.querySelectorAll("button")].find((x) => (x.textContent ?? "").trim() === "Delete" && x.getBoundingClientRect().height > 0); b?.click(); return !!b })
+  await sleep(1500)
+  await E.esc()
+  return binned && sure
+}
+
 const CASES = {
+  /** R86-6. A page made, edited, deleted, and made again under the same name: its first edit saves (no "another tab" line). */
+  async "delete-and-remake-page"(E, host) {
+    const had = Object.keys(host.store.pages)
+    if (!(await createPage(E, "Temp r86"))) return { ok: false, got: "no Create page", want: "a page" }
+    const key = Object.keys(host.store.pages).find((k) => !had.includes(k))
+    if (!key) return { ok: false, got: { pages: Object.keys(host.store.pages) }, want: "a page made" }
+    await E.openSection((await E.rows())[0])
+    const m = mark()
+    await E.typeSomewhere(` ${m}`)
+    const first = await until(async () => has(host.store.pages[key], m), 12_000)
+    await goPage(E, "home")
+    const deleted = (await deletePage(E, key)) && await until(async () => !host.store.pages[key], 5000)
+    if (!(await createPage(E, "Temp r86"))) return { ok: false, got: "no Create page again", want: "a page" }
+    const again = !!host.store.pages[key]
+    await E.openSection((await E.rows())[0])
+    const m2 = mark()
+    await E.typeSomewhere(` ${m2}`)
+    const saved = await until(async () => has(host.store.pages[key], m2), 12_000)
+    await sleep(800)
+    const conflict = /another tab or device|changed somewhere else|Pick which/i.test(await E.eval(() => document.body.innerText))
+    return { ok: first && deleted && again && saved && !conflict, got: { key, firstSaved: first, deleted, madeAgain: again, secondSaved: saved, conflictSaid: conflict }, want: "the remade page's first edit saved, no conflict" }
+  },
+  /** R86-5. THE MAIN MENU: a link added and named; saved in the theme settings, drawn in the header; Undo takes it out. */
+  async "menu-add-link"(E, host) {
+    await E.esc()
+    for (let i = 0; i < 3; i++) {
+      await E.list()
+      await E.eval((i) => {
+        /* The sidebar's page selector (a computer), else the page switcher (a phone). */
+        const sel = [...document.querySelectorAll("button")].find((b) => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().left < 420 && /^Pages$/.test((b.textContent ?? "").trim()))
+        if (sel && i === 0) { sel.click(); return }
+        const s = [...document.querySelectorAll("[data-page-switcher]")].find((e) => e.getBoundingClientRect().height > 0); if (s) { s.click(); return } const t = [...document.querySelectorAll("[role=tab]")].find((e) => /Pages/.test(e.textContent ?? "")); t?.click()
+      }, i)
+      await sleep(600)
+      const ok = await E.eval(() => { const b = [...document.querySelectorAll("[data-open-navigation]")].find((x) => x.getBoundingClientRect().height > 0); b?.click(); return !!b })
+      if (ok && await E.page.waitForSelector("[data-menu-row]", { timeout: 2500 }).then(() => true, () => false)) break
+      await E.esc()
+    }
+    const rows = await E.eval(() => [...document.querySelectorAll("[data-menu-row]")].map((e) => e.getAttribute("data-menu-row")))
+    if (!rows.length) return { ok: false, got: { menus: "none", buttons: await E.eval(() => [...document.querySelectorAll("button")].filter((b) => b.getBoundingClientRect().width > 0 && b.getBoundingClientRect().left < 420).map((b) => (b.textContent ?? "").trim().slice(0, 24)).filter(Boolean).slice(0, 40)) }, want: "the menus" }
+    await E.eval(() => document.querySelector("[data-menu-row]")?.click())
+    await sleep(500)
+    const added = await E.eval(() => { const b = document.querySelector("[data-link-add='top']"); b?.scrollIntoView({ block: "center" }); b?.click(); return !!b })
+    await sleep(700)
+    const m = mark()
+    const field = await E.page.evaluateHandle(() => [...document.querySelectorAll("[data-link-panel] input")].find((e) => e.getBoundingClientRect().height > 0 && /link/i.test(e.value)) ?? null)
+    const el = field.asElement()
+    if (!el) return { ok: false, got: { rows, added, field: false }, want: "the new link's label field" }
+    await el.evaluate((e) => { e.focus(); e.select() })
+    await E.page.keyboard.type(`Go ${m}`, { delay: 8 })
+    const saved = await until(async () => has(host.store.settings.draft_settings, m), 12_000)
+    const drawn = await until(async () => (await E.frameText()).includes(m), 8000)
+    await E.eval(() => document.activeElement?.blur?.())
+    await undoPress(E)
+    await sleep(600)
+    await undoPress(E)
+    await sleep(2500)
+    const goneSaved = !has(host.store.settings.draft_settings, m)
+    const goneDrawn = !(await E.frameText()).includes(m)
+    return { ok: saved && drawn && goneSaved && goneDrawn, got: { rows, saved, drawn, goneSaved, goneDrawn }, want: "saved and in the header, gone again after Undo" }
+  },
+  /** R86-3. Publish pressed while a slow save is on its way: what goes live has the edit. */
+  async "publish-during-slow-save"(E, host) {
+    await E.openSection((await E.rows())[0])
+    await E.chaos(`return m === "PUT" && /\\/sections$/.test(u) ? { delay: 4000 } : null`)
+    const m = mark()
+    if (!(await E.typeSomewhere(` ${m}`))) return { skip: "no text field" }
+    await sleep(2200)
+    const label = await E.label()
+    const pressed = await pressPublish(E)
+    const live = await until(async () => host.store.status === "published", 25_000)
+    const published = live && has(host.store.pages.home.sections, m)
+    await E.chaos(null)
+    await sleep(1500)
+    const said = await E.eval(() => document.body.innerText.match(/Your website is live|Changes saved and published|Couldn't[^\n]*/i)?.[0] ?? null)
+    return { ok: pressed && live && published, got: { labelAtPress: label, live, editLive: published, said }, want: "live with the edit that was saving" }
+  },
+  /** R86-4. An edit made while Publish is on its way: kept, saved, and the button says there is more to publish. */
+  async "edit-while-publishing"(E, host) {
+    await E.openSection((await E.rows())[0])
+    const m = mark()
+    if (!(await E.typeSomewhere(` ${m}`))) return { skip: "no text field" }
+    await until(async () => has(host.store.pages.home, m), 15_000)
+    await E.chaos(`return m === "POST" && /\\/publish/.test(u) ? { delay: 3500 } : null`)
+    await pressPublish(E)
+    await sleep(600)
+    await E.openSection((await E.rows())[0])
+    const m2 = mark()
+    const typed = await E.typeSomewhere(` ${m2}`)
+    const live = await until(async () => host.store.status === "published", 20_000)
+    await E.chaos(null)
+    const draftHas = await until(async () => has(host.store.pages.home.draft_sections, m2) || has(host.store.pages.home, m2), 15_000)
+    await sleep(1500)
+    const liveHasFirst = has(host.store.pages.home.sections, m)
+    const label = await E.label()
+    const shown = (await E.frameText()).includes(m2)
+    return { ok: !!typed && live && liveHasFirst && draftHas && shown && label === "Publish", got: { typed: !!typed, live, liveHasFirst, secondSaved: draftHas, secondShown: shown, label }, want: "the second edit kept and saved, and Publish offered for it" }
+  },
   /**
    * R86-1. A PAGE IS MADE, THEN UNDO. The history of the page left behind must not be played onto the
    * new page (and saved there): Undo right after Create page does nothing to it.

@@ -7643,6 +7643,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     clearHistory()
     keepPageLeft(leaving, leavingSections, leftOk, leavingDirty)
     forgetPage(pageKey)
+    /* Written above without a version: no version held from an earlier page of this name goes with its first save. */
+    draftVersions.current.pages.delete(pageKey)
     setCustomPages(prev => [...prev, newPage])
     setAddPageOpen(false)
     setNewPageTitle("")
@@ -7677,6 +7679,13 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     if (currentPage === key) await handlePageChange("home")
     /* Kept as it was left (pageCache): a page made again under this name starts from what the server has. */
     forgetPage(key)
+    /*
+      And the version held of it (round 86, scripts/check-editor-hunt-r86.mjs):
+      a page made again under this name is a new row, and its first save sent
+      the old page's version, so it was refused as another tab's and the
+      creator was asked to pick between their page and a page that is gone.
+    */
+    draftVersions.current.pages.delete(key)
 
     try {
       const res = await fetch(
