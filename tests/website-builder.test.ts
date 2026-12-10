@@ -1177,7 +1177,8 @@ section("Undo cannot reach a page you are not on")
   )
   check(
     "so does opening a product page, which is another page",
-    /const handleSelectProductPage[\s\S]{0,400}clearHistory\(\)/.test(editor),
+    /* Changed on purpose (round 87): handleSelectProductPage now saves the page left and holds autosave, then opens the product page in openProductPage, which clears the history. */
+    /const handleSelectProductPage[\s\S]{0,700}openProductPage\(/.test(editor) && /const openProductPage = async[\s\S]{0,500}clearHistory\(\)/.test(editor),
   )
   check(
     "and loading a page's sections directly",

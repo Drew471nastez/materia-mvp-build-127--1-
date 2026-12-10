@@ -4974,6 +4974,21 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     const ttl = generatedPages.current.has(page) ? GENERATED_AHEAD_MS : PAGE_AHEAD_MS
     pageCache.current.set(page, { at: Date.now(), ttl, read: Promise.resolve(structuredClone(sectionsForSave(list))) })
   }
+  /*
+    WHAT WAS DONE ON THE PAGE BEING LEFT WHILE THE NEXT ONE CAME (round 87).
+    A switch saves the page it leaves as it was at the press, and that page
+    stays on screen, and editable, until the next one is in hand. On a slow
+    network that is seconds: words typed then were drawn, the button said
+    Save, and the next page replaced them without their being written
+    anywhere. Asked once the next page is in hand and before it is shown:
+    what changed since the press is saved to the page it was made on, by
+    the latest saveDraft, whose page is still the one being left.
+  */
+  const saveLateEdits = async (leavingSections: SectionInstance[], leavingDirty: boolean): Promise<{ list: SectionInstance[]; saved: boolean } | null> => {
+    const list = sectionsRef.current
+    if (list === leavingSections && !(isDirtyRef.current && !leavingDirty)) return null
+    return { list, saved: await saveDraftLatest.current({ quiet: true }) }
+  }
 
   /*
     AN IMPORTED THEME'S PAGE, DRAWN BEFORE THE PRESS (round 25). The pointer
@@ -5659,11 +5674,14 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
           : page !== "home" ? fetchHomeHeaderFooter() : Promise.resolve<Chrome>({}),
         saved,
       ])
-      if (page !== leaving) keepPageLeft(leaving, leavingSections, savedOk, leavingDirty)
+      /* An edit made here while the next page came is saved here before it goes (saveLateEdits). */
+      const late = page !== leaving && nav === pageNav.current ? await saveLateEdits(leavingSections, leavingDirty) : null
+      if (page !== leaving) keepPageLeft(leaving, late?.list ?? leavingSections, late ? late.saved : savedOk, leavingDirty || !!late)
       /* Another page or product was picked while this one loaded: that one draws, this one never does. */
       if (nav !== pageNav.current) return
+      const chromeNow = late ? siteChromeOf(leaving, late.list) : siteChrome
       /* Home included, for the reason on the initial load above. */
-      const merged = CHROMELESS_PAGES.has(page) ? withoutChrome(loaded) : mergeWithHomeHeaderFooter(loaded, siteChrome ?? (page !== "home" ? homeHF : chromeOf(loaded)))
+      const merged = CHROMELESS_PAGES.has(page) ? withoutChrome(loaded) : mergeWithHomeHeaderFooter(loaded, chromeNow ?? (page !== "home" ? homeHF : chromeOf(loaded)))
 
       /**
        * ═══════════════════════════════════════════════════════════════════
@@ -5769,7 +5787,27 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     return () => cancelAnimationFrame(frame)
   }, [currentPage, selectedProductPage])
 
+  /*
+    A PRODUCT PAGE IS LEFT FOR AS ANY PAGE IS (round 87). This switch did not
+    save the page it left: an edit made in the second and a half before a
+    product was picked was replaced by the product page, and autosave then
+    found the product page on screen. As handlePageChange: saved at the
+    press, at the same time as the product page is read, autosave held off
+    meanwhile, and what was done while it came saved too (saveLateEdits).
+  */
   const handleSelectProductPage = async (productId: string, productTitle: string) => {
+    const leaving = currentPage
+    const leavingSections = sections
+    const leavingDirty = isDirty && !saving && !publishing
+    const saved: Promise<boolean> = leavingDirty ? saveDraft({ quiet: true }) : Promise.resolve(true)
+    switchingPage.current = true
+    try {
+      await openProductPage(productId, productTitle, { leaving, leavingSections, leavingDirty, saved })
+    } finally {
+      switchingPage.current = false
+    }
+  }
+  const openProductPage = async (productId: string, productTitle: string, left: { leaving: PageKey; leavingSections: SectionInstance[]; leavingDirty: boolean; saved: Promise<boolean> }) => {
     /* The latest click wins: a slower answer for a product picked before it never draws over it. */
     const nav = ++pageNav.current
     setSectionsLoading(true)
@@ -5831,17 +5869,22 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       return null
     }
 
-    let pageSections: SectionInstance[], productRes: { product?: unknown } | null, homeHF: Chrome
+    let pageSections: SectionInstance[], productRes: { product?: unknown } | null, homeHF: Chrome, savedOk: boolean
     try {
-      ;[pageSections, productRes, homeHF] = await Promise.all([
+      ;[pageSections, productRes, homeHF, savedOk] = await Promise.all([
         fetchPageSections("product"),
         fetchProductWithRetry(),
         leavingHomeHF ? Promise.resolve(leavingHomeHF) : fetchHomeHeaderFooter(),
+        left.saved,
       ])
     } catch (err) {
       if (nav === pageNav.current) pageOpenFailed(err)
       return
     }
+    /* What was done on the page left while this one came, saved there; the copy held of it renewed (handlePageChange). */
+    const late = nav === pageNav.current ? await saveLateEdits(left.leavingSections, left.leavingDirty) : null
+    keepPageLeft(left.leaving, late?.list ?? left.leavingSections, late ? late.saved : savedOk, left.leavingDirty || !!late)
+    if (late && left.leaving === "home") homeHF = chromeOf(late.list)
     if (nav !== pageNav.current) return
 
     // Use API response first, fall back to list data
