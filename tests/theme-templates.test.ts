@@ -307,7 +307,8 @@ async function main() {
   /* Changed on purpose (round 27): a code template's files (or its newest release's) are converted and stored in this request by the import's own functions, with no zip and no second request; an uploaded theme's release still goes to the import as an upload. */
   check("Add composes a code template on the server and stores it with the import's own conversion and writes", /composeTemplateFiles\(listing\.codePackage\)/.test(add) /* Changed on purpose (templates round 20): a published release's zip is used first (lib/themes/releases-server.ts), the code template otherwise. */ && /convertTemplateFiles\(/.test(add) && /storeImportedTheme\(/.test(add) && /form\.set\("file"/.test(add) && /importThemePackage\(new Request\(/.test(add))
   check("  it never adds the native theme, and it notes the listing on the new website", !/addRegistryTheme|website-builder\/themes\/add\/route/.test(add) && /listing: listing\.slug/.test(add))
-  check("  a store with no menus yet is given the template's; a store with menus keeps its own", /readStoreMenus\(.*\.kind === "none"\) await writeStoreMenus/.test(add))
+  /* Changed on purpose (round 88): a store with menus keeps every one of its own and is given the template's whose handle it lacks, so a second template's footer columns are not all the Footer menu (lib/website-builder/store-menus-server.ts addStoreMenus, tests/editor-hunt-r88.test.ts). */
+  check("  a store with no menus yet is given the template's; a store with menus keeps its own and gains only the ones it lacks", /if \(menus\) await addStoreMenus\(admin, owner\.creatorId, menus\)/.test(add))
   check("settings are laid over the base's key by key", JSON.parse(mergeSettingsData('{"current":{"a":1,"b":2}}', '{"current":{"b":3}}')).current.a === 1 && JSON.parse(mergeSettingsData('{"current":{"a":1,"b":2}}', '{"current":{"b":3}}')).current.b === 3)
 
   console.log(`\n${passed} passed, ${failed} failed`)

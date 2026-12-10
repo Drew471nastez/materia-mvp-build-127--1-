@@ -27,7 +27,7 @@ import { convertShopifyTheme } from "@/lib/storelib-theme/shopify/convert"
 import { CODE_THEME_PACKAGE } from "./marketplace-shared"
 import { composeTemplateFiles, isCodePackageId, templateMenus, templateZipOf } from "./template-packages"
 import { storeImportedTheme, type StoreFailure } from "./imported-theme-store"
-import { readStoreMenus, writeStoreMenus } from "@/lib/website-builder/store-menus-server"
+import { addStoreMenus } from "@/lib/website-builder/store-menus-server"
 import { TEMPLATE_SETTINGS_KEY } from "@/lib/storelib-theme/compat/template-sections"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -115,11 +115,14 @@ export function forgetConvertedTemplates(): void {
   converted.clear()
 }
 
-/** A store with no menus anywhere is given the template's own; never over the store's. Never fails the website. */
+/**
+ * The template's menus whose handle the store has not got (all of them for a store with none); never one over
+ * the store's own (round 88, lib/website-builder/store-menus-server.ts addStoreMenus). Never fails the website.
+ */
 async function templateMenusForEmptyStore(admin: Admin, creatorId: string, packageId: string): Promise<void> {
   try {
     const menus = templateMenus(packageId)
-    if (menus && (await readStoreMenus(admin, creatorId)).kind === "none") await writeStoreMenus(admin, creatorId, menus)
+    if (menus) await addStoreMenus(admin, creatorId, menus)
   } catch {
     /* The website is made whatever happens to its menus. */
   }
