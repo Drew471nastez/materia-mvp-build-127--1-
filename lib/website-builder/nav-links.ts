@@ -267,3 +267,50 @@ export function placeNavBlock(blocks: NavBlock[], id: string, parentId: string |
   })
   return navTreeOrder(next)
 }
+
+/* ── a page deleted: the menus' links to it go with it (round 86) ─────── */
+
+/** A link to the page at `path` ("/promo"): the page itself, a section of it or the page with a query. */
+export function linksToPage(url: unknown, path: string): boolean {
+  if (typeof url !== "string") return false
+  const v = url.trim()
+  return v === path || v.startsWith(`${path}#`) || v.startsWith(`${path}?`) || v.startsWith(`${path}/`)
+}
+
+function linksWithout(links: MenuLink[], path: string): MenuLink[] {
+  let changed = false
+  const out: MenuLink[] = []
+  for (const l of links) {
+    const kids = Array.isArray(l.links) ? linksWithout(l.links, path) : undefined
+    if (kids !== l.links) changed = true
+    if (linksToPage(l.url, path)) {
+      changed = true
+      /* A link that also holds sub-links keeps them, as one that opens them ("#", isMenuButton). */
+      if (kids && kids.length > 0) out.push({ ...l, url: "#", links: kids })
+      continue
+    }
+    out.push(kids === l.links ? l : { ...l, links: kids })
+  }
+  return changed ? out : links
+}
+
+/**
+ * The menus with every link to the page at `path` taken out, at any level:
+ * what Shopify does when a page is deleted, so Publish does not put a link
+ * to a missing page in the header or a footer column. The same object when
+ * no menu links to it.
+ */
+export function menusWithoutPage<T>(menus: T, path: string): T {
+  if (!menus || typeof menus !== "object" || Array.isArray(menus)) return menus
+  let changed = false
+  const out: Record<string, unknown> = {}
+  for (const [handle, menu] of Object.entries(menus as Record<string, unknown>)) {
+    const links = (menu as { links?: unknown } | null)?.links
+    const next = Array.isArray(links) ? linksWithout(links as MenuLink[], path) : links
+    if (next !== links) {
+      changed = true
+      out[handle] = { ...(menu as object), links: next }
+    } else out[handle] = menu
+  }
+  return changed ? (out as T) : menus
+}

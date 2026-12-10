@@ -9,6 +9,7 @@ import { SyncNotice, useSyncStatus, type AgentNote, type SyncConflict } from "@/
 import type { ReportFile, SyncAction } from "@/lib/github-sync/editor-status"
 import { isGitHubName } from "@/lib/agent-access/connection-mark"
 import { putJsonWithRetry } from "@/lib/website-builder/save-request"
+import { menusWithoutPage } from "@/lib/website-builder/nav-links"
 import { adoptSynced, conflictOf, conflictWhat, holdRead, keepMine, laidDown, newDraftVersions, openDraftChannel, peerAction, settleRead, type DraftConflict, type HeldRead } from "@/lib/website-builder/draft-versions-client"
 import { fetchSignedIn } from "@/lib/website-builder/session-keep"
 import { createSaveQueue, retryDelayMs } from "@/lib/website-builder/save-queue"
@@ -7609,6 +7610,21 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       `page_content-${Date.now()}`,
     )
 
+    /*
+      THE PAGE ON SCREEN IS LEFT AS A PAGE SWITCH LEAVES IT (round 86,
+      scripts/check-editor-hunt-r86.mjs). Making a page opens it, and this
+      path skipped what handlePageChange does on the way out: the history
+      stayed, so Undo on the new page put the page left behind onto it and
+      autosave wrote that there; and the copy held of the page left was not
+      renewed, so going back to it within ten minutes showed it as it was
+      before the edit, and the next save wrote the edit away. Its unsaved
+      edit is saved now, while `currentPage` and `sections` still describe it.
+    */
+    const leaving = currentPage
+    const leavingSections = sections
+    const leavingDirty = isDirty && !saving && !publishing
+    const leftSaved: Promise<boolean> = leavingDirty ? saveDraft({ quiet: true }) : Promise.resolve(true)
+
     // Save sections for the new page. A page that did not save is not a
     // page, so the switcher is not told about one.
     try {
@@ -7624,6 +7640,11 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       return
     }
 
+    const leftOk = await leftSaved.catch(() => false)
+    clearHistory()
+    keepPageLeft(leaving, leavingSections, leftOk, leavingDirty)
+    /* Written above without a version: no version held from an earlier page of this name goes with its first save. */
+    draftVersions.current.pages.delete(pageKey)
     forgetPage(pageKey)
     setCustomPages(prev => [...prev, newPage])
     setAddPageOpen(false)
@@ -7659,6 +7680,13 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     if (currentPage === key) await handlePageChange("home")
     /* Kept as it was left (pageCache): a page made again under this name starts from what the server has. */
     forgetPage(key)
+    /*
+      And the version held of it (round 86, scripts/check-editor-hunt-r86.mjs):
+      a page made again under this name is a new row, and its first save sent
+      the old page's version, so it was refused as another tab's and the
+      creator was asked to pick between their page and a page that is gone.
+    */
+    draftVersions.current.pages.delete(key)
 
     try {
       const res = await fetch(
@@ -7666,7 +7694,19 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
         { method: "DELETE" },
       )
       if (!res.ok) throw new Error(String(res.status))
-      showNotification("Page deleted")
+      /*
+        ITS LINKS IN THE MENUS GO WITH IT (round 86, scripts/check-editor-hunt-r86.mjs).
+        They stayed, and the next Publish put a link to a missing page in the
+        header or a footer column. Taken out the way Shopify takes them out; a
+        link that holds sub-links keeps them and only opens them now. Saved
+        with the draft, like any change to the menus.
+      */
+      const menus = settingsRef.current.menus
+      const kept = menusWithoutPage(menus, `/${key}`)
+      if (kept !== menus) {
+        updateSettingRef.current("menus", kept)
+        showNotification("Page deleted, and its links taken out of your menus")
+      } else showNotification("Page deleted")
     } catch {
       setCustomPages(before)
       showNotification("Could not delete the page. Try again.", "error")
