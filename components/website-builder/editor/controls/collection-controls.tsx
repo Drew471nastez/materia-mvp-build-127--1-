@@ -42,6 +42,35 @@ function countLabel(c: PickerCollection): string {
   return c.published ? n : tt("Hidden · {n}", { n })
 }
 
+/** The whole shop, as Shopify's built in `all` collection names it. */
+const ALL = "all"
+
+/**
+ * THE COLLECTION A STORED VALUE NAMES (round 88). The pickers save an id. A
+ * Shopify theme, and so every Materia template, saves a handle ("outerwear")
+ * or an address ("/collections/outerwear"), and the engine reads all three
+ * alike (lib/storelib-theme/resolve.ts collectionById, compat/objects.ts
+ * collectionByHandle). Matched by id only, the sidebar said "A collection
+ * that is gone" beside a collection the canvas drew, and offered it again.
+ * On an imported theme `all` is the whole shop, which is what it draws.
+ */
+function collectionFor(list: PickerCollection[], key: string, compat: boolean): PickerCollection | undefined {
+  const k = key.trim().toLowerCase()
+  if (!k) return undefined
+  const byId = list.find((c) => c.id.toLowerCase() === k)
+  if (byId) return byId
+  let handle = k.replace(/^\/collections\//, "").replace(/[/?#].*$/, "")
+  try { handle = decodeURIComponent(handle) } catch { /* as it is */ }
+  const byHandle = list.find((c) => handleOf(c) === handle)
+  if (byHandle) return byHandle
+  return compat && handle === ALL ? { id: ALL, title: tt("All products"), image: "", published: true, products_count: -1 } : undefined
+}
+function handleOf(c: PickerCollection): string {
+  const m = (c.url ?? "").match(/^\/collections\/([^/?#]+)/)
+  if (!m) return ""
+  try { return decodeURIComponent(m[1]).toLowerCase() } catch { return m[1].toLowerCase() }
+}
+
 /** One chosen collection: its picture, name and count, and the buttons beside it. */
 function Row({ c, children }: { c?: PickerCollection; children: React.ReactNode }) {
   return (
@@ -51,7 +80,7 @@ function Row({ c, children }: { c?: PickerCollection; children: React.ReactNode 
         <span className={cn("block truncate text-[13px] max-sm:text-[15px] font-medium", !c && "text-muted-foreground")}>
           {c ? c.title : tt("A collection that is gone")}
         </span>
-        {c && <span className="block text-[11px] max-sm:text-[13px] text-muted-foreground tabular-nums">{countLabel(c)}</span>}
+        {c && c.products_count >= 0 && <span className="block text-[11px] max-sm:text-[13px] text-muted-foreground tabular-nums">{countLabel(c)}</span>}
       </span>
       {children}
     </div>
@@ -317,12 +346,12 @@ export function CollectionPickerControl({ value, onChange, label }: { value: str
   if (!list || list.length === 0) {
     return current ? (
       <div className="space-y-2" data-collection-picker="">
-        <Row><button type="button" className={ICON_BUTTON} aria-label={tt("Remove the collection")} onClick={() => onChange("")}><X className="h-3.5 w-3.5" /></button></Row>
+        <Row c={collectionFor([], current, !!env?.compat)}><button type="button" className={ICON_BUTTON} aria-label={tt("Remove the collection")} onClick={() => onChange("")}><X className="h-3.5 w-3.5" /></button></Row>
         <Unavailable list={list} onCreated={onChange} />
       </div>
     ) : <div data-collection-picker=""><Unavailable list={list} onCreated={onChange} /></div>
   }
-  const picked = list.find((c) => c.id.toLowerCase() === current)
+  const picked = collectionFor(list, current, !!env?.compat)
   const trigger = (
     <button type="button" className={ADD_BUTTON} aria-expanded={open} aria-label={label ? tt("Choose {value}", { value: label.toLowerCase() }) : tt("Choose a collection")} onClick={() => setOpen((o) => !o)}>
       {current ? tt("Change") : <><Plus className="h-3.5 w-3.5" />{tt("Choose collection")}</>}
@@ -341,7 +370,7 @@ export function CollectionPickerControl({ value, onChange, label }: { value: str
         open={open}
         onOpenChange={setOpen}
         trigger={trigger}
-        offer={list.filter((c) => c.id.toLowerCase() !== current)}
+        offer={list.filter((c) => c.id !== picked?.id && c.id.toLowerCase() !== current)}
         onPick={(id) => { onChange(id); setOpen(false) }}
         emptyText={tt("This is your only collection.")}
       />
@@ -365,7 +394,8 @@ export function CollectionListControl({
   const list = env?.collections
   const [open, setOpen] = React.useState(false)
   const chosen = Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []
-  const byId = React.useMemo(() => new Map((list ?? []).map((c) => [c.id.toLowerCase(), c])), [list])
+  const compat = !!env?.compat
+  const find = (key: string) => collectionFor(list ?? [], key, compat)
   const max = typeof limit === "number" && limit > 0 ? Math.min(24, limit) : DEFAULT_LIMIT
 
   const move = (from: number, to: number) => {
@@ -378,19 +408,20 @@ export function CollectionListControl({
   const remove = (at: number) => onChange(chosen.filter((_, i) => i !== at))
   /* Drag a row by its grip, with a mouse or a finger (use-reorder.ts); Up and Down stay for a keyboard. */
   const { listRef, gripProps, rowStyle } = useReorder<HTMLUListElement>({ count: chosen.length, onMove: move })
+  /* What is chosen, by the collection each value names: a handle and an id of the same collection are one. */
+  const taken = new Set(chosen.map((k) => (find(k)?.id ?? k).toLowerCase()))
   const add = (id: string) => {
-    if (chosen.some((k) => k.toLowerCase() === id.toLowerCase()) || chosen.length >= max) return
+    if (taken.has(id.toLowerCase()) || chosen.length >= max) return
     onChange([...chosen, id])
     if (chosen.length + 1 >= max) setOpen(false)
   }
-  const taken = new Set(chosen.map((k) => k.toLowerCase()))
 
   return (
     <div className="space-y-2" data-collection-list="">
       {chosen.length > 0 && (
         <ul ref={listRef} className="space-y-1.5" aria-label={label ? tt("{label}, in order", { label }) : tt("Chosen collections, in order")}>
           {chosen.map((key, i) => {
-            const c = byId.get(key.toLowerCase())
+            const c = find(key)
             const name = c?.title ?? "collection"
             return (
               <li key={`${key}-${i}`} data-reorder-row="" style={rowStyle(i)} className="flex items-center gap-1">

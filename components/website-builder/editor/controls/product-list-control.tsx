@@ -65,7 +65,22 @@ export function ProductListControl({
   const [query, setQuery] = React.useState("")
   const products = env?.products ?? []
   const byId = React.useMemo(() => new Map(products.map((p) => [p.id, p])), [products])
-  const byUrl = React.useMemo(() => new Map(products.filter((p) => p.url).map((p) => [p.url, p])), [products])
+  /*
+    By address, and by handle alone (round 88): an imported Shopify theme
+    saves a list as handles (["linen-shirt"]), the engine draws them
+    (lib/storelib-theme/resolve.ts lookupIn), and matched by id and address
+    only each row said it was no longer published.
+  */
+  const byUrl = React.useMemo(() => {
+    const map = new Map<string, PickerProduct>()
+    for (const p of products) {
+      if (!p.url) continue
+      map.set(p.url, p)
+      const slug = p.url.match(/^\/products\/([^/?#]+)$/)?.[1]
+      if (slug && !map.has(slug)) map.set(slug, p)
+    }
+    return map
+  }, [products])
   const chosen = Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []
   const max = typeof limit === "number" && limit > 0 ? Math.min(24, limit) : DEFAULT_LIMIT
   const find = (key: string) => byId.get(key) ?? byUrl.get(key)

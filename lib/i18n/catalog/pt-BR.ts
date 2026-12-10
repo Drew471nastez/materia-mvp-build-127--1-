@@ -5914,6 +5914,7 @@ const words: Record<string, string> = {
  "No memberships.": "Nenhuma assinatura.",
  "No menu": "Sem menu",
  "No menu has this name yet, so the section shows none.": "Ainda não há menu com este nome, então a seção não mostra nenhum.",
+ "No menu has this name yet, so the section shows {menu}.": "Ainda não há menu com este nome, então a seção mostra {menu}.",
  "No messages yet": "Nenhuma mensagem ainda",
  "No microphone was found.": "Nenhum microfone encontrado.",
  "No monthly fee": "Sem mensalidade",

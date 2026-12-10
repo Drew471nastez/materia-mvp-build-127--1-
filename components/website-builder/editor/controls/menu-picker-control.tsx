@@ -44,7 +44,17 @@ export function MenuPickerControl({
   const current = noneLabel === null && !raw ? MAIN_MENU : raw
   const missing = current !== "" && current !== MAIN_MENU && !menus[current]
   const title = (h: string) => menus[h]?.title || (h === MAIN_MENU ? tt("Main menu") : h)
-  const links = current && !missing ? (menus[current]?.links ?? []) : []
+  /*
+    WHAT AN IMPORTED THEME DRAWS INSTEAD (round 88). A store keeps one set
+    of menus for all its websites, and a template's own are written only
+    into a store with none (lib/themes/template-install.ts), so a second
+    template's footer can ask for "footer-help" on a store without it. An
+    imported theme draws that as the store's Footer menu, else its Main
+    menu (lib/storelib-theme/compat/objects.ts typedValue link_list), and
+    this said the section showed none beside a canvas showing one.
+  */
+  const standIn = missing && env?.compat ? ([/footer/i.test(current) ? "footer" : MAIN_MENU, MAIN_MENU].find((h) => menus[h]) ?? null) : null
+  const links = current && !missing ? (menus[current]?.links ?? []) : standIn ? (menus[standIn]?.links ?? []) : []
   const preview = links.length ? links.map((l) => l.title).join(", ") : current && !missing ? tt("No links yet") : ""
   const canEdit = !!env?.openMenus && !!current && !missing
 
@@ -88,7 +98,7 @@ export function MenuPickerControl({
           </button>
         )}
       </div>
-      {missing && <p className={NOTE}>{tt("No menu has this name yet, so the section shows none.")}</p>}
+      {missing && <p className={NOTE}>{standIn ? tt("No menu has this name yet, so the section shows {menu}.", { menu: title(standIn) }) : tt("No menu has this name yet, so the section shows none.")}</p>}
     </div>
   )
 }
