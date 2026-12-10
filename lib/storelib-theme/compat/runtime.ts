@@ -41,6 +41,8 @@ export interface Env {
   unknownTag?(name: string): void
   /** `{% render block %}` on an app block: what Storelib draws in its place, or null for none (Storelib Reviews, ./storelib-reviews.ts). */
   appBlock?(ctx: Ctx, block: Record<string, unknown>): string | null
+  /** `{% render 'name', … %}` with its arguments worked out: what Storelib draws instead, or null to draw the snippet (./theme.ts, round 86: a logo's shape the engine does not know). */
+  snippetInstead?(name: string, args: Record<string, unknown>): string | null
 }
 
 export type FilterFn = (input: unknown, args: unknown[], kwargs: Record<string, unknown>, ctx: Ctx) => unknown
@@ -639,6 +641,13 @@ function renderSnippet(n: Extract<Node, { k: "render" }>, ctx: Ctx, out: string[
   }
   const args: Record<string, unknown> = {}
   for (const [k, v] of n.args) args[k] = evaluate(v, ctx)
+  if (!n.include && !n.with && ctx.env.snippetInstead) {
+    const instead = ctx.env.snippetInstead(name, args)
+    if (instead !== null) {
+      out.push(instead)
+      return
+    }
+  }
   if (n.include) {
     /* include shares everything, and its assigns are the caller's. */
     ctx.frames.push(args)
