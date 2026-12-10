@@ -29,6 +29,14 @@
  *    An imported theme draws such a menu as the store's Footer menu (or its
  *    Main menu) (lib/storelib-theme/compat/objects.ts typedValue link_list),
  *    and the picker beside it said "the section shows none".
+ *
+ * 4. The same footer on the live site. Every one of those columns drew the
+ *    store's Footer menu, so a second template's footer showed one list of
+ *    links two or three times. A template added to a store that has menus
+ *    now writes in the template's menus whose handle the store lacks, and
+ *    never changes one the store has (store-menus-server.ts addStoreMenus).
+ *    Their links to pages a website lacks are left out where they are drawn
+ *    (compat/menus.ts onlyPagesItHas, round 86), as every menu's are.
  */
 import { createElement, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -36,6 +44,10 @@ import { EditorFieldProvider, type EditorFieldEnv } from "@/components/website-b
 import { CollectionListControl, CollectionPickerControl } from "@/components/website-builder/editor/controls/collection-controls"
 import { ProductListControl } from "@/components/website-builder/editor/controls/product-list-control"
 import { MenuPickerControl } from "@/components/website-builder/editor/controls/menu-picker-control"
+import * as storeMenus from "@/lib/website-builder/store-menus-server"
+import { templateMenus } from "@/lib/themes/template-packages"
+import { compatMenus } from "@/lib/storelib-theme/compat/menus"
+import { readFileSync } from "node:fs"
 
 let passed = 0
 let failed = 0
@@ -66,7 +78,19 @@ function collectionHandles() {
   const all = draw(env({ compat: true }), createElement(CollectionPickerControl, { value: "all", onChange: noop }))
   check("picker on an imported theme: \"all\" is All products", all.includes("All products") && !all.includes("gone"), all.slice(0, 300))
   const missing = draw(env(), createElement(CollectionPickerControl, { value: "winter", onChange: noop }))
-  check("picker: a handle the shop has not got is still said to be missing", missing.includes("gone"))
+  check("picker on a Storelib theme, which draws nothing for it: a handle the shop has not got is said to be missing", missing.includes("gone"))
+  /*
+    5. An imported theme draws a collection the shop has not got as the
+    shop's products, titled from its handle (compat/objects.ts
+    collectionByHandle), on the canvas and the live site alike. The picker
+    said it was gone; it now says what is drawn.
+  */
+  const unknown = draw(env({ compat: true }), createElement(CollectionPickerControl, { value: "home-and-life", onChange: noop }))
+  check("picker on an imported theme: a handle the shop has not got says all products show under its name", unknown.includes("Home and life") && unknown.includes("Not in your shop, so all your products show") && !unknown.includes("gone"), unknown.slice(0, 400))
+  const none = draw(env({ compat: true, products: [] }), createElement(CollectionPickerControl, { value: "home-and-life", onChange: noop }))
+  check("  with no products to show it is said to be missing, as nothing is drawn", none.includes("gone"))
+  const emptyAll = draw(env({ compat: true, products: [] }), createElement(CollectionPickerControl, { value: "all", onChange: noop }))
+  check("  \"all\" is All products even in a shop with none yet (Shopify's own collection)", emptyAll.includes("All products") && !emptyAll.includes("gone"))
   const list = draw(env({ compat: true }), createElement(CollectionListControl, { value: ["outerwear", SALE.id, "all"], onChange: noop }))
   check("list: handle, id and all each named", list.includes("Outerwear coats") && list.includes("Summer sale") && list.includes("All products") && !list.includes("gone"), list.slice(0, 400))
 }
@@ -94,10 +118,88 @@ function menuHandles() {
   check("on a Storelib theme, which draws none, it still says none", own.includes("shows none"))
 }
 
+/** store_menus, one row per creator, as PostgREST answers the calls addStoreMenus makes. */
+function menusDb(row: { menus: Record<string, unknown>; updated_at: string } | null, opts: { bumpOnce?: boolean } = {}) {
+  const state = { row, writes: 0, refused: 0 }
+  let bump = !!opts.bumpOnce
+  const db = {
+    from: () => {
+      const filters: Record<string, unknown> = {}
+      let op: "select" | "update" | "insert" = "select"
+      let payload: Record<string, unknown> | null = null
+      const q: Record<string, unknown> = {
+        select: () => q,
+        eq: (k: string, v: unknown) => { filters[k] = v; return q },
+        maybeSingle: async () => ({ data: state.row ? structuredClone(state.row) : null, error: null }),
+        update: (v: Record<string, unknown>) => { op = "update"; payload = v; return q },
+        insert: async (v: Record<string, unknown>) => {
+          if (state.row) return { error: { code: "23505", message: "duplicate" } }
+          state.row = { menus: v.menus as Record<string, unknown>, updated_at: String(v.updated_at) }
+          state.writes++
+          return { error: null }
+        },
+        then: (ok: (v: unknown) => void) => {
+          if (op !== "update" || !payload) return ok({ data: [], error: null })
+          /* Another save landed between the read and this write, once. */
+          if (bump && state.row) { bump = false; state.row = { menus: { ...state.row.menus, extra: { title: "Extra", links: [] } }, updated_at: "2026-12-10T00:00:09Z" } }
+          if (!state.row || ("updated_at" in filters && filters.updated_at !== state.row.updated_at)) { state.refused++; return ok({ data: [], error: null }) }
+          state.row = { menus: payload.menus as Record<string, unknown>, updated_at: String(payload.updated_at) }
+          state.writes++
+          return ok({ data: [{ creator_id: "c" }], error: null })
+        },
+      }
+      return q
+    },
+  }
+  return { db, state }
+}
+
+async function templateMenusAdded() {
+  out("\n4. A template's menus the store lacks are written in; the store's own are never changed")
+  const add = (storeMenus as unknown as { addStoreMenus?: (db: unknown, creatorId: string, menus: unknown) => Promise<{ added: string[] } | null> }).addStoreMenus
+  check("store-menus-server has addStoreMenus", typeof add === "function")
+  if (typeof add !== "function") return
+  const coach = templateMenus("materia/coach") as Record<string, { title: string; links: { url: string }[] }>
+  const mine = { "main-menu": { title: "Main menu", links: [{ title: "Mine", url: "/pages/mine" }] }, footer: { title: "My footer", links: [{ title: "Shop", url: "/collections/all" }] } }
+  const a = menusDb({ menus: structuredClone(mine), updated_at: "2026-12-10T00:00:00Z" })
+  const r = await add(a.db, "c", coach)
+  const after = a.state.row!.menus as Record<string, { title: string; links: unknown[] }>
+  check("the store's own main-menu and footer are exactly as they were", JSON.stringify(after["main-menu"]) === JSON.stringify(mine["main-menu"]) && JSON.stringify(after.footer) === JSON.stringify(mine.footer), after)
+  check("footer-help and footer-hello are added from the template", !!after["footer-help"] && after["footer-help"].links.length === coach["footer-help"].links.length && !!after["footer-hello"], r)
+  check("  and said to be the ones added", JSON.stringify(r?.added?.slice().sort()) === JSON.stringify(["footer-hello", "footer-help"]))
+  const again = await add(a.db, "c", coach)
+  check("adding the same template again writes nothing", again?.added?.length === 0 && a.state.writes === 1)
+
+  const raced = menusDb({ menus: structuredClone(mine), updated_at: "2026-12-10T00:00:00Z" }, { bumpOnce: true })
+  await add(raced.db, "c", coach)
+  const rm = raced.state.row!.menus as Record<string, unknown>
+  check("a menu saved meanwhile is kept: the write is over what was read, and read again", raced.state.refused === 1 && !!rm.extra && !!rm["footer-help"], rm)
+
+  const empty = menusDb(null)
+  await add(empty.db, "c", coach)
+  check("a store with none is given all of the template's", Object.keys(empty.state.row?.menus ?? {}).length === Object.keys(coach).length)
+
+  const full = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`menu-${i}`, { title: `M${i}`, links: [] }]))
+  const f = menusDb({ menus: structuredClone(full), updated_at: "2026-12-10T00:00:00Z" })
+  await add(f.db, "c", coach)
+  const fm = Object.keys(f.state.row!.menus)
+  check("never past the twelve menus a store keeps, and none of the store's dropped", fm.length === 12 && Object.keys(full).every((k) => fm.includes(k)), fm)
+
+  /* Drawn on a website without a FAQ page: the added menu's link to it is left out, as round 86 leaves out every such link. */
+  const drawn = compatMenus(after as never, ["home", "contact", "book", "about"], { onlyPagesItHas: true }) as Record<string, { links: { url: string }[] }>
+  const help = drawn["footer-help"]?.links.map((l) => l.url) ?? []
+  check("an added menu's link to a page the website lacks is not drawn", !help.includes("/pages/faqs") && help.includes("/pages/contact"), help)
+
+  const install = readFileSync("lib/themes/template-install.ts", "utf8")
+  const marketplace = readFileSync("app/api/themes/marketplace/add/route.ts", "utf8")
+  check("both ways a template is added use it", /addStoreMenus\(/.test(install) && /addStoreMenus\(/.test(marketplace))
+}
+
 async function main() {
   collectionHandles()
   productHandles()
   menuHandles()
+  await templateMenusAdded()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))

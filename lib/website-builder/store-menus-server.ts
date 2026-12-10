@@ -21,7 +21,7 @@
  * Where the table is missing (the SQL part not run yet) nothing changes at
  * all and the editor goes on saving menus with the theme.
  */
-import { cleanMenus, type Menu } from "@/lib/storelib-theme/values"
+import { cleanMenus, MENU_LIMITS, type Menu } from "@/lib/storelib-theme/values"
 import { siteMenus } from "./storefront-data"
 import type { SectionInstance } from "./types"
 
@@ -83,6 +83,55 @@ export async function writeStoreMenus(
     return { ok: false, unavailable }
   }
   return { ok: true, menus: clean }
+}
+
+/**
+ * ===========================================================================
+ *  A TEMPLATE'S MENUS, ONLY WHERE THE STORE HAS NONE OF THAT NAME (round 88)
+ * ===========================================================================
+ * A template's footer names its own menus ("footer-help", "footer-shop").
+ * They were written only into a store with no menus at all, so a second
+ * template's footer asked for menus the store had not got, and an imported
+ * theme draws each of those as the store's Footer menu: one list of links in
+ * two or three columns. So a template brings in its menus whose handle the
+ * store lacks. A menu the store has is never changed or replaced, and the
+ * store's twelve menus are never exceeded.
+ *
+ * The write is made over the row as it was read (its updated_at), and read
+ * again when another save landed in between, so a menu saved meanwhile is
+ * kept. A link to a page a website lacks is left out where it is drawn
+ * (lib/storelib-theme/compat/menus.ts onlyPagesItHas), as every menu's are.
+ *
+ * The handles added, or null when the menus could not be read or written.
+ */
+export async function addStoreMenus(db: Db, creatorId: string, menus: unknown): Promise<{ added: string[] } | null> {
+  const wanted = cleanMenus(menus)
+  if (!Object.keys(wanted).length) return { added: [] }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data, error } = await db.from(TABLE).select("menus, updated_at").eq("creator_id", creatorId).maybeSingle()
+    if (error) return null
+    const now = new Date().toISOString()
+    if (!data) {
+      const { error: insertErr } = await db.from(TABLE).insert({ creator_id: creatorId, menus: wanted, updated_at: now })
+      if (!insertErr) return { added: Object.keys(wanted) }
+      /* Made by another save meanwhile: read it and add to it. */
+      continue
+    }
+    const raw = (data as { menus?: unknown }).menus
+    const have: Record<string, unknown> = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {}
+    const room = Math.max(0, MENU_LIMITS.menus - Object.keys(have).length)
+    const added = Object.keys(wanted).filter((h) => !(h in have)).slice(0, room)
+    if (!added.length) return { added: [] }
+    /* The store's own exactly as stored, and the new ones after them. */
+    const next = { ...have, ...Object.fromEntries(added.map((h) => [h, wanted[h]])) }
+    let write = db.from(TABLE).update({ menus: next, updated_at: now }).eq("creator_id", creatorId)
+    const at = (data as { updated_at?: unknown }).updated_at
+    if (typeof at === "string" && at) write = write.eq("updated_at", at)
+    const { data: rows, error: writeErr } = await write.select("creator_id")
+    if (writeErr) return null
+    if (Array.isArray(rows) && rows.length) return { added }
+  }
+  return null
 }
 
 /**

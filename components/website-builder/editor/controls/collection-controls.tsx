@@ -53,8 +53,17 @@ const ALL = "all"
  * collectionByHandle). Matched by id only, the sidebar said "A collection
  * that is gone" beside a collection the canvas drew, and offered it again.
  * On an imported theme `all` is the whole shop, which is what it draws.
+ *
+ * A HANDLE THE SHOP HAS NOT GOT, on an imported theme, is drawn as the
+ * shop's products under a title made from the handle, on the canvas and
+ * the live site alike (compat/objects.ts collectionByHandle), rather than
+ * the theme's grey placeholder cards; the picker said it was gone. It now
+ * says what is drawn. A Storelib theme draws nothing for it, and a shop
+ * with no products has nothing to draw, so there it is still missing.
  */
-function collectionFor(list: PickerCollection[], key: string, compat: boolean): PickerCollection | undefined {
+type FoundCollection = PickerCollection & { standIn?: "all" | "missing" }
+type StandIn = "none" | "all" | "products"
+function collectionFor(list: PickerCollection[], key: string, shopStandsIn: StandIn): FoundCollection | undefined {
   const k = key.trim().toLowerCase()
   if (!k) return undefined
   const byId = list.find((c) => c.id.toLowerCase() === k)
@@ -63,8 +72,14 @@ function collectionFor(list: PickerCollection[], key: string, compat: boolean): 
   try { handle = decodeURIComponent(handle) } catch { /* as it is */ }
   const byHandle = list.find((c) => handleOf(c) === handle)
   if (byHandle) return byHandle
-  return compat && handle === ALL ? { id: ALL, title: tt("All products"), image: "", published: true, products_count: -1 } : undefined
+  if (shopStandsIn === "none") return undefined
+  if (handle === ALL) return { id: ALL, title: tt("All products"), image: "", published: true, products_count: 0, standIn: "all" }
+  if (shopStandsIn !== "products") return undefined
+  /* The engine's own title for it: "home-and-life" is "Home and life". */
+  return { id: `all-${handle}`, title: handle.replace(/[-_]+/g, " ").replace(/^./, (x) => x.toUpperCase()), image: "", published: true, products_count: 0, standIn: "missing" }
 }
+/** An imported theme always has `all` (Shopify's own, empty or not); on a shop with products a missing collection is drawn as those products. */
+const standsIn = (env: { compat?: boolean; products?: unknown[] } | null | undefined): StandIn => (!env?.compat ? "none" : (env.products?.length ?? 0) > 0 ? "products" : "all")
 function handleOf(c: PickerCollection): string {
   const m = (c.url ?? "").match(/^\/collections\/([^/?#]+)/)
   if (!m) return ""
@@ -72,7 +87,7 @@ function handleOf(c: PickerCollection): string {
 }
 
 /** One chosen collection: its picture, name and count, and the buttons beside it. */
-function Row({ c, children }: { c?: PickerCollection; children: React.ReactNode }) {
+function Row({ c, children }: { c?: FoundCollection; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2 rounded-lg border border-border bg-background p-1.5 pr-1">
       <Thumb collection={c} />
@@ -80,7 +95,8 @@ function Row({ c, children }: { c?: PickerCollection; children: React.ReactNode 
         <span className={cn("block truncate text-[13px] max-sm:text-[15px] font-medium", !c && "text-muted-foreground")}>
           {c ? c.title : tt("A collection that is gone")}
         </span>
-        {c && c.products_count >= 0 && <span className="block text-[11px] max-sm:text-[13px] text-muted-foreground tabular-nums">{countLabel(c)}</span>}
+        {c && !c.standIn && <span className="block text-[11px] max-sm:text-[13px] text-muted-foreground tabular-nums">{countLabel(c)}</span>}
+        {c?.standIn === "missing" && <span className="block text-[11px] max-sm:text-[13px] text-muted-foreground">{tt("Not in your shop, so all your products show")}</span>}
       </span>
       {children}
     </div>
@@ -346,12 +362,12 @@ export function CollectionPickerControl({ value, onChange, label }: { value: str
   if (!list || list.length === 0) {
     return current ? (
       <div className="space-y-2" data-collection-picker="">
-        <Row c={collectionFor([], current, !!env?.compat)}><button type="button" className={ICON_BUTTON} aria-label={tt("Remove the collection")} onClick={() => onChange("")}><X className="h-3.5 w-3.5" /></button></Row>
+        <Row c={collectionFor([], current, standsIn(env))}><button type="button" className={ICON_BUTTON} aria-label={tt("Remove the collection")} onClick={() => onChange("")}><X className="h-3.5 w-3.5" /></button></Row>
         <Unavailable list={list} onCreated={onChange} />
       </div>
     ) : <div data-collection-picker=""><Unavailable list={list} onCreated={onChange} /></div>
   }
-  const picked = collectionFor(list, current, !!env?.compat)
+  const picked = collectionFor(list, current, standsIn(env))
   const trigger = (
     <button type="button" className={ADD_BUTTON} aria-expanded={open} aria-label={label ? tt("Choose {value}", { value: label.toLowerCase() }) : tt("Choose a collection")} onClick={() => setOpen((o) => !o)}>
       {current ? tt("Change") : <><Plus className="h-3.5 w-3.5" />{tt("Choose collection")}</>}
@@ -394,7 +410,7 @@ export function CollectionListControl({
   const list = env?.collections
   const [open, setOpen] = React.useState(false)
   const chosen = Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []
-  const compat = !!env?.compat
+  const compat = standsIn(env)
   const find = (key: string) => collectionFor(list ?? [], key, compat)
   const max = typeof limit === "number" && limit > 0 ? Math.min(24, limit) : DEFAULT_LIMIT
 

@@ -21,7 +21,7 @@ import { templateCoverBytes } from "@/lib/website-builder/template-cover"
 import { installsWithAddKey, isAddKey, oncePerKey, oneWebsitePerKey, withAddKey, type KeyedInstall } from "@/lib/themes/add-attempt"
 import { MAX_BYTES as SNAPSHOT_MAX_BYTES } from "@/lib/website-builder/snapshot"
 import { withInstalledRelease } from "@/lib/themes/releases-shared"
-import { readStoreMenus, writeStoreMenus } from "@/lib/website-builder/store-menus-server"
+import { addStoreMenus } from "@/lib/website-builder/store-menus-server"
 import { POST as importThemePackage } from "@/app/api/website-builder/themes/import/route"
 import { authUnavailableResponse, routeUser } from "@/lib/auth/route-user"
 import { storeUnavailableResponse } from "@/lib/team/server"
@@ -230,10 +230,14 @@ async function addToLibrary(req: Request, key: string | null): Promise<Response>
       for every website (store-menus-server.ts), so a template never replaces
       them. A store that has no menu anywhere yet is given the template's own
       (Shop, About, FAQ ...) in place of the made up Home, Shop, Contact.
+      Since round 88 a store with menus is given the template's whose handle
+      it lacks, so a footer column naming "footer-help" shows its own links,
+      not the Footer menu again; the store's own are never changed
+      (addStoreMenus).
     */
     try {
       const menus = templateMenus(listing.codePackage)
-      if (menus && (await readStoreMenus(admin, owner.creatorId)).kind === "none") await writeStoreMenus(admin, owner.creatorId, menus)
+      if (menus) await addStoreMenus(admin, owner.creatorId, menus)
     } catch {
       /* The website is added whatever happens to its menus. */
     }

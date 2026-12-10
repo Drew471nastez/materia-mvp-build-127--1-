@@ -317,6 +317,7 @@ const words: Record<string, string> = {
  "A code they get for their email": "Um código que recebem pelo e-mail",
  "A collection": "Uma coleção",
  "A collection that is gone": "Uma coleção que não existe mais",
+ "Not in your shop, so all your products show": "Não está na sua loja, então todos os seus produtos aparecem",
  "A collection that was deleted": "Uma coleção excluída",
  "A community domain shows that community. Members sign in on {main}.": "Um domínio de comunidade mostra essa comunidade. Os membros entram em {main}.",
  "A community needs a name.": "Uma comunidade precisa de um nome.",
