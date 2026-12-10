@@ -151,7 +151,9 @@ async function main() {
   check("its picker and drop zone take videos", /accept=\{`image\/\*,\$\{VIDEO_ACCEPT\}`\}/.test(editor) && /if \(isVideoFile\(file\)\)/.test(editor))
   check("  uploaded with their frame into the products folder", /uploadVideo\(file, "products"/.test(editor))
   check("  Choose from your files shows photos and videos", /kind="media"/.test(editor) && /prefetchLibrary\("media"/.test(editor))
-  check("  saved in their place in the gallery, a video first leaves its frame as the thumbnail", /m\.type === "image" \|\| m\.type === "video"/.test(editor) && /videoPosterUrl\(firstMedia\.url\)/.test(editor))
+  /* Changed on purpose (round 86): the editor saves its media through editor-form mediaColumns, so the rule is read there. */
+  const form = read("app/(storelib)/app/products/new/editor-form.ts")
+  check("  saved in their place in the gallery, a video first leaves its frame as the thumbnail", /mediaColumns\(mediaItems\)/.test(editor) && /m\.type === "image" \|\| m\.type === "video"/.test(form) && /videoPosterUrl\(first\.url\)/.test(form))
   const loaded = editorMediaOf({ thumbnail_url: "https://x/u/products/1-a-37s.poster.jpg", gallery_urls: ["https://x/u/products/1-a-37s.mp4", "https://x/1.jpg"] } as never)
   check("  read back as a video tile, not a stray frame", JSON.stringify(loaded.map((m) => m.type)) === '["video","image"]', loaded)
   const grid = read("app/(storelib)/app/products/new/media-grid.tsx")

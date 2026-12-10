@@ -75,7 +75,8 @@ const loaded: LoadedProduct = {
 }
 const form = initialForm(loaded)
 check("prices are dollars in the fields", form.price === "29" && form.compareAtPrice === "39")
-check("the video first, then each picture once, and no YouTube cover as a picture", form.mediaItems.map((m) => m.type + ":" + m.url).join(",") === "youtube:https://youtu.be/abcdefghijk,image:https://x/a.jpg,image:https://x/b.jpg", form.mediaItems)
+/* Changed on purpose (round 86): the cover is a photo here, so it opens first and the video after it; the video first moved the cover to its thumbnail on the next save (tests/product-editor-r86.test.ts). */
+check("the cover first, then the video, then each picture once, and no YouTube cover as a picture", form.mediaItems.map((m) => m.type + ":" + m.url).join(",") === "image:https://x/a.jpg,youtube:https://youtu.be/abcdefghijk,image:https://x/b.jpg", form.mediaItems)
 check("each variant once, in position order, with its files", form.variants.map((v) => v.id).join(",") === "v1,v2" && form.variants[1].assignedFiles[0] === "f1" && form.variants[0].price === "29")
 check("files, inclusions and questions come from the rows", form.digitalFiles.length === 1 && form.whatsIncluded.join() === "One,Two" && form.faqs[0].question === "Q" && form.faqs[0].isDefault === false)
 check("a saved SEO description is the creator's and is not rewritten", form.seoEdited === true)
