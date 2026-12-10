@@ -178,7 +178,8 @@ async function main() {
     ["marketing integration keys", "app/api/store/integrations/marketing/route.ts", /shopCaller\("store", \{ strict: true \}\)/],
     ["tracking app keys", "app/api/store/tracking-app/route.ts", /physicalCaller\("store", \{ strict: true \}\)/],
     ["payout settings (currency, PayPal)", "app/api/settings/payments/route.ts", /routeUser\(\{ fresh: true \}\)/],
-    ["payouts, bank details, billing and Stripe Connect (every manage through moneyCaller)", "lib/team/money.ts", /routeUser\(\{ fresh: level !== "view" && !opts\.read \}\)/],
+    /* Changed on purpose (round 87): a view may ask Auth itself too (opts.fresh, app/api/payments/disputes); every manage still does. */
+    ["payouts, bank details, billing and Stripe Connect (every manage through moneyCaller)", "lib/team/money.ts", /routeUser\(\{ fresh: opts\.fresh === true \|\| \(level !== "view" && !opts\.read\) \}\)/],
     ["Stripe Connect disconnect", "app/api/stripe/connect/disconnect/route.ts", /routeUser\(\{ fresh: true \}\)/],
     ["refunds", "app/api/stripe/refund/route.ts", /routeUser\(\{ fresh: true \}\)/],
     /* Changed on purpose (rel2-auth): still Supabase Auth itself, through routeUser({ fresh: true }), so a slow Auth is a 503 Try again and not 401 (tests/auth-reliability.test.ts section 6). */

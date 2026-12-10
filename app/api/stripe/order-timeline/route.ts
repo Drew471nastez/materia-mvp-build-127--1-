@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { stripe } from "@/lib/stripe"
 import { formatMinor } from "@/lib/markets/money"
-import { authUnavailableResponse, routeUser } from "@/lib/auth/route-user"
+import { moneyCaller } from "@/lib/team/money"
 
 /**
  * GET /api/stripe/order-timeline?orderId=<uuid>
@@ -20,13 +19,16 @@ import { authUnavailableResponse, routeUser } from "@/lib/auth/route-user"
  */
 export async function GET(request: Request) {
   try {
-    const supabase = await createClient()
     const adminSupabase = createAdminClient()
 
-    const who = await routeUser()
-    if (who.kind === "unavailable") return authUnavailableResponse()
-    const user = who.kind === "user" ? who.user : null
-    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    /*
+      WHOSE SALE (round 87): the store's, through lib/team/money moneyCaller, as
+      the rest of Payouts reads it. This read the signed in account's own creator
+      row, so for a team member with Payouts every sale of the store they work in
+      answered "Creator not found" or "Forbidden" in red under the sale.
+    */
+    const caller = await moneyCaller("payouts", "view", { read: true })
+    if (!caller.ok) return caller.response
 
     const { searchParams } = new URL(request.url)
     const orderId = searchParams.get("orderId")
@@ -37,7 +39,7 @@ export async function GET(request: Request) {
     const { data: creator } = await adminSupabase
       .from("creators")
       .select("id, stripe_account_id")
-      .eq("user_id", user.id)
+      .eq("id", caller.creatorId)
       .single()
 
     if (!creator) return NextResponse.json({ error: "Creator not found" }, { status: 404 })

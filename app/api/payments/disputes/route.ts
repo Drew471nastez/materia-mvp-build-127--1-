@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { rateLimit } from "@/lib/api/rate-limit"
 import { STAGE_WORDS, cleanCreatorNote, isInquiry, reasonWords, stageOf } from "@/lib/stripe/dispute-facts"
-import { routeUser, signedOutOrRetry } from "@/lib/auth/route-user"
+import { moneyCaller } from "@/lib/team/money"
 
 /**
  * ===========================================================================
@@ -11,7 +11,8 @@ import { routeUser, signedOutOrRetry } from "@/lib/auth/route-user"
  *   GET   the signed in creator's disputes, newest first, in Storelib's words
  *   POST  { id, note }  what proves the sale, for Storelib to send to the bank
  *
- * The creator is the signed in person's own row; a dispute is found by its
+ * The creator is the store the person works in (their own, or the one a
+ * team member with Payouts works in, lib/team/money); a dispute is found by its
  * Storelib id and that creator together, so nobody reaches another
  * creator's case by guessing an id. Nothing here names a Stripe id, and no
  * money moves: taking back and giving back happen in the webhook
@@ -42,14 +43,14 @@ export interface CreatorDispute {
   canAddNote: boolean
 }
 
-async function creatorId(): Promise<string | null> {
-  const who = await routeUser({ fresh: true })
-  const user = who.kind === "user" ? who.user : null
-  if (!user) return null
-  const { data } = await createAdminClient().from("creators").select("id").eq("user_id", user.id).maybeSingle()
-  return (data as { id: string } | null)?.id ?? null
-}
-
+/*
+  WHOSE DISPUTES (round 87): the store's, through lib/team/money moneyCaller,
+  as every other Payouts route reads it. This read the signed in account's
+  own creator row, so a team member with Payouts working in a store was shown
+  their own account's disputes (or none) on that store's Payouts screen, and
+  the store's open cases, with their evidence deadlines, were not there.
+  Seeing needs Payouts; adding evidence needs Change payouts.
+*/
 type Row = {
   id: string
   amount_minor: number | null
@@ -87,8 +88,9 @@ function shown(r: Row): CreatorDispute {
 }
 
 export async function GET() {
-  const id = await creatorId()
-  if (!id) return signedOutOrRetry(NextResponse.json({ error: "Sign in to see your disputes." }, { status: 401, headers: NO_STORE }))
+  const caller = await moneyCaller("payouts", "view", { fresh: true })
+  if (!caller.ok) return caller.response
+  const id = caller.creatorId
   const db = createAdminClient()
 
   const recorded = await db
@@ -120,8 +122,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const id = await creatorId()
-  if (!id) return signedOutOrRetry(NextResponse.json({ error: "Sign in to add evidence." }, { status: 401, headers: NO_STORE }))
+  const caller = await moneyCaller("payouts", "manage")
+  if (!caller.ok) return caller.response
+  const id = caller.creatorId
 
   const limited = await rateLimit({
     bucket: "dispute-note",
@@ -137,7 +140,8 @@ export async function POST(request: NextRequest) {
   if (!disputeId) return NextResponse.json({ error: "Choose a dispute." }, { status: 400, headers: NO_STORE })
   if (!note) return NextResponse.json({ error: "Write a few words about the sale (at least 10 characters)." }, { status: 400, headers: NO_STORE })
 
-  const db = createAdminClient()
+  /* The service role, naming a member on the record lines it writes (lib/team/audit). */
+  const db = caller.db
   const { data: row, error } = await db
     .from("payment_disputes")
     .select("id, status, closed_at")
