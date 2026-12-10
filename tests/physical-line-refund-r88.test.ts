@@ -24,7 +24,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { fakeDb } from "./_fake-db"
-import { fulfilParcels, noteRefund, restateCheckoutRefunds } from "@/lib/physical/orders-server"
+import { fulfilParcels, noteRefund, restateCheckoutRefunds, updateShipment } from "@/lib/physical/orders-server"
 import * as status from "@/lib/physical/status"
 
 /* Read off the module, so the run before the fix reports each check rather than stopping at the import. */
@@ -123,7 +123,27 @@ async function main() {
     await noteRefund(db as never, SHOP, CO, null)
     await restateCheckoutRefunds(db as never, [CO], "webhook")
     const release = calls.filter((c) => c.name === "physical_inventory_apply")
-    check("released once, under one key", release.length === 1 && release[0].args.p_key === `refund_line:${MUG_LINE}`, calls)
+    check("released once, under one key", release.length === 1 && release[0].args.p_key === `refund_line:${MUG_LINE}:0`, calls)
+  }
+
+  console.log("\nThe mug shipped, refunded in full, then its shipment cancelled")
+  {
+    const { db, calls } = shop()
+    const F = "8a000000-0000-4000-8000-0000000000f1"
+    db.tables.fulfillments.push({ id: F, checkout_id: CO, creator_id: SHOP, status: "shipped", provider: "manual", carrier: null, tracking_number: null, notify_buyer: false, shipped_at: ago(1), created_at: ago(1) })
+    db.tables.fulfillment_items.push({ fulfillment_id: F, order_id: MUG_LINE, quantity: 1 })
+    db.tables.inventory_movements = [{ idempotency_key: `fulfill:${F}:${MUG_LINE}`, variant_id: MUG_V, location_id: STUDIO }]
+    Object.assign(db.tables.inventory_reservations[0], { fulfilled_quantity: 1, status: "fulfilled" })
+    db.tables.orders[0].refund_amount_cents = 1500
+    db.tables.orders[0].status = "refunded"
+    await noteRefund(db as never, SHOP, CO, null)
+    check("refunded after it shipped: nothing released (it left; a return brings it back)", !calls.some((c) => c.name === "physical_inventory_apply"), calls)
+    const cancelled = await updateShipment(db as never, SHOP, F, { status: "cancelled", notifyBuyer: false })
+    const applied = calls.filter((c) => c.name === "physical_inventory_apply")
+    const held = applied.find((c) => String(c.args.p_key).startsWith("unfulfill:"))
+    const freed = applied.find((c) => String(c.args.p_key).startsWith("refund_line:"))
+    check("its shipment cancelled: the unit is back on the shelf and not held for an order that will never send it", cancelled.ok && held?.args.p_committed === 1 && freed?.args.p_committed === -1 && db.tables.inventory_reservations[0].quantity === 0, { applied, res: db.tables.inventory_reservations[0] })
+    check("  and the mug is not offered to ship again", cancelled.ok && !cancelled.order.lines.some((l) => l.orderId === MUG_LINE && leftToShip(l) > 0))
   }
 
   console.log("\nA line refunded only in part")

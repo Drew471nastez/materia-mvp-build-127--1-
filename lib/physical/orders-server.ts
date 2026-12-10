@@ -743,6 +743,8 @@ export async function updateShipment(
     }
   }
   const updated = await restate(db, creatorId, f.checkout_id)
+  /* A cancelled shipment of a line refunded in full: its units were held for the order again above, and nothing will ship them. */
+  if (updated && to === "cancelled") await releaseRefundedLines(db, creatorId, updated, input.partner ? "webhook" : "creator")
   return updated ? { ok: true, order: updated } : { ok: false, error: "Order not found." }
 }
 
@@ -1038,7 +1040,8 @@ async function releaseRefundedStock(db: Db, creatorId: string, order: PhysicalOr
  * the order still ships. Only a refund of the whole order released stock before, so a mug refunded because it ran
  * out stayed committed to an order that would never send it. The units come off the order's reservation as well,
  * so cancelling or refunding the rest later (physical_cancel_unfulfilled) does not release them a second time.
- * Keyed by the line: the page's follow-up and Stripe's event after it change nothing more. A part refund keeps its
+ * Keyed by the line and what had shipped of it: the page's follow-up and Stripe's event after it change nothing
+ * more, and a shipment of it cancelled afterwards (updateShipment), which holds its units again, releases them. A part refund keeps its
  * stock (./status owedQuantity). Never throws: the refund itself has gone through.
  */
 async function releaseRefundedLines(db: Db, creatorId: string, order: PhysicalOrder, actor: "creator" | "webhook"): Promise<void> {
@@ -1063,7 +1066,7 @@ async function releaseRefundedLines(db: Db, creatorId: string, order: PhysicalOr
       const owed = Math.max(0, (Number(res.quantity) || 0) - (Number(res.fulfilled_quantity) || 0))
       const back = Math.min(unshipped, owed)
       if (back <= 0) continue
-      const done = await applyInventory(db, { creatorId, variantId: l.variantId, locationId: l.locationId, committed: -back, reason: "order_cancelled", refType: "checkout", refId: order.id, key: `refund_line:${l.orderId}`, actor, note: "Refunded before it shipped" })
+      const done = await applyInventory(db, { creatorId, variantId: l.variantId, locationId: l.locationId, committed: -back, reason: "order_cancelled", refType: "checkout", refId: order.id, key: `refund_line:${l.orderId}:${l.fulfilled}`, actor, note: "Refunded before it shipped" })
       if (!(done.ok && done.applied)) continue
       const quantity = (Number(res.quantity) || 0) - back
       const fulfilled = Number(res.fulfilled_quantity) || 0
@@ -1071,7 +1074,7 @@ async function releaseRefundedLines(db: Db, creatorId: string, order: PhysicalOr
         .from("inventory_reservations")
         .update({ quantity, status: quantity <= 0 ? "released" : fulfilled >= quantity ? "fulfilled" : "sold", updated_at: new Date().toISOString() })
         .eq("id", res.id)
-      await addOrderEvent(db, { checkoutId: order.id, creatorId, kind: "inventory.released", message: `${l.title}: refunded before it shipped, ${back} back in stock`, actor, key: `refund_line_release:${l.orderId}` })
+      await addOrderEvent(db, { checkoutId: order.id, creatorId, kind: "inventory.released", message: `${l.title}: refunded before it shipped, ${back} back in stock`, actor, key: `refund_line_release:${l.orderId}:${l.fulfilled}` })
     } catch (e) {
       console.error("[physical] refunded line not released:", e instanceof Error ? e.message : e)
     }
