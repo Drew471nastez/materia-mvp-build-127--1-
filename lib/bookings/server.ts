@@ -86,7 +86,18 @@ export function lengthOf(b: Pick<BookingRow, "starts_at" | "ends_at" | "duration
  */
 export async function readBusy(
   db: Db,
-  input: { ownerId: string; formId: string; settings: Pick<BookingSettings, "timezone" | "buffer" | "max_per_day">; fromMs: number; toMs: number; excludeId?: string; google?: boolean; fetcher?: Fetch },
+  input: {
+    ownerId: string
+    formId: string
+    settings: Pick<BookingSettings, "timezone" | "buffer" | "max_per_day">
+    fromMs: number
+    toMs: number
+    excludeId?: string
+    /** The booking being moved, whose own Google event is not busy time for it. */
+    own?: Pick<BookingRow, "starts_at" | "ends_at" | "google_event_id"> | null
+    google?: boolean
+    fetcher?: Fetch
+  },
 ): Promise<{ busy: Interval[]; perDay: Record<string, number>; error?: boolean }> {
   const { data, error } = await db
     .from("form_bookings")
@@ -105,8 +116,35 @@ export async function readBusy(
       const k = ownerDay(input.settings.timezone, Date.parse(r.starts_at))
       perDay[k] = (perDay[k] || 0) + 1
     }
-  if (input.google !== false) busy.push(...(await googleBusy(db as never, input.ownerId, input.fromMs - 86_400_000, input.toMs + 86_400_000, input.settings.buffer, input.fetcher)))
+  if (input.google !== false) {
+    const google = await googleBusy(db as never, input.ownerId, input.fromMs - 86_400_000, input.toMs + 86_400_000, input.settings.buffer, input.fetcher)
+    /*
+      THE BOOKING BEING MOVED IS NOT IN ITS OWN WAY ON GOOGLE EITHER (round
+      86). A confirmed booking is written into the creator's calendar
+      (syncBookingEvent), so Google's busy times hold it, and every time
+      overlapping it was refused to the visitor moving it. Its event's time,
+      padded as Google's are, is taken out; whatever else Google says is busy
+      around it stays.
+    */
+    const own = input.own?.google_event_id ? { start: Date.parse(input.own.starts_at), end: Date.parse(input.own.ends_at) } : null
+    const pad = input.settings.buffer * 60_000
+    busy.push(...(own && Number.isFinite(own.start) && Number.isFinite(own.end) ? withoutInterval(google, { start: own.start - pad, end: own.end + pad }) : google))
+  }
   return { busy, perDay }
+}
+
+/** Busy intervals with one interval cut out of them: a block that covers it splits in two, one that only touches it is shortened. */
+export function withoutInterval(busy: Interval[], cut: Interval): Interval[] {
+  const out: Interval[] = []
+  for (const b of busy) {
+    if (b.end <= cut.start || b.start >= cut.end) {
+      out.push(b)
+      continue
+    }
+    if (b.start < cut.start) out.push({ start: b.start, end: cut.start })
+    if (b.end > cut.end) out.push({ start: cut.end, end: b.end })
+  }
+  return out
 }
 
 export type ChangeResult = { ok: true; booking: BookingRow; before: BookingRow } | { ok: false; status: number; error: string; taken?: boolean }
@@ -131,7 +169,7 @@ export async function moveBooking(
   const length = lengthOf(before)
   const start = Date.parse(input.start)
   if (!Number.isFinite(start)) return { ok: false, status: 400, error: "Choose a time." }
-  const read = await readBusy(db, { ownerId: input.ownerId, formId: before.form_id, settings, fromMs: start, toMs: start + 1, excludeId: before.id, fetcher: input.fetcher })
+  const read = await readBusy(db, { ownerId: input.ownerId, formId: before.form_id, settings, fromMs: start, toMs: start + 1, excludeId: before.id, own: before, fetcher: input.fetcher })
   if (read.error) return { ok: false, status: 503, error: "Times could not be checked. Try again." }
   const offered = slotOffered(settings, input.start, now, read.busy, { perDay: read.perDay, duration: length })
   if (!offered) return { ok: false, status: 409, error: "That time is no longer available. Choose another.", taken: true }

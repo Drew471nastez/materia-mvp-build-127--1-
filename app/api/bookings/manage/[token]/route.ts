@@ -76,7 +76,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
     const from = Number.isFinite(fromParam) ? Math.max(now, fromParam) : now
     const days = Math.max(1, Math.min(42, Number(url.searchParams.get("days")) || 42))
     const to = from + days * 86_400_000
-    const read = await readBusy(db, { ownerId: booking.owner_id, formId: booking.form_id, settings: form.settings, fromMs: from, toMs: to, excludeId: booking.id })
+    const read = await readBusy(db, { ownerId: booking.owner_id, formId: booking.form_id, settings: form.settings, fromMs: from, toMs: to, excludeId: booking.id, own: booking })
     if (read.error) return formError(new Error("Times could not be loaded. Try again."), 503)
     const slots = generateSlots(form.settings, { fromMs: from, toMs: to, nowMs: now, busy: read.busy, perDay: read.perDay, duration: lengthOf(booking), limit: 1500 })
     const horizon = now + form.settings.days_ahead * 86_400_000
