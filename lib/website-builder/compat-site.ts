@@ -871,7 +871,8 @@ async function compatSiteFresh(name: string, host: string, previewToken: string 
     pickable: withSoldCounts(catalog, sold),
     ...(sizeCharts && Object.keys(sizeCharts).length ? { sizeCharts } : {}),
     collections,
-    menus: compatMenus(menus as never, Object.keys(pages)),
+    /* A link to a page this website lacks (the menus another template wrote) is left out, not drawn as an empty page (round 86, compat/menus.ts). */
+    menus: compatMenus(menus as never, Object.keys(pages), { onlyPagesItHas: true }),
     /* The website's own brand name, else Store details' store name, else the person's (lib/website-builder/storefront-data dynamicContext, the same order). */
     shop: { name: brandOf(settings) || store.name || creator.displayName, email: store.email ?? undefined, currency, moneyFormat: moneyFormatFor(currency), policies, ...(taxesIncluded ? { taxesIncluded: true } : {}) },
     host,
