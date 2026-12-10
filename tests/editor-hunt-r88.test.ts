@@ -13,11 +13,20 @@
  *    and offered the same collection again as if it were not chosen
  *    (TEMPLATES=outerwear,digistudio ONLY=collection-picker: 5 of 5 pickers
  *    said gone before, 0 after).
+ *
+ * 2. A product list saved as handles. An imported Shopify theme saves its
+ *    product lists as handles (["linen-shirt"]), and the AI's bindings may
+ *    be addresses or handles too (lib/ai-builder/agent/validate.ts takes
+ *    them); the engine draws them (lib/storelib-theme/resolve.ts lookupIn).
+ *    The list control matched ids and addresses only: each row said "A
+ *    product that is no longer published", and Add product offered the same
+ *    product again, so it could be in the list twice.
  */
 import { createElement, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { EditorFieldProvider, type EditorFieldEnv } from "@/components/website-builder/editor/controls/context"
 import { CollectionListControl, CollectionPickerControl } from "@/components/website-builder/editor/controls/collection-controls"
+import { ProductListControl } from "@/components/website-builder/editor/controls/product-list-control"
 
 let passed = 0
 let failed = 0
@@ -53,8 +62,21 @@ function collectionHandles() {
   check("list: handle, id and all each named", list.includes("Outerwear coats") && list.includes("Summer sale") && list.includes("All products") && !list.includes("gone"), list.slice(0, 400))
 }
 
+function productHandles() {
+  out("\n2. A product list saved as handles names its products")
+  const e = env({ products: [
+    { id: "p1", title: "Linen shirt", price: "$45.00", image: "", url: "/products/linen-shirt" },
+    { id: "p2", title: "Wool coat", price: "$120.00", image: "", url: "/products/wool-coat" },
+  ] })
+  const html = draw(e, createElement(ProductListControl, { value: ["linen-shirt", "/products/wool-coat"], onChange: noop }))
+  check("both rows named, none said to be unpublished", html.includes("Linen shirt") && html.includes("Wool coat") && !html.includes("no longer published"), html.slice(0, 400))
+  const mixed = draw(e, createElement(ProductListControl, { value: ["p1", "gone-product"], onChange: noop }))
+  check("an id still named; a handle no product has is still said to be gone", mixed.includes("Linen shirt") && mixed.includes("no longer published"))
+}
+
 async function main() {
   collectionHandles()
+  productHandles()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))
