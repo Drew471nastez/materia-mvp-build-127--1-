@@ -786,6 +786,8 @@ const SUITES = [
   "tests/reset-signout-r87.test.ts",
   /* Round 87 follow ups: billing that would not stop says try again, change email matches the address exactly, the reset limit claims nothing was sent, a deleted buyer's Stripe customer goes. */
   "tests/account-followups-r87.test.ts",
+  /* Round 88: the memberships job skips members already reminded and keeps to its budget, a download ZIP is saved only with every file, course reminders reach a learner who just went quiet. */
+  "tests/platform-reliability-r88.test.ts",
   /* OnePage tips on the seller's balance (part 471): a paid tip is one sale on the ledger (amount less the fee Stripe kept, in the wallet's currency), posted once whichever of the webhook and the visitor's return comes first; a refund or a dispute takes it back as an order's does; part 471 posts the tips from before once; Payouts lists them as "Tip from <name or Anonymous>". */
   "tests/tips-ledger.test.ts",
   /* Background jobs run once and stop (a Stripe event taken before it is handled, a job cut off every time ends), and run-now part 189 */
