@@ -130,13 +130,15 @@ export async function GET(req: NextRequest) {
     reads as syntax, and LIKE's own, stand as a one character wildcard: the
     database answers a little more, never less.
   */
-  const like = `%${q.replace(/[,()"\\%*]/g, "_")}%`
-  const { data, error } = await admin
+  /* Each word on its own (round 88): "red dress" finds "Dress, red", as productMatchesQuery decides. Each `or` is one more condition, all of them met. */
+  const likes = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8).map((word) => `%${word.replace(/[,()"\\%*]/g, "_")}%`)
+  let asking = admin
     .from("products")
     .select("id, title, slug, price_cents, compare_at_cents, thumbnail_url, status, description, category")
     .eq("creator_id", creatorId)
     .eq("status", "published")
-    .or(`title.ilike.${like},description.ilike.${like},category.ilike.${like}`)
+  for (const like of likes) asking = asking.or(`title.ilike.${like},description.ilike.${like},category.ilike.${like}`)
+  const { data, error } = await asking
     .order("created_at", { ascending: false })
     .limit(200)
 

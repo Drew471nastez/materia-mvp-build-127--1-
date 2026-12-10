@@ -261,7 +261,9 @@ export function productMatchesQuery(product: any, query: string): boolean {
      as a row, found no title on it, and matched nothing for any word. */
   const s = product?.settings ?? {}
   const fields = [product?.title, product?.description, product?.category, product?.categoryName, s.title, s.description, s.category]
-  return fields.some((value) => typeof value === "string" && value.toLowerCase().includes(q))
+  /* Every word, wherever it is, as the shop's filter box, an imported theme's search and pages and posts match (round 88): "red dress" finds "Dress, red". */
+  const hay = fields.filter((value): value is string => typeof value === "string").join(" ").toLowerCase()
+  return q.split(/\s+/).every((word) => hay.includes(word))
 }
 
 
