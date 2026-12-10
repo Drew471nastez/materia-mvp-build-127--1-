@@ -24,6 +24,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { MAX_YOUTUBE_VIDEOS, mediaColumns, mediaOf, type MediaItem } from "@/app/(storelib)/app/products/new/editor-form"
+import { duplicateRow } from "@/lib/products/duplicate"
 
 let passed = 0
 let failed = 0
@@ -96,6 +97,29 @@ console.log("\n2. The media list opens as it was saved: the cover stays the cove
   check("the editor saves its media through mediaColumns", /const media = mediaColumns\(mediaItems\)/.test(editor) && /thumbnail_url: media\.thumbnail_url/.test(editor) && /video_url: media\.video_url/.test(editor))
   check("  and has no limit of its own", !/const MAX_YOUTUBE_VIDEOS = /.test(editor))
   check("  a second video is refused in words every catalog has", editor.includes('tt("A product has one YouTube video. Remove this one to add another.")') && translated("A product has one YouTube video. Remove this one to add another."))
+}
+
+console.log("\n3. Duplicate copies what the editor shows, not five columns of it")
+{
+  const original = {
+    id: "p1", creator_id: "c1", type: "digital", title: "Presets", slug: "presets", status: "published", archived: false,
+    description: "<p>Forty</p>", price_cents: 500, compare_at_cents: null, pay_what_you_want: true, pwyw_min_price_cents: 500, pwyw_suggested_price_cents: 1500,
+    thumbnail_url: "https://x/a.jpg", cover_original_url: "https://x/a-original.jpg", gallery_urls: ["https://x/a.jpg", "https://x/b.jpg"], video_url: "https://youtu.be/abcdefghijk",
+    whats_included: ["One"], faqs: [{ question: "Q", answer: "A" }], category: "Photography", seo_title: "Presets", seo_description: "Forty presets",
+    call_to_action: "Get it", show_sales_badge: true, refund_policy_enabled: true, refund_policy_type: "14_days", custom_fields: [{ key: "pages", value: "40" }],
+    sales_count: 12, search_vector: "x", created_at: "2026-01-01",
+  }
+  const copy = duplicateRow(original, "Presets (Copy)", "abc")
+  check("a pay what you want product is copied as pay what you want, at its minimum and suggestion", copy.pay_what_you_want === true && copy.pwyw_min_price_cents === 500 && copy.pwyw_suggested_price_cents === 1500 && copy.price_cents === 500, copy)
+  check("  with every photo, the cover as uploaded and the video", JSON.stringify(copy.gallery_urls) === JSON.stringify(original.gallery_urls) && copy.cover_original_url === original.cover_original_url && copy.video_url === original.video_url)
+  check("  what is included, questions, category, search line, button, badge, refund line, custom fields", copy.category === "Photography" && (copy.faqs as unknown[]).length === 1 && (copy.whats_included as unknown[]).length === 1 && copy.seo_description === "Forty presets" && copy.call_to_action === "Get it" && copy.show_sales_badge === true && copy.refund_policy_type === "14_days" && Array.isArray(copy.custom_fields))
+  check("  as a draft of its own: its title, its address, no id, no sales", copy.status === "draft" && copy.archived === false && copy.title === "Presets (Copy)" && copy.seo_title === "Presets (Copy)" && copy.slug === "presets-copy-abc" && !("id" in copy) && !("sales_count" in copy) && !("search_vector" in copy) && !("created_at" in copy))
+  check("a column the original row does not have is not written (an older database)", !("personalization" in copy) && !("sales_limit" in copy))
+  check("a copy of a thing that ships ships", duplicateRow({ ...original, type: "physical", requires_shipping: false }, "T", "s").requires_shipping === true)
+  const list = read("app/(storelib)/app/products/products-client.tsx")
+  const handler = bodyOf(list, "const handleDuplicate = async (product: Product) => {")
+  check("the list reads the whole row and inserts duplicateRow", /\.select\("\*"\)/.test(handler) && /duplicateRow\(/.test(handler), handler.slice(0, 500))
+  check("  falling back to the list's row when the read fails", /\?\? \(?product/.test(handler))
 }
 
 console.log(`\n${passed} passed, ${failed} failed`)
