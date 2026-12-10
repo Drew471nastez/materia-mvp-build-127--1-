@@ -1555,7 +1555,7 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
           router.push("/")
         }
       } else {
-        setDeleteError(data.error || tt("Invalid verification code"))
+        setDeleteError(data.code === "billing_not_stopped" ? tt("Could not stop billing just now. Try again in a minute.") : data.error || tt("Invalid verification code"))
       }
     } catch {
       setDeleteError(tt("An error occurred. Please try again."))

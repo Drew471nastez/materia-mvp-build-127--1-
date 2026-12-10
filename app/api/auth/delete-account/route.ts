@@ -198,6 +198,7 @@ export async function POST(request: Request) {
           const member = await deleteAccount(adminSupabase, memberId, "business_owner")
           if (!member.ok) {
             console.error("Business account deletion failed:", member.failures.join("; "))
+            if (member.stoppedAt === "billing") return billingNotStopped()
             return NextResponse.json({ error: "Failed to delete account. Please contact support." }, { status: 500 })
           }
           await forgetBusinessLinks(adminSupabase, memberId)
@@ -207,6 +208,7 @@ export async function POST(request: Request) {
       /* Removed, or retired when anything under it is somebody's record (lib/account/delete-account). */
       const outcome = await deleteAccount(adminSupabase, user.id, "self")
       if (!outcome.ok) {
+        if (outcome.stoppedAt === "billing") return billingNotStopped()
         return NextResponse.json({ error: "Failed to delete account. Please contact support." }, { status: 500 })
       }
 
@@ -231,6 +233,16 @@ export async function POST(request: Request) {
     console.error("Delete account error:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
+}
+
+/**
+ * Stripe would not stop a plan or a membership, so nothing was deleted and
+ * pressing again finishes it (lib/account/delete-account, round 87). Said as
+ * that, not as a failure to report to support. The code is what Settings
+ * reads to say it in the person's language.
+ */
+function billingNotStopped() {
+  return NextResponse.json({ error: "Could not stop billing just now. Try again in a minute.", code: "billing_not_stopped" }, { status: 503 })
 }
 
 /**

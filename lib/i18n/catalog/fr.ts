@@ -4530,6 +4530,7 @@ const words: Record<string, string> = {
  "Invalid YouTube URL": "URL YouTube non valide",
  "Invalid username": "Nom d'utilisateur invalide",
  "Invalid verification code": "Code de vérification invalide",
+ "Could not stop billing just now. Try again in a minute.": "Impossible d'arrêter la facturation pour le moment. Réessaie dans une minute.",
  "Inventory": "Stock",
  "Inventory file": "Fichier d’inventaire",
  "Investing": "Investissement",
