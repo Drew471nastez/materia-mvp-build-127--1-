@@ -5315,7 +5315,7 @@ const words: Record<string, string> = {
  "Maximum {maxImages} images allowed": "Massimo {maxImages} immagini",
  "Maximum {maxPhotos} photos allowed": "Massimo {maxPhotos} foto",
  "Maximum {maxVideoFiles} videos allowed": "Massimo {maxVideoFiles} video",
- "Maximum {maxYoutubeVideos} YouTube videos allowed": "Massimo {maxYoutubeVideos} video di YouTube",
+ "A product has one YouTube video. Remove this one to add another.": "Un prodotto ha un video di YouTube. Rimuovi questo per aggiungerne un altro.",
  "May": "maggio",
  "May not have arrived": "Potrebbe non essere arrivata",
  "Meal Plans": "Piani alimentari",

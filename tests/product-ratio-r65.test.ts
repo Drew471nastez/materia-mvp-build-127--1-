@@ -150,7 +150,9 @@ console.log("\nTHEMES")
 console.log("\nEDITOR")
 {
   const editor = read("app/(storelib)/app/products/new/product-editor.tsx")
-  check("a photo after the first is saved as uploaded (its original), the cover stays the shop's copy", /const photoUrls = mediaItems\.filter\([^)]*\)\.map\(m => \(m !== mediaItems\[0\] && m\.type === "image" && m\.original \? m\.original : m\.url\)\)/.test(editor))
+  /* Changed on purpose (round 86): the rule moved to editor-form mediaColumns, which the save calls. */
+  const form = read("app/(storelib)/app/products/new/editor-form.ts")
+  check("a photo after the first is saved as uploaded (its original), the cover stays the shop's copy", /mediaColumns\(mediaItems\)/.test(editor) && form.includes('m !== mediaItems[0] && m.type === "image" && m.original ? m.original : m.url'))
 }
 
 console.log(`\n${passed} passed, ${failed} failed`)

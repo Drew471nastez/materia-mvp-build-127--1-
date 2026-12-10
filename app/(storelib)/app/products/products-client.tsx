@@ -36,6 +36,7 @@ import { ReadinessBanner } from "@/components/physical/readiness-banner"
 import { tt } from "@/lib/i18n/text"
 import { appLocale, zoned } from "@/lib/i18n/format"
 import { readProductList } from "@/lib/products/list-read"
+import { duplicateRow, readForCopy } from "@/lib/products/duplicate"
 
 interface Product {
   id: string
@@ -473,21 +474,9 @@ export function ProductsClient({ products: initialProducts, creatorUsername, cre
     try {
       const supabase = createClient()
 
-      // Create a duplicate with a new title and all required fields
-      const duplicateData = {
-        creator_id: product.creator_id,
-        title: tt("{title} (Copy)", { title: product.title }),
-        type: product.type,
-        price_cents: product.price_cents,
-        status: "draft",
-        thumbnail_url: product.thumbnail_url,
-        slug: `${product.slug}-copy-${Date.now()}`,
-        description: product.description || null,
-        includes_community: product.includes_community || false,
-        archived: false,
-        /* A copy of a thing that ships ships too, never the column's default (part 161). */
-        ...(product.type === "physical" ? { requires_shipping: true } : {}),
-      }
+      /* The whole row, so the copy has what the editor shows of it (lib/products/duplicate.ts); the list's own columns if it cannot be read. */
+      const full = await readForCopy(supabase, product.id)
+      const duplicateData = duplicateRow(full ?? (product as unknown as Record<string, unknown>), tt("{title} (Copy)", { title: product.title }), String(Date.now()))
 
       const { data, error } = await supabase
         .from("products")

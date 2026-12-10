@@ -67,7 +67,8 @@ console.log("\nCREATE\n")
   const editor = code("app/(storelib)/app/products/new/product-editor.tsx")
   check("a new physical product is written as shipped by the editor itself", /\.insert\(productType === "physical" \? \{ \.\.\.productData, requires_shipping: true \} : productData\)/.test(editor))
   const list = code("app/(storelib)/app/products/products-client.tsx")
-  check("Duplicate of a physical product ships too", /\.\.\.\(product\.type === "physical" \? \{ requires_shipping: true \} : \{\}\)/.test(list))
+  /* Changed on purpose (round 86): the copy's row is made by lib/products/duplicate.ts duplicateRow, which the list calls. */
+  check("Duplicate of a physical product ships too", /duplicateRow\(/.test(list) && /if \(original\.type === "physical"\) row\.requires_shipping = true/.test(code("lib/products/duplicate.ts")))
 }
 
 console.log("\nNEVER WITHOUT AN ADDRESS\n")

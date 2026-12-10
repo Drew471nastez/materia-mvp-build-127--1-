@@ -53,6 +53,8 @@ import {
   type CardDrafts,
   initialForm,
   parseYouTubeUrl,
+  mediaColumns,
+  MAX_YOUTUBE_VIDEOS,
   snapshotOf,
   type DirtyFields,
   type EditorCreator,
@@ -88,7 +90,7 @@ import { fieldKey, fieldProblem, storedCustomFields, type CustomField } from "@/
 import { MAX_SALES_LIMIT, missingSalesLimit, readSalesLimit, soldOfText, typedSalesLimit } from "@/lib/products/sales-limit"
 import { MediaGrid, type PendingMedia } from "./media-grid"
 import { FilesLibraryChooser, prefetchLibrary, type PickMany } from "@/components/files/files-library"
-import { VIDEO_ACCEPT, isVideoUrl, videoPosterUrl } from "@/lib/media/video"
+import { VIDEO_ACCEPT, isVideoUrl } from "@/lib/media/video"
 import { isVideoFile, uploadVideo, videoRefusal } from "@/lib/files/upload-video"
 import { precheckUpload, sanitizeDisplayName } from "@/lib/security/uploads"
 import { DigitalFiles, useFileUploads } from "./file-uploads"
@@ -181,7 +183,6 @@ function variantPriceLabel(v: ProductVariant, currency?: string): string {
 const MAX_PHOTOS = 12
 /* Video files in the gallery (uploaded or from Files), beside the YouTube links. */
 const MAX_VIDEO_FILES = 5
-const MAX_YOUTUBE_VIDEOS = 5
 const MAX_DIGITAL_FILES = 15
 
 
@@ -194,13 +195,6 @@ const stripHtmlToPlainText = (input: string): string => {
     .replace(/&nbsp;/gi, " ")
     .replace(/\s+/g, " ")
     .trim()
-}
-
-// Helper to get YouTube thumbnail URL from video ID (for product listings only)
-// This is ONLY used when no images exist - YouTube thumbnail becomes the product cover
-const getYouTubeThumbnailUrl = (videoUrl: string): string | null => {
-  const videoId = parseYouTubeUrl(videoUrl)
-  return videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : null
 }
 
 // Memoized checkbox component for variant file assignment - prevents re-render issues
@@ -1021,29 +1015,8 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
       */
       finalSlug = avoidReservedProductSlug(finalSlug, suffix)
 
-      // Get photo URLs from media items (images and YouTube)
-      /* Photos and video files, in the order the creator put them: a video is told apart by its extension wherever the list is read (lib/media/video.ts). */
-      /*
-        Round 65: a photo after the first is kept as it was uploaded (`original`), never the grey padded copy: only the
-        cover (the first, thumbnail_url) is the shop's 16:9 copy. Every theme fits a photo whole in its own frame, and a
-        padded one would sit in it shrunk inside its grey until the page's trim cut it back.
-      */
-      const photoUrls = mediaItems.filter(m => m.type === "image" || m.type === "video").map(m => (m !== mediaItems[0] && m.type === "image" && m.original ? m.original : m.url))
-      const youtubeItems = mediaItems.filter(m => m.type === "youtube")
-
-      // Determine thumbnail based on FIRST media item position
-      // If YouTube is positioned 1st, use YouTube thumbnail as cover
-      // If image is positioned 1st, use that image as cover
-      const firstMedia = mediaItems[0]
-      let determinedThumbnailUrl: string | null = null
-      if (firstMedia?.type === "youtube") {
-        determinedThumbnailUrl = getYouTubeThumbnailUrl(firstMedia.url)
-      } else if (firstMedia?.type === "image") {
-        determinedThumbnailUrl = firstMedia.url
-      } else if (firstMedia?.type === "video") {
-        /* A video first: its stored first frame, or the first photo when it has none, so a card always has a picture. */
-        determinedThumbnailUrl = videoPosterUrl(firstMedia.url) ?? mediaItems.find(m => m.type === "image")?.url ?? null
-      }
+      /* The cover, the photos and video files in their order, and the YouTube video (./editor-form mediaColumns). */
+      const media = mediaColumns(mediaItems)
 
       // Filter out empty items from whatsIncluded
       const filteredWhatsIncluded = productType === "physical" ? [] : whatsIncluded.filter(item => item.trim() !== "")
@@ -1086,9 +1059,9 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
         })(),
         // Thumbnail uses the FIRST media item - respects drag-and-drop ordering
         // If YouTube is 1st, uses YouTube thumbnail. If image is 1st, uses that image.
-        thumbnail_url: determinedThumbnailUrl,
-        gallery_urls: photoUrls.length > 0 ? photoUrls : null,
-        video_url: youtubeItems[0]?.url || null,
+        thumbnail_url: media.thumbnail_url,
+        gallery_urls: media.gallery_urls,
+        video_url: media.video_url,
         /* A thing that ships has none of these three in the editor (its Settings card): its button says Buy now, and its returns are the store's. */
         show_sales_badge: productType === "physical" ? false : showSalesBadge,
         refund_policy_enabled: productType === "physical" ? false : refundPolicyEnabled,
@@ -1609,7 +1582,7 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
 
     const existingYouTube = mediaItems.filter(m => m.type === "youtube").length
     if (existingYouTube >= MAX_YOUTUBE_VIDEOS) {
-      setError(tt("Maximum {maxYoutubeVideos} YouTube videos allowed", { maxYoutubeVideos: MAX_YOUTUBE_VIDEOS }))
+      setError(tt("A product has one YouTube video. Remove this one to add another."))
       return
     }
 
@@ -2107,21 +2080,41 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
   }
   saveDraftRef.current = saveDraftForLeave
 
-  // Handle publish/unpublish toggle
+  /*
+    PUBLISH AND UNPUBLISH, from the Status card and the more menu.
+
+    PUBLISH IS THE BAR'S SAVE (round 86). It used to set the status column
+    and nothing else: whatever was typed since the last save (a price, a
+    title) stayed on the screen while the row as last saved went live, and
+    none of Save's checks ran. A draft kept on the way to Settings, with no
+    file, photo or category, went on sale from one press, and a buyer paid
+    for a download with nothing in it. Now publishing saves the form and
+    publishes it, through the same checks as Save.
+
+    Unpublish only takes it off the page: it needs nothing checked, and the
+    edits on the screen stay there to be saved.
+  */
   const handleTogglePublish = async () => {
     if (!productId || !creatorId) return
+    if (!isPublished) {
+      await handleSaveChanges()
+      return
+    }
 
     setIsLoading(true)
     const supabase = createClient()
 
     try {
       const newStatus = isPublished ? "draft" : "published"
-      const { error: updateError } = await supabase
+      const { data: changedRows, error: updateError } = await supabase
         .from("products")
         .update({ status: newStatus })
         .eq("id", productId)
+        .select("id")
 
       if (updateError) throw updateError
+      /* An update row level security turned down changes nothing and says nothing: not "unpublished" when it is still live. */
+      if (!changedRows?.length) throw new Error(tt("That did not change. Try again."))
 
       announceChange({ product: productId })
       /* The list's row has a new status: its badge is corrected in the list's kept copy (../list-return updateListCopy). */

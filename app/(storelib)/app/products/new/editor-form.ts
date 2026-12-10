@@ -16,7 +16,7 @@
 
 import { fieldRows, type CustomField } from "@/lib/products/custom-fields"
 import { readPersonalization, type PersonalizationField } from "@/lib/products/personalization"
-import { isPosterName, isVideoUrl } from "@/lib/media/video"
+import { isPosterName, isVideoUrl, videoPosterUrl } from "@/lib/media/video"
 import { tt, msg } from "@/lib/i18n/text"
 import { asSet, num, richText, stableKey } from "@/lib/forms/dirty"
 
@@ -238,13 +238,51 @@ export const parseYouTubeUrl = (url: string): string | null => {
 
 const isYouTubeThumbnail = (url: string | null | undefined) => !!url && (url.includes("img.youtube.com") || url.includes("i.ytimg.com"))
 
-/** The video first, then the pictures, as the product page shows them. */
+/** The picture YouTube keeps for a video: the cover when the video is first in the list. */
+export const youTubeThumbnailUrl = (videoUrl: string): string | null => {
+  const videoId = parseYouTubeUrl(videoUrl)
+  return videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : null
+}
+
+/**
+ * A product holds one YouTube video: `video_url` is a single column, and the
+ * product page plays that one. The editor offered five and saved the first,
+ * so the others went without a word on Save (round 86).
+ */
+export const MAX_YOUTUBE_VIDEOS = 1
+
+/**
+ * WHAT THE MEDIA LIST IS SAVED AS: the cover (the first item's picture), the
+ * photos and video files in their order, and the YouTube video. The cover is
+ * whatever is first, as the creator dragged it: a YouTube video first gives
+ * its own thumbnail, a video file its first frame (or the first photo).
+ */
+export function mediaColumns(mediaItems: MediaItem[]): { thumbnail_url: string | null; gallery_urls: string[] | null; video_url: string | null } {
+  /*
+    Round 65: a photo after the first is kept as it was uploaded (`original`), never the grey padded copy: only the
+    cover (the first, thumbnail_url) is the shop's 16:9 copy.
+  */
+  const photoUrls = mediaItems.filter((m) => m.type === "image" || m.type === "video").map((m) => (m !== mediaItems[0] && m.type === "image" && m.original ? m.original : m.url))
+  const youtube = mediaItems.find((m) => m.type === "youtube")
+  const first = mediaItems[0]
+  let cover: string | null = null
+  if (first?.type === "youtube") cover = youTubeThumbnailUrl(first.url)
+  else if (first?.type === "image") cover = first.url
+  else if (first?.type === "video") cover = videoPosterUrl(first.url) ?? mediaItems.find((m) => m.type === "image")?.url ?? null
+  return { thumbnail_url: cover, gallery_urls: photoUrls.length > 0 ? photoUrls : null, video_url: youtube?.url || null }
+}
+
+/**
+ * The media list as it was saved. The YouTube video's place is not stored,
+ * only whether it was the cover: it opens first when the cover is its
+ * thumbnail (or there is no other), and second otherwise.
+ *
+ * It always opened first, so a product saved with a photo first and the
+ * video after it opened with the video first, and the next Save, of
+ * anything, made the YouTube thumbnail the shop's cover (round 86).
+ */
 export function mediaOf(product: EditorProductRow): MediaItem[] {
   const media: MediaItem[] = []
-  if (product.video_url) {
-    const videoId = parseYouTubeUrl(product.video_url)
-    if (videoId) media.push({ id: `youtube-${videoId}`, type: "youtube", url: product.video_url })
-  }
   /* A video first in the list leaves its first frame as the thumbnail: that frame is the video's, not a photo of its own. */
   if (product.thumbnail_url && !isYouTubeThumbnail(product.thumbnail_url) && !isPosterName(product.thumbnail_url) && !isVideoUrl(product.thumbnail_url)) {
     const original = typeof product.cover_original_url === "string" && product.cover_original_url ? product.cover_original_url : null
@@ -255,6 +293,12 @@ export function mediaOf(product: EditorProductRow): MediaItem[] {
       if (url === product.thumbnail_url || isYouTubeThumbnail(url)) return
       media.push({ id: `${isVideoUrl(url) ? "video" : "image"}-${idx + 1}`, type: isVideoUrl(url) ? "video" : "image", url })
     })
+  }
+  const videoId = product.video_url ? parseYouTubeUrl(product.video_url) : null
+  if (product.video_url && videoId) {
+    const youtube: MediaItem = { id: `youtube-${videoId}`, type: "youtube", url: product.video_url }
+    const coverIsVideo = !product.thumbnail_url || isYouTubeThumbnail(product.thumbnail_url)
+    media.splice(coverIsVideo || media.length === 0 ? 0 : 1, 0, youtube)
   }
   return media
 }
