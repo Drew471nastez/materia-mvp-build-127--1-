@@ -58,6 +58,7 @@ import {
 import { useSiteCart, lineKey } from "../site-cart"
 import { drawerCheckout } from "@/lib/website-builder/cart-checkout"
 import { useCartMoney, useMoney, useStorefront } from "../theme/storefront-context"
+import { uiWord } from "@/lib/markets/ui-words"
 import { storeCentsFromShown } from "@/lib/markets/pricing"
 import { useDrawerHost } from "../site-drawer-host"
 import { useFocusTrap } from "../drawer-frame"
@@ -325,6 +326,8 @@ export function useStorefrontHooks({
   /* The market's currency the page shows, if any: a button's printed price is in it (storeCentsFromShown). */
   const storefront = useStorefront()
   const display = storefront.display
+  /* A line that costs nothing, in the page's language (lib/markets/ui-words.ts): a string, so the panel's effect is not drawn again for it. */
+  const freeWord = uiWord(storefront.words, "free")
   /*
     THE PAGE'S OWN PANELS (./own-panels.ts), keyed by the cart as the drawer
     host is: which sections have a cart panel or a search window of their own,
@@ -426,7 +429,7 @@ export function useStorefrontHooks({
         text("[data-line-variant]", line.variantName ?? "")
         /* The buyer's personalization answers, as text: "Name: Ana · Photo: pet.jpg" (a picture by its file name, lib/physical/cart-link buyerProperties). */
         text("[data-line-properties]", buyerProperties(line.properties).map(([k, v]) => `${k}: ${v}`).join(" · "))
-        text("[data-line-price]", (line.priceCents * line.quantity > 0 ? amounts.lines[i] : "Free"))
+        text("[data-line-price]", (line.priceCents * line.quantity > 0 ? amounts.lines[i] : freeWord))
         text("[data-line-qty]", String(line.quantity))
         all<HTMLImageElement>("img[data-line-image]").forEach((img) => {
           const src = safeHref(line.thumbnailUrl)
@@ -439,7 +442,7 @@ export function useStorefrontHooks({
         list.appendChild(root)
       })
     })
-  }, [scriptRoot, html, flags.cartPanel, panelOpen, inCanvas, cart.lines, cart.ready, checkingOut, cartMoney])
+  }, [scriptRoot, html, flags.cartPanel, panelOpen, inCanvas, cart.lines, cart.ready, checkingOut, cartMoney, freeWord])
 
   /* The keyboard stays in the open cart panel on the live page, as in the built-in drawer, and goes back to what opened it. */
   const cartPanelRef = useRef<HTMLElement | null>(null)

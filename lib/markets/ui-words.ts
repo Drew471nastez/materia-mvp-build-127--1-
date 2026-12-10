@@ -22,6 +22,8 @@ export const UI_WORDS = {
   continue_shopping: "Continue shopping",
   subtotal: "Subtotal",
   total: "Total",
+  /* A line that costs nothing, in a cart panel of the site's own (components/website-builder/sections/site-chrome-hooks.tsx), round 88. */
+  free: "Free",
   check_out: "Check out",
   view_cart: "View cart",
   remove: "Remove",

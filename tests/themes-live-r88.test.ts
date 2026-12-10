@@ -29,6 +29,7 @@ import { heldListPath } from "@/lib/website-builder/held-list"
 import { parseCatalogQuery, serializeCatalogQuery } from "@/lib/products/catalog-filters"
 import { productMatchesQuery } from "@/lib/website-builder/shop-page"
 import { readFileSync } from "node:fs"
+import { siteRouteInLanguage } from "@/lib/markets/site-name"
 import { join } from "node:path"
 
 let passed = 0
@@ -86,10 +87,34 @@ function search() {
   check("the header's search asks the database word by word", /for \(const like of likes\) asking = asking\.or\(`title\.ilike\.\$\{like\}/.test(route) && /split\(\/\\s\+\/\)/.test(route))
 }
 
+function words() {
+  out("\n4. The site's own words in the page's language")
+  const hooks = readFileSync(join(process.cwd(), "components/website-builder/sections/site-chrome-hooks.tsx"), "utf8")
+  const catalog = readFileSync(join(process.cwd(), "lib/markets/ui-words.ts"), "utf8")
+  check("Shop words has Free", /^\s*free: "Free",$/m.test(catalog))
+  check("the cart panel's free line says the word in the page's language, not English", !/: "Free"\)/.test(hooks) && /uiWord\(storefront\.words, "free"\)/.test(hooks) && /: freeWord\)\)/.test(hooks))
+  const page = readFileSync(join(process.cwd(), "app/(site)/w/[username]/search/page.tsx"), "utf8")
+  check("the search page's empty words are the shop's words", !/Nothing matched/.test(page) && /uiWord\(localizer\?\.words, "no_results_for"\)/.test(page))
+}
+
+function blogInLanguage() {
+  out("\n5. A blog and its posts in the website's other languages")
+  const P = ["fr"]
+  const at = (path: string, market: string | null = null) => siteRouteInLanguage("andrew", path, P, market) as { kind: string; path?: string; to?: string } | null
+  check("/fr/blogs/news/first-post is the post in French", at("/fr/blogs/news/first-post")?.path === "/w/andrew~fr/blogs/news/first-post", at("/fr/blogs/news/first-post"))
+  check("/fr/blogs/news is the blog in French", at("/fr/blogs/news")?.path === "/w/andrew~fr/blogs/news", at("/fr/blogs/news"))
+  check("its pages, categories and tags too", at("/fr/blogs/news/page/2")?.path === "/w/andrew~fr/blogs/news/page/2" && at("/fr/blogs/news/tagged/linen/page/2")?.path === "/w/andrew~fr/blogs/news/tagged/linen/page/2" && at("/fr/blogs/news/category/how-to")?.path === "/w/andrew~fr/blogs/news/category/how-to")
+  check("/fr/blogs (every blog) as before", at("/fr/blogs")?.path === "/w/andrew~fr/blogs")
+  check("a visitor in a market reads a post in its currency", at("/blogs/news/first-post", "eu")?.path === "/w/andrew~m-eu/blogs/news/first-post", at("/blogs/news/first-post", "eu"))
+  check("checkout and an order's page still sent on", at("/fr/checkout")?.kind === "redirect" && at("/fr/account/orders")?.kind === "redirect")
+}
+
 function main() {
   payWhatYouWant()
   filters()
   search()
+  words()
+  blogInLanguage()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))
