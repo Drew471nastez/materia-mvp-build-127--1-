@@ -134,13 +134,91 @@ async function hasFinancialRecords(admin: Admin, creatorId: string): Promise<boo
   return counts.some((n) => n > 0)
 }
 
+/** The two Stripe calls deleting makes. The real client unless a suite hands in its own. */
+export interface DeletionStripe {
+  subscriptions: {
+    cancel(id: string, params?: Record<string, unknown>): Promise<unknown>
+    update(id: string, params: Record<string, unknown>): Promise<unknown>
+  }
+}
+
+/** A Storelib plan that still bills: anything but ended. */
+const PLAN_ENDED = ["canceled", "incomplete_expired"]
+/** A membership that renews and has not been told to stop. "canceled" here is one already stopping at its period end. */
+const MEMBERSHIP_RENEWS = ["active", "trialing", "past_due"]
+/** Stripe calls in flight at once, for a store with many members. */
+const AT_ONCE = 8
+
+function goneAtStripe(e: unknown): boolean {
+  return (e as { code?: string } | null)?.code === "resource_missing"
+}
+
+/*
+  ===========================================================================
+   NOTHING KEEPS CHARGING AFTER THE ACCOUNT IS GONE (round 87)
+  ===========================================================================
+  Two subscriptions renew on their own and nothing here used to stop them:
+
+  THE CREATOR'S OWN STORELIB PLAN (public.subscriptions, Grow or Pro).
+  Retiring left it alone and removing deleted its row only, so the card was
+  charged every month for an account that could no longer sign in to cancel
+  it. It ends now, at once, as the person asked for everything to.
+
+  THE MEMBERSHIPS THE STORE SOLD (public.memberships on its products, a
+  community's paid plans included). The store closes and nobody can run it
+  again, so they stop renewing; each member keeps what they already paid for
+  until the end of that period, as a member who cancels does.
+
+  Both happen before anything is deleted. A call Stripe refused stops the
+  deletion with the reason, and every call here can be made again, so the
+  next attempt finishes it. A subscription Stripe no longer knows is ended.
+*/
+async function stopStoreBilling(admin: Admin, creatorId: string, productIds: string[], stripeOf: () => Promise<DeletionStripe>): Promise<string[]> {
+  const problems: string[] = []
+  const { data: plans, error: planError } = await admin.from("subscriptions").select("id, status, stripe_subscription_id").eq("creator_id", creatorId)
+  if (planError && !absent(planError)) problems.push(`Storelib plan could not be read: ${planError.message ?? "failed"}`)
+  const livePlans = ((plans ?? []) as Array<{ status?: string | null; stripe_subscription_id?: string | null }>).filter(
+    (p) => !!p.stripe_subscription_id && !PLAN_ENDED.includes(String(p.status ?? "").toLowerCase()),
+  )
+
+  let members: Array<{ stripe_subscription_id: string }> = []
+  if (productIds.length) {
+    const { data, error } = await admin.from("memberships").select("id, status, stripe_subscription_id").in("product_id", productIds).in("status", MEMBERSHIP_RENEWS)
+    if (error && !absent(error)) problems.push(`memberships the store sold could not be read: ${error.message ?? "failed"}`)
+    members = ((data ?? []) as Array<{ stripe_subscription_id?: string | null }>).filter((m): m is { stripe_subscription_id: string } => !!m.stripe_subscription_id)
+  }
+  if (problems.length || (!livePlans.length && !members.length)) return problems
+
+  const stripe = await stripeOf()
+  for (const p of livePlans) {
+    try {
+      await stripe.subscriptions.cancel(p.stripe_subscription_id as string, { prorate: false })
+    } catch (e) {
+      if (!goneAtStripe(e)) problems.push(`Storelib plan not cancelled: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+  for (let i = 0; i < members.length; i += AT_ONCE) {
+    await Promise.all(
+      members.slice(i, i + AT_ONCE).map(async (m) => {
+        try {
+          await stripe.subscriptions.update(m.stripe_subscription_id, { cancel_at_period_end: true })
+        } catch (e) {
+          if (!goneAtStripe(e)) problems.push(`membership ${m.stripe_subscription_id} still renews: ${e instanceof Error ? e.message : String(e)}`)
+        }
+      }),
+    )
+  }
+  return problems
+}
+
 /**
  * Deletes (or retires) one account, as above. `by` names who asked, for the
  * log. The caller has already checked who is asking, and for a person
  * deleting their own account, deletionBlockers.
  */
-export async function deleteAccount(admin: Admin, userId: string, by: "self" | "admin" | "spam_purge" | "business_owner"): Promise<DeletionResult> {
+export async function deleteAccount(admin: Admin, userId: string, by: "self" | "admin" | "spam_purge" | "business_owner", deps: { stripe?: DeletionStripe } = {}): Promise<DeletionResult> {
   const failures: string[] = []
+  const stripeOf = async (): Promise<DeletionStripe> => deps.stripe ?? ((await import("@/lib/stripe")).stripe as unknown as DeletionStripe)
   const step = async (name: string, run: () => PromiseLike<{ error?: { code?: string; message?: string } | null } | null | undefined>) => {
     try {
       const res = await run()
@@ -172,6 +250,25 @@ export async function deleteAccount(admin: Admin, userId: string, by: "self" | "
   const byCreator = (table: string, column = "creator_id") => step(table, () => (creatorId ? admin.from(table).delete().eq(column, creatorId) : Promise.resolve(null)))
   const byUser = (table: string, column = "user_id") => step(table, () => admin.from(table).delete().eq(column, userId))
 
+  /* Their plan and the memberships their store sold stop billing first; if Stripe would not, nothing is touched yet (round 87). */
+  if (creatorId) {
+    let billing: string[]
+    try {
+      billing = await stopStoreBilling(admin, creatorId, productIds, stripeOf)
+    } catch (e) {
+      billing = [`billing could not be stopped: ${e instanceof Error ? e.message : String(e)}`]
+    }
+    if (billing.length) {
+      failures.push(...billing)
+      await step("deletion log", () =>
+        admin.from("account_deletions").insert({ user_id: userId, creator_id: creatorId, mode, requested_by: by, started_at: started, finished_at: new Date().toISOString(), failures }),
+      )
+      const { reportError } = await import("@/lib/observability/report")
+      await reportError({ source: "account", where: `account ${mode} (${by}) stopped before billing ended`, error: new Error(failures.join("; ").slice(0, 1500)), context: { userId } })
+      return { ok: false, mode, failures }
+    }
+  }
+
   /* ── The person's own things, whatever the mode ─────────────────────── */
   const personalBuckets = ["avatars", "covers", "onepage-assets", "store-builder-images", "lead-form-files-v2", "email-images"]
   const storeBuckets = ["product-images", "product-videos", "digital-products"]
@@ -196,7 +293,7 @@ export async function deleteAccount(admin: Admin, userId: string, by: "self" | "
     if (error) return { error }
     const live = ((data ?? []) as Array<{ id: string; stripe_subscription_id: string | null }>).filter((m) => !!m.stripe_subscription_id)
     if (!live.length) return null
-    const { stripe } = await import("@/lib/stripe")
+    const stripe = await stripeOf()
     for (const m of live) {
       try {
         await stripe.subscriptions.cancel(m.stripe_subscription_id as string, { prorate: false })
