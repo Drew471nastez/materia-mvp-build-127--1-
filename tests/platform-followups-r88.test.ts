@@ -15,6 +15,13 @@
  *    meant for people who had not bought went to customers. Now the read
  *    failing fails the segment, and the send says try again, as a failed
  *    subscriber read already did.
+ *
+ * 3. The nightly rollup (app/api/cron/rollup-daily) counted views and orders
+ *    per product (analytics_daily_rollups) for yesterday only, so a night it
+ *    did not run left that day out for good, and the creators' "views but no
+ *    sales" notice read a fortnight with a hole in it. Each plain run now
+ *    counts the six days before yesterday again; counting a day again gives
+ *    the same rows, because the raw events are kept.
  */
 import "./_journey/env"
 import { Journey } from "./_journey/harness"
@@ -98,10 +105,32 @@ async function segments() {
   check("  a segment that does not ask what was bought still works without the orders", anyone.length === 2, anyone)
 }
 
+async function rollups(j: Journey) {
+  console.log("\n3. The nightly analytics rollup after a night it did not run")
+  const counted: string[] = []
+  j.net.routes.push({
+    match: (u) => u.pathname === "/rest/v1/rpc/refresh_daily_rollup",
+    answer: async (r) => {
+      const body = (await r.json().catch(() => ({}))) as { target_date?: string }
+      if (body.target_date) counted.push(body.target_date)
+      return new Response("0", { status: 200, headers: { "content-type": "application/json" } })
+    },
+  })
+  const { POST } = await import("../app/api/cron/rollup-daily/route")
+  await POST(new Request("https://storelib.com/api/cron/rollup-daily", { method: "POST", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } }))
+  j.net.routes.pop()
+  const day = (n: number) => new Date(Date.now() - n * DAY).toISOString().slice(0, 10)
+  console.log(`  measured: one plain run counted these days again: ${counted.join(", ") || "none"}`)
+  check("yesterday is counted", counted.includes(day(1)), counted)
+  check("  and the day before, which a missed night left without its views and orders, is counted too", counted.includes(day(2)), counted)
+  check("  back a week, each day once", [1, 2, 3, 4, 5, 6, 7].every((n) => counted.filter((d) => d === day(n)).length === 1), counted)
+}
+
 async function main() {
   await segments()
   const j = await Journey.start()
   await tokenDownloads(j)
+  await rollups(j)
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) { for (const f of failures) console.log(`  - ${f}`); process.exit(1) }
   process.exit(0)
