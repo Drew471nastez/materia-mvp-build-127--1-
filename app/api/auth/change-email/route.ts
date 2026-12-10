@@ -8,6 +8,7 @@ import { newCode } from "@/lib/account/codes"
 import { codeEmail } from "@/lib/account/code-email"
 import { emailSubject, rateLimit } from "@/lib/api/rate-limit"
 import { SEND_LIMITS } from "@/lib/auth/email-code"
+import { likeExact } from "@/lib/site-accounts/account-data"
 
 export const runtime = "nodejs"
 
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
     const { data: taken } = await adminSupabase
       .from("profiles")
       .select("id")
-      .ilike("email", cleanEmail)
+      .ilike("email", likeExact(cleanEmail))
       .neq("id", user.id)
       .limit(1)
     if (taken && taken.length > 0) {
