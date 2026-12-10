@@ -71,7 +71,8 @@ async function main() {
   check("a short plain one is itself", cardDescription("Step by step single line drawing") === "Step by step single line drawing")
   check("Explore's catalogue sends it", /description: cardDescription\(product\.description\)/.test(code(EXPLORE)))
   check("the category catalogue sends it", /description: cardDescription\(product\.description\)/.test(code(CATEGORY)))
-  check("the search by address still reads the whole column in the database", /title\.ilike\.%\$\{searchQuery\}%,description\.ilike\.%\$\{searchQuery\}%/.test(code(EXPLORE)))
+  /* Changed on purpose (round 86): the words are cleaned in lib/explore/search-filter.ts first, so a comma or bracket is searched, not read as filter syntax. */
+  check("the search by address still reads the whole column in the database", /exploreSearchFilter\(searchQuery\)/.test(code(EXPLORE)) && /title\.ilike\.%\$\{words\}%,description\.ilike\.%\$\{words\}%/.test(readFileSync("lib/explore/search-filter.ts", "utf8")))
 
   console.log("\nMost popular, ordered on the server")
   {
