@@ -143,6 +143,8 @@ const ROUTES: Record<string, () => Promise<RouteModule>> = {
   "/api/stripe/payout-method": () => import("@/app/api/stripe/payout-method/route"),
   /* Reliability (commerce): the draft earnings summary past 1,000 orders a year (tests/rel-commerce.test.ts). */
   "/api/stripe/tax-summary": () => import("@/app/api/stripe/tax-summary/route"),
+  /* Round 88: a plan change after a cancel (tests/billing-tax-r88.test.ts). */
+  "/api/billing/subscription/change": () => import("@/app/api/billing/subscription/change/route"),
   "/api/settings/payments": () => import("@/app/api/settings/payments/route"),
   "/api/store/markets": () => import("@/app/api/store/markets/route"),
   "/api/store/translations": () => import("@/app/api/store/translations/route"),

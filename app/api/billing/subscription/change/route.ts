@@ -442,6 +442,19 @@ export async function POST(request: Request) {
       }
 
       /*
+        CANCELLED, THEN A PAID PLAN PICKED (round 88). A creator who moved to Free has a subscription set to end
+        (cancel_at_period_end, or cancel_at on newer Stripe versions). Picking Grow afterwards made the schedule from
+        that subscription as it was: still set to end, which a schedule made from it carries as its own end, and the
+        stored row kept saying it ends. The creator asked to keep a paid plan, so the cancellation is lifted first,
+        as Resume does (app/api/billing/subscription/resume); nothing is charged now, and the next renewal is the
+        new plan's.
+      */
+      if (stripeSubscription.cancel_at_period_end || stripeSubscription.cancel_at) {
+        await stripe.subscriptions.update(subscriptionRecord.stripe_subscription_id, stripeSubscription.cancel_at_period_end ? { cancel_at_period_end: false } : { cancel_at: "" as never })
+        stripeSubscription = await stripe.subscriptions.retrieve(subscriptionRecord.stripe_subscription_id, { expand: ["latest_invoice"] }) as any
+      }
+
+      /*
         Create a fresh schedule from the current subscription, keyed by what it
         is: this subscription, the schedule released above (if any) and the
         plan it moves to. A retry of the same downgrade gets the same schedule
@@ -492,6 +505,8 @@ export async function POST(request: Request) {
         .from("subscriptions")
         .update({
           pending_plan_id: newPlanId,
+          /* No longer ending: the cancellation was lifted above. */
+          cancel_at_period_end: false,
           updated_at: new Date().toISOString(),
         })
         .eq("id", subscriptionRecord.id)
