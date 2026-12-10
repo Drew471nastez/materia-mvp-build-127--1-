@@ -36,7 +36,7 @@ import { ReadinessBanner } from "@/components/physical/readiness-banner"
 import { tt } from "@/lib/i18n/text"
 import { appLocale, zoned } from "@/lib/i18n/format"
 import { readProductList } from "@/lib/products/list-read"
-import { duplicateRow } from "@/lib/products/duplicate"
+import { duplicateRow, readForCopy } from "@/lib/products/duplicate"
 
 interface Product {
   id: string
@@ -475,8 +475,8 @@ export function ProductsClient({ products: initialProducts, creatorUsername, cre
       const supabase = createClient()
 
       /* The whole row, so the copy has what the editor shows of it (lib/products/duplicate.ts); the list's own columns if it cannot be read. */
-      const { data: full } = await supabase.from("products").select("*").eq("id", product.id).maybeSingle()
-      const duplicateData = duplicateRow((full as Record<string, unknown> | null) ?? (product as unknown as Record<string, unknown>), tt("{title} (Copy)", { title: product.title }), String(Date.now()))
+      const full = await readForCopy(supabase, product.id)
+      const duplicateData = duplicateRow(full ?? (product as unknown as Record<string, unknown>), tt("{title} (Copy)", { title: product.title }), String(Date.now()))
 
       const { data, error } = await supabase
         .from("products")

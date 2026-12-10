@@ -61,3 +61,16 @@ export function duplicateRow(original: Record<string, unknown>, title: string, s
   if (original.type === "physical") row.requires_shipping = true
   return row
 }
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Db = { from: (table: string) => any }
+
+/** The original's whole row, one product by its id; null when it cannot be read (the list's own row is copied then). */
+export async function readForCopy(db: Db, productId: string): Promise<Record<string, unknown> | null> {
+  try {
+    const { data, error } = await db.from("products").select("*").eq("id", productId).maybeSingle()
+    return error || !data ? null : (data as Record<string, unknown>)
+  } catch {
+    return null
+  }
+}

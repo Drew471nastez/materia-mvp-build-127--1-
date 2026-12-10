@@ -118,7 +118,7 @@ console.log("\n3. Duplicate copies what the editor shows, not five columns of it
   check("a copy of a thing that ships ships", duplicateRow({ ...original, type: "physical", requires_shipping: false }, "T", "s").requires_shipping === true)
   const list = read("app/(storelib)/app/products/products-client.tsx")
   const handler = bodyOf(list, "const handleDuplicate = async (product: Product) => {")
-  check("the list reads the whole row and inserts duplicateRow", /\.select\("\*"\)/.test(handler) && /duplicateRow\(/.test(handler), handler.slice(0, 500))
+  check("the list reads the whole row and inserts duplicateRow", /readForCopy\(supabase, product\.id\)/.test(handler) && /duplicateRow\(/.test(handler) && /\.select\("\*"\)\.eq\("id", productId\)/.test(read("lib/products/duplicate.ts")), handler.slice(0, 500))
   check("  falling back to the list's row when the read fails", /\?\? \(?product/.test(handler))
 }
 
