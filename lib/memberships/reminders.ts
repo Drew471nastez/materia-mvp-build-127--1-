@@ -58,12 +58,38 @@ async function customerDefaultCard(customer: string | Stripe.Customer | Stripe.D
   return Boolean(live.invoice_settings?.default_payment_method || live.default_source)
 }
 
+/**
+ * The outbox keys among these that are recorded already (lib/notify/outbox emit, notification_events.event_key),
+ * read a hundred at a time. A read that fails counts nothing as recorded: emit's own key still sends each once.
+ */
+async function recordedKeys(admin: Db, keys: string[]): Promise<Set<string>> {
+  const found = new Set<string>()
+  for (let i = 0; i < keys.length; i += 100) {
+    try {
+      const { data, error } = await admin.from("notification_events").select("event_key").in("event_key", keys.slice(i, i + 100))
+      if (error) return found
+      for (const r of (data as { event_key: string }[] | null) ?? []) found.add(r.event_key)
+    } catch {
+      return found
+    }
+  }
+  return found
+}
+
 export async function runMembershipJobs(admin: Db, opts: { now?: number; budgetMs: number }): Promise<MembershipJobSummary> {
   const now = opts.now ?? Date.now()
   const started = Date.now()
   const summary: MembershipJobSummary = { available: true, reminders: 0, abandoned: 0, kept: 0, graceEnded: 0, emails: { sent: 0, skipped: 0, failed: 0, left: false } }
 
-  /* Renewing soon: up to a week ahead covers both leads; each row is checked against its own. */
+  /*
+    Renewing soon: up to a week ahead covers both leads; each row is checked against its own. The soonest first.
+    A MEMBER ALREADY TOLD IS SKIPPED BEFORE ANYTHING IS READ FOR THEM (round 88). Every run used to call notice()
+    for every member in the window, told or not: about a dozen reads each (the store's name, brand, words,
+    language) and an outbox write its key then dropped, with no look at the clock. A member renewing in three days
+    was gone over about 290 times, and with a few hundred in the window the step outlasted the function, so the
+    half started checkouts, the past grace removals and the update emails below never ran. The keys already in
+    the outbox are read in one go, and the step stops at a third of the budget; what is left is the next run's.
+  */
   const { data: renewing, error } = await admin
     .from("memberships")
     .select(MEMBERSHIP_COLUMNS)
@@ -71,12 +97,20 @@ export async function runMembershipJobs(admin: Db, opts: { now?: number; budgetM
     .eq("cancel_at_period_end", false)
     .gt("current_period_end", new Date(now).toISOString())
     .lte("current_period_end", new Date(now + 7 * DAY_MS).toISOString())
+    .order("current_period_end", { ascending: true })
     .limit(2000)
   if (tableMissing(error)) return { ...summary, available: false }
-  for (const row of (renewing as MembershipRow[] | null) ?? []) {
+  const due = ((renewing as MembershipRow[] | null) ?? []).filter((row) => {
     const end = Date.parse(row.current_period_end || "")
-    if (!Number.isFinite(end) || end - now > reminderLeadDays(row.billing_interval) * DAY_MS) continue
-    await notice(admin, row, "membership.renewal_upcoming", `membership:${row.id}:renewal:${row.current_period_end}`, { periodEnd: row.current_period_end })
+    return Number.isFinite(end) && end - now <= reminderLeadDays(row.billing_interval) * DAY_MS
+  })
+  const reminderKey = (row: MembershipRow) => `membership:${row.id}:renewal:${row.current_period_end}`
+  const told = await recordedKeys(admin, due.map(reminderKey))
+  for (const row of due) {
+    if (Date.now() - started > opts.budgetMs / 3) break
+    const key = reminderKey(row)
+    if (told.has(key)) continue
+    await notice(admin, row, "membership.renewal_upcoming", key, { periodEnd: row.current_period_end })
     summary.reminders++
   }
 
