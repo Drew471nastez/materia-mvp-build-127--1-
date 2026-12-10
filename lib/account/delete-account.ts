@@ -51,6 +51,8 @@ export interface DeletionResult {
   ok: boolean
   mode: DeletionMode
   failures: string[]
+  /** Stopped before anything was deleted because Stripe would not stop billing: pressing again finishes it (round 87). */
+  stoppedAt?: "billing"
 }
 
 /** A table or column this database does not have: nothing to delete there. */
@@ -140,6 +142,7 @@ export interface DeletionStripe {
     cancel(id: string, params?: Record<string, unknown>): Promise<unknown>
     update(id: string, params: Record<string, unknown>): Promise<unknown>
   }
+  customers?: { del(id: string): Promise<unknown> }
 }
 
 /** A Storelib plan that still bills: anything but ended. */
@@ -265,7 +268,7 @@ export async function deleteAccount(admin: Admin, userId: string, by: "self" | "
       )
       const { reportError } = await import("@/lib/observability/report")
       await reportError({ source: "account", where: `account ${mode} (${by}) stopped before billing ended`, error: new Error(failures.join("; ").slice(0, 1500)), context: { userId } })
-      return { ok: false, mode, failures }
+      return { ok: false, mode, failures, stoppedAt: "billing" }
     }
   }
 
@@ -304,6 +307,35 @@ export async function deleteAccount(admin: Admin, userId: string, by: "self" | "
     }
     return null
   })
+  /*
+    THEIR STRIPE CUSTOMER, WITH THE CARDS IT SAVED (round 87). A membership
+    makes one per buyer on the platform (lib/memberships/billing buyerCustomer)
+    and it stayed at Stripe after the account was gone. Deleted only once
+    nothing of theirs still bills: the step above threw if any subscription
+    would not end, and that throw skips this one too. A customer another
+    account's membership also names is left alone.
+  */
+  if (!failures.some((f) => f.startsWith("paid memberships cancelled"))) {
+    await step("saved cards removed", async () => {
+      const { data, error } = await admin.from("memberships").select("stripe_customer_id").eq("buyer_id", userId)
+      if (error) return { error }
+      const ids = [...new Set(((data ?? []) as Array<{ stripe_customer_id?: string | null }>).map((m) => m.stripe_customer_id).filter((id): id is string => typeof id === "string" && id.startsWith("cus_")))]
+      if (!ids.length) return null
+      const { data: shared, error: sharedError } = await admin.from("memberships").select("stripe_customer_id, buyer_id").in("stripe_customer_id", ids)
+      if (sharedError) return { error: sharedError }
+      const others = new Set(((shared ?? []) as Array<{ stripe_customer_id: string; buyer_id: string | null }>).filter((m) => m.buyer_id !== userId).map((m) => m.stripe_customer_id))
+      const stripe = await stripeOf()
+      if (!stripe.customers) return null
+      for (const id of ids.filter((c) => !others.has(c))) {
+        try {
+          await stripe.customers.del(id)
+        } catch (e) {
+          if (!goneAtStripe(e)) throw e
+        }
+      }
+      return null
+    })
+  }
 
   /* What they bought leaves with them; the orders stay as the sellers' records, no longer tied to the account. */
   await byUser("entitlements", "buyer_id")
