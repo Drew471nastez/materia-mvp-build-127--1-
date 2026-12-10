@@ -29,7 +29,8 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { productObject } from "@/lib/storelib-theme/compat/objects"
 import * as model from "@/lib/products/product-page-model"
-import { toCard } from "@/lib/website-builder/shop-products"
+import { soldOut, toCard } from "@/lib/website-builder/shop-products"
+import { productSectionData } from "@/lib/products/product-section-data"
 
 let passed = 0
 let failed = 0
@@ -106,18 +107,62 @@ function priceRange() {
   check("product.price is its lowest variant's, as on Shopify", p.price === 2000, { price: p.price, min: p.price_min, max: p.price_max })
   check("price_min and price_max are its variants'", p.price_min === 2000 && p.price_max === 3000 && p.price_varies === true)
   /* A section that reads only what Dawn's price snippet reads: `target.price`, "From" when it varies. */
-  const sold = { ...card, settings: { ...card.settings, variants: (card.settings.variants as O[]).map((v) => ({ ...v, available: v.id === "b" })) } }
+  const sold = { ...card, settings: { ...card.settings, variants: (card.settings.variants as unknown as O[]).map((v) => ({ ...v, available: v.id === "b" })) } }
   check("its lowest price stays its lowest, sold out or not (Shopify's price_min)", (productObject(sold as never) as O).price === 2000)
   const lone = productObject({ id: "p3", settings: { title: "Mug", slug: "mug", url: "/products/mug", price: "$1,250.00", compare_price: "", image: "", images: [], kind: "physical", available: true, variants: [], options: [] } } as never) as O
   check("a product without variants keeps its own price", lone.price === 125000, lone.price)
 }
 
-variantCompare()
-offers()
-priceRange()
+/** Tables for `from`, the shape limit21's fakeDb has. */
+function fakeDb(tables: Record<string, O[]>) {
+  return {
+    from(table: string) {
+      const filters: ((r: O) => boolean)[] = []
+      const rows = () => (tables[table] ?? []).filter((r) => filters.every((f) => f(r)))
+      const chain: O = {
+        select: () => chain,
+        eq: (col: string, v: unknown) => (filters.push((r) => r[col] === v), chain),
+        neq: () => chain,
+        is: () => chain,
+        in: (col: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[col])), chain),
+        order: () => chain,
+        limit: () => chain,
+        maybeSingle: async () => ({ data: rows()[0] ?? null, error: null }),
+        then: (resolve: (v: unknown) => void) => resolve({ data: rows(), error: null }),
+      }
+      return chain
+    },
+  }
+}
+
+async function untracked() {
+  out("\n4. A product whose stock is not counted is never sold out, on its page as on its card")
+  const row = { id: "22222222-2222-4222-8222-222222222222", type: "digital", title: "Presets", price_cents: 900, inventory_count: 0, track_inventory: false }
+  const data = await productSectionData(fakeDb({}) as never, row as never)
+  check("the card's rule: not sold out", soldOut(row) === false)
+  check("the page's read: nothing said left, so it sells", data.inventory_left === null, data.inventory_left)
+  check("and the page's buy button is on", model.purchasable(data, null) === true)
+  const withOption = await productSectionData(fakeDb({ product_variants: [{ id: "v1", product_id: row.id, name: "Basic", price_cents: 900, position: 0 }] }) as never, row as never)
+  check("its options sell too", (withOption.variants ?? []).length === 1 && withOption.variants![0].available === true, withOption.variants)
+  const counted = await productSectionData(fakeDb({}) as never, { ...row, track_inventory: true } as never)
+  check("counted with none left: sold out, as its card says", counted.inventory_left === 0 && soldOut({ ...row, track_inventory: true }) === true)
+}
+
+async function main() {
+  variantCompare()
+  offers()
+  priceRange()
+  await untracked()
+  finish()
+}
+
+function finish() {
 out(`\n${passed} passed, ${failed} failed`)
 if (failed) {
   out(failures.map((f) => `  - ${f}`).join("\n"))
   process.exit(1)
 }
 process.exit(0)
+}
+
+void main()
