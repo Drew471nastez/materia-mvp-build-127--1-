@@ -198,7 +198,8 @@ console.log("UPLOAD")
 {
   const editor = read("app/(storelib)/app/products/new/product-editor.tsx")
   check("the editor still makes the 1280x720 copy and keeps the file as chosen beside it", /const targetWidth = 1280/.test(editor) && /if \(padded\) \{[\s\S]{0,200}_original_/.test(editor))
-  check("  the cover's original is saved, the card copy stays thumbnail_url", /update\(\{ cover_original_url: cover \}\)/.test(editor) && /thumbnail_url: determinedThumbnailUrl/.test(editor))
+  /* Changed on purpose (round 86): the media columns are made by editor-form mediaColumns, which the save calls. */
+  check("  the cover's original is saved, the card copy stays thumbnail_url", /update\(\{ cover_original_url: cover \}\)/.test(editor) && /thumbnail_url: media\.thumbnail_url/.test(editor) && /if \(first\?\.type === "image"\) cover = first\.url/.test(read("app/(storelib)/app/products/new/editor-form.ts")))
   const imports = ["lib/products/import/gumroad-server.ts", "lib/products/import/gumroad.ts", "lib/products/import/product-link.ts", "lib/products/import/product-link-server.ts"].map(read).join("\n")
   check("an import copies each picture as it is: never padded, so its picture is its own original", !/_processed|processImageToWidescreen|1280/.test(imports) && /thumbnail_url: gallery\[0\] \?\? null/.test(imports))
 }
