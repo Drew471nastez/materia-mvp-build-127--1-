@@ -388,13 +388,21 @@ function ResetPasswordContent() {
         return
       }
 
+      /*
+        EVERY OTHER DEVICE IS SIGNED OUT NOW, NOT AFTER THE PAUSE (round 87).
+        It ran inside the three second timer below, so closing the tab on the
+        success screen left every other session signed in, the one of
+        whoever took the account included: Supabase does not end them when a
+        password changes. Bounded, so a slow Auth never holds the screen.
+      */
+      await Promise.race([supabase.auth.signOut({ scope: "global" }), new Promise((r) => setTimeout(r, 4_000))]).catch(() => undefined)
+
       setPhase("success")
 
-      // Sign out and redirect to login after 3 seconds
+      // Redirect to login after 3 seconds
       /* With Sell on Storelib and the return page if the reset link carried them (lib/auth/continue.ts). */
       const carry = readCarry(new URLSearchParams(window.location.search), getMainDomain())
-      setTimeout(async () => {
-        await supabase.auth.signOut({ scope: "global" })
+      setTimeout(() => {
         if (isNativePlatform()) {
           try {
             (window as any).StorelibNative?.authDone?.()
