@@ -15,6 +15,7 @@ import { SiteVitals } from "@/components/website-builder/site-vitals"
 import { TrackView } from "@/components/analytics/track-view"
 import { StoreTracking } from "@/components/website-builder/store-tracking"
 import { pageNumberOf } from "@/lib/website-builder/tab-title"
+import { uiWord } from "@/lib/markets/ui-words"
 
 /**
  * ===========================================================================
@@ -105,7 +106,7 @@ export default async function SiteSearchPage({ params, searchParams }: PageProps
         theme={site.themeSettings}
         sections={sections}
         storefront={{ creatorId: site.creatorId, installId: site.installId, language, words: localizer?.words, display: localizer?.display, currency: await cachedStoreCurrency(site.creatorId) }}
-        emptyDetail={query ? `Nothing matched "${query}".` : "Type what you are looking for."}
+        emptyDetail={query ? `${uiWord(localizer?.words, "no_results_for")} "${query}"` : uiWord(localizer?.words, "search")}
       />
       {/* A page of the website like any other: one view, with its own path. */}
       <TrackView creatorId={site.creatorId} />
