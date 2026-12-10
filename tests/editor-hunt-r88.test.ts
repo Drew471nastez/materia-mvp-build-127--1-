@@ -89,6 +89,8 @@ function collectionHandles() {
   check("picker on an imported theme: a handle the shop has not got says all products show under its name", unknown.includes("Home and life") && unknown.includes("Not in your shop, so all your products show") && !unknown.includes("gone"), unknown.slice(0, 400))
   const none = draw(env({ compat: true, products: [] }), createElement(CollectionPickerControl, { value: "home-and-life", onChange: noop }))
   check("  with no products to show it is said to be missing, as nothing is drawn", none.includes("gone"))
+  const emptyAll = draw(env({ compat: true, products: [] }), createElement(CollectionPickerControl, { value: "all", onChange: noop }))
+  check("  \"all\" is All products even in a shop with none yet (Shopify's own collection)", emptyAll.includes("All products") && !emptyAll.includes("gone"))
   const list = draw(env({ compat: true }), createElement(CollectionListControl, { value: ["outerwear", SALE.id, "all"], onChange: noop }))
   check("list: handle, id and all each named", list.includes("Outerwear coats") && list.includes("Summer sale") && list.includes("All products") && !list.includes("gone"), list.slice(0, 400))
 }

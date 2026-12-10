@@ -50,7 +50,9 @@ const COLLECTIONS = {
   choices: [{ id: OUTERWEAR_ID, title: "Outerwear r88", image: "", published: true, products_count: 2 }],
   cards: { [OUTERWEAR_ID]: { id: OUTERWEAR_ID, title: "Outerwear r88", handle: "outerwear", description: "", image: "", url: "/collections/outerwear", products_count: 2, products: [] } },
 }
-const draftOf = (row) =>(row ? row.draft_sections ?? row.sections ?? [] : [])
+/* PROBE_CARDS=1: the shop's product cards, so the pickers and the canvas have products (a shop with none draws nothing for a missing collection). */
+const CARDS_JS = process.env.PROBE_CARDS ? `window.PROBE_CARDS=${JSON.stringify(["Linen shirt r88", "Wool coat r88"].map((title, i) => ({ id: `00000000-0000-4000-8000-0000000000a${i + 1}`, type: "product", settings: { title, price: `$${40 + i * 80}.00`, compare_price: "", currency: "USD", free: false, pay_what_you_want: false, image: "", images: [], url: `/products/r88-${i}`, slug: `r88-${i}`, kind: "physical", available: true, tag: "", checkout_url: "", variants: [] } })))};` : ""
+const draftOf = (row) => (row ? row.draft_sections ?? row.sections ?? [] : [])
 function storeServer() {
   let theme = null
   let store = null
@@ -64,7 +66,7 @@ function storeServer() {
     }
     if (url.pathname === "/") {
       const compat = { settings: theme.settings, pages: theme.pages, sources: {}, files: {} }
-      return send(200, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>${css}</style></head><body><div id="app"></div><script>window.PROBE_SHORT=false;window.PROBE_COMPAT=${JSON.stringify(compat).replace(/</g, "\\u003c")};window.PROBE_COMPAT_FETCH="/r68-files";window.PROBE_STORE=location.origin;window.PROBE_API_DELAY_MS=40;window.PROBE_UPLOAD_URL=location.origin+"/up/";window.PROBE_UPLOAD_MS=150;window.PROBE_PRODUCTS=[{id:"p-r86-1",title:"Linen shirt r86",slug:"linen-shirt-r86",price_cents:4500,status:"published"},{id:"p-r86-2",title:"Wool coat r86",slug:"wool-coat-r86",price_cents:12000,status:"published"}];</script><script src="/editor-probe.js"></script></body></html>`, "text/html")
+      return send(200, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>${css}</style></head><body><div id="app"></div><script>window.PROBE_SHORT=false;window.PROBE_COMPAT=${JSON.stringify(compat).replace(/</g, "\\u003c")};window.PROBE_COMPAT_FETCH="/r68-files";window.PROBE_STORE=location.origin;window.PROBE_API_DELAY_MS=40;window.PROBE_UPLOAD_URL=location.origin+"/up/";window.PROBE_UPLOAD_MS=150;window.PROBE_PRODUCTS=[{id:"p-r86-1",title:"Linen shirt r86",slug:"linen-shirt-r86",price_cents:4500,status:"published"},{id:"p-r86-2",title:"Wool coat r86",slug:"wool-coat-r86",price_cents:12000,status:"published"}];${CARDS_JS}</script><script src="/editor-probe.js"></script></body></html>`, "text/html")
     }
     if (url.pathname === "/editor-probe.js") return send(200, readFileSync(bundle), "text/javascript")
     /* An uploaded picture, where the storage stub says it landed. */
@@ -475,7 +477,9 @@ const CASES = {
     }
     if (!seen.length) return { skip: "no section names a collection by handle" }
     /* A handle this shop has no collection for ("accessories" here) is drawn as the shop's products under its name, and the picker says so. */
-    const gone = seen.filter((x) => x.picker.some((t) => /gone/i.test(t)))
+    /* Without PROBE_CARDS the shop has no products, nothing is drawn for such a handle, and "gone" is right for it. */
+    const known = new Set(["all", ...Object.values(COLLECTIONS.cards).map((c) => c.handle)])
+    const gone = seen.filter((x) => (process.env.PROBE_CARDS || known.has(String(x.value).toLowerCase())) && x.picker.some((t) => /gone/i.test(t)))
     return { ok: gone.length === 0, got: seen, want: "each picker names the collection: all products for \"all\", the shop's collection for its handle" }
   },
 }

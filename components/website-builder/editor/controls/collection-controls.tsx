@@ -62,7 +62,8 @@ const ALL = "all"
  * with no products has nothing to draw, so there it is still missing.
  */
 type FoundCollection = PickerCollection & { standIn?: "all" | "missing" }
-function collectionFor(list: PickerCollection[], key: string, shopStandsIn: boolean): FoundCollection | undefined {
+type StandIn = "none" | "all" | "products"
+function collectionFor(list: PickerCollection[], key: string, shopStandsIn: StandIn): FoundCollection | undefined {
   const k = key.trim().toLowerCase()
   if (!k) return undefined
   const byId = list.find((c) => c.id.toLowerCase() === k)
@@ -71,13 +72,14 @@ function collectionFor(list: PickerCollection[], key: string, shopStandsIn: bool
   try { handle = decodeURIComponent(handle) } catch { /* as it is */ }
   const byHandle = list.find((c) => handleOf(c) === handle)
   if (byHandle) return byHandle
-  if (!shopStandsIn) return undefined
+  if (shopStandsIn === "none") return undefined
   if (handle === ALL) return { id: ALL, title: tt("All products"), image: "", published: true, products_count: 0, standIn: "all" }
+  if (shopStandsIn !== "products") return undefined
   /* The engine's own title for it: "home-and-life" is "Home and life". */
   return { id: `all-${handle}`, title: handle.replace(/[-_]+/g, " ").replace(/^./, (x) => x.toUpperCase()), image: "", published: true, products_count: 0, standIn: "missing" }
 }
-/** An imported theme on a shop with products: a missing collection is drawn as the shop's products. */
-const standsIn = (env: { compat?: boolean; products?: unknown[] } | null | undefined) => !!env?.compat && (env.products?.length ?? 0) > 0
+/** An imported theme always has `all` (Shopify's own, empty or not); on a shop with products a missing collection is drawn as those products. */
+const standsIn = (env: { compat?: boolean; products?: unknown[] } | null | undefined): StandIn => (!env?.compat ? "none" : (env.products?.length ?? 0) > 0 ? "products" : "all")
 function handleOf(c: PickerCollection): string {
   const m = (c.url ?? "").match(/^\/collections\/([^/?#]+)/)
   if (!m) return ""
