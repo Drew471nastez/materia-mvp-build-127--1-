@@ -106,6 +106,48 @@ export async function serveTokenDownload(
     if (!gate.ok) return json({ error: gate.error }, gate.status)
   }
 
+  const ip = callerAddress(request)
+  const userAgent = request.headers.get("user-agent")
+
+  /*
+    SIGNED FIRST, COUNTED AFTER (round 88). The download was counted before anything was signed, so when storage
+    signed nothing the person was told to try again and each try still spent one of the link's downloads, until
+    the link from their email said its limit was reached without one file ever arriving.
+  */
+  let zipUrl: string | null = null
+  if (options.bundles && files.length >= BUNDLE_THRESHOLD && product.creator_id) {
+    /* Built in this request only when it was not built at upload: bounded, and the files one by one past it (lib/bundles.ts). */
+    const bundle = await ensureProductBundle(admin, product.id, product.title || "Download", product.creator_id, null, null, { deadlineAt: Date.now() + BUYER_BUNDLE_WAIT_MS })
+    if (bundle) zipUrl = await getBundleSignedUrl(admin, bundle.zipPath, SIGNED_DOWNLOAD_SECONDS, bundle.zipFileName)
+    /* No bundle: the files one by one, below. */
+  }
+
+  const links = zipUrl
+    ? []
+    : (
+        await Promise.all(
+          files.map(async (asset) => {
+            const signed = await generateSignedDownloadUrl(
+              admin,
+              asset.file_path as string,
+              SIGNED_DOWNLOAD_SECONDS,
+              asset.storage_bucket || undefined,
+              asset.file_name,
+            )
+            if (!signed) return null
+            return {
+              id: asset.id,
+              fileName: asset.file_name,
+              fileSize: asset.file_size,
+              mimeType: asset.mime_type,
+              downloadUrl: signed.url,
+            }
+          }),
+        )
+      ).filter((l): l is NonNullable<typeof l> => l !== null)
+
+  if (!zipUrl && links.length === 0) return json({ error: "The file could not be prepared. Try again." }, 500)
+
   /* Counted only if nobody counted it first: the update names the count it
      read, so two requests racing on the last download cannot both have it. */
   const { data: counted } = await admin
@@ -120,46 +162,11 @@ export async function serveTokenDownload(
     .select("id")
   if (!counted || counted.length === 0) return json({ error: "That link was just used. Try again." }, 409)
 
-  const ip = callerAddress(request)
-  const userAgent = request.headers.get("user-agent")
-
-  if (options.bundles && files.length >= BUNDLE_THRESHOLD && product.creator_id) {
-    /* Built in this request only when it was not built at upload: bounded, and the files one by one past it (lib/bundles.ts). */
-    const bundle = await ensureProductBundle(admin, product.id, product.title || "Download", product.creator_id, null, null, { deadlineAt: Date.now() + BUYER_BUNDLE_WAIT_MS })
-    if (bundle) {
-      const zipUrl = await getBundleSignedUrl(admin, bundle.zipPath, SIGNED_DOWNLOAD_SECONDS, bundle.zipFileName)
-      if (zipUrl) {
-        await logDownloadEvent(admin, { assetId: files[0].id, downloadToken: token, ip, userAgent }).catch(() => {})
-        return NextResponse.redirect(zipUrl, { headers: HEADERS })
-      }
-    }
-    /* No bundle: the files one by one, below. */
+  if (zipUrl) {
+    await logDownloadEvent(admin, { assetId: files[0].id, downloadToken: token, ip, userAgent }).catch(() => {})
+    return NextResponse.redirect(zipUrl, { headers: HEADERS })
   }
-
-  const links = (
-    await Promise.all(
-      files.map(async (asset) => {
-        const signed = await generateSignedDownloadUrl(
-          admin,
-          asset.file_path as string,
-          SIGNED_DOWNLOAD_SECONDS,
-          asset.storage_bucket || undefined,
-          asset.file_name,
-        )
-        if (!signed) return null
-        await logDownloadEvent(admin, { assetId: asset.id, downloadToken: token, ip, userAgent }).catch(() => {})
-        return {
-          id: asset.id,
-          fileName: asset.file_name,
-          fileSize: asset.file_size,
-          mimeType: asset.mime_type,
-          downloadUrl: signed.url,
-        }
-      }),
-    )
-  ).filter((l): l is NonNullable<typeof l> => l !== null)
-
-  if (links.length === 0) return json({ error: "The file could not be prepared. Try again." }, 500)
+  await Promise.all(links.map((l) => logDownloadEvent(admin, { assetId: l.id, downloadToken: token, ip, userAgent }).catch(() => {})))
 
   if (links.length === 1) return NextResponse.redirect(links[0].downloadUrl, { headers: HEADERS })
 

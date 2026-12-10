@@ -79,6 +79,8 @@ const MAX_DAYS = 92
 const BACKFILL_WINDOW_DAYS = 400
 const BACKFILL_PER_RUN = BACKFILL_WINDOW_DAYS
 const BACKFILL_BUDGET_MS = 240_000
+/** Days before yesterday whose views and orders rollup each plain run counts again (see below). */
+const REFILL_DAYS = 6
 
 /** The most recent days of the window that analytics_rollup_days does not name, newest first. */
 async function missingDays(admin: ReturnType<typeof createAdminClient>, before: string): Promise<string[]> {
@@ -165,6 +167,23 @@ export async function POST(request: Request) {
       or when the page is read.
     */
     const sites = await rollupPendingSiteDays(admin, Date.now(), 60_000).catch((e) => ({ days: 0, rows: 0, left: -1, cleaned: null, error: String(e) }))
+
+    /*
+      THE WEEK BEFORE YESTERDAY COUNTED AGAIN (round 88). analytics_daily_rollups (views and orders per product,
+      which the creators' notifications read for "views but no sales") was only ever counted for yesterday, so a
+      night the job did not run, or failed, left that day out of it for good. Counting a day again deletes its rows
+      and counts them from the raw events, which are kept (only an account's deletion removes any), so each plain
+      run counts the REFILL_DAYS before yesterday again: a missed night is filled the night after, within a week.
+    */
+    if (!from && !to && !dateParam) {
+      const yesterday = Date.parse(`${dates[0]}T00:00:00Z`)
+      for (let n = 1; n <= REFILL_DAYS; n++) {
+        if (Date.now() - started > BACKFILL_BUDGET_MS) break
+        const date = new Date(yesterday - n * 86_400_000).toISOString().slice(0, 10)
+        const { data, error } = await admin.rpc("refresh_daily_rollup", { target_date: date })
+        results.push({ date, rows: error ? null : (data as number), error: error?.message, properties: null, backfill: true })
+      }
+    }
 
     for (const date of backfill) {
       if (Date.now() - started > BACKFILL_BUDGET_MS) break
