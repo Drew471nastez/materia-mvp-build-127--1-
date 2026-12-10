@@ -29,7 +29,9 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { productObject } from "@/lib/storelib-theme/compat/objects"
 import * as model from "@/lib/products/product-page-model"
-import { toCard } from "@/lib/website-builder/shop-products"
+import { soldOut, toCard } from "@/lib/website-builder/shop-products"
+import { productSectionData } from "@/lib/products/product-section-data"
+import * as cart from "@/lib/website-builder/cart"
 
 let passed = 0
 let failed = 0
@@ -106,18 +108,92 @@ function priceRange() {
   check("product.price is its lowest variant's, as on Shopify", p.price === 2000, { price: p.price, min: p.price_min, max: p.price_max })
   check("price_min and price_max are its variants'", p.price_min === 2000 && p.price_max === 3000 && p.price_varies === true)
   /* A section that reads only what Dawn's price snippet reads: `target.price`, "From" when it varies. */
-  const sold = { ...card, settings: { ...card.settings, variants: (card.settings.variants as O[]).map((v) => ({ ...v, available: v.id === "b" })) } }
+  const sold = { ...card, settings: { ...card.settings, variants: (card.settings.variants as unknown as O[]).map((v) => ({ ...v, available: v.id === "b" })) } }
   check("its lowest price stays its lowest, sold out or not (Shopify's price_min)", (productObject(sold as never) as O).price === 2000)
   const lone = productObject({ id: "p3", settings: { title: "Mug", slug: "mug", url: "/products/mug", price: "$1,250.00", compare_price: "", image: "", images: [], kind: "physical", available: true, variants: [], options: [] } } as never) as O
   check("a product without variants keeps its own price", lone.price === 125000, lone.price)
 }
 
-variantCompare()
-offers()
-priceRange()
+/** Tables for `from`, the shape limit21's fakeDb has. */
+function fakeDb(tables: Record<string, O[]>) {
+  return {
+    from(table: string) {
+      const filters: ((r: O) => boolean)[] = []
+      const rows = () => (tables[table] ?? []).filter((r) => filters.every((f) => f(r)))
+      const chain: O = {
+        select: () => chain,
+        eq: (col: string, v: unknown) => (filters.push((r) => r[col] === v), chain),
+        neq: () => chain,
+        is: () => chain,
+        in: (col: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[col])), chain),
+        order: () => chain,
+        limit: () => chain,
+        maybeSingle: async () => ({ data: rows()[0] ?? null, error: null }),
+        then: (resolve: (v: unknown) => void) => resolve({ data: rows(), error: null }),
+      }
+      return chain
+    },
+  }
+}
+
+async function untracked() {
+  out("\n4. A product whose stock is not counted is never sold out, on its page as on its card")
+  const row = { id: "22222222-2222-4222-8222-222222222222", type: "digital", title: "Presets", price_cents: 900, inventory_count: 0, track_inventory: false }
+  const data = await productSectionData(fakeDb({}) as never, row as never)
+  check("the card's rule: not sold out", soldOut(row) === false)
+  check("the page's read: nothing said left, so it sells", data.inventory_left === null, data.inventory_left)
+  check("and the page's buy button is on", model.purchasable(data, null) === true)
+  const withOption = await productSectionData(fakeDb({ product_variants: [{ id: "v1", product_id: row.id, name: "Basic", price_cents: 900, position: 0 }] }) as never, row as never)
+  check("its options sell too", (withOption.variants ?? []).length === 1 && withOption.variants![0].available === true, withOption.variants)
+  const counted = await productSectionData(fakeDb({}) as never, { ...row, track_inventory: true } as never)
+  check("counted with none left: sold out, as its card says", counted.inventory_left === 0 && soldOut({ ...row, track_inventory: true }) === true)
+}
+
+function savedCart() {
+  out("\n5. A saved cart says the prices checkout charges")
+  const c = cart as Record<string, unknown>
+  const due = c.cartRepriceDue as ((lines: unknown[], currency: string | null, pricedThisVisit: boolean) => boolean) | undefined
+  check("lib/website-builder/cart has cartRepriceDue", typeof due === "function")
+  const line = { productId: "11111111-1111-4111-8111-111111111111", variantId: null, title: "Print", variantName: null, priceCents: 2000, thumbnailUrl: null, slug: "print", digital: false, quantity: 1, currency: "USD" }
+  if (due) {
+    check("a cart kept from an earlier visit is priced again, though its currency is the store's", due([line], "USD", false) === true)
+    check("once a visit: not again on the next page", due([line], "USD", true) === false)
+    check("a currency change is priced again whenever", due([line], "EUR", true) === true)
+    check("an empty cart asks nothing", due([], "USD", false) === false)
+  }
+  /* The price went up from $20 to $25 since the line was added: the cart now says $25, as checkout charges. */
+  const up = cart.repricedLines([line], [{ productId: line.productId, variantId: null, priceCents: 2500 }], "USD")
+  check("a changed price is the cart's price now", up.length === 1 && up[0].priceCents === 2500)
+  const gone = cart.repricedLines([line], [{ productId: line.productId, variantId: null, priceCents: null }], "USD")
+  check("a product no longer sold leaves the cart, as checkout leaves it out", gone.length === 0)
+  /* An amount the buyer named (pay what you want) in the same currency is theirs: kept while it is at least the minimum. */
+  const named = { ...line, priceCents: 500, customPriceCents: 1200 }
+  const kept = cart.repricedLines([named], [{ productId: line.productId, variantId: null, priceCents: 500 }], "USD")
+  check("a named amount in the same currency is kept", kept[0]?.customPriceCents === 1200, kept[0])
+  const raised = cart.repricedLines([named], [{ productId: line.productId, variantId: null, priceCents: 1500 }], "USD")
+  check("a named amount under a raised minimum is not kept", raised[0]?.customPriceCents === undefined && raised[0]?.priceCents === 1500, raised[0])
+  const moved = cart.repricedLines([named], [{ productId: line.productId, variantId: null, priceCents: 2300 }], "RON")
+  check("a named amount in another currency is not kept (as before)", moved[0]?.customPriceCents === undefined)
+  const src = readFileSync(join(root, "components/website-builder/site-cart.tsx"), "utf8")
+  check("the cart asks through cartRepriceDue, once a visit", /cartRepriceDue\(/.test(src) && /sessionStorage/.test(src))
+}
+
+async function main() {
+  variantCompare()
+  offers()
+  priceRange()
+  await untracked()
+  savedCart()
+  finish()
+}
+
+function finish() {
 out(`\n${passed} passed, ${failed} failed`)
 if (failed) {
   out(failures.map((f) => `  - ${f}`).join("\n"))
   process.exit(1)
 }
 process.exit(0)
+}
+
+void main()

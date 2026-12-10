@@ -236,6 +236,18 @@ export function cartNeedsReprice(lines: CartLine[], storeCurrency: string | null
   return lines.some((l) => l.currency !== now)
 }
 
+/**
+ * Whether a saved cart is priced again from the server as it is read: after
+ * a currency change, and once each visit. A cart is kept in the browser with
+ * the prices it was filled at, and checkout charges the prices of the day:
+ * a visitor back a week later saw the old price and subtotal in the cart and
+ * paid the new one, and a product taken off sale was still in it (round 87).
+ */
+export function cartRepriceDue(lines: CartLine[], storeCurrency: string | null | undefined, pricedThisVisit: boolean): boolean {
+  if (lines.length === 0) return false
+  return cartNeedsReprice(lines, storeCurrency) || !pricedThisVisit
+}
+
 /** What the server answers for one line (app/api/cart/prices): its price now, or null when it can no longer be bought. */
 export interface LinePrice {
   productId: string
@@ -245,9 +257,9 @@ export interface LinePrice {
 
 /**
  * The lines priced again in `currency`. A line whose product is gone is
- * dropped, as checkout would drop it. A pay what you want amount was named
- * in the old currency, so it is not kept: the line is its minimum until the
- * buyer names another. A line the answer does not mention is left as it is.
+ * dropped, as checkout would drop it. A pay what you want amount named in
+ * another currency, or now under the minimum, is not kept: the line is its
+ * minimum until the buyer names another. A line the answer does not mention is left as it is.
  */
 export function repricedLines(lines: CartLine[], prices: LinePrice[], currency: string): CartLine[] {
   const now = currency.toUpperCase()
@@ -260,8 +272,11 @@ export function repricedLines(lines: CartLine[], prices: LinePrice[], currency: 
       continue
     }
     if (p.priceCents === null) continue
-    const { customPriceCents: _named, ...rest } = l
-    out.push({ ...rest, priceCents: Math.max(0, Math.round(p.priceCents)), currency: now })
+    const priceCents = Math.max(0, Math.round(p.priceCents))
+    const { customPriceCents: named, ...rest } = l
+    /* The amount the buyer named stays theirs in the same currency, while it is still at least the price (the minimum). */
+    const keep = typeof named === "number" && (l.currency ?? "").toUpperCase() === now && named >= priceCents
+    out.push({ ...rest, priceCents, currency: now, ...(keep ? { customPriceCents: named } : {}) })
   }
   return out
 }

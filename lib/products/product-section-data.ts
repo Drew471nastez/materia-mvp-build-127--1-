@@ -181,7 +181,13 @@ export async function productSectionData(db: Db, given: ProductSectionRow, opts:
 
   const variantsLive = rawVariants.filter((v) => liveVariant({ id: v.id, name: v.name ?? "", active: v.active }))
   const salesLeft = standing ? copiesLeft(standing) : null
-  const productSoldOut = (typeof row.inventory_count === "number" && row.inventory_count <= 0 && type !== "physical") || salesLeft === 0
+  /*
+    Its own count only while it is counted: a product set not to track stock is never sold out, the rule its card and
+    checkout follow (lib/website-builder/shop-products.ts soldOut). Its page drew it Sold out, the button off, while
+    its card in the shop said it sells (round 87).
+  */
+  const ownCount = row.track_inventory !== false && typeof row.inventory_count === "number" ? row.inventory_count : null
+  const productSoldOut = (ownCount !== null && ownCount <= 0 && type !== "physical") || salesLeft === 0
 
   /* Whether each can be bought: stock for what ships, the purchase limit for the rest. */
   let stock = new Map<string, { soldOut: boolean; left: number | null; maxQuantity: number; lowAt?: number; count?: number | null }>()
@@ -249,7 +255,7 @@ export async function productSectionData(db: Db, given: ProductSectionRow, opts:
     /* A product without variants: its own count, when it is counted, and only
        when it is few (or none), as for a variant. Plenty is said as nothing. */
     inventory_left: fewestLeft(
-      typeof row.inventory_count === "number" && type !== "physical" && row.inventory_count <= SAY_LEFT_FROM ? Math.max(0, row.inventory_count) : null,
+      ownCount !== null && type !== "physical" && ownCount <= SAY_LEFT_FROM ? Math.max(0, ownCount) : null,
       /* A limited run's copies left, said only under FEW_LEFT (or none: sold out). */
       salesLeft !== null && salesLeft < FEW_LEFT ? salesLeft : null,
     ),

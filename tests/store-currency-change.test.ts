@@ -184,7 +184,8 @@ async function main() {
   const repriced = repricedLines([euroLine, named, { ...euroLine, productId: "gone" }], [{ productId: euroLine.productId, variantId: null, priceCents: Math.round(1000 * rate) }, { productId: "p2", variantId: null, priceCents: 300 }, { productId: "gone", variantId: null, priceCents: null }], "RON")
   check("repriced: the new price and currency, a pay what you want amount named in euros dropped to the minimum, a gone product removed", repriced.length === 2 && repriced[0].priceCents === Math.round(1000 * rate) && repriced[0].currency === "RON" && repriced[1].priceCents === 300 && repriced[1].customPriceCents === undefined)
   const cart = src("components/website-builder/site-cart.tsx")
-  check("the website's cart asks once when a saved line is in another currency, and stamps what it adds", /cartNeedsReprice\(kept, storeCurrency\)/.test(cart) && /fetch\("\/api\/cart\/prices"/.test(cart) && /repricedLines\(now, priced, at\)/.test(cart) && /\{ \.\.\.line, currency: storeCurrency \}/.test(cart))
+  /* Changed on purpose (round 87): the cart asks through cartRepriceDue, which is a currency change or the first read of a visit (cartNeedsReprice inside it). */
+  check("the website's cart asks once when a saved line is in another currency, and stamps what it adds", /cartRepriceDue\(kept, storeCurrency, pricedThisVisit\)/.test(cart) && /cartNeedsReprice\(lines, storeCurrency\)/.test(src("lib/website-builder/cart.ts")) && /fetch\("\/api\/cart\/prices"/.test(cart) && /repricedLines\(now, priced, at\)/.test(cart) && /\{ \.\.\.line, currency: storeCurrency \}/.test(cart))
   check("  told the store's currency by the page", /<SiteCartProvider [^>]*currency=\{storefront\?\.currency\}/.test(src("components/website-builder/theme/ThemePage.tsx")))
 
   section("4. Orders keep their currency; totals are never added cent for cent")

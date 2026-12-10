@@ -18,7 +18,8 @@ export const dynamic = "force-dynamic"
  * A website's cart is kept in the visitor's browser with the prices it was
  * filled at. After the store converts its currency those numbers are in the
  * old one; the cart asks here once rather than show them with the new
- * currency's mark. Published products of that store only, the same prices
+ * currency's mark. It asks once each visit too (cartRepriceDue, round 87),
+ * so a cart kept from last week says today's prices. Published products of that store only, the same prices
  * every product page shows, so nothing here is private. Checkout prices the
  * order again from the database whatever this said.
  */
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
   const body: Body | null = await request.json().then((b: unknown) => (b && typeof b === "object" ? (b as Body) : null), () => null)
   const shopId = body?.shopId
   if (!isUuid(shopId)) return NextResponse.json({ error: "Bad request." }, { status: 400 })
-  /* Asked once per cart opened after a currency change; a loop asking for every price of a store is not that (lib/api/rate-limit cartPrices, counted in memory first). */
+  /* Asked once per visit with a saved cart, and after a currency change; a loop asking for every price of a store is not that (lib/api/rate-limit cartPrices, counted in memory first). */
   const limited = await rateLimit({ bucket: "cart-prices", subjects: [addressSubject(request)], windows: LIMITS.cartPrices, memoryFirst: true, message: "Prices could not be checked just now. Try again in a moment." })
   if (limited) return limited
   const asked: unknown = body?.items
