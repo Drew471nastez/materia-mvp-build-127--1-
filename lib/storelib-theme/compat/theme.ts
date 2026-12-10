@@ -44,6 +44,7 @@ import {
   currencySymbol,
   fontLinks,
   fontObject,
+  isUnsizedImage,
   linklistObject,
   linkTarget,
   localizationObject,
@@ -1130,6 +1131,21 @@ export class CompatTheme {
         const own = (block.__instance as CompatBlockInstance | undefined)?.settings
         return this.reviewsBlock(ctx, { id: String(block.id ?? ""), type, settings: own ?? {} }, ctx.registers.closest as O | undefined)
       },
+      /*
+        A LOGO'S SHAPE, ONLY WHEN IT IS KNOWN (round 86). Materia's header
+        works its logo box out of the logo's shape (snippets/logo-ratio, read
+        into --hs-logo-ratio by sections/header and header-layout.css): the
+        box is as wide as the logo drawn at the bar's height allows. A picture
+        uploaded in the builder's field, or stored by the import, has a name
+        that says no size, and its image object is 1600 by 1600 as a stand in
+        (./objects.ts UNSIZED): read as a square, an 800 by 200 wordmark was
+        drawn 56 by 14 in a 70px bar whatever Logo width said
+        (scripts/check-logo-shape-r86.mjs). Its shape is said as unknown
+        instead, the snippet's own answer for an SVG with no viewBox, and the
+        header keeps Logo width. An SVG, or a picture of known size, is the
+        snippet's as before.
+      */
+      snippetInstead: (name, args) => (name === "logo-ratio" && isUnsizedImage(args.img) && !String(args.svg ?? "").trim() ? "" : null),
       placedBlock: (ctx, name, args, content) => this.placedBlock(ctx, name, args, content),
       form: (ctx, type, obj, args) => formMarkup(ctx, type, obj, args),
       paginate: (ctx, list, by) => paginateList(ctx, list, by, page),

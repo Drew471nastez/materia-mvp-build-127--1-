@@ -10578,7 +10578,11 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     [builderCollections],
   )
   /* The store's menus under the names a Shopify theme reads them by, as the live site gives them (lib/storelib-theme/compat/menus.ts). */
-  const compatCanvasMenus = useMemo(() => compatMenus(canvasMenus as never, rowPageKeys), [canvasMenus, rowPageKeys])
+  /* Round 86: a link to a page this website lacks is left out here as on the live site, a page just added counting as had. */
+  const compatCanvasMenus = useMemo(
+    () => compatMenus(canvasMenus as never, [...rowPageKeys, ...customPages.map((p) => p.key as string)], { onlyPagesItHas: rowPageKeys.length > 0 }),
+    [canvasMenus, rowPageKeys, customPages],
+  )
   /*
     A LINK PRESSED IN AN IMPORTED THEME'S PAGE opens that page here, as on the
     live site: always from the header or the footer, which are the site's

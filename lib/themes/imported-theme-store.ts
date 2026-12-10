@@ -19,6 +19,8 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { inspectHead } from "@/lib/security/uploads/inspect"
 import { MAX_BYTES, MEDIA_TYPES, extensionOf, type MediaKind } from "@/lib/storelib-theme/media"
 import { ASSET_MAP_PATH } from "@/lib/storelib-theme/compat/install"
+import { imageSizeOf } from "@/lib/storelib-theme/compat/image-size"
+import { sizedFileName } from "@/lib/images/size-in-name"
 import { conversionSummary, type ConversionReport, type ImportedTheme } from "@/lib/storelib-theme/shopify/convert"
 import { ownSectionFields, sanitizeSections, sanitizeThemeSettings } from "@/lib/website-builder/sanitize-sections"
 import type { SectionInstance } from "@/lib/website-builder/types"
@@ -198,6 +200,22 @@ export type StoredTheme = { ok: true; installId: string; name: string; imported:
 export const MEDIA_PARALLEL = 6
 
 /**
+ * THE NAME A THEME'S PICTURE IS STORED UNDER: the hash of its bytes (the same
+ * picture is stored once per creator), and for a picture its width and
+ * height, "<hash>.sl1466x772.jpg" (lib/images/size-in-name.ts), as a
+ * product photo's name says them. Round 86 (scripts/check-picture-shape-r86.mjs):
+ * the live route and the canvas read a picture setting's shape only from its
+ * address, and "<hash>.jpg" said none, so every template picture of an
+ * installed website was an image object 1600 by 1600, drawn with square
+ * width and height and a square aspect_ratio while the previews, given each
+ * file's size, drew it right.
+ */
+export function importedMediaName(bytes: Uint8Array, ext: string, kind: MediaKind): string {
+  const name = `${createHash("sha256").update(bytes).digest("hex").slice(0, 32)}.${ext}`
+  return kind === "image" ? sizedFileName(name, imageSizeOf(bytes)) : name
+}
+
+/**
  * The names already in the creator's imported folder, so a picture stored by
  * an earlier import (the same bytes give the same name: its sha256) is not
  * sent again. A listing that fails is "none known": everything is uploaded,
@@ -250,7 +268,7 @@ export async function storeImportedTheme(
       if (!type || asset.bytes.byteLength > MAX_BYTES[type.kind] || !packageFileAllowed(asset.name, asset.bytes, type.kind)) {
         return { name: asset.name, skipped: "It is not a picture or video Storelib stores" }
       }
-      const file = `${createHash("sha256").update(asset.bytes).digest("hex").slice(0, 32)}.${ext}`
+      const file = importedMediaName(asset.bytes, ext, type.kind)
       const path = `${who.userId}/imported/${file}`
       if (!known.has(file)) {
         const { error } = await admin.storage.from(IMPORTED_MEDIA_BUCKET).upload(path, Buffer.from(asset.bytes), { contentType: type.mime, upsert: true, cacheControl: "31536000" })

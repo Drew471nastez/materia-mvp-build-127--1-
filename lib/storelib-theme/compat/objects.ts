@@ -70,6 +70,16 @@ function stableImageId(src: string, position: unknown): number {
   }
   return (h >>> 1) + 1
 }
+/**
+ * On a picture setting's image object whose width and height nobody could
+ * read (round 86): a picture the builder's field stored under a name that
+ * says no size, or one the import stored by the hash of its bytes. It is
+ * still 1600 by 1600 for a theme's arithmetic, but that is not its shape.
+ * A symbol, so no theme sees it.
+ */
+export const UNSIZED = Symbol("storelib.unsized")
+export const isUnsizedImage = (v: unknown): boolean => !!v && typeof v === "object" && (v as Record<symbol, unknown>)[UNSIZED] === true
+
 /** A picture, as Shopify's image object: prints as its address. */
 export function imageObject(src: string, alt = "", extra: O = {}): O | null {
   if (!src) return null
@@ -1159,7 +1169,10 @@ export function typedValue(type: string, value: unknown, r: Resources, exact = f
       /* Its real width and height where they can be read, so a theme that sizes it from them keeps its shape. */
       /* Round 84: or from the picture's own name ("….sl1536x1024.jpg", lib/images/size-in-name.ts), which every picture the AI makes or finds carries. Before, nothing passed `imageSize`, so every picture setting was 1600 by 1600 whatever its shape. */
       const size = typeof value === "string" ? (r.imageSize?.(value) ?? sizeInAddress(value) ?? sizeInAddress(src)) : null
-      return imageObject(src, "", size ? { width: size.width, height: size.height } : {})
+      const img = imageObject(src, "", size ? { width: size.width, height: size.height } : {})
+      /* Round 86: its 1600 by 1600 is a stand in, and said so, for what must not take it for the picture's shape (theme.ts snippetInstead: a header's logo box). */
+      if (img && !size) (img as Record<symbol, unknown>)[UNSIZED] = true
+      return img
     }
     /*
       A HANDLE FROM THE STORE THE THEME CAME FROM ("the-linen-shirt" in its

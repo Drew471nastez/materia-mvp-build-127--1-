@@ -44,6 +44,8 @@ import { toast } from "sonner"
 
 import { createClient } from "@/lib/supabase/client"
 import { withoutMetadata } from "@/lib/images/compress"
+import { pictureSizeOfFile } from "@/lib/images/picture-size-client"
+import { sizedFileName } from "@/lib/images/size-in-name"
 import { isLoadableAddress, shopImageName } from "@/lib/website-builder/picture-address"
 import { cn } from "@/lib/utils"
 import { tt } from "@/lib/i18n/text"
@@ -237,13 +239,13 @@ export function WbImagePicker({
     try {
       /* The same picture without its location, camera and owner details
          (lib/images/compress, withoutMetadata): lossless, nothing re-encoded. */
-      const body = await withoutMetadata(file)
+      const [body, size] = await Promise.all([withoutMetadata(file), pictureSizeOfFile(file)])
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error("Not logged in")
 
-      // Sanitize filename: only keep alphanumeric + timestamp
-      const safeName = `${Date.now()}.${ext}`
+      /* Only the time and the extension, and the picture's own width and height (round 86, lib/images/size-in-name.ts): a theme draws it at its shape from the first paint. Without them a logo was taken for a square and drawn at the bar's height. */
+      const safeName = sizedFileName(`${Date.now()}.${ext}`, size)
       /* A team member's picture goes into the store owner's folder (lib/website-builder/team-upload-owner). */
       const owner = websiteUploadOwner()
       const filePath = `${owner ?? user.id}/${folder}/${safeName}`
@@ -295,8 +297,8 @@ export function WbImagePicker({
         try {
           const ext = (file.name.split(".").pop() ?? "").toLowerCase()
           const owner = websiteUploadOwner()
-          const filePath = `${owner ?? user.id}/${folder}/${Date.now()}-${i}.${ext}`
-          const clean = await withoutMetadata(file)
+          const [clean, size] = await Promise.all([withoutMetadata(file), pictureSizeOfFile(file)])
+          const filePath = `${owner ?? user.id}/${folder}/${sizedFileName(`${Date.now()}-${i}.${ext}`, size)}`
           const { error } = await supabase.storage.from(bucket).upload(filePath, clean, { cacheControl: "31536000", upsert: true, contentType: file.type })
           if (error && !(owner && owner !== user.id && (await teamSignedUpload(bucket, filePath, clean, file.type)))) return null
           confirmUpload(bucket, filePath)
