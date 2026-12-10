@@ -33,7 +33,7 @@ import { signLink } from "@/lib/email-campaigns/link-sign"
 import { buildFromHeader, isSmtpConfigured, sendEmail } from "@/lib/mail"
 import { supabaseStore } from "@/lib/automations/supabase-store"
 import { maskEmail } from "@/lib/privacy/mask-email"
-import { courseEmail, finishedDue, reminderDue, QUIET_DAYS, FINISHED_WITHIN_DAYS, STOP_PURPOSE, type EnrollmentState } from "./nudge"
+import { courseEmail, finishedDue, reminderDue, QUIET_DAYS, FINISHED_WITHIN_DAYS, REMINDER_GAP_DAYS, STOP_PURPOSE, type EnrollmentState } from "./nudge"
 import { lessonNumber, progressMap, resumeLesson, summarize } from "./progress"
 import { outlineOf, readCourseTree, readProgress, readProduct, type EnrollmentRow } from "./server"
 
@@ -65,6 +65,45 @@ function stateOf(e: EnrollmentRow): EnrollmentState {
   }
 }
 
+const QUIET_PAGE = 200
+const QUIET_PAGES = 10
+
+/**
+ * THE LEARNERS DUE A REMINDER, up to a batch (round 88). This read the hundred quiet the longest, oldest first,
+ * and only then kept the ones due. A learner reminded once who never came back is not due again, and stayed at
+ * the front of that list for good: once a hundred of them existed across Storelib, every run read the same
+ * hundred, found nobody due, and no learner anywhere was reminded again. Now the query leaves out whoever was
+ * reminded within the week (never due), the latest quiet spells come first (a learner who just went quiet, or
+ * came back and went quiet again), and pages are read until a batch is found, within the run's time.
+ * Null when the table could not be read.
+ */
+async function quietDue(db: Db, quietSince: string, now: Date, deadline: number): Promise<EnrollmentRow[] | null> {
+  const nudgedBefore = new Date(now.getTime() - REMINDER_GAP_DAYS * 86_400_000).toISOString()
+  const due: EnrollmentRow[] = []
+  for (let page = 0; page < QUIET_PAGES && due.length < BATCH; page++) {
+    if (page > 0 && Date.now() > deadline) break
+    const from = page * QUIET_PAGE
+    const { data, error } = await db
+      .from("course_enrollments")
+      .select("*")
+      .not("product_id", "is", null)
+      .is("completed_at", null)
+      .eq("emails_off", false)
+      .gt("percent", 0)
+      .lt("percent", 100)
+      .lt("last_activity_at", quietSince)
+      .or(`last_nudge_at.is.null,last_nudge_at.lte."${nudgedBefore}"`)
+      .order("last_activity_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, from + QUIET_PAGE - 1)
+    if (error) return page === 0 ? null : due
+    const rows = (data ?? []) as EnrollmentRow[]
+    for (const r of rows) if (reminderDue(stateOf(r), now)) due.push(r)
+    if (rows.length < QUIET_PAGE) break
+  }
+  return due.slice(0, BATCH)
+}
+
 export async function runCourseEmails(db: Db, deadline: number, now = new Date()): Promise<CourseEmailSummary> {
   const summary: CourseEmailSummary = { available: true, reminders: 0, finished: 0, skipped: 0, failed: 0 }
   if (!isSmtpConfigured()) return { ...summary, available: false }
@@ -73,14 +112,14 @@ export async function runCourseEmails(db: Db, deadline: number, now = new Date()
   const finishedSince = new Date(now.getTime() - FINISHED_WITHIN_DAYS * 86_400_000).toISOString()
   /* A community's own program (part 102) has no product and sends none of these: only rows with a product are read. */
   const [quiet, finished] = await Promise.all([
-    db.from("course_enrollments").select("*").not("product_id", "is", null).is("completed_at", null).eq("emails_off", false).gt("percent", 0).lt("last_activity_at", quietSince).order("last_activity_at", { ascending: true }).limit(BATCH * 4),
+    quietDue(db, quietSince, now, deadline),
     db.from("course_enrollments").select("*").not("product_id", "is", null).is("completion_emailed_at", null).eq("emails_off", false).gte("completed_at", finishedSince).limit(BATCH),
   ])
-  if (quiet.error || finished.error) return { ...summary, available: false }
+  if (quiet === null || finished.error) return { ...summary, available: false }
 
   const work: Array<{ kind: "reminder" | "finished"; row: EnrollmentRow }> = [
     ...((finished.data ?? []) as EnrollmentRow[]).filter((r) => finishedDue(stateOf(r), now)).map((row) => ({ kind: "finished" as const, row })),
-    ...((quiet.data ?? []) as EnrollmentRow[]).filter((r) => reminderDue(stateOf(r), now)).slice(0, BATCH).map((row) => ({ kind: "reminder" as const, row })),
+    ...quiet.map((row) => ({ kind: "reminder" as const, row })),
   ]
   const store = supabaseStore(db as never)
 

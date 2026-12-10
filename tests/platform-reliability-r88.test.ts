@@ -21,6 +21,16 @@
  *    of a six file product got the ZIP with a file missing, until the
  *    creator changed the files. Now such a ZIP is not saved: this download
  *    gets the files one by one, and the next builds the ZIP again.
+ *
+ * 3. COURSE REMINDERS THAT STOPPED FOR GOOD. lib/courses/emails.ts read the
+ *    100 learners quiet the longest (last_activity_at, oldest first) and only
+ *    then kept those due a reminder. A learner reminded once who never came
+ *    back is never due again, and stays at the front of that list for ever:
+ *    once a hundred of them existed across Storelib, every hourly run read
+ *    the same hundred, found nobody due, and no learner anywhere was
+ *    reminded again. Now the ones reminded within the week are left out by
+ *    the query, the latest quiet spells come first, and further pages are
+ *    read until a batch is found.
  */
 import "./_journey/env"
 import { Journey } from "./_journey/harness"
@@ -28,6 +38,8 @@ import { createAdminClient } from "../lib/supabase/admin"
 import { runMembershipJobs } from "../lib/memberships/reminders"
 import { ensureProductBundle } from "../lib/bundles"
 import { fakeDb } from "./_fake-db"
+import { runCourseEmails } from "../lib/courses/emails"
+import { randomUUID } from "node:crypto"
 
 let passed = 0
 let failed = 0
@@ -169,7 +181,43 @@ async function bundles() {
   globalThis.fetch = realFetch
 }
 
+async function courses() {
+  console.log("\n3. Course reminders with learners who never came back")
+  const j = await Journey.start()
+  const now = Date.now()
+  const row = (over: Record<string, unknown>) => ({
+    buyer_id: randomUUID(),
+    course_id: randomUUID(),
+    product_id: randomUUID(),
+    percent: 40,
+    completed_lessons: 2,
+    total_lessons: 5,
+    emails_off: false,
+    completed_at: null,
+    completion_emailed_at: null,
+    nudges_sent: 0,
+    last_nudge_at: null,
+    started_at: new Date(now - 90 * DAY).toISOString(),
+    ...over,
+  })
+  /* Reminded once, a few weeks ago, and never back: not due again until they return. */
+  for (let i = 0; i < 150; i++) j.db.rows("course_enrollments").push({ id: randomUUID(), ...row({ last_activity_at: new Date(now - 40 * DAY - i * 60_000).toISOString(), last_nudge_at: new Date(now - 36 * DAY).toISOString(), nudges_sent: 1 }) })
+  /* Quiet for four days now, never reminded: due. */
+  const fresh = Array.from({ length: 3 }, (_, i) => ({ id: randomUUID(), ...row({ last_activity_at: new Date(now - 4 * DAY - i * 60_000).toISOString() }) }))
+  for (const r of fresh) j.db.rows("course_enrollments").push(r)
+  /* Reminded two days ago in this quiet spell: not due. Reminded ten days ago, back since, quiet again for five: due. */
+  j.db.rows("course_enrollments").push({ id: randomUUID(), ...row({ last_activity_at: new Date(now - 5 * DAY).toISOString(), last_nudge_at: new Date(now - 2 * DAY).toISOString(), nudges_sent: 1 }) })
+  const back = { id: randomUUID(), ...row({ last_activity_at: new Date(now - 5 * DAY).toISOString(), last_nudge_at: new Date(now - 10 * DAY).toISOString(), nudges_sent: 1 }) }
+  j.db.rows("course_enrollments").push(back)
+  const summary = await runCourseEmails(createAdminClient() as never, Date.now() + 20_000, new Date(now))
+  const tried = summary.reminders + summary.skipped + summary.failed
+  console.log(`  measured: 150 reminded and gone, 4 due, 1 reminded this week: ${tried} taken up (${JSON.stringify(summary)})`)
+  /* Their products are not in this database, so each is taken up and then skipped: what counts is that each is reached. */
+  check("the four learners due are reached, behind 150 reminded ones, and nobody else", summary.available && tried === 4, summary)
+}
+
 async function main() {
+  await courses()
   await bundles()
   await memberships()
   console.log(`\n${passed} passed, ${failed} failed`)
