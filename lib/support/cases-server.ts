@@ -40,6 +40,7 @@ import { appUrl } from "@/lib/notify/urls"
 import { escapeHtml } from "@/lib/notify/templates/escape"
 import { SUPPORT_EMAIL } from "@/lib/help/articles"
 import { orderNumberOf } from "@/lib/receipts/rules"
+import { orSearchWords } from "@/lib/search/or-words"
 import { storeIdentity, type StoreIdentity } from "@/lib/store/identity-server"
 import { sellerOrderNumber, sellerOrderNumbers } from "@/lib/orders/order-number-server"
 import { CASE_REASON_LABELS, CASE_STATUSES, ESCALATABLE, ESCALATIONS_PER_BUYER, ESCALATION_WINDOW_DAYS, REASONS_SINCE_164, buyerEscalation, caseLink, statusAfterMessage, storeAnswerBy, type CaseAuthor, type CaseMessage, type CasePhotoRef, type CaseReason, type CaseStatus, type CaseSummary } from "@/lib/support/cases"
@@ -465,7 +466,8 @@ export async function adminListCases(db: Db, opts: { view?: string | null; q?: s
   if (opts.view === "storelib" || !opts.view) q = q.eq("status", "storelib")
   else if (opts.view === "escalated") q = q.eq("escalated", true)
   else if (opts.view === "resolved") q = q.eq("status", "resolved")
-  const words = (opts.q ?? "").replace(/[%,()]/g, " ").trim().slice(0, 80)
+  /* The words never as filter syntax (lib/search/or-words). */
+  const words = orSearchWords(opts.q, 80)
   if (words) q = q.or(`buyer_email.ilike.%${words}%,order_ref.ilike.%${words}%`)
   const { data, error } = await q.order("last_message_at", { ascending: !opts.view || opts.view === "storelib" }).limit(200)
   if (error) return failed("admin list", error, "Cases could not be read.")

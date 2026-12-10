@@ -7,6 +7,7 @@ import { generateReceiptToken } from "@/lib/security"
 import { notifySale } from "@/lib/push/notifications"
 import { v4 as uuidv4 } from "uuid"
 import { tagOrderSource } from "@/lib/orders/order-source"
+import { orSearchWords } from "@/lib/search/or-words"
 
 export const runtime = "nodejs"
 
@@ -45,8 +46,10 @@ export async function GET(request: Request) {
       .order("created_at", { ascending: false })
       .limit(50)
 
-    if (q.trim()) {
-      query = query.or(`display_name.ilike.%${q.trim()}%,slug.ilike.%${q.trim()}%`)
+    /* The words never as filter syntax (lib/search/or-words). */
+    const words = orSearchWords(q)
+    if (words) {
+      query = query.or(`display_name.ilike.%${words}%,slug.ilike.%${words}%`)
     }
 
     const { data, error } = await query
