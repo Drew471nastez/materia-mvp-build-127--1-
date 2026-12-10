@@ -25,6 +25,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { MAX_YOUTUBE_VIDEOS, mediaColumns, mediaOf, type MediaItem } from "@/app/(storelib)/app/products/new/editor-form"
 import { duplicateRow } from "@/lib/products/duplicate"
+import * as editorForm from "@/app/(storelib)/app/products/new/editor-form"
 
 let passed = 0
 let failed = 0
@@ -120,6 +121,43 @@ console.log("\n3. Duplicate copies what the editor shows, not five columns of it
   const handler = bodyOf(list, "const handleDuplicate = async (product: Product) => {")
   check("the list reads the whole row and inserts duplicateRow", /readForCopy\(supabase, product\.id\)/.test(handler) && /duplicateRow\(/.test(handler) && /\.select\("\*"\)\.eq\("id", productId\)/.test(read("lib/products/duplicate.ts")), handler.slice(0, 500))
   check("  falling back to the list's row when the read fails", /\?\? \(?product/.test(handler))
+}
+
+console.log("\n4. Free is free: a product with a priced option is not published as Free")
+{
+  /* The shop, the product page and checkout price it by its options (lib/pricing/variant-price), so a buyer paid the option's price while the editor and Products said Free. */
+  const priced = (editorForm as Record<string, unknown>).freeWithPricedOptions as ((mode: string, variants: Array<{ price: string; payWhatYouWant?: boolean; pwywMinPrice?: string }>) => boolean) | undefined
+  check("the rule is there", typeof priced === "function")
+  if (priced) {
+    check("Free with an option at $9 is refused", priced("free", [{ price: "0" }, { price: "9" }]) === true)
+    check("Free with an option sold as pay what you want is refused", priced("free", [{ price: "0", payWhatYouWant: true, pwywMinPrice: "0" }]) === true)
+    check("Free with every option at 0 is fine", priced("free", [{ price: "0" }, { price: "" }]) === false)
+    check("Free with no options is fine", priced("free", []) === false)
+    check("a fixed price with priced options is fine", priced("fixed", [{ price: "9" }]) === false)
+  }
+  const editor = read("app/(storelib)/app/products/new/product-editor.tsx")
+  const saveChanges = bodyOf(editor, "const handleSaveChanges = async (): Promise<boolean> => {")
+  check("Save (and so Publish) refuses it, before anything is saved", /freeWithPricedOptions\(priceMode, variants\)/.test(saveChanges) && saveChanges.indexOf("freeWithPricedOptions") < saveChanges.indexOf("saveProduct(true)"))
+  check("  in words every catalog has", translated("Free products need every option at 0"))
+}
+
+console.log("\n5. Course changes that did not save say so")
+{
+  const manage = read("lib/courses/manage.ts")
+  const caseOf = (name: string) => {
+    const at = manage.indexOf(`case "${name}": {`)
+    return at < 0 ? "" : manage.slice(at, manage.indexOf("\n    case ", at + 10))
+  }
+  const rename = caseOf("rename-module")
+  check("rename-module throws when the update fails", /const \{ error \} = await db\.from\("course_modules"\)\.update/.test(rename) && /if \(error\) throw new ManageError/.test(rename), rename)
+  const delLesson = caseOf("delete-lesson")
+  check("delete-lesson removes the row first and throws when it fails, before its files go", /if \(error\) throw new ManageError/.test(delLesson) && delLesson.indexOf("throw new ManageError") < delLesson.indexOf("removeFiles"), delLesson)
+  const delModule = caseOf("delete-module")
+  check("delete-module the same", /if \(error\) throw new ManageError/.test(delModule) && delModule.indexOf("throw new ManageError") < delModule.indexOf("removeFiles("), delModule)
+  const remove = manage.slice(manage.indexOf('case "remove-captions": {'), manage.indexOf('case "remove-attachment": {'))
+  check("remove-video and remove-captions throw when the update fails, before the file goes", /if \(error\) throw new ManageError/.test(remove) && remove.indexOf("throw new ManageError") < remove.indexOf("removeFiles"), remove)
+  const att = caseOf("remove-attachment")
+  check("remove-attachment the same", /if \(error\) throw new ManageError/.test(att) && att.indexOf("throw new ManageError(\"The file") < att.indexOf("removeFiles"), att)
 }
 
 console.log(`\n${passed} passed, ${failed} failed`)

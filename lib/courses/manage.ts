@@ -403,14 +403,19 @@ export async function applyAction(db: Db, o: Owner, action: string, body: Record
     }
     case "rename-module": {
       const mod = await moduleOf(db, o, body.moduleId)
-      await db.from("course_modules").update({ title: title(body.title, "Module") }).eq("id", mod.id)
+      const { error } = await db.from("course_modules").update({ title: title(body.title, "Module") }).eq("id", mod.id)
+      if (error) throw new ManageError("The module could not be renamed. Try again.", 500)
       return
     }
     case "delete-module": {
       const mod = await moduleOf(db, o, body.moduleId)
       const { data: lessons } = await db.from("course_lessons").select("*").eq("module_id", mod.id)
-      for (const l of (lessons ?? []) as LessonRow[]) await removeFiles(db, o, l.id, await lessonFiles(db, l))
-      await db.from("course_modules").delete().eq("id", mod.id)
+      /* Round 86: the files are read first and removed only once the rows are gone. A delete that failed left the lessons in place with their videos already removed, and said it was done. */
+      const files: Array<[string, string[]]> = []
+      for (const l of (lessons ?? []) as LessonRow[]) files.push([l.id, await lessonFiles(db, l)])
+      const { error } = await db.from("course_modules").delete().eq("id", mod.id)
+      if (error) throw new ManageError("The module could not be deleted. Try again.", 500)
+      for (const [lessonId, paths] of files) await removeFiles(db, o, lessonId, paths)
       return
     }
     case "order-modules": {
@@ -458,8 +463,11 @@ export async function applyAction(db: Db, o: Owner, action: string, body: Record
     }
     case "delete-lesson": {
       const lesson = await lessonOf(db, o, body.lessonId)
-      await removeFiles(db, o, lesson.id, await lessonFiles(db, lesson))
-      await db.from("course_lessons").delete().eq("id", lesson.id)
+      /* Round 86: the row first; its files only once it is gone (delete-module says why). */
+      const paths = await lessonFiles(db, lesson)
+      const { error } = await db.from("course_lessons").delete().eq("id", lesson.id)
+      if (error) throw new ManageError("The lesson could not be deleted. Try again.", 500)
+      await removeFiles(db, o, lesson.id, paths)
       return
     }
     case "order-lessons": {
@@ -478,10 +486,12 @@ export async function applyAction(db: Db, o: Owner, action: string, body: Record
     case "remove-captions": {
       const lesson = await lessonOf(db, o, body.lessonId)
       const video = action === "remove-video"
-      await db
+      /* Round 86: a lesson that still points at the file keeps it; it was removed whether the update took or not, and buyers got a lesson whose video would not play. */
+      const { error } = await db
         .from("course_lessons")
         .update(video ? { video_path: null, video_size: null, video_mime: null, video_name: null, duration_seconds: null } : { captions_path: null })
         .eq("id", lesson.id)
+      if (error) throw new ManageError(video ? "The video could not be removed. Try again." : "The captions could not be removed. Try again.", 500)
       await removeFiles(db, o, lesson.id, [video ? lesson.video_path : lesson.captions_path])
       return
     }
@@ -491,7 +501,8 @@ export async function applyAction(db: Db, o: Owner, action: string, body: Record
       if (!data) throw new ManageError("File not found", 404)
       const att = data as AttachmentRow
       const lesson = await lessonOf(db, o, att.lesson_id)
-      await db.from("lesson_attachments").delete().eq("id", att.id)
+      const { error } = await db.from("lesson_attachments").delete().eq("id", att.id)
+      if (error) throw new ManageError("The file could not be removed. Try again.", 500)
       await removeFiles(db, o, lesson.id, [att.file_path])
       return
     }
