@@ -7705,7 +7705,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       const kept = menusWithoutPage(menus, `/${key}`)
       if (kept !== menus) {
         updateSettingRef.current("menus", kept)
-        showNotification("Page deleted, and its links taken out of your menus")
+        showNotification("Page deleted, menu links removed")
       } else showNotification("Page deleted")
     } catch {
       setCustomPages(before)
