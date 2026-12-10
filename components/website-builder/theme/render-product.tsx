@@ -33,6 +33,7 @@ import { SHOP_CURRENCY } from "@/lib/store/shop-money"
 import { withDeliveryBlock, withMainProduct, withOffersBlock, withProductBlocks, withProductReviews } from "@/lib/website-builder/product-page"
 import { productRating, type StorefrontReviews } from "@/lib/reviews/storefront"
 import { productSectionData } from "@/lib/products/product-section-data"
+import { offerFacts } from "@/lib/products/product-page-model"
 import { mayPreview, pageSections, themeSettings as themeSettingsOf } from "@/lib/website-builder/preview-link"
 import type { SectionInstance, ThemeSettingsValues } from "@/lib/website-builder/types"
 import { TrackView } from "@/components/analytics/track-view"
@@ -155,6 +156,17 @@ const fetchProductBySlug = cache(async function fetchProductBySlug(slug: string,
   return null
 })
 
+/*
+  THE PAGE'S OWN READ OF THE PRODUCT (its options, their prices and stock),
+  once per request: the page draws from it, and its structured data says the
+  price and stock it draws (round 87: the JSON-LD said the row's own price
+  and stock count, which a product priced or stocked by option does not show).
+  Keyed by the row fetchProductBySlug holds, so both share one read.
+*/
+const pageProductData = cache(function pageProductData(row: ProductRow, slug: string) {
+  return productSectionData(createAdminClient(), { ...row, ...pricingOf(row as unknown as Record<string, unknown>), slug: row.slug ?? slug }, { files: true })
+})
+
 /**
  * The slug a product has now, when the one asked for is an old one it was
  * renamed from (product_slug_history), else null. The website's product
@@ -256,16 +268,20 @@ export async function productStructuredData(
     ? await import("@/lib/reviews/storefront-server").then((m) => m.storefrontReviews(site.creatorId!, { id: product.id, title: product.title ?? null })).catch(() => null)
     : null
   const own = reviews?.enabled ? reviews.product : null
+  /* The price and stock the page opens on: its first variant that sells, as the page draws it. Unread, the row's own. */
+  const offer = await pageProductData(found, slug)
+    .then(offerFacts)
+    .catch(() => ({ priceCents: found.price_cents ?? 0, inStock: !soldOut(found) }))
   return jsonLdScript(
     productJsonLd({
       url: site.url,
       name: product.title ?? "Product",
       description: product.description,
       images: [...new Set(images)],
-      priceCents: product.price_cents,
+      priceCents: offer.priceCents,
       currency: product.creator_id ? await cachedStoreCurrency(product.creator_id).catch(() => undefined) : undefined,
-      /* Sold out when its stock is counted and none is left: the shop's own rule. */
-      inStock: !soldOut(product),
+      /* Sold out as the page says it: no variant that sells, or none left. */
+      inStock: offer.inStock,
       seller: site.seller,
       inLanguage: site.language,
       rating: own && own.summary.count > 0 ? { average: own.summary.average, count: own.summary.count, reviews: own.items.map((r) => ({ author: r.author, rating: r.rating, body: r.body, title: r.title, date: r.iso })) } : null,
@@ -353,7 +369,8 @@ export async function renderProduct(
   /* The pricing mode is in the row already when the database has its columns (the row is read whole); asked on its own only when it is not. */
   const pricing = "pay_what_you_want" in product ? pricingOf(product) : null
   /* And with it in hand, the product's options, stock and files start now, beside the reads below rather than after them. */
-  const productDataEarly = pricing ? productSectionData(admin, { ...product, ...pricing, slug: product.slug ?? slug }, { files: true }) : null
+  /* Not translated, it is the read the structured data makes too (pageProductData). */
+  const productDataEarly = pricing ? (product === found ? pageProductData(found, slug) : productSectionData(admin, { ...product, ...pricing, slug: product.slug ?? slug }, { files: true })) : null
   /* Awaited below; a failure while the reads beside it are still out is not left unhandled. */
   productDataEarly?.catch(() => undefined)
   /* Storelib Reviews for this product (lib/reviews/storefront-server.ts, held a minute): whether the page gets the stars and the reviews, and the stars' numbers. Never stops the page. */

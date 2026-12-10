@@ -301,7 +301,13 @@ export function productObject(card: CardLike, extra: { descriptionHtml?: string;
     const opts = rawVariants.length ? optionValuesOf(v, optionNames.length) : ["Default Title"]
     const vTitle = rawVariants.length ? opts.join(" / ") : "Default Title"
     const vPrice = v.price !== undefined && v.price !== "" ? priceCents(v.price) : price
-    const vCompare = priceCents(v.compare_price) || compare
+    /*
+      Its own compare at price, or none, as on Shopify and on Storelib's own product page (lib/products/product-page-model.ts
+      priceFacts). It fell back to the product's, which is its cheapest variant's (lib/pricing/variant-price.ts): a variant
+      with no sale of its own was drawn struck through and badged Sale (round 87). A product without variants has one
+      variant made from the product, which carries the product's own.
+    */
+    const vCompare = priceCents(v.compare_price)
     const stock = stockOf(v, lowAt)
     /* Its own photo, or none: Shopify answers nil for a variant without one, and a theme falls back to the product's (`| default: product.featured_media`). */
     const own = mediaFor(v.image)
@@ -437,7 +443,12 @@ export function productObject(card: CardLike, extra: { descriptionHtml?: string;
     type: String(s.category ?? s.kind ?? ""),
     tags: [],
     available: variants.some((v) => v.available),
-    price,
+    /*
+      Its lowest variant's, as Shopify's product.price is. Read from the card's price it was 0 for every product whose
+      options are priced apart: the card says a range ("$20.00 – $30.00", lib/pricing/list-price.ts), which is no number,
+      and Dawn's price snippet drew "From $0.00" on the shop's grid, and the page's JSON-LD said 0.00 (round 87).
+    */
+    price: rawVariants.length && prices.length ? Math.min(...prices) : price,
     price_min: prices.length ? Math.min(...prices) : price,
     price_max: prices.length ? Math.max(...prices) : price,
     price_varies: new Set(prices).size > 1,
