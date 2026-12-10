@@ -35,7 +35,7 @@ import {
   addAllLines,
   addLine,
   cartCount,
-  cartNeedsReprice,
+  cartRepriceDue,
   cartStorageKey,
   cartSubtotalCents,
   lineKey,
@@ -155,7 +155,15 @@ export function SiteCartProvider({ shopId, cartType = "drawer", currency, childr
         server rather than shown with the new currency's mark; the lines
         then say the currency, so it is not asked again.
       */
-      if (shopId && storeCurrency && cartNeedsReprice(kept, storeCurrency)) {
+      /* Once a visit too (cartRepriceDue): the prices it was filled at may not be the ones checkout charges today. */
+      const pricedKey = `${key}:priced`
+      let pricedThisVisit = false
+      try {
+        pricedThisVisit = window.sessionStorage.getItem(pricedKey) === "1"
+      } catch {
+        /* No session storage: priced on every page, which the route's limit holds. */
+      }
+      if (shopId && storeCurrency && cartRepriceDue(kept, storeCurrency, pricedThisVisit)) {
         void fetch("/api/cart/prices", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -167,6 +175,11 @@ export function SiteCartProvider({ shopId, cartType = "drawer", currency, childr
               const priced = d.lines
               const at = d.currency
               setLines((now) => repricedLines(now, priced, at))
+              try {
+                window.sessionStorage.setItem(pricedKey, "1")
+              } catch {
+                /* Asked again on the next page. */
+              }
             }
           })
           .catch(() => {
