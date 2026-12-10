@@ -27,6 +27,7 @@ import type { CommunitiesFirstPage } from "@/components/explore/explore-communit
 import { isExploreDiscoverModeSwitcherEnabled } from "@/lib/platform/explore-discover-mode-switcher"
 import { exploreCategoryFrom } from "@/lib/explore/explore-address"
 import { cachedExploreCatalogue } from "@/lib/explore/catalogue-cache"
+import { exploreSearchFilter } from "@/lib/explore/search-filter"
 import { createPublicReadClient } from "@/lib/supabase/public-read"
 import { exploreIndexing } from "@/lib/seo/explore-indexing"
 import { LeaveCopy } from "@/components/navigation/leave-copy"
@@ -166,8 +167,9 @@ async function readCatalog(supabase: Supabase, searchQuery: string): Promise<any
           /* A product that sells a community tier is found through its community, not in this list (lib/communities/listing). */
           if (exclude) query = query.is("community_id", null)
           query = query.order("created_at", { ascending: false }).limit(100)
-          /* A search is applied here, by ILIKE, rather than fetching a hundred rows to keep a few. */
-          if (searchQuery) query = query.or(`title.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%`)
+          /* A search is applied here, by ILIKE, rather than fetching a hundred rows to keep a few; its words never as filter syntax (lib/explore/search-filter). */
+          const search = searchQuery ? exploreSearchFilter(searchQuery) : null
+          if (search) query = query.or(search)
           return query.abortSignal(signal)
         }) as PromiseLike<ReadResult<any[]>>,
       { attemptMs: CATALOGUE_ATTEMPT_MS, budgetMs: CATALOGUE_BUDGET_MS },
