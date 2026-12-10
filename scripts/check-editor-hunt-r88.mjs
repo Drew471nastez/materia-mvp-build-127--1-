@@ -379,6 +379,86 @@ const CASES = {
     return { ok: began && !!typed2 && made && m1Saved && m2Saved && !onNew, got: { began, typed2, labelAtCreate: label, made, newKey, m1Saved, m2Saved, onNew, backHomeShowsIt: backShown }, want: "both edits saved on Home, none on the new page" }
   },
   /**
+   * R88-3. On a page that is not Home, words typed in a Header group
+   * section, then Publish at once: every page goes live wearing them.
+   */
+  async "header-other-page-publish"(E, host) {
+    const other = Object.keys(host.store.pages).find((k) => /^(page|collection|blog)/.test(k)) ?? Object.keys(host.store.pages).find((k) => k !== "home")
+    if (!(await goPage(E, other))) return { skip: "could not open another page" }
+    await E.list()
+    let field = null
+    const m = mark()
+    for (const g of ["header", "footer"]) {
+      for (const id of (await E.rows(g)).slice(0, 4)) {
+        await E.openSection(id)
+        field = await E.typeFirst(` ${m}`)
+        if (field) { field = `${g}:${id}:${field}`; break }
+      }
+      if (field) break
+    }
+    if (!field) return { skip: "no text field in the header or footer groups" }
+    await sleep(100)
+    const pressed = await pressPublish(E)
+    const live = await until(async () => host.store.status === "published", 20_000)
+    await sleep(6000)
+    const liveOn = Object.entries(host.store.pages).filter(([, r]) => JSON.stringify(r.sections ?? []).includes(m)).map(([k]) => k)
+    const draftOn = Object.entries(host.store.pages).filter(([, r]) => r.draft_sections && JSON.stringify(r.draft_sections).includes(m)).map(([k]) => k)
+    const pages = Object.keys(host.store.pages)
+    return { ok: pressed && live && liveOn.includes(other) && liveOn.includes("home"), got: { other, field, pressed, live, liveOn: liveOn.length === pages.length ? "every page" : liveOn, draftOnly: draftOn, pages: pages.length }, want: "live on this page and on Home (and every page)" }
+  },
+  /**
+   * R88-4. A video: a file link pasted in a video picker, or a YouTube link
+   * in a video link box. Saved, drawn in the canvas, and Undo takes it out.
+   */
+  async "video-link"(E, host) {
+    let at = null
+    for (const s of draftOf(host.store.pages.home).slice(0, 30)) {
+      if (/header|footer/.test(s.type)) continue
+      await E.openSection(s.id)
+      at = await E.eval(() => {
+        const picker = [...document.querySelectorAll("[data-video-picker] input[type=url]")].find((e) => e.getBoundingClientRect().height > 0)
+        const link = [...document.querySelectorAll("input[type=url]")].find((e) => e.getBoundingClientRect().height > 0 && /youtube|vimeo/i.test(e.getAttribute("placeholder") ?? ""))
+        const box = picker ?? link
+        if (!box) return null
+        box.setAttribute("data-r88-video", "")
+        box.scrollIntoView({ block: "center" })
+        return { kind: picker ? "file" : "link", field: box.closest("[data-setting-field]")?.getAttribute("data-setting-field") ?? null, was: box.value }
+      })
+      if (at) { at.section = s.id; break }
+    }
+    if (!at) return { skip: "no video setting in the first sections" }
+    const url = at.kind === "file" ? "https://cdn.example.com/r88/clip.mp4" : "https://www.youtube.com/watch?v=r88abcdefgh"
+    const sectionOf = () => JSON.stringify(draftOf(host.store.pages.home).find((s) => s.id === at.section) ?? null)
+    const before = sectionOf()
+    const box = await E.page.$("[data-r88-video]")
+    await box.evaluate((e) => { e.focus(); e.select?.() })
+    await E.page.keyboard.type(url, { delay: 3 })
+    const saved = await until(async () => sectionOf().includes(at.kind === "file" ? "r88/clip.mp4" : "r88abcdefgh"), 10_000)
+    const drawn = await until(async () => !!(await E.inFrame((k) => [...document.querySelectorAll("video, video source, iframe, [data-src], [data-video-id], [data-youtube-id]")].some((e) => (e.outerHTML ?? "").includes(k)), at.kind === "file" ? "r88/clip.mp4" : "r88abcdefgh")), 8000)
+    const html = drawn ? null : await E.inFrame((sid) => (document.querySelector(`[data-section-id="${sid}"]`)?.innerHTML ?? "").slice(0, 300), at.section)
+    await E.eval(() => document.activeElement?.blur?.())
+    const undid = await undoPress(E)
+    const undone = await until(async () => sectionOf() === before, 8000)
+    return { ok: saved && drawn && undone, got: { ...at, saved, drawn, html, undoEnabled: undid, undone }, want: "saved, drawn and undone" }
+  },
+  /**
+   * R88-5. A footer whose menus the template names ("footer-help") on a
+   * store that has other menus: what the menu picker says, beside what the
+   * canvas draws in that footer.
+   */
+  async "menu-picker-handle"(E, host) {
+    const seen = []
+    for (const id of (await E.rows("footer")).slice(0, 4)) {
+      await E.openSection(id)
+      const said = await E.eval(() => [...document.querySelectorAll("[data-menu-picker]")].filter((e) => e.getBoundingClientRect().height > 0).map((e) => ({ value: e.querySelector("select")?.value ?? null, text: (e.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 140) })))
+      if (said.length) seen.push({ section: id, said })
+    }
+    const footer = ((await E.inFrame(() => [...document.querySelectorAll("footer, [id*=footer]")].map((e) => e.innerText).join(" | "))) ?? "").replace(/\s+/g, " ").slice(0, 400)
+    if (!seen.length) return { skip: "no menu picker in the footer" }
+    const wrong = seen.flatMap((s) => s.said).filter((x) => /shows none/.test(x.text))
+    return { ok: wrong.length === 0, got: { seen, footer }, want: "a picker never says the section shows no menu while the canvas draws one" }
+  },
+  /**
    * R88-2. A section whose collection the template names by its handle
    * ("all", "outerwear"), as a Shopify theme stores one: its picker names
    * the collection the page draws, never "A collection that is gone".

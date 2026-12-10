@@ -21,12 +21,21 @@
  *    The list control matched ids and addresses only: each row said "A
  *    product that is no longer published", and Add product offered the same
  *    product again, so it could be in the list twice.
+ *
+ * 3. A menu the template names that the store has not got. A store keeps
+ *    one set of menus for all its websites, and a template's own are only
+ *    written into a store with none (lib/themes/template-install.ts), so a
+ *    second template's footer asks for "footer-help" on a store without it.
+ *    An imported theme draws such a menu as the store's Footer menu (or its
+ *    Main menu) (lib/storelib-theme/compat/objects.ts typedValue link_list),
+ *    and the picker beside it said "the section shows none".
  */
 import { createElement, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { EditorFieldProvider, type EditorFieldEnv } from "@/components/website-builder/editor/controls/context"
 import { CollectionListControl, CollectionPickerControl } from "@/components/website-builder/editor/controls/collection-controls"
 import { ProductListControl } from "@/components/website-builder/editor/controls/product-list-control"
+import { MenuPickerControl } from "@/components/website-builder/editor/controls/menu-picker-control"
 
 let passed = 0
 let failed = 0
@@ -74,9 +83,21 @@ function productHandles() {
   check("an id still named; a handle no product has is still said to be gone", mixed.includes("Linen shirt") && mixed.includes("no longer published"))
 }
 
+function menuHandles() {
+  out("\n3. A menu the store has not got, on an imported theme, says which menu is drawn")
+  const menus = { "main-menu": { title: "Main menu", links: [{ title: "Shop", url: "/collections/all" }] }, footer: { title: "Train", links: [{ title: "Plans", url: "/collections/all" }, { title: "Contact", url: "/pages/contact" }] } }
+  const help = draw(env({ compat: true, menus } as never), createElement(MenuPickerControl, { value: "footer-help", onChange: noop }))
+  check("footer-help: says the Footer menu is shown, with its links", !help.includes("shows none") && help.includes("shows Train") && help.includes("Plans, Contact"), help.slice(0, 500))
+  const mega = draw(env({ compat: true, menus } as never), createElement(MenuPickerControl, { value: "mega-menu", onChange: noop }))
+  check("mega-menu: says the Main menu is shown", !mega.includes("shows none") && mega.includes("shows Main menu"), mega.slice(0, 500))
+  const own = draw(env({ menus } as never), createElement(MenuPickerControl, { value: "footer-help", onChange: noop }))
+  check("on a Storelib theme, which draws none, it still says none", own.includes("shows none"))
+}
+
 async function main() {
   collectionHandles()
   productHandles()
+  menuHandles()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))
