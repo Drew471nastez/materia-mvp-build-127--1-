@@ -415,6 +415,17 @@ export function purchasable(p: ProductSectionData, variant: ProductVariantData |
   return !(typeof left === "number" && left <= 0)
 }
 
+/**
+ * The price and stock a product page opens on, for its structured data: the
+ * variant it opens on (the first that sells, initialChoice) at its own price,
+ * and whether that can be bought. The same facts the page itself draws, so a
+ * search result never says a price or stock the page does not (round 87).
+ */
+export function offerFacts(p: ProductSectionData): { priceCents: number; inStock: boolean } {
+  const variant = (p.variants ?? []).length ? variantFor(p, initialChoice(p)) : null
+  return { priceCents: priceFacts(p, variant).priceCents, inStock: purchasable(p, variant) }
+}
+
 /** Whether "New" applies: created within `days`. */
 export function isNew(createdAt: string | null | undefined, days: number, now = Date.now()): boolean {
   if (!createdAt) return false

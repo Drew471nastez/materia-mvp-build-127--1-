@@ -190,7 +190,8 @@ console.log("\nA product is described in its creator's words, with its real avai
       page.indexOf("const productJsonLd = {") < page.indexOf("if (themedSections && themedSections.length > 0 && productPageConfig)"))
   const site = code("components/website-builder/theme/render-product.tsx")
   check("a website's product page says sold out by the same rule, reading the row whole so a missing column cannot fail it",
-    /inStock: !soldOut\(product\)/.test(site) && !/inStock: true/.test(site) && /\.from\("products"\)\s*\.select\("\*"\)/.test(site) && /products!inner \( \* \)/.test(site))
+    /* Changed on purpose (round 87): the stock the page itself draws (offerFacts, its options' stock), and the row's own rule only when that read fails. */
+    /inStock: offer\.inStock/.test(site) && /inStock: !soldOut\(found\)/.test(site) && !/inStock: true/.test(site) && /\.from\("products"\)\s*\.select\("\*"\)/.test(site) && /products!inner \( \* \)/.test(site))
   check("and is described in the creator's words there too",
     /const ownTitle = typeof product\.seo_title === "string"/.test(site) && /plainSummary\(product\.seo_description \?\? "", 300\) \|\| plainSummary\(product\.description\)/.test(site))
 }
