@@ -474,9 +474,8 @@ const CASES = {
       if (seen.length >= 3) break
     }
     if (!seen.length) return { skip: "no section names a collection by handle" }
-    /* A handle this shop has no collection for ("accessories" here) may say so. */
-    const known = new Set(["all", ...Object.values(COLLECTIONS.cards).map((c) => c.handle)])
-    const gone = seen.filter((x) => known.has(String(x.value).toLowerCase()) && x.picker.some((t) => /gone/i.test(t)))
+    /* A handle this shop has no collection for ("accessories" here) is drawn as the shop's products under its name, and the picker says so. */
+    const gone = seen.filter((x) => x.picker.some((t) => /gone/i.test(t)))
     return { ok: gone.length === 0, got: seen, want: "each picker names the collection: all products for \"all\", the shop's collection for its handle" }
   },
 }
