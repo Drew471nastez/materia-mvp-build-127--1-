@@ -162,6 +162,7 @@ async function main() {
     const bulk = read("lib/physical/bulk-fulfil-server.ts")
     check("bulk Fulfill reads it too", /leftToShip/.test(bulk) && !/l\.quantity - l\.fulfilled/.test(bulk))
     check("so do the packing slip, the partner hand-off and the forward to a print partner", [read("lib/physical/packing-slip.ts"), read("lib/physical/partner-link.ts"), read("lib/physical/partner-server.ts"), read("lib/integrations/fulfilment/forward-server.ts")].every((s) => /leftToShip/.test(s) && !/l\.quantity - l\.fulfilled/.test(s)))
+    check("and buying a label or taking a ShipStation shipment back never ships the refunded line", [read("lib/integrations/shipping/labels-server.ts"), read("lib/integrations/shipping/shipstation-server.ts")].every((s) => /leftToShip/.test(s) && !/l\.quantity - l\.fulfilled/.test(s) && !/l\.quantity > l\.fulfilled/.test(s)))
   }
 
   console.log(`\n${passed} passed, ${failed} failed\n`)
