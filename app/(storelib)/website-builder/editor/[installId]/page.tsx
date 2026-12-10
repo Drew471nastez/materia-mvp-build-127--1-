@@ -9,6 +9,7 @@ import { SyncNotice, useSyncStatus, type AgentNote, type SyncConflict } from "@/
 import type { ReportFile, SyncAction } from "@/lib/github-sync/editor-status"
 import { isGitHubName } from "@/lib/agent-access/connection-mark"
 import { putJsonWithRetry } from "@/lib/website-builder/save-request"
+import { menusWithoutPage } from "@/lib/website-builder/nav-links"
 import { adoptSynced, conflictOf, conflictWhat, holdRead, keepMine, laidDown, newDraftVersions, openDraftChannel, peerAction, settleRead, type DraftConflict, type HeldRead } from "@/lib/website-builder/draft-versions-client"
 import { fetchSignedIn } from "@/lib/website-builder/session-keep"
 import { createSaveQueue, retryDelayMs } from "@/lib/website-builder/save-queue"
@@ -7693,7 +7694,19 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
         { method: "DELETE" },
       )
       if (!res.ok) throw new Error(String(res.status))
-      showNotification("Page deleted")
+      /*
+        ITS LINKS IN THE MENUS GO WITH IT (round 86, scripts/check-editor-hunt-r86.mjs).
+        They stayed, and the next Publish put a link to a missing page in the
+        header or a footer column. Taken out the way Shopify takes them out; a
+        link that holds sub-links keeps them and only opens them now. Saved
+        with the draft, like any change to the menus.
+      */
+      const menus = settingsRef.current.menus
+      const kept = menusWithoutPage(menus, `/${key}`)
+      if (kept !== menus) {
+        updateSettingRef.current("menus", kept)
+        showNotification("Page deleted, and its links taken out of your menus")
+      } else showNotification("Page deleted")
     } catch {
       setCustomPages(before)
       showNotification("Could not delete the page. Try again.", "error")

@@ -58,7 +58,7 @@ function storeServer() {
     }
     if (url.pathname === "/") {
       const compat = { settings: theme.settings, pages: theme.pages, sources: {}, files: {} }
-      return send(200, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>${css}</style></head><body><div id="app"></div><script>window.PROBE_SHORT=false;window.PROBE_COMPAT=${JSON.stringify(compat).replace(/</g, "\\u003c")};window.PROBE_COMPAT_FETCH="/r68-files";window.PROBE_STORE=location.origin;window.PROBE_API_DELAY_MS=40;window.PROBE_UPLOAD_URL=location.origin+"/up/";window.PROBE_UPLOAD_MS=150;</script><script src="/editor-probe.js"></script></body></html>`, "text/html")
+      return send(200, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>${css}</style></head><body><div id="app"></div><script>window.PROBE_SHORT=false;window.PROBE_COMPAT=${JSON.stringify(compat).replace(/</g, "\\u003c")};window.PROBE_COMPAT_FETCH="/r68-files";window.PROBE_STORE=location.origin;window.PROBE_API_DELAY_MS=40;window.PROBE_UPLOAD_URL=location.origin+"/up/";window.PROBE_UPLOAD_MS=150;window.PROBE_PRODUCTS=[{id:"p-r86-1",title:"Linen shirt r86",slug:"linen-shirt-r86",price_cents:4500,status:"published"},{id:"p-r86-2",title:"Wool coat r86",slug:"wool-coat-r86",price_cents:12000,status:"published"}];</script><script src="/editor-probe.js"></script></body></html>`, "text/html")
     }
     if (url.pathname === "/editor-probe.js") return send(200, readFileSync(bundle), "text/javascript")
     /* An uploaded picture, where the storage stub says it landed. */
@@ -330,6 +330,72 @@ async function deletePage(E, key) {
 }
 
 const CASES = {
+  /**
+   * R86-9. A PAGE THE MAIN MENU LINKS TO IS DELETED. The menu's link to it goes with it (as Shopify does),
+   * so Publish does not put a link to a missing page in the live header. Other links stay.
+   */
+  async "delete-page-in-menu"(E, host) {
+    const base = host.store.settings.draft_settings ?? host.store.settings.settings
+    const had = base.menus?.["main-menu"]?.links ?? []
+    const links = [...had.filter((l) => l.url !== "/promo-r86"), { title: "Promo r86", url: "/promo-r86" }, { title: "More r86", url: "#", links: [{ title: "Promo again", url: "/promo-r86" }, { title: "Contact r86", url: "/contact" }] }]
+    host.store.settings = { settings: host.store.settings.settings, draft_settings: { ...base, menus: { ...(base.menus ?? {}), "main-menu": { title: "Main menu", links } } } }
+    host.store.pages["promo-r86"] = { sections: [], draft_sections: draftOf(host.store.pages.home).filter((s) => s.group === "header" || s.group === "footer" || /header|footer/.test(s.type)) }
+    await E.open()
+    const drawnBefore = (await E.frameText()).includes("Promo r86")
+    const deleted = (await deletePage(E, "promo-r86")) && await until(async () => !host.store.pages["promo-r86"], 5000)
+    await until(async () => !JSON.stringify(host.store.settings.draft_settings?.menus ?? {}).includes("/promo-r86"), 8000)
+    const menus = JSON.stringify(host.store.settings.draft_settings?.menus ?? {})
+    const stillLinked = menus.includes("/promo-r86")
+    const othersKept = menus.includes("Contact r86") && menus.includes("More r86")
+    const said = await E.eval(() => document.body.innerText.match(/Page deleted[^\n]*/)?.[0] ?? null)
+    return { ok: deleted && !stillLinked && othersKept, got: { drawnBefore, deleted, menuStillLinksIt: stillLinked, othersKept, said }, want: "the deleted page's links out of the menus, the rest kept" }
+  },
+  /** R86-8. Create page from a product's page: the new page is the one named and marked, not the product. */
+  async "create-page-from-product"(E, host) {
+    if (!(await goPage(E, "product:p-r86-1"))) return { skip: "no product row" }
+    const onProduct = await E.eval(() => document.body.innerText.includes("Linen shirt r86"))
+    if (!(await createPage(E, "Sizes r86"))) return { ok: false, got: "no Create page", want: "a page" }
+    await sleep(800)
+    await E.list()
+    const label = await E.eval(() => [...document.querySelectorAll("button")].filter((b) => b.getBoundingClientRect().height > 0).map((b) => (b.textContent ?? "").trim()).find((t) => /^(Sizes r86|Linen shirt r86)$/.test(t)) ?? null)
+    await E.eval(() => { const s = [...document.querySelectorAll("[data-page-switcher]")].find((e) => e.getBoundingClientRect().height > 0); if (s) { s.click(); return } const t = [...document.querySelectorAll("[role=tab]")].find((e) => /Pages/.test(e.textContent ?? "")); t?.click() })
+    await E.page.waitForSelector("[data-page-row]", { timeout: 2500 }).catch(() => {})
+    await E.eval(() => { for (const t of document.querySelectorAll("[data-page-group-toggle][aria-expanded='false']")) t.click() })
+    await sleep(400)
+    const marked = await E.eval(() => [...document.querySelectorAll("[data-page-row]")].filter((r) => r.getAttribute("aria-current") === "page" || r.getAttribute("aria-selected") === "true" || r.getAttribute("data-active") === "true" || !!r.parentElement?.querySelector("svg.lucide-check")).map((r) => r.getAttribute("data-page-row")))
+    await E.esc()
+    return { ok: onProduct && label === "Sizes r86" && !marked.some((k) => /^product:/.test(k)), got: { onProduct, label, marked }, want: "the sidebar names the new page and the list marks it, not the product" }
+  },
+  /** R86-7. Enter pressed twice in Create page's name: one page made, one row in the page list. */
+  async "create-page-double-enter"(E, host) {
+    await E.chaos(`return m === "PUT" && /\\/sections$/.test(u) ? { delay: 600 } : null`)
+    await E.esc()
+    for (let i = 0; i < 3; i++) {
+      await E.eval(() => { const s = [...document.querySelectorAll("[data-page-switcher]")].find((e) => e.getBoundingClientRect().height > 0); if (s) { s.click(); return } const t = [...document.querySelectorAll("[role=tab]")].find((e) => /Pages/.test(e.textContent ?? "")); t?.click() })
+      await sleep(600)
+      const pressed = await E.eval(() => { const b = [...document.querySelectorAll("button")].find((x) => (x.textContent ?? "").trim() === "Create page" && x.getBoundingClientRect().height > 0); b?.click(); return !!b })
+      if (pressed && await E.page.waitForSelector("input[placeholder^='e.g. FAQ']", { timeout: 2000 }).then(() => true, () => false)) break
+      await E.esc()
+    }
+    const input = await E.page.$("input[placeholder^='e.g. FAQ']")
+    if (!input) return { ok: false, got: "no dialog", want: "Create page" }
+    await input.focus()
+    await E.page.keyboard.type("Twice r86", { delay: 10 })
+    await E.page.keyboard.press("Enter")
+    await sleep(120)
+    await E.page.keyboard.press("Enter")
+    await sleep(3000)
+    await E.chaos(null)
+    await E.esc()
+    const puts = host.store.saves
+    await E.eval(() => { const s = [...document.querySelectorAll("[data-page-switcher]")].find((e) => e.getBoundingClientRect().height > 0); if (s) { s.click(); return } const t = [...document.querySelectorAll("[role=tab]")].find((e) => /Pages/.test(e.textContent ?? "")); t?.click() })
+    await E.page.waitForSelector("[data-page-row]", { timeout: 2500 }).catch(() => {})
+    await E.eval(() => { for (const t of document.querySelectorAll("[data-page-group-toggle][aria-expanded='false']")) t.click() })
+    await sleep(400)
+    const rows = await E.eval(() => document.querySelectorAll("[data-page-row='twice-r86']").length)
+    const dupKey = E.errors.some((x) => /same key/i.test(x))
+    return { ok: rows === 1 && !dupKey, got: { rows, puts, duplicateKeyWarning: dupKey }, want: "one row for the page" }
+  },
   /** R86-6. A page made, edited, deleted, and made again under the same name: its first edit saves (no "another tab" line). */
   async "delete-and-remake-page"(E, host) {
     const had = Object.keys(host.store.pages)
