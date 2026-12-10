@@ -23,7 +23,7 @@ import { fulfilParcels, loadOrder, checkoutOfOrderRow, type ParcelInput, type Ph
 import { openCancelRequest } from "./buyer-cancel"
 import { holdOf } from "./fulfilment-state"
 import { carrierOf, trackingRuleProblem } from "./carriers"
-import { guessCarrier } from "./status"
+import { guessCarrier, leftToShip } from "./status"
 import { BULK_MAX_ORDERS, orderRefOf, readTrackingCsv, type ImportRow } from "./bulk-fulfil"
 import { sellerOrderNumbers } from "@/lib/orders/order-number-server"
 
@@ -67,7 +67,7 @@ export function bulkRefusal(order: PhysicalOrder, opts: { wholeOrder: boolean } 
   /* Held (./fulfilment-state.ts): left as it is, so the preview says why before anything is pressed. */
   const hold = holdOf(order.events ?? [])
   if (hold) return `On hold (${hold.label}). Release the hold from the order first.`
-  const open = ships.filter((l) => l.quantity - l.fulfilled > 0)
+  const open = ships.filter((l) => leftToShip(l) > 0)
   if (open.length === 0) return "Already fulfilled."
   if (order.deliveryMethod === "pickup") return "A pickup order is marked ready from the order."
   if (open.some((l) => PARTNER_METHODS.has(l.fulfillmentMethod ?? "self"))) return "A partner ships this order."
@@ -99,8 +99,8 @@ function viewOf(id: string, order: PhysicalOrder | null, number: (c: string) => 
     buyerName: order.buyerName ?? (order.address as Record<string, string> | null)?.name ?? null,
     country: typeof order.address?.country === "string" ? order.address.country : null,
     lines: order.lines
-      .filter((l) => l.requiresShipping && l.quantity - l.fulfilled > 0)
-      .map((l) => ({ orderId: l.orderId, title: l.title, variantName: l.variantName, sku: l.sku, open: l.quantity - l.fulfilled, imageUrl: l.imageUrl })),
+      .filter((l) => leftToShip(l) > 0)
+      .map((l) => ({ orderId: l.orderId, title: l.title, variantName: l.variantName, sku: l.sku, open: leftToShip(l), imageUrl: l.imageUrl })),
     refused: bulkRefusal(order),
   }
 }
@@ -153,7 +153,7 @@ export async function bulkFulfil(
       results.push({ ...base, ok: false, error: rule, units: 0, parcels: 0 })
       continue
     }
-    const items = order.lines.filter((l) => l.requiresShipping && l.quantity - l.fulfilled > 0).map((l) => ({ orderId: l.orderId, quantity: l.quantity - l.fulfilled }))
+    const items = order.lines.filter((l) => leftToShip(l) > 0).map((l) => ({ orderId: l.orderId, quantity: leftToShip(l) }))
     const done = await fulfilParcels(db, creatorId, order.id, {
       parcels: [{ items, carrier: entry.carrier, trackingNumber: entry.trackingNumber, trackingUrl: entry.trackingUrl }],
       notifyBuyer: input.notifyBuyer,
@@ -248,7 +248,7 @@ export async function previewImport(db: Db, creatorId: string, csv: string): Pro
       r.error = refused
       continue
     }
-    const d = drafts.get(r.checkoutId) ?? { checkoutId: r.checkoutId, parcels: new Map(), left: new Map(order.lines.filter((l) => l.requiresShipping).map((l) => [l.orderId, Math.max(0, l.quantity - l.fulfilled)])) }
+    const d = drafts.get(r.checkoutId) ?? { checkoutId: r.checkoutId, parcels: new Map(), left: new Map(order.lines.filter((l) => l.requiresShipping).map((l) => [l.orderId, leftToShip(l)])) }
     drafts.set(r.checkoutId, d)
     const tracking = r.tracking ? r.tracking.replace(/\s+/g, "") : null
     const rule = trackingRuleProblem(r.carrier, tracking)
@@ -264,7 +264,7 @@ export async function previewImport(db: Db, creatorId: string, csv: string): Pro
       r.error = `Row ${had.lines[0]} gives this tracking number another carrier.`
       continue
     }
-    const open = order.lines.filter((l) => l.requiresShipping && l.quantity - l.fulfilled > 0)
+    const open = order.lines.filter((l) => leftToShip(l) > 0)
     let wanted: { orderId: string; quantity: number; title: string }[]
     if (r.sku) {
       const line = open.find((l) => (l.sku ?? "").toLowerCase() === r.sku.toLowerCase())

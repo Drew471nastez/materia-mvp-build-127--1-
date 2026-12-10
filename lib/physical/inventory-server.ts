@@ -45,7 +45,7 @@ export const ADJUST_REASONS = [
   "incoming_added",
   "incoming_cancelled",
 ] as const
-export type AdjustReason = (typeof ADJUST_REASONS)[number] | "initial" | "transfer_out" | "transfer_in" | "transfer_cancelled" | "provider_sync"
+export type AdjustReason = (typeof ADJUST_REASONS)[number] | "initial" | "transfer_out" | "transfer_in" | "transfer_cancelled" | "provider_sync" | "order_cancelled"
 
 export { REASON_LABEL } from "./inventory-server-labels"
 
