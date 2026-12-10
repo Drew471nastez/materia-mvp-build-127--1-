@@ -43,6 +43,8 @@ export type PublishDomains = {
   domains: DomainRow[] | null
   /** Whether this plan may connect one. Null until known. */
   canConnect: boolean | null
+  /** A team member working in the store: they see its domains, and only the owner connects one (app/api/domains, round 87). */
+  ownerOnly?: boolean
 }
 
 /** The last answer, so the panel opens on it rather than growing a row a moment later. */
@@ -61,12 +63,13 @@ export function usePublishDomains(active: boolean, settleMs = 0) {
     const mine = ++run.current
     try {
       const res = await fetch("/api/domains", { cache: "no-store" })
-      const d = (await res.json().catch(() => ({}))) as { domains?: DomainRow[]; canConnect?: boolean }
+      const d = (await res.json().catch(() => ({}))) as { domains?: DomainRow[]; canConnect?: boolean; ownerOnly?: boolean }
       if (!res.ok || mine !== run.current) return
       /* The website's: a domain for the creator page or a community is managed in Settings. */
       const next: PublishDomains = {
         domains: (d.domains ?? []).filter((x) => (x.purpose ?? "website") === "website"),
         canConnect: typeof d.canConnect === "boolean" ? d.canConnect : null,
+        ownerOnly: d.ownerOnly === true,
       }
       lastRead = next
       const wait = Math.max(0, shownAt.current + settleMs - performance.now())

@@ -152,7 +152,8 @@ console.log("\nOnly the owner, on the server")
   const store = code("lib/custom-domains/store.ts")
   check("every write is scoped to that creator",
     (route.match(/\.eq\("creator_id", creatorId\)/g) ?? []).length >= 3 && /\.update\(\{ is_primary: true \}\)\.eq\("id", row\.id\)\.eq\("creator_id", creatorId\)/.test(store) && /listCreatorDomains\(admin, creatorId\)[\s\S]*rows\.find\(\(r\) => r\.id === domainId\)/.test(code("app/api/domains/verify/route.ts")))
-  check("adding is rate limited per person and per address", /bucket: "domain-add"/.test(route) && /subjects: \[`user:\$\{userId\}`, addressSubject\(request\)\]/.test(route))
+  /* Changed on purpose (round 87): the person is actorId, the one signed in; userId is now the store owner's account, which a team member reads the store's domains by. */
+  check("adding is rate limited per person and per address", /bucket: "domain-add"/.test(route) && /subjects: \[`user:\$\{actorId\}`, addressSubject\(request\)\]/.test(route))
   check("checking is rate limited too", /bucket: "domain-verify"/.test(code("app/api/domains/verify/route.ts")))
   check("the name is validated on the server, not only in the form", /const problem = hostnameProblem\(cleanDomain, getMainDomain\(\), HOST_RESERVED_SUFFIXES\)/.test(route))
   check("a domain another account holds, or held until recently, is refused",

@@ -592,7 +592,7 @@ function Body({
             {/* Always there, and always to Website settings › Domains (round 25, the owner: "the Add domain text that it
                 was before, but it should take me to the domains in the website settings"). It used to hide while the
                 domains were read and once one was connected, and a plan without domains sent it to the plans page. */}
-            <AddDomainActions canConnect={domains.canConnect} hidden={!onDomain} onAdd={() => onDomain?.()} />
+            <AddDomainActions canConnect={domains.canConnect} hidden={!onDomain || domains.ownerOnly === true} onAdd={() => onDomain?.()} />
           </div>
           <div className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.04]">
             <div className="flex items-center gap-3 px-4 py-3.5">
