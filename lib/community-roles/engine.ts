@@ -522,7 +522,7 @@ export interface RunSummary {
 }
 
 /** Runs due rows (or the given ids), each claimed first. */
-export async function runDue(deps: Deps, opts: { limit?: number; ids?: { discord?: string[]; telegram?: string[] } } = {}): Promise<RunSummary> {
+export async function runDue(deps: Deps, opts: { limit?: number; ids?: { discord?: string[]; telegram?: string[] }; until?: number } = {}): Promise<RunSummary> {
   const summary: RunSummary = { available: true, ran: 0, granted: 0, revoked: 0, failed: 0 }
   const limit = opts.limit ?? 25
   const now = deps.now()
@@ -546,6 +546,8 @@ export async function runDue(deps: Deps, opts: { limit?: number; ids?: { discord
       throw new Error(`${table} read: ${error.code ?? ""} ${error.message ?? ""}`)
     }
     for (const row of (data as Array<DiscordGrant | TelegramGrant> | null) ?? []) {
+      /* Out of the run's time: what is left stays pending and due, for the next run. */
+      if (opts.until !== undefined && Date.now() >= opts.until) break
       if (!(await claim(deps.db, table, row, deps.now()))) continue
       try {
         tally(provider === "discord" ? await runDiscordGrant(deps, row as DiscordGrant) : await runTelegramGrant(deps, row as TelegramGrant))
@@ -563,7 +565,7 @@ export async function runDue(deps: Deps, opts: { limit?: number; ids?: { discord
  * again. A buyer who no longer has access is queued out; the rest are
  * stamped checked. A read that fails leaves the row for the next run.
  */
-export async function recheckAccess(deps: Deps, opts: { limit?: number } = {}): Promise<number> {
+export async function recheckAccess(deps: Deps, opts: { limit?: number; until?: number } = {}): Promise<number> {
   let queued = 0
   const limit = opts.limit ?? 200
   const now = deps.now()
@@ -575,6 +577,7 @@ export async function recheckAccess(deps: Deps, opts: { limit?: number } = {}): 
     if (error) continue
     const seen = new Map<string, boolean>()
     for (const row of (data as Array<{ id: string; user_id: string; product_id: string | null; creator_id: string }> | null) ?? []) {
+      if (opts.until !== undefined && Date.now() >= opts.until) break
       if (!row.product_id) continue
       const key = `${row.user_id}:${row.product_id}`
       try {
@@ -594,10 +597,22 @@ export async function recheckAccess(deps: Deps, opts: { limit?: number } = {}): 
   return queued
 }
 
-/** What /api/cron/memberships runs: the safety net, then whatever is due. */
-export async function runCommunityRoleCron(deps: Deps): Promise<RunSummary & { rechecked: number }> {
+/**
+ * What /api/cron/memberships runs: the safety net, then whatever is due.
+ *
+ * WITHIN THE RUN'S TIME (round 91). It ran after the memberships' 45 s of a
+ * 60 s function with no clock of its own: up to 400 access checks, then up
+ * to 200 Discord or Telegram calls of up to 8 s each, so a busy run was
+ * stopped by the platform part way and recorded as failed. `until` is the
+ * wall clock time by which no new check or call starts; the rest wait in
+ * their tables for the next run. The safety net takes at most half of it,
+ * so the grants that are due always get a turn.
+ */
+export async function runCommunityRoleCron(deps: Deps, opts: { until?: number } = {}): Promise<RunSummary & { rechecked: number }> {
   if (!discordConfig(deps.env) && !telegramConfig(deps.env)) return { available: false, ran: 0, granted: 0, revoked: 0, failed: 0, rechecked: 0 }
-  const rechecked = await recheckAccess(deps)
-  const run = await runDue(deps, { limit: 100 })
+  const until = opts.until
+  const half = until === undefined ? undefined : Date.now() + Math.max(0, until - Date.now()) / 2
+  const rechecked = await recheckAccess(deps, { until: half })
+  const run = await runDue(deps, { limit: 100, until })
   return { ...run, rechecked }
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 
 import { requireBearerSecret } from "@/lib/api/require-secret"
 import { recordCronRun } from "@/lib/observability/report"
+import { runBudgetMs, runDeadline } from "@/lib/observability/run-deadline"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { runMembershipJobs } from "@/lib/memberships/reminders"
 import { realDeps, runCommunityRoleCron } from "@/lib/community-roles/engine"
@@ -24,16 +25,28 @@ export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
 const RUN_BUDGET_MS = 45_000
+/**
+ * ONE CLOCK FOR THE RUN (round 91, lib/observability/run-deadline.ts). The
+ * memberships took 45 s (and their update emails at least 5 s more), then
+ * Discord and Telegram ran with no clock: a busy run was stopped by the
+ * platform part way. Now the memberships stop claiming by MEMBERSHIPS_UNTIL_MS
+ * (their emails' 5 s after it still fit), and Discord and Telegram start no
+ * new check or call after ROLES_UNTIL_MS, which leaves a call in hand its
+ * 8 s inside the run's 52.
+ */
+const MEMBERSHIPS_UNTIL_MS = 36_000
+const ROLES_UNTIL_MS = 43_000
 
 async function runJob(request: Request) {
+  const run = runDeadline(runBudgetMs(maxDuration))
   const denied = requireBearerSecret(request, "CRON_SECRET")
   if (denied) return denied
-  const started = Date.now()
+  const started = run.started
   try {
     const admin = createAdminClient()
-    const summary = await runMembershipJobs(admin, { budgetMs: RUN_BUDGET_MS })
+    const summary = await runMembershipJobs(admin, { budgetMs: run.shareUntil(MEMBERSHIPS_UNTIL_MS, RUN_BUDGET_MS, 0) })
     /* Its own net: Discord or Telegram failing never fails the memberships' run. */
-    const communityRoles = await runCommunityRoleCron(realDeps(admin)).catch((e: unknown) => {
+    const communityRoles = await runCommunityRoleCron(realDeps(admin), { until: started + ROLES_UNTIL_MS }).catch((e: unknown) => {
       console.error("[cron/memberships] community roles:", e instanceof Error ? e.message : e)
       return null
     })

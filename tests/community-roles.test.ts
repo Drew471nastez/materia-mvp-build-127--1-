@@ -635,7 +635,8 @@ check("the payment code calls the hooks, after its own work, through payment-hoo
   assert.ok(read("lib/community-roles/engine.ts").includes("after(guarded)"), "after the response")
   assert.ok(read("lib/stripe/refund-sync.ts").includes("communityAccessAfterEntitlement(db, { userId: row.buyer_id, productId: row.product_id, orderId: row.id, granted: false })"), "refunds reach it")
   assert.ok(read("lib/memberships/sync.ts").includes("communityAccessAfterMembership(admin, row"), "every membership sync reaches it")
-  assert.ok(read("app/api/cron/memberships/route.ts").includes("runCommunityRoleCron(realDeps(admin))"), "the cron retries and rechecks")
+  /* Changed on purpose (Round 91): the cron gives the retries and rechecks a time inside its 60 s, so the call carries `until`. */
+  assert.ok(read("app/api/cron/memberships/route.ts").includes("runCommunityRoleCron(realDeps(admin), { until: started + ROLES_UNTIL_MS })"), "the cron retries and rechecks")
 })
 
 /* ═══ Idempotency ═══════════════════════════════════════════════════════ */

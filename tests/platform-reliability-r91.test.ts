@@ -32,6 +32,8 @@
 import { fakeDb } from "./_fake-db"
 import { sweepReviewRequests } from "../lib/reviews/requests-server"
 import { sweepPhysicalReadiness } from "../lib/physical/readiness-server"
+import { runCommunityRoleCron } from "../lib/community-roles/engine"
+import { readFileSync } from "node:fs"
 
 let passed = 0
 let failed = 0
@@ -145,11 +147,36 @@ async function physicalStores() {
   check("a store whose products come after the first 1,000 rows is checked at all", [100, 150, 199].every((i) => reached.has(id(i))))
 }
 
+async function communityRoles() {
+  console.log("\n4. Discord and Telegram stop inside the memberships run's time")
+  const start = Date.UTC(2026, 11, 1, 0, 7)
+  const grants: any[] = []
+  /* 200 grants in, to be checked again, and 100 due to run, each Discord call taking 3 s. */
+  for (let i = 0; i < 200; i++) grants.push({ id: id(i, "g"), mapping_id: id(1, "h"), creator_id: id(1), product_id: id(i, "b"), user_id: id(i, "e"), guild_id: "222222222222222222", role_id: "333333333333333333", discord_user_id: "444444444444444444", want: "in", status: "granted", attempts: 0, next_attempt_at: null, checked_at: null })
+  for (let i = 0; i < 100; i++) grants.push({ id: id(500 + i, "g"), mapping_id: id(1, "h"), creator_id: id(1), product_id: id(i, "b"), user_id: id(i, "e"), guild_id: "222222222222222222", role_id: "333333333333333333", discord_user_id: "444444444444444444", want: "in", status: "pending", attempts: 0, next_attempt_at: new Date(start - 60_000).toISOString(), checked_at: new Date(start).toISOString() })
+  const w = world({ discord_access_grants: grants, entitlements: [], memberships: [], discord_role_mappings: [], discord_servers: [] }, { stepMs: 30, start })
+  let calls = 0
+  const fetch = async () => {
+    calls++
+    w.setClock(w.now() + 3_000)
+    return new Response(JSON.stringify({ message: "Server Error" }), { status: 500, headers: { "content-type": "application/json" } })
+  }
+  const env = { DISCORD_CLIENT_ID: "111111111111111111", DISCORD_CLIENT_SECRET: "client-secret", DISCORD_BOT_TOKEN: "bot-token" }
+  const until = start + 12_000
+  await runCommunityRoleCron({ db: w.db, fetch: fetch as never, env, now: () => w.now() }, { until } as never)
+  const overrun = w.now() - until
+  console.log(`  measured: ended ${Math.round((w.now() - start) / 1000)} s after the start for a ${(until - start) / 1000} s allowance, ${calls} Discord calls`)
+  check("no check or call starts past the time it was given (one call of at most 8 s may finish)", overrun <= 8_000, { overrunMs: overrun })
+  const route = readFileSync("app/api/cron/memberships/route.ts", "utf8")
+  check("the memberships cron gives it a time within its 60 s", /runCommunityRoleCron\(realDeps\(admin\), \{ until: started \+ ROLES_UNTIL_MS \}\)/.test(route) && /const ROLES_UNTIL_MS = 43_000/.test(route))
+}
+
 async function main() {
   try {
     await reviewStores()
     await reviewBusyStore()
     await physicalStores()
+    await communityRoles()
   } finally {
     Date.now = realNow
   }
