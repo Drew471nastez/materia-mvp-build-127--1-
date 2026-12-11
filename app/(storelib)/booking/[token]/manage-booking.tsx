@@ -96,7 +96,7 @@ export function ManageBooking({ token }: { token: string }) {
   const off = b.status === "cancelled" || b.status === "declined"
   return (
     <section className="rounded-2xl border border-[#e5e7eb]/60 bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] sm:p-6" data-manage-booking={b.status}>
-      <p className="text-[12px] font-semibold uppercase tracking-wide text-[#6b7280]">{off ? "Cancelled" : b.status === "pending" ? "Requested" : "Booked"}</p>
+      <p className="text-[12px] font-semibold uppercase tracking-wide text-[#6b7280]">{b.status === "declined" ? "Declined" : off ? "Cancelled" : b.status === "pending" ? "Requested" : "Booked"}</p>
       <h1 className="mt-1 text-[22px] font-bold leading-tight text-[#1a1a2e]">{b.title}</h1>
       <p className={`mt-2 text-[16px] ${off ? "text-[#9ca3af] line-through" : "font-medium text-[#1a1a2e]"}`}>{full(b.starts_at)}</p>
       <p className="mt-0.5 text-[14px] text-[#6b7280]">
