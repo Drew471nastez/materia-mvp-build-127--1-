@@ -111,7 +111,9 @@ async function main() {
   check("the refund email says €10.00", !!refundMail && /€10\.00/.test(words(refundMail.html)) && !/\$10/.test(words(refundMail.html)), refundMail ? words(refundMail.html).slice(0, 500) : j.net.to("bea@example.com").map((m) => m.subject))
   const transfer = j.world.transfers.get(paid.charge!.transfer)!
   const ledger = j.rows("seller_ledger").find((l) => l.creator_id === creator.id)
-  check("the seller's balance matches Stripe's: the transfer less what was reversed", transfer.currency === "eur" && ledger?.pending_amount === transfer.amount - (transfer.amount_reversed as number), { ledger: ledger?.pending_amount, transfer: [transfer.amount, transfer.amount_reversed, transfer.currency] })
+  /* Changed on purpose (Round 91): this world has no exchange rate, and the balance is kept in dollars. The euro transfer less its reversal used to be added to it as if it were dollars; the owner's rule is never to mix currencies, so the sale and its refund are recorded in euros and held off the balance until a rate comes (lib/payments/awaiting-rate, tests/ledger-awaiting-rate-r91). */
+  const heldHere = j.rows("ledger_events").filter((e) => e.creator_id === creator.id && String(e.idempotency_key ?? "").startsWith("awaiting-rate:"))
+  check("the seller's balance takes no euros as dollars: the sale and the refund are held in eur for a rate", transfer.currency === "eur" && (ledger?.pending_amount ?? 0) === 0 && heldHere.some((e) => e.event_type === "sale" && e.currency === "eur") && heldHere.some((e) => e.event_type === "refund" && e.currency === "eur"), { ledger: ledger?.pending_amount, held: heldHere.map((e) => [e.event_type, e.currency, e.amount_cents]) })
 
   section("4. A download bought on the store's website, with the card form")
   const host = "elsa-shop.storelib.com"

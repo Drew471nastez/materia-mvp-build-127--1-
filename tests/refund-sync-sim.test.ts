@@ -4,6 +4,8 @@
  * delivered twice, a refund the Orders page check already wrote to the row,
  * a delivery that failed halfway, and a refund started from the Orders page.
  */
+/* Changed on purpose (Round 91): the charges here are in dollars, the live build's wallet currency, so the suite says so. Under the lei default a dollar refund has no rate here and is now held off the balance for one (lib/payments/awaiting-rate). */
+import "./_usd"
 import { syncChargeRefund } from "../lib/stripe/refund-sync"
 
 let passed = 0
