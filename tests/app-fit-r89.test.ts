@@ -6,7 +6,7 @@
  * names, big numbers and other languages at 375, 390, 768, 1024 and 1280, and
  * `--fit` measures these four in Chromium (exit 1 on a failure):
  *
- *   node scripts/check-visual-hunt-r89.mjs home,payouts,products --fit --w=375,768,1024,1280 --lang=en,de,es
+ *   node scripts/check-visual-hunt-r89.mjs home,analytics,payouts,products --fit --w=375,768,1024,1280 --lang=en,de,es
  *
  * Before: 21 failures. After: none.
  *
@@ -20,6 +20,9 @@
  *    and "Orders per visitor" were cut in English, every figure's name in
  *    Polish, under the chart arrow too. Below 1024px the row scrolls
  *    sideways as it does on a phone, each figure as wide as its name.
+ *    Analytics' four figures had the same cut ("Total Revenue", "Conversion
+ *    Rate" in English at 768; analytics added to the probe with its figures
+ *    counted by the real buildReports) and scroll the same way below 1024px.
  * 3. Payouts' Sales and Payouts switch was a fixed 176px: "Auszahlungen"
  *    and "Transferencias" read "Auszahl...", at every width. It is now as wide
  *    as its longest name, never narrower than before.
@@ -60,6 +63,13 @@ check("four columns only from lg", /data-scroll-x className="relative flex overf
 check("each figure as wide as its name below lg", (kpi.match(/className="flex-shrink-0 min-w-\[130px\] lg:min-w-0"/g) ?? []).length === 4)
 check("the chart arrow sticks to the row's end below lg", /sticky right-0 flex items-center lg:absolute lg:right-2 lg:top-2/.test(kpi))
 check("nothing in the row still switches at md", !/\bmd:(grid|min-w|absolute|right|top|p-0|bg-transparent)/.test(kpi))
+
+out("\n2b. Analytics' figures scroll below 1024px too (follow-up)")
+const analytics = read("app/(storelib)/app/analytics/analytics-client.tsx")
+check("columns only from lg", /overflow-x-auto scrollbar-hide lg:grid \$\{tabOrder\.length === 3 \? "lg:grid-cols-3" : "lg:grid-cols-4"\}/.test(analytics))
+check("each figure as wide as its name below lg", /const STRIP_TAB = "flex-shrink-0 min-w-\[130px\] lg:min-w-0"/.test(analytics))
+check("the arrow that pages the row shows until lg", /<StripArrow className="lg:hidden" \/>/.test(analytics))
+check("nothing in the row still switches at md", !/md:grid|md:min-w-0|StripArrow className="md:hidden"/.test(analytics))
 
 out("\n3. Payouts' switch is as wide as its names")
 check("no fixed width", !/w-\[176px\] grid-cols-2|w-\[252px\] grid-cols-3/.test(payouts))

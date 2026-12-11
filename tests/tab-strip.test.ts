@@ -204,11 +204,12 @@ function main() {
       && /role="tablist"/.test(analytics)
       && /aria-label="Metric"/.test(analytics)
       && /data-scroll-x/.test(analytics)
-      && /overflow-x-auto scrollbar-hide md:grid/.test(analytics)
-      && /md:grid-cols-4/.test(analytics)
+      /* Changed on purpose (round 89): columns from lg, not md; from 768px beside the rail the names were cut (tests/app-fit-r89). */
+      && /overflow-x-auto scrollbar-hide lg:grid/.test(analytics)
+      && /lg:grid-cols-4/.test(analytics)
       && /style=\{TAB_STRIP_STYLE\}/.test(analytics)
       && /className=\{STRIP_TAB\}/.test(analytics)
-      && /const STRIP_TAB = "flex-shrink-0 min-w-\[130px\] md:min-w-0"/.test(analytics)
+      && /const STRIP_TAB = "flex-shrink-0 min-w-\[130px\] lg:min-w-0"/.test(analytics)
       && /data-tab=\{tab\}/.test(tabSrc))
   check("the strip follows the chosen tab, in the order drawn",
     /useTabStrip<HTMLDivElement>\(chartMetricFilter, tabOrder\)/.test(analytics)

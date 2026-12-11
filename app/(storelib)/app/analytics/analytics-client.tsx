@@ -99,7 +99,9 @@ const CORE_TABS = ["views", "revenue", "orders", "conversion"] as const
 /* A seller with nothing to sell yet: the visits, not three figures of zero sales. */
 const TRAFFIC_TABS = ["views", "pageviews", "clicks"] as const
 /* Each tab keeps its width in the phone's row, the home page's 130px. */
-const STRIP_TAB = "flex-shrink-0 min-w-[130px] md:min-w-0"
+/* Round 89: as wide as its name below lg. From 768px the rail left four columns of 84px, and "Total Revenue" and
+   "Conversion Rate" were cut in English, every name in Polish; the row scrolls sideways there, as on a phone. */
+const STRIP_TAB = "flex-shrink-0 min-w-[130px] lg:min-w-0"
 /* The first line's name in the chart's readout. */
 const SERIES_LABELS = { get views() { return tt("Visitors") } }
 
@@ -717,14 +719,14 @@ export function AnalyticsClient({ products, userId, creatorId, properties, commu
         {communitiesOnly ? null : (
         <div className="relative bg-white rounded-2xl border border-[#e5e7eb]/60 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden" aria-busy={waitingFigures || waitingLists}>
           <LoadingLine active={waitingFigures || waitingLists} />
-          {/* One row that scrolls sideways on a phone, like the home page's
-              (components/app/use-tab-strip), and four columns from md up. */}
+          {/* One row that scrolls sideways below lg, like the home page's
+              (components/app/use-tab-strip), and four columns from lg up. */}
           <div
             ref={metricStripRef}
             role="tablist"
             aria-label={tt("Metric")}
             data-scroll-x
-            className={`relative flex divide-x divide-[#e5e7eb]/60 overflow-x-auto scrollbar-hide md:grid ${tabOrder.length === 3 ? "md:grid-cols-3" : "md:grid-cols-4"}`}
+            className={`relative flex divide-x divide-[#e5e7eb]/60 overflow-x-auto scrollbar-hide lg:grid ${tabOrder.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}
             style={TAB_STRIP_STYLE}
           >
             {/* One grey line for the row, sliding to the tab chosen (components/app/metric-tab MetricTabLine). */}
@@ -742,7 +744,7 @@ export function AnalyticsClient({ products, userId, creatorId, properties, commu
               return <MetricTab key={tab} tab={tab} className={STRIP_TAB} label={spec.label} value={spec.value} change={spec.change} selected={chartMetricFilter === tab} soft={soft} loading={figuresLoading} foot={spec.foot} onSelect={() => setChartMetricFilter(tab)} line={false} />
             })}
             {/* More figures that way: the home chart's arrow, which pages the row along and turns back at its end. */}
-            <StripArrow className="md:hidden" />
+            <StripArrow className="lg:hidden" />
           </div>
 
           <div className="border-t border-[#e5e7eb]/60 px-2 pt-7 pb-3 sm:px-4 sm:pb-4">
