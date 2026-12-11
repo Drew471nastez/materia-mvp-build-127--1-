@@ -76,3 +76,16 @@ export function isLessonMediaPath(path: unknown, creatorId: string, lessonId?: s
   if (lessonId && parts[2] !== lessonId) return false
   return /^[A-Za-z0-9_-]{1,80}\.[a-z0-9]{1,10}$/.test(parts[3])
 }
+
+/**
+ * The length a play may write onto a lesson that has none yet, or null.
+ * Only the course's own side (round 90): the length a buyer's player sends
+ * is whatever the buyer sends, up to a day, and the curriculum and the
+ * course's total show it to every buyer. The creator also types it in the
+ * lesson editor (lib/courses/manage.ts).
+ */
+export function lessonLengthFromPlay(access: LessonAccess, duration: number | null, lesson: { duration_seconds?: number | null; video_path?: string | null }): number | null {
+  if (access !== "creator") return null
+  if (duration === null || duration < 1 || lesson.duration_seconds || !lesson.video_path) return null
+  return Math.round(duration)
+}

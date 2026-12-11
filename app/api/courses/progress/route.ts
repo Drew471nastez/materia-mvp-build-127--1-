@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { isUuid, keepsProgress } from "@/lib/courses/access"
+import { isUuid, keepsProgress, lessonLengthFromPlay } from "@/lib/courses/access"
 import { crossesFinish } from "@/lib/courses/progress"
 import { saveLessonProgress } from "@/lib/courses/progress-write"
 import { PRIVATE, sessionUserId } from "@/lib/courses/route-auth"
@@ -76,9 +76,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Your place was not saved. It will try again." }, { status: 500, headers: PRIVATE })
     }
 
-    /* The video's real length, the first time anybody plays it, for the curriculum's times. */
-    if (duration !== null && duration >= 1 && !ctx.lesson.duration_seconds && ctx.lesson.video_path) {
-      await admin.from("course_lessons").update({ duration_seconds: Math.round(duration) }).eq("id", lessonId).is("duration_seconds", null)
+    /* The video's real length, the first time the course's own side plays it, for the curriculum's times (never from a buyer's player, round 90). */
+    const firstLength = lessonLengthFromPlay(ctx.access, duration, ctx.lesson)
+    if (firstLength !== null) {
+      await admin.from("course_lessons").update({ duration_seconds: firstLength }).eq("id", lessonId).is("duration_seconds", null)
     }
 
     const changed = opened || complete !== undefined

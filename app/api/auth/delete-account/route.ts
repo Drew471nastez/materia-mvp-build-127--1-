@@ -5,7 +5,7 @@ import { sendEmail, isSmtpConfigured } from "@/lib/mail"
 import { VERIFICATION_CODE_EXPIRY_MINUTES } from "@/lib/security"
 import { rateLimit } from "@/lib/api/rate-limit"
 import { SEND_LIMITS } from "@/lib/auth/email-code"
-import { MAX_CODE_ATTEMPTS, codeMatches, newCode, wrongCodeMessage } from "@/lib/account/codes"
+import { codeMatches, newCode, spendCodeTry, wrongCodeMessage } from "@/lib/account/codes"
 import { ignoreError } from "@/lib/supabase/ignore-error"
 import { deleteAccount, deletionBlockers } from "@/lib/account/delete-account"
 import { ownerAddress } from "@/lib/businesses/email-alias"
@@ -132,12 +132,10 @@ export async function POST(request: Request) {
       if (!codeRecord) {
         return NextResponse.json({ error: "That code has expired. Ask for a new one." }, { status: 400 })
       }
-      const attempts = typeof codeRecord.attempts === "number" ? codeRecord.attempts : 0
-      if (attempts >= MAX_CODE_ATTEMPTS || !codeMatches(codeRecord.code, String(code))) {
-        const next = attempts + 1
-        if (next >= MAX_CODE_ATTEMPTS) await adminSupabase.from("account_delete_codes").delete().eq("id", codeRecord.id)
-        else await adminSupabase.from("account_delete_codes").update({ attempts: next }).eq("id", codeRecord.id)
-        return NextResponse.json({ error: wrongCodeMessage(next) }, { status: 400 })
+      /* The try is taken before the code is compared, so guesses sent together are counted too (lib/account/codes.ts spendCodeTry, round 90). */
+      const tried = await spendCodeTry(adminSupabase, "account_delete_codes", codeRecord, () => codeMatches(codeRecord.code, String(code)))
+      if (tried.right === false) {
+        return NextResponse.json({ error: wrongCodeMessage(tried.tries) }, { status: 400 })
       }
 
       // Mark code as verified

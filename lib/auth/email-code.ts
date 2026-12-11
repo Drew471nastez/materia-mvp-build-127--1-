@@ -32,7 +32,7 @@
  * suite (tests/auth-email-code.test.ts) runs them against fakes.
  */
 import { codeMatches, newCode, wrongCodeMessage } from "@/lib/account/codes"
-import { burnCodes, claimCode, countFrom, recentCodes, recordWrongCode, wrongCodeCount, WRONG_CODE_LIMIT } from "@/lib/auth/code-guard"
+import { burnCodes, claimCode, countFrom, deadCode, recentCodes, takeCodeTry, wrongCodeCount, WRONG_CODE_LIMIT } from "@/lib/auth/code-guard"
 import { authUserById, normalisedEmail, stampVerifiedEmail } from "@/lib/auth/verified-email"
 
 export const CODE_EXPIRY_MINUTES = 15
@@ -170,21 +170,27 @@ export async function confirmAccountCode(input: ConfirmInput, deps: ConfirmDeps)
   const subject = `user:${userId}`
   const codes = await recentCodes(deps.db, "user_id", userId)
   const since = countFrom(codes, CODE_EXPIRY_MINUTES, now)
-  const wrong = await wrongCodeCount(deps.db, CONFIRM_WRONG_BUCKET, subject, since)
-  if (wrong >= WRONG_CODE_LIMIT) {
+  /* Already out of tries: said so, whatever was typed. */
+  const spent = await wrongCodeCount(deps.db, CONFIRM_WRONG_BUCKET, subject, since)
+  if (spent >= WRONG_CODE_LIMIT) {
     await burnCodes(deps.db, "user_id", userId, nowIso)
-    return say(429, { error: wrongCodeMessage(wrong) })
+    return say(429, { error: wrongCodeMessage(spent) })
+  }
+  /* A used or expired code typed again says so, without taking a try: it is compared with dead codes only. */
+  const dead = codes.find((row) => deadCode(row, now) && codeMatches(row.code, code))
+  if (dead) return say(400, { error: dead.used_at ? "This code has already been used. Please request a new code." : "This code has expired. Please request a new code." })
+  /* The try is recorded before the code is compared, so guesses sent at once are counted too (lib/auth/code-guard takeCodeTry, round 90). */
+  const tries = await takeCodeTry(deps.db, CONFIRM_WRONG_BUCKET, subject, since)
+  if (tries > WRONG_CODE_LIMIT) {
+    await burnCodes(deps.db, "user_id", userId, nowIso)
+    return say(429, { error: wrongCodeMessage(tries) })
   }
 
-  const match = codes.find((row) => codeMatches(row.code, code))
+  const match = codes.find((row) => !deadCode(row, now) && codeMatches(row.code, code))
   if (!match) {
-    await recordWrongCode(deps.db, CONFIRM_WRONG_BUCKET, subject)
-    const after = wrong + 1
-    if (after >= WRONG_CODE_LIMIT) await burnCodes(deps.db, "user_id", userId, nowIso)
-    return say(400, { error: after >= WRONG_CODE_LIMIT ? wrongCodeMessage(after) : "Incorrect verification code. Please check and try again." })
+    if (tries >= WRONG_CODE_LIMIT) await burnCodes(deps.db, "user_id", userId, nowIso)
+    return say(400, { error: tries >= WRONG_CODE_LIMIT ? wrongCodeMessage(tries) : "Incorrect verification code. Please check and try again." })
   }
-  if (match.used_at) return say(400, { error: "This code has already been used. Please request a new code." })
-  if (!match.expires_at || Date.parse(match.expires_at) < now) return say(400, { error: "This code has expired. Please request a new code." })
 
   /* The code must have gone to the address the account has NOW. */
   const account = await authUserById(deps.db, userId)
