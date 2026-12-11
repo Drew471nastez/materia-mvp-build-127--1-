@@ -238,9 +238,16 @@ export function ExploreHero({
      only, and the pair is flex-nowrap so they stay one sentence. The size
      eases on the same curve and duration as the chip roll when the mode
      changes, so the shrink does not snap. */
+  /* Round 89: and a phone narrower than the sentence at that size gets it
+     smaller still, so the row stays inside the page's 16px sides. The line is
+     "Discover", an 8px gap, the word and the chip's 36px of padding: about
+     76px that do not grow with the type, and the letters, about 10.3 times
+     the size for "communities" and 8.9 for the widest product noun. At 320
+     "Discover communities" was 332px wide in 288 and the page scrolled
+     sideways; from 390 up the sizes are as they were. */
   const headingSize = communities
-    ? "text-[28px] leading-[1.12] sm:text-[52px] sm:leading-[1.1]"
-    : "text-[34px] leading-[1.15] sm:text-[52px] sm:leading-[1.1]"
+    ? "text-[length:min(28px,calc((100vw_-_76px)/10.5))] leading-[1.12] sm:text-[52px] sm:leading-[1.1]"
+    : "text-[length:min(34px,calc((100vw_-_76px)/9))] leading-[1.15] sm:text-[52px] sm:leading-[1.1]"
   const searchPlaceholderProducts = narrow
     ? "Search products..."
     : "Search products, creators, topics..."

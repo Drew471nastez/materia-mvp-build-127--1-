@@ -16,6 +16,16 @@
  *    is minmax(0, 1fr), and a shipping method, pickup point or membership
  *    benefit with a word longer than the line breaks inside its card
  *    (0 failed, round 79's checkout checks still all pass).
+ *
+ * 2. "Discover communities" wider than a small phone. On the live
+ *    /community/ at 320 the page scrolled sideways by 6px and the "D" of
+ *    "Discover" was cut at the left edge (scripts/check-live-visual-r89.mjs).
+ *    The real hero in Inter (scripts/check-explore-hero-fit-r89.mjs): the
+ *    row was 332px for 288 of room at 320 (308 at 340, 328 at 360), and on
+ *    /explore the roll's widest noun made it 346px, past the room at every
+ *    width under 390 (7 checks failed). The heading now shrinks only where
+ *    the sentence would not fit, and from 390 up keeps 28px and 34px
+ *    (all checks pass).
  */
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -47,8 +57,17 @@ function checkoutWidth() {
   check("a membership's benefit wraps", membership.includes('<span className="min-w-0 [overflow-wrap:anywhere]">{b}</span>'))
 }
 
+function heroFits() {
+  out("\n2. the Explore and community heading fits a small phone")
+  const hero = read("components/explore/explore-hero.tsx")
+  check("communities: at most 28px, smaller where the phone is narrower", hero.includes('"text-[length:min(28px,calc((100vw_-_76px)/10.5))] leading-[1.12] sm:text-[52px] sm:leading-[1.1]"'))
+  check("products: at most 34px, smaller where the phone is narrower", hero.includes('"text-[length:min(34px,calc((100vw_-_76px)/9))] leading-[1.15] sm:text-[52px] sm:leading-[1.1]"'))
+  check("phones from 640 up keep 52px", (hero.match(/sm:text-\[52px\]/g) ?? []).length >= 2)
+}
+
 function main() {
   checkoutWidth()
+  heroFits()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))
