@@ -28,6 +28,7 @@
 import { emit } from "./outbox"
 import type { AdminDb } from "./store"
 import { rowCanAcceptPayments } from "@/lib/payments/stripe/readiness"
+import { startingPoint } from "@/lib/observability/run-rotation"
 
 export const WEEK_MS = 7 * 24 * 3600 * 1000
 const PAGE = 500
@@ -95,7 +96,18 @@ export async function sweepPayoutReminders(db: AdminDb, opts: { now?: number; bu
   const summary: WeeklySummary = { available: true, checked: 0, emitted: 0, toldThisWeek: 0 }
   const columns = "id, user_id, stripe_account_id, charges_enabled, payouts_enabled, details_submitted, stripe_onboarding_status, deleted_at"
 
-  for (let from = 0; Date.now() < stopAt; from += PAGE) {
+  /*
+    EACH DAY STARTS AT ITS OWN PAGE AND GOES ROUND (round 91). It began at
+    the lowest id every day and stopped when its time ran out, so once more
+    creators needed the email than a week of sweeps could reach, the ones
+    with the highest ids never got it. The day's starting page comes from
+    lib/observability/run-rotation; without a count it starts at the top.
+  */
+  const counted = await db.from("creators").select("id", { count: "exact", head: true })
+  const pages = !counted.error && typeof counted.count === "number" ? Math.max(1, Math.ceil(counted.count / PAGE)) : null
+  const first = pages ? Math.min(pages - 1, Math.floor(startingPoint(now) * pages)) : 0
+  for (let k = 0; Date.now() < stopAt && (pages === null || k < pages); k++) {
+    const from = (pages ? (first + k) % pages : k) * PAGE
     let page = await db.from("creators").select(columns).order("id", { ascending: true }).range(from, from + PAGE - 1)
     /* A database without one of these columns: read the whole row, as the condition does. */
     if (page.error) page = await db.from("creators").select("*").order("id", { ascending: true }).range(from, from + PAGE - 1)
@@ -104,7 +116,10 @@ export async function sweepPayoutReminders(db: AdminDb, opts: { now?: number; bu
       break
     }
     const rows = (page.data as CreatorPaymentRow[] | null) ?? []
-    if (!rows.length) break
+    if (!rows.length) {
+      if (pages === null) break
+      continue
+    }
     summary.checked += rows.length
 
     const ids = rows.map((r) => r.id)
@@ -136,7 +151,7 @@ export async function sweepPayoutReminders(db: AdminDb, opts: { now?: number; bu
       )
       if (r.ok) summary.emitted++
     }
-    if (rows.length < PAGE) break
+    if (pages === null && rows.length < PAGE) break
   }
   return summary
 }
