@@ -30,7 +30,7 @@ import { sanitizeRichText } from "@/lib/website-builder/sanitize"
 import type { SectionInstance } from "@/lib/website-builder/types"
 import { defaultLocalization, validateLocalization, type Localization } from "./model"
 import { normalizeLocale } from "./locales"
-import { MAX_TRANSLATION_LENGTH, isTranslationKey, menuTranslatables, optionTranslatables, themeWordKey, seoTranslatables, sourceHash, themeTextTranslatables, translatablesOf, type Translatable, type TranslationRow } from "./translate"
+import { MAX_TRANSLATION_LENGTH, isTranslationKey, plainWords, withoutOpenTag, menuTranslatables, optionTranslatables, themeWordKey, seoTranslatables, sourceHash, themeTextTranslatables, translatablesOf, type Translatable, type TranslationRow } from "./translate"
 import { THEME_SETTINGS_GROUPS } from "@/lib/website-builder/theme-settings-schema"
 import { storeMenusOrNull } from "@/lib/website-builder/store-menus-server"
 import { compatOf } from "@/lib/storelib-theme/compat/install"
@@ -256,8 +256,9 @@ export async function saveTranslations(
     let value = typeof raw.value === "string" ? raw.value.replace(/\r\n?/g, "\n") : ""
     /* Rich text typed as plain words (the Translate sheet's field): its paragraphs and line breaks made into the HTML the original is drawn from. */
     if (raw.rich && !/<[a-z][\s\S]*>/i.test(value)) value = paragraphsOf(value)
-    value = raw.rich ? sanitizeRichText(value) : value.replace(/<[^>]*>/g, "")
-    value = value.slice(0, MAX_TRANSLATION_LENGTH)
+    /* Round 89: never a tag left open, plain or rich, cut to length or not (lib/markets/translate.ts withoutOpenTag). */
+    value = raw.rich ? sanitizeRichText(value) : plainWords(value)
+    value = withoutOpenTag(value.slice(0, MAX_TRANSLATION_LENGTH))
     if (!value.trim()) {
       removals.push(raw.key)
       continue

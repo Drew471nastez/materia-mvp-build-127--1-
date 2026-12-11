@@ -358,10 +358,44 @@ export function localizeOptions<T>(data: T, map: TranslationMap | null | undefin
   return (changed ? out : data) as T
 }
 
-/** Rows as a map, the last of any duplicate kept. */
+/**
+ * ===========================================================================
+ *  A TRANSLATION NEVER LEAVES A TAG OPEN (round 89)
+ * ===========================================================================
+ * A rich text section draws its translation as markup, on the live website
+ * and in the builder's canvas on storelib.com. Plain words were cleaned with
+ * `/<[^>]*>/`, which takes a tag only when a ">" closes it, so
+ * `<img src=x onerror=…//` was kept whole and ran wherever it was drawn: the
+ * browser closes the tag with the page's own next ">". Which cleaner a value
+ * got was the `rich` flag the browser sent.
+ *
+ * A browser starts a tag at a "<" followed by a letter, "/", "!" or "?";
+ * any other "<" is a character. So a "<" like that with no ">" after it is
+ * taken out, and "5 < 10" stays as written.
+ */
+const OPENS_TAG = /<(?=[A-Za-z/!?])/g
+const TAG = /<[A-Za-z/!?][^>]*>/g
+
+export function withoutOpenTag(value: string): string {
+  const end = value.lastIndexOf(">")
+  const tail = value.slice(end + 1)
+  OPENS_TAG.lastIndex = 0
+  return OPENS_TAG.test(tail) ? value.slice(0, end + 1) + tail.replace(OPENS_TAG, "") : value
+}
+
+/** Words with no markup: every tag taken away, and one left open with it. */
+export function plainWords(value: string): string {
+  return withoutOpenTag(value.replace(TAG, ""))
+}
+
+/** Rows as a map, the last of any duplicate kept. A value saved before round 89 is read without a tag left open. */
 export function translationMap(rows: readonly TranslationRow[]): TranslationMap {
   const m: TranslationMap = new Map()
-  for (const r of rows) if (isTranslationKey(r.key)) m.set(r.key, r)
+  for (const r of rows) {
+    if (!isTranslationKey(r.key)) continue
+    const value = typeof r.value === "string" ? withoutOpenTag(r.value) : r.value
+    m.set(r.key, value === r.value ? r : { ...r, value })
+  }
   return m
 }
 
