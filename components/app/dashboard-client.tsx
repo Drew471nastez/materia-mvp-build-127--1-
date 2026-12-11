@@ -594,10 +594,13 @@ const AnnouncementBar = memo(function AnnouncementBar({
             (components/app/announcement-bar-mobile). The black bar's rounded
             corners are drawn over its top corners (components/app/app-top-corners). */}
         <div className="py-[5px] px-4 md:py-1">
-          <div className="announce-stack max-w-[1200px] mx-auto grid h-7 md:h-8 text-center whitespace-nowrap">
+          {/* One column no wider than the strip, and each slide's words give way (an ellipsis) before its
+              button does: from 768px to about 1000px the rail leaves the page too narrow for the line and
+              Upgrade was pushed past the strip's right edge, and the page could be swiped sideways (round 89). */}
+          <div className="announce-stack max-w-[1200px] mx-auto grid grid-cols-[minmax(0,1fr)] h-7 md:h-8 text-center whitespace-nowrap">
             {slides.includes("upgrade") && (
-              <div data-announce="upgrade" data-on={current === "upgrade" ? "" : undefined} inert={current !== "upgrade"} className="announce-slide flex items-center justify-center gap-2 md:gap-3">
-                <span className="text-[12px] md:text-[14px]">
+              <div data-announce="upgrade" data-on={current === "upgrade" ? "" : undefined} inert={current !== "upgrade"} className="announce-slide flex min-w-0 items-center justify-center gap-2 md:gap-3">
+                <span className="min-w-0 truncate text-[12px] md:text-[14px]">
                   <span className={STRIP_TITLE}>{t("dashboard.tryProFree")}</span>
                   <span className={`hidden md:inline ml-2 ${STRIP_TEXT}`}>{t("dashboard.proSubtitle")}</span>
                 </span>
@@ -608,8 +611,8 @@ const AnnouncementBar = memo(function AnnouncementBar({
               </div>
             )}
             {slides.includes("steps") && (
-              <div data-announce="steps" data-on={current === "steps" ? "" : undefined} inert={current !== "steps"} className="announce-slide flex items-center justify-center gap-2 md:gap-3">
-                <span className="text-[12px] md:text-[14px]">
+              <div data-announce="steps" data-on={current === "steps" ? "" : undefined} inert={current !== "steps"} className="announce-slide flex min-w-0 items-center justify-center gap-2 md:gap-3">
+                <span className="min-w-0 truncate text-[12px] md:text-[14px]">
                   <span className={STRIP_TITLE}>{t("dashboard.completeSetup")}</span>
                   <span className={`md:hidden ml-1.5 ${STRIP_TEXT}`}>{completedSteps}/{totalSteps}</span>
                   <span className={`hidden md:inline ml-2 ${STRIP_TEXT}`}>{totalSteps - completedSteps} {t("dashboard.stepsRemaining")}</span>
@@ -620,8 +623,8 @@ const AnnouncementBar = memo(function AnnouncementBar({
               </div>
             )}
             {slides.includes("payouts") && (
-              <div data-announce="payouts" data-on={current === "payouts" ? "" : undefined} inert={current !== "payouts"} className="announce-slide flex items-center justify-center gap-2 md:gap-3">
-                <span className="text-[12px] md:text-[14px]">
+              <div data-announce="payouts" data-on={current === "payouts" ? "" : undefined} inert={current !== "payouts"} className="announce-slide flex min-w-0 items-center justify-center gap-2 md:gap-3">
+                <span className="min-w-0 truncate text-[12px] md:text-[14px]">
                   <span className={STRIP_TITLE}>{t("dashboard.getPaid")}</span>
                   <span className={`hidden md:inline ml-2 ${STRIP_TEXT}`}>{t("dashboard.connectPayoutsDesc")}</span>
                 </span>
@@ -1297,15 +1300,18 @@ export function DashboardClient({
 
         {/* Stats Cards + Chart Section */}
         <div className="bg-white rounded-2xl border border-[#e5e7eb]/60 shadow-[0_1px_3px_rgba(0,0,0,0.04)] mb-8 overflow-hidden">
-          {/* KPI Metric Tabs - horizontally scrollable on mobile.
+          {/* KPI Metric Tabs - horizontally scrollable below lg (round 89: from
+              768px the rail leaves four columns of 84px for the names, and
+              "Conversion Rate", "Orders per visitor" and every longer
+              language were cut, under the arrow too; four columns from lg).
               The strip follows the chosen tab; the browser scrolls it, and
               decides from the swipe whether it is the row's or the page's
               (components/app/use-tab-strip). */}
-          <div ref={kpiStripRef} role="tablist" aria-label={tt("Metric")} data-scroll-x className="relative flex overflow-x-auto scrollbar-hide md:grid md:grid-cols-4 divide-x divide-[#e5e7eb]/60" style={TAB_STRIP_STYLE}>
+          <div ref={kpiStripRef} role="tablist" aria-label={tt("Metric")} data-scroll-x className="relative flex overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-4 divide-x divide-[#e5e7eb]/60" style={TAB_STRIP_STYLE}>
             {/* The four figures: components/app/metric-tab, the same tab Analytics draws. */}
             <MetricTab
               tab="views"
-              className="flex-shrink-0 min-w-[130px] md:min-w-0"
+              className="flex-shrink-0 min-w-[130px] lg:min-w-0"
               selected={openKPIModal === "views"}
               soft={isRefreshing && figuresReady}
               loading={!figuresReady}
@@ -1318,7 +1324,7 @@ export function DashboardClient({
             />
             <MetricTab
               tab="revenue"
-              className="flex-shrink-0 min-w-[130px] md:min-w-0"
+              className="flex-shrink-0 min-w-[130px] lg:min-w-0"
               selected={openKPIModal === "revenue"}
               soft={isRefreshing && figuresReady}
               loading={!figuresReady}
@@ -1331,7 +1337,7 @@ export function DashboardClient({
             />
             <MetricTab
               tab="orders"
-              className="flex-shrink-0 min-w-[130px] md:min-w-0"
+              className="flex-shrink-0 min-w-[130px] lg:min-w-0"
               selected={openKPIModal === "orders"}
               soft={isRefreshing && figuresReady}
               loading={!figuresReady}
@@ -1344,7 +1350,7 @@ export function DashboardClient({
             />
             <MetricTab
               tab="conversion"
-              className="flex-shrink-0 min-w-[130px] md:min-w-0"
+              className="flex-shrink-0 min-w-[130px] lg:min-w-0"
               selected={openKPIModal === "conversion"}
               soft={isRefreshing && figuresReady}
               loading={!figuresReady}
@@ -1356,11 +1362,11 @@ export function DashboardClient({
               onSelect={() => { setOpenKPIModal("conversion"); setChartExpanded(true) }}
             />
 
-            {/* Toggle arrow - sticky right on mobile, positioned in conversion rate area on desktop */}
-            <div className="sticky right-0 flex items-center md:absolute md:right-2 md:top-2 z-10 bg-white md:bg-transparent pl-1 pr-2 md:p-0">
+            {/* Toggle arrow - sticky right below lg, positioned in conversion rate area from lg */}
+            <div className="sticky right-0 flex items-center lg:absolute lg:right-2 lg:top-2 z-10 bg-white lg:bg-transparent pl-1 pr-2 lg:p-0">
               <button
                 onClick={(e) => { e.stopPropagation(); setChartExpanded(!chartExpanded) }}
-                className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f3f4f6] md:bg-transparent hover:bg-[#e5e7eb] md:hover:bg-[#f3f4f6] transition-colors shrink-0"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f3f4f6] lg:bg-transparent hover:bg-[#e5e7eb] lg:hover:bg-[#f3f4f6] transition-colors shrink-0"
                 title={chartExpanded ? tt("Hide chart") : tt("Show chart")}
               >
                 {chartExpanded ? (

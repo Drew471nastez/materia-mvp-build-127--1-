@@ -48,7 +48,7 @@ export function AnnouncementBarMobile({ children, className = "" }: { children: 
   return (
     <div data-page-strip="" className={`w-full select-none ${STRIP_TINT} ${className}`} style={{ WebkitUserSelect: "none", WebkitTouchCallout: "none" } as React.CSSProperties}>
       {/* 38px on a phone, 40px wider: the same height as Home's (components/app/dashboard-client). */}
-      <div className="h-[38px] md:h-[40px] flex items-center justify-center px-4">
+      <div className="h-[38px] md:h-[40px] flex min-w-0 items-center justify-center px-4">
         {children}
       </div>
     </div>
@@ -59,8 +59,9 @@ export function AnnouncementBarMobile({ children, className = "" }: { children: 
 export function TryProStrip() {
   return (
     <AnnouncementBarMobile className="hidden md:block">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-center gap-2 text-center md:gap-3">
-        <span className="text-[12px] md:text-[14px]">
+      {/* The words give way (an ellipsis) before Upgrade does: from 768px to about 1000px the rail leaves too little room for the line (round 89). */}
+      <div className="mx-auto flex min-w-0 max-w-[1200px] items-center justify-center gap-2 text-center md:gap-3">
+        <span className="min-w-0 truncate text-[12px] md:text-[14px]">
           <span className={STRIP_TITLE}>{tt("Try Grow")}</span>
           <span className={`hidden md:inline ${STRIP_TEXT}`}>{tt(", our most popular plan for content creators and businesses.")}</span>
         </span>

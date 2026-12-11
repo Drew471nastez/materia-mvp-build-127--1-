@@ -953,8 +953,10 @@ export function ProductsClient({ products: initialProducts, creatorUsername, cre
       <PullToRefresh onRefresh={refreshList}>
       {/*
         THE BAR, AS ORDERS' AND EMAILS': the title, then Collections (from
-        768px; on a phone it is under Products in the menu), Export and New
-        product. Export is the Download icon alone on a phone. An empty shop
+        1024px; on a phone it is under Products in the menu, and from 768px
+        under Products in the rail), Export and New product. Round 89: from
+        768px it was there too, and beside the rail it left the title too
+        little room, "Produkte" drawn as "Produ...". Export is the Download icon alone on a phone. An empty shop
         has nothing to export or group, and its one way forward is the
         button in the middle of the card.
       */}
@@ -962,7 +964,7 @@ export function ProductsClient({ products: initialProducts, creatorUsername, cre
         <h1 className="min-w-0 truncate text-[24px] font-bold text-[#1a1a2e] sm:text-[28px]">{t("products.title")}</h1>
         {products.length > 0 ? (
           <div className="flex shrink-0 items-center gap-2">
-            <Link href="/app/products/collections" data-products-collections="" className={cn(buttonSecondary, "max-md:hidden")}>
+            <Link href="/app/products/collections" data-products-collections="" className={cn(buttonSecondary, "max-lg:hidden")}>
               {tt("Collections")}
             </Link>
             <ResponsiveActionMenu
