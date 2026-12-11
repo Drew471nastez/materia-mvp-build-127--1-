@@ -56,7 +56,8 @@ import { readStoreCurrency } from "@/lib/store/selling-currency-server"
 import { tagOrderSource, type OrderOrigin } from "@/lib/orders/order-source"
 import { recordOrderAttribution, type Attribution } from "@/lib/attribution/server"
 import { raiseSaleEvents } from "@/lib/orders/sale-events"
-import { resolveSellerEmail, sendSellerNotificationEmail } from "@/lib/email"
+import { resolveSellerEmail, sendSellerNotificationEmail, triggerEmailFlows } from "@/lib/email"
+import { basketFlowParams } from "@/lib/checkout/purchase-flows"
 import type { Db } from "./auth"
 import { priceCheckout, quoteCheckout, readItems, type PricedCheckout } from "./checkout-pricing-server"
 import { readAddress } from "./address"
@@ -1396,6 +1397,21 @@ async function onceForOrder(
     attribution: co.attribution ?? null,
   }
   await f.once("customer", () => recordCartCustomer(ctx, s.paidTotal, s.firstOrderId, s.lines[0]?.product_id ?? null, co.email_opt_in === true ? "ticked" : "none"))
+  /*
+    THE CREATOR'S AUTOMATIONS, as the cart checkout enters them (lib/checkout/purchase-flows): one purchase for the
+    basket, keyed by its first order. Round 90: this checkout never entered them, so an "After purchase" or "First
+    purchase" flow, even one limited to physical products, never sent for anything bought here.
+  */
+  const flow = basketFlowParams({
+    creatorId: co.creator_id,
+    buyerEmail: co.buyer_email,
+    firstName: s.firstName,
+    productIds: s.created.map((l) => l.productId),
+    titles: s.created.map((l) => s.lines[l.index]?.title ?? null),
+    orderId: s.firstOrderId,
+    source: contactSourceOfOrder(s.origin, s.created[0]?.productId ?? null),
+  })
+  if (flow) await f.idempotent("email flows", () => triggerEmailFlows(db, flow))
   if (co.coupon_id) await f.once("coupon use", () => recordCouponUse(db, co.coupon_id, co.coupon_holder))
   /* Cash on delivery never passes through Storelib: nothing goes on the seller's payout balance (lib/physical/cash-on-delivery.ts). */
   if (co.provider !== COD_PROVIDER) await f.idempotent("ledger", () => recordSale(db, { creatorId: co.creator_id, orderId: s.firstOrderId, total: s.paidTotal, fee: s.fee, destinationPaymentId: s.destinationPaymentId, currency: co.currency }))
