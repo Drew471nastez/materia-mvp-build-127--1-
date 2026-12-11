@@ -145,11 +145,16 @@ export function MembersDirectory({ communityId, slug, memberCount, initial, meId
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url])
 
+  /* The search and filters the list on screen is for: a page asked for under an older one is not added to it (round 89). */
+  const listKey = useRef(url(null))
+  listKey.current = url(null)
   const more = async () => {
     if (!cursor || loading) return
+    const asked = url(null)
     setLoading(true)
     const r = await api<{ members: MemberView[]; nextCursor: string | null }>(url(cursor))
     setLoading(false)
+    if (listKey.current !== asked) return
     if (!r.ok) return
     setMembers((m) => [...m, ...r.data.members.filter((x) => !m.some((y) => y.userId === x.userId))])
     setCursor(r.data.nextCursor)
