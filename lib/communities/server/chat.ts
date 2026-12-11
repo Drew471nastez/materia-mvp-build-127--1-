@@ -456,7 +456,8 @@ export async function unreadCounts(db: Db, viewer: Viewer, spaceIds: string[]): 
           .select("id", { count: "exact", head: true })
           .eq("space_id", id)
           .eq("status", "published")
-          .neq("author_id", viewer.userId)
+          /* Not the member's own; a message whose author's account is gone (no author) counts like anybody's (round 89: neq alone never matches a null). */
+          .or(`author_id.is.null,author_id.neq.${viewer.userId}`)
           .gt("created_at", seen.get(id) ?? since)
           .then((r: { count: number | null }) => r.count ?? 0, () => 0),
       ),
