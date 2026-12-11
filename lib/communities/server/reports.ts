@@ -30,6 +30,7 @@ import { chatSpace } from "./chat"
 import { cleanText, visiblePostRow, type Checked, type WriteContext } from "./feed"
 import { notifyMember, queueReportDigest } from "./notify"
 import { hideAfterReports } from "./safety"
+import { rolePermissionsOf } from "./creator-roles"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -113,7 +114,9 @@ export async function createReport(w: WriteContext, input: ReportInput): Promise
       .eq("status", "active")
       .in("role", ["owner", "admin", "moderator"])
       .limit(STAFF_MAX)
-    const reviewers = ((staff as { user_id: string; role: Role }[] | null) ?? []).filter((s) => can(s.role, "review_reports") && s.user_id !== viewer.userId)
+    /* Who may review reports as the owner set the roles (round 89), read once for the whole staff. */
+    const roles = await rolePermissionsOf(db, community.id).then((r) => r.perms)
+    const reviewers = ((staff as { user_id: string; role: Role }[] | null) ?? []).filter((s) => can(s.role, "review_reports", roles) && s.user_id !== viewer.userId)
     const { data: stores } = reviewers.length ? await db.from("creators").select("user_id").in("user_id", reviewers.map((s) => s.user_id)) : { data: [] }
     const withApp = new Set(((stores as { user_id: string }[] | null) ?? []).map((r) => r.user_id))
     const queue = `/app/community/${community.id}/moderation`

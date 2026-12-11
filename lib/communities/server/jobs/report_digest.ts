@@ -17,6 +17,7 @@ import "server-only"
 import { can } from "../../permissions"
 import type { Role } from "../../types"
 import { reasonOf, type Db } from "../db"
+import { staffPermissions } from "../creator-roles"
 import { sendCommunityEmail } from "../email"
 import { readChoices } from "@/lib/notifications/push-bridge"
 import { reportDigestData } from "@/lib/notifications/report-digest"
@@ -54,7 +55,8 @@ export async function runReportDigest(db: Db, raw: unknown, now: number = Date.n
   const { data: member, error: memberError } = await db.from("community_members").select("status, role").eq("community_id", d.communityId).eq("user_id", d.userId).maybeSingle()
   if (memberError) throw new Error(`member read: ${reasonOf(memberError)}`)
   const m = member as { status: string; role: Role } | null
-  if (!m || m.status !== "active" || !can(m.role, "review_reports")) return "not_staff"
+  /* The owner's choices for the role, not the defaults (round 89): an admin whose reports were switched off hears nothing. */
+  if (!m || m.status !== "active" || !can(m.role, "review_reports", await staffPermissions(db, d.communityId, m.role))) return "not_staff"
 
   const choice = (await readChoices(db, [d.userId], now)).get(d.userId)
   if (choice?.emailOff.includes("report_digest")) return "turned_off"
