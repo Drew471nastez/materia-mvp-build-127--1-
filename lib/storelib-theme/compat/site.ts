@@ -51,6 +51,7 @@ import { templateOfPage } from "./install"
 import { assetType, binaryOf } from "./install"
 import { renderString } from "./runtime"
 import { facet } from "./facets"
+import { cardPrices } from "@/lib/products/catalog-filters"
 import { linkFactsOf, siteLink } from "./links"
 import { CLEAR_CART_PARAM } from "@/lib/checkout/basket-link"
 import { CART_ATTRIBUTES_MAX, cartAttributes, siteCheckoutHref } from "@/lib/checkout/site-checkout"
@@ -390,7 +391,8 @@ export async function answer(site: SiteData, req: SiteRequest): Promise<SiteResp
     a prefix). A language the website does not publish changes nothing.
   */
   if (method === "POST" && path === "/localization") {
-    const back = safeReturn(req.body?.return_to) ?? "/"
+    /* A form drawn before it carried return_to (a copy a cache still holds) is answered with the page it was posted from (round 90). */
+    const back = safeReturn(req.body?.return_to) ?? safeReturn(req.referer) ?? "/"
     const asked = typeof req.body?.language_code === "string" ? req.body.language_code : null
     const i18n = site.i18n
     /*
@@ -955,6 +957,7 @@ function basePage(site: SiteData, req: SiteRequest, extra: Partial<CompatPage> &
     host: site.host,
     canonicalHost: site.canonicalHost,
     query: Object.fromEntries(req.query.entries()),
+    queryPairs: [...req.query.entries()],
     products: site.products,
     pickable: site.pickable,
     ...(site.sizeCharts ? { sizeCharts: site.sizeCharts } : {}),
@@ -1573,7 +1576,13 @@ function searchProducts(products: CardLike[], terms: string): CardLike[] {
   })
 }
 
-const priceOf = (p: CardLike) => Number(String(p.settings.price ?? "").replace(/[^0-9.]/g, "")) || 0
+/*
+  A PRODUCT'S PRICE FOR A SORT, its lowest in minor units, as Shopify sorts
+  by a product's lowest variant price (round 90). Read from the printed
+  price, a product whose options cost different amounts ("$30.00 – $50.00")
+  was not a number, so 0: Price, low to high put it first, as if free.
+*/
+const priceOf = (p: CardLike) => Math.min(...cardPrices(p as never))
 
 /*
   THE SORT A PAGE SAYS IT IS IN, ONLY ONE THERE IS (round 78). Shopify's
