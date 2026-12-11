@@ -594,10 +594,13 @@ const AnnouncementBar = memo(function AnnouncementBar({
             (components/app/announcement-bar-mobile). The black bar's rounded
             corners are drawn over its top corners (components/app/app-top-corners). */}
         <div className="py-[5px] px-4 md:py-1">
-          <div className="announce-stack max-w-[1200px] mx-auto grid h-7 md:h-8 text-center whitespace-nowrap">
+          {/* One column no wider than the strip, and each slide's words give way (an ellipsis) before its
+              button does: from 768px to about 1000px the rail leaves the page too narrow for the line and
+              Upgrade was pushed past the strip's right edge, and the page could be swiped sideways (round 89). */}
+          <div className="announce-stack max-w-[1200px] mx-auto grid grid-cols-[minmax(0,1fr)] h-7 md:h-8 text-center whitespace-nowrap">
             {slides.includes("upgrade") && (
-              <div data-announce="upgrade" data-on={current === "upgrade" ? "" : undefined} inert={current !== "upgrade"} className="announce-slide flex items-center justify-center gap-2 md:gap-3">
-                <span className="text-[12px] md:text-[14px]">
+              <div data-announce="upgrade" data-on={current === "upgrade" ? "" : undefined} inert={current !== "upgrade"} className="announce-slide flex min-w-0 items-center justify-center gap-2 md:gap-3">
+                <span className="min-w-0 truncate text-[12px] md:text-[14px]">
                   <span className={STRIP_TITLE}>{t("dashboard.tryProFree")}</span>
                   <span className={`hidden md:inline ml-2 ${STRIP_TEXT}`}>{t("dashboard.proSubtitle")}</span>
                 </span>
@@ -608,8 +611,8 @@ const AnnouncementBar = memo(function AnnouncementBar({
               </div>
             )}
             {slides.includes("steps") && (
-              <div data-announce="steps" data-on={current === "steps" ? "" : undefined} inert={current !== "steps"} className="announce-slide flex items-center justify-center gap-2 md:gap-3">
-                <span className="text-[12px] md:text-[14px]">
+              <div data-announce="steps" data-on={current === "steps" ? "" : undefined} inert={current !== "steps"} className="announce-slide flex min-w-0 items-center justify-center gap-2 md:gap-3">
+                <span className="min-w-0 truncate text-[12px] md:text-[14px]">
                   <span className={STRIP_TITLE}>{t("dashboard.completeSetup")}</span>
                   <span className={`md:hidden ml-1.5 ${STRIP_TEXT}`}>{completedSteps}/{totalSteps}</span>
                   <span className={`hidden md:inline ml-2 ${STRIP_TEXT}`}>{totalSteps - completedSteps} {t("dashboard.stepsRemaining")}</span>
@@ -620,8 +623,8 @@ const AnnouncementBar = memo(function AnnouncementBar({
               </div>
             )}
             {slides.includes("payouts") && (
-              <div data-announce="payouts" data-on={current === "payouts" ? "" : undefined} inert={current !== "payouts"} className="announce-slide flex items-center justify-center gap-2 md:gap-3">
-                <span className="text-[12px] md:text-[14px]">
+              <div data-announce="payouts" data-on={current === "payouts" ? "" : undefined} inert={current !== "payouts"} className="announce-slide flex min-w-0 items-center justify-center gap-2 md:gap-3">
+                <span className="min-w-0 truncate text-[12px] md:text-[14px]">
                   <span className={STRIP_TITLE}>{t("dashboard.getPaid")}</span>
                   <span className={`hidden md:inline ml-2 ${STRIP_TEXT}`}>{t("dashboard.connectPayoutsDesc")}</span>
                 </span>
