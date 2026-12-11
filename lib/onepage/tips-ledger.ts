@@ -39,7 +39,7 @@ import "server-only"
  */
 import type Stripe from "stripe"
 import type { LedgerResult } from "@/lib/payments/ledger"
-import { postInWallet } from "@/lib/payments/awaiting-rate"
+import { AWAITING_PREFIX, postInWallet } from "@/lib/payments/awaiting-rate"
 import type { LedgerAmounts } from "@/lib/payments/ledger-currency"
 import { feeShare } from "@/lib/stripe/refund-allocation"
 
@@ -323,6 +323,8 @@ export interface PayoutTip {
   walletCurrency: string
   createdAt: string
   status: "paid" | "refunded" | "disputed"
+  /** Held off the balance for want of an exchange rate (lib/payments/awaiting-rate): the net is in the tip's own currency until then. */
+  awaitingRate?: boolean
 }
 
 /**
@@ -333,17 +335,20 @@ export interface PayoutTip {
  */
 export async function payoutTips(db: Db, creatorId: string, limit = 50): Promise<PayoutTip[]> {
   try {
-    const { data, error } = await db
-      .from("ledger_events")
-      .select("id, created_at, amount_cents, net_seller_cents, currency, metadata, idempotency_key")
-      .eq("creator_id", creatorId)
-      .eq("event_type", "sale")
-      .like("idempotency_key", "tip:%")
-      .order("created_at", { ascending: false })
-      .limit(limit)
+    /* The posted tips, and those held for an exchange rate (lib/payments/awaiting-rate), which are listed too rather than missing until a rate comes. */
+    const read = (prefix: string) =>
+      db
+        .from("ledger_events")
+        .select("id, created_at, amount_cents, net_seller_cents, currency, metadata, idempotency_key")
+        .eq("creator_id", creatorId)
+        .eq("event_type", "sale")
+        .like("idempotency_key", `${prefix}%`)
+        .order("created_at", { ascending: false })
+        .limit(limit)
+    const [{ data, error }, held] = await Promise.all([read("tip:"), read(`${AWAITING_PREFIX}tip:`).then((r: { data: unknown }) => r, () => ({ data: [] }))])
     if (error || !Array.isArray(data)) return []
     type Row = { id: string; created_at: string; amount_cents: number | null; net_seller_cents: number | null; currency: string | null; metadata: Record<string, unknown> | null; idempotency_key: string | null }
-    const rows = data as Row[]
+    const rows = [...(data as Row[]), ...(Array.isArray(held.data) ? (held.data as Row[]) : [])].sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0)).slice(0, limit)
     const sessions = rows.map((r) => String(r.metadata?.checkout_session_id ?? String(r.idempotency_key ?? "").slice(4))).filter(Boolean)
     const status = new Map<string, string>()
     if (sessions.length > 0) {
@@ -365,6 +370,7 @@ export async function payoutTips(db: Db, creatorId: string, limit = 50): Promise
         walletCurrency: String(r.currency || "usd").toLowerCase(),
         createdAt: r.created_at,
         status: s === "refunded" || s === "disputed" ? s : "paid",
+        awaitingRate: String(r.idempotency_key ?? "").startsWith(AWAITING_PREFIX),
       }
     })
   } catch {

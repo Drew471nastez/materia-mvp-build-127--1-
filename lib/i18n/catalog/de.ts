@@ -13606,6 +13606,7 @@ const words: Record<string, string> = {
  "Tip from {name}": "Trinkgeld von {name}",
  "Anonymous": "Anonym",
  "You keep": "Du behältst",
+ "Not converted yet": "Noch nicht umgerechnet",
  "1. Add {bot} to the group or channel as an admin, with Invite users via link and Ban users.": "1. Füge {bot} der Gruppe oder dem Kanal als Admin hinzu, mit Nutzer per Link einladen und Nutzer sperren.",
  "2. Send this message there:": "2. Sende dort diese Nachricht:",
  "3. Then check here.": "3. Dann hier prüfen.",

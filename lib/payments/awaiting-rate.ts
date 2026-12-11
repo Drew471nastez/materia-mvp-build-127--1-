@@ -217,7 +217,7 @@ export async function postAwaitingRates(db: Db, deps: { rates?: () => Promise<Fx
     try {
       const posted = await postLedger(db, { creatorId: row.creator_id, key: held.key, op: held.op, amountCents: change.amountCents, event: change.event })
       if (posted.unavailable) return run
-      if (!posted.unavailable && posted.applied) run.posted++
+      if ("applied" in posted && posted.applied) run.posted++
       await db.from("ledger_events").delete().eq("id", row.id)
       open.delete(held.key)
     } catch (e) {

@@ -173,7 +173,24 @@ async function main() {
     check("  the exchange rate job posts them: the sale on, taken back, given back", events().filter((e) => String(e.idempotency_key).startsWith("awaiting-rate:")).length === 0 && was(after) === start + net3, { start, now: was(after), net3, left: events().filter((e) => String(e.idempotency_key).startsWith("awaiting-rate:")).map((e) => e.idempotency_key) })
   }
 
-  section("7. Wiring")
+  section("7. Payouts lists a tip held for a rate as not converted yet, never as missing")
+  {
+    const { payoutTips } = await import("@/lib/onepage/tips-ledger")
+    const { createAdminClient } = await import("@/lib/supabase/admin")
+    j.db.tables.fx_rates.length = 0
+    const { postInWallet } = await import("@/lib/payments/awaiting-rate")
+    const db = createAdminClient()
+    const meta = { kind: "tip", checkout_session_id: "cs_r91_tip", charged_cents: 2_000, charged_currency: "ron", tipper_name: "Sam" }
+    const held = await postInWallet(db, { creatorId, key: "tip:cs_r91_tip", op: "sale", amountCents: 1_900, event: { event_type: "sale", amount_cents: 2_000, net_seller_cents: 1_900, fee_cents: 100, currency: "ron", hold_until: new Date().toISOString(), description: "Tip from Sam: 20.00 lei (net 19.00 lei)", metadata: meta, add_lifetime_earnings: 2_000, add_lifetime_fees: 100 } })
+    const tips = await payoutTips(db, creatorId)
+    const tip = tips.find((t) => t.name === "Sam")
+    check("a tip in lei with no rate is held, not posted", held.awaiting === true && !events().some((e) => e.idempotency_key === "tip:cs_r91_tip"), held)
+    check("  Payouts lists it, its 19 lei kept in lei, marked not converted yet", !!tip && tip.awaitingRate === true && tip.netCents === 1_900 && tip.walletCurrency === "ron" && tip.amountCents === 2_000, tip)
+    const client = code("app/(storelib)/app/payouts/payouts-client.tsx")
+    check("  the list says Not converted yet for it", /t\.awaitingRate && t\.status === "paid" \? <StatusBadge tone="attention">\{tt\("Not converted yet"\)\}/.test(client))
+  }
+
+  section("8. Wiring")
   check("recordSale, refunds and disputes hold a change without a rate", /postInWallet\(/.test(code("lib/checkout/fulfil-payment.ts")) && /postInWallet\(/.test(code("lib/stripe/refund-sync.ts")) && (code("app/api/stripe/webhook/route.ts").match(/postInWallet\(/g) ?? []).length >= 3)
   check("  tips too", (code("lib/onepage/tips-ledger.ts").match(/postInWallet\(/g) ?? []).length >= 2)
   check("  the hold release and the exchange rate job post them", /postAwaitingRates\(/.test(code("app/api/cron/release-holds/route.ts")) && /postAwaitingRates\(/.test(code("app/api/cron/fx-rates/route.ts")))
