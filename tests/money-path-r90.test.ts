@@ -208,6 +208,12 @@ async function main() {
     const route = code("app/api/memberships/checkout/route.ts")
     check("  the checkout works the percent out on the price plus the tax added", /membershipFee\(admin, creator\.id, price\.amountCents, [^\n]*taxing\.addedTaxCents/.test(route) && route.indexOf("membershipTaxForSubscription(admin") < route.indexOf("const fee = await membershipFee("))
 
+    /* A community plan change sets the percent the same way (lib/communities/server/plan-change.ts, round 90 follow up). */
+    const { defaultPlanChangeDeps } = await import("../lib/communities/server/plan-change")
+    const changePercent = await defaultPlanChangeDeps(admin as never, creatorId).feePercent!(2000, "usd", 400)
+    const changeTaken = feeFromPercent(2400, changePercent ?? 0)
+    check("a plan change's percent, taken of the $24 invoice, is the fee on the $20 price", Math.abs(changeTaken - onPrice.cents) <= 1, { changeTaken, fee: onPrice.cents, changePercent })
+
     /* Prices including tax: nothing is added, so the percent is on the price as before. */
     j.db.rows("commerce_settings").forEach((r) => { if (r.creator_id === creatorId) r.prices_include_tax = true })
     s.taxRates.create = async (params: any) => ({ id: "txr_r90_in", object: "tax_rate", ...params })
