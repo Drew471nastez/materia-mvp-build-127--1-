@@ -33,6 +33,9 @@
  * 6. With the brand now on product.vendor, a theme's {{ product.vendor |
  *    link_to_vendor }} (and link_to_type) led to /collections/vendors?q=...
  *    which answered 404, and a search for vendor:"X" or tag:x found nothing.
+ * 7. Date, new to old kept whatever order the list came in and old to new
+ *    reversed it: right for All products (read newest first), wrong for a
+ *    collection in the creator's own order. product.created_at was null.
  *
  *   node <run-some> tests/live-sites-r90.test.ts
  */
@@ -42,6 +45,8 @@ import { auditSite } from "../scripts/theme-templates/fixtures"
 import { compatPrices } from "../lib/markets/compat-prices"
 import { productObject } from "../lib/storelib-theme/compat/objects"
 import { pricingFor } from "../lib/markets/pricing"
+import { toCard, PRODUCT_COLUMN_SETS } from "../lib/website-builder/shop-products"
+import { applyCatalogQuery, parseCatalogQuery } from "../lib/products/catalog-filters"
 
 let passed = 0
 let failed = 0
@@ -209,6 +214,44 @@ async function main() {
     check("  a search for vendor:\"Northwind\" finds it", byVendor.length === 1 && byVendor[0] === "Plain hoodie", byVendor)
     const byTag = await found("tag:organic")
     check("  and tag:organic", byTag.length === 1 && byTag[0] === "Plain hoodie", byTag)
+  }
+
+  console.log("\n7. Date, new to old and old to new sort by when each product was made\n")
+  {
+    /* Every read of the shop's products asks for created_at, the column it is already ordered by. */
+    check("each products read asks for created_at", PRODUCT_COLUMN_SETS.every((cols) => /\bcreated_at\b/.test(cols)), PRODUCT_COLUMN_SETS.filter((cols) => !/\bcreated_at\b/.test(cols)).length)
+    const row = { id: "00000000-0000-4000-8000-000000993001", title: "Old tee", slug: "old-tee", price_cents: 2000, compare_at_cents: null, thumbnail_url: null, status: "published", created_at: "2026-01-05T10:00:00Z" }
+    const card = toCard(row as never)
+    check("  a card keeps when its product was made", (card.settings as Record<string, unknown>).created_at === "2026-01-05T10:00:00Z", (card.settings as Record<string, unknown>).created_at)
+    const o = productObject(card as never)
+    check("  product.created_at and product.published_at say it", o.created_at === "2026-01-05T10:00:00Z" && o.published_at === "2026-01-05T10:00:00Z", { c: o.created_at, p: o.published_at })
+
+    /* A collection in the creator's own order: middle, newest, oldest. */
+    const make = (i: number, title: string, at: string): Card => {
+      const p = clone(first)
+      p.id = `00000000-0000-4000-8000-${String(994000 + i).padStart(12, "0")}`
+      Object.assign(p.settings, { title, slug: `d-${i}`, url: `/products/d-${i}`, created_at: at })
+      return p
+    }
+    const mid = make(1, "March mug", "2026-03-01T00:00:00Z")
+    const fresh = make(2, "June cap", "2026-06-01T00:00:00Z")
+    const old = make(3, "January tee", "2026-01-01T00:00:00Z")
+    const s: SiteData = { ...site, products: [fresh, mid, old], collections: [{ id: "c-r90", title: "Picks", handle: "picks", url: "/collections/picks", products: [mid, fresh, old], products_count: 3 }] }
+    const order = async (sort: string) => {
+      const html = await get(s, `/collections/picks?sort_by=${sort}`)
+      const at = html.indexOf('id="shopify-section-main-collection-product"')
+      return [...html.slice(at).matchAll(/(March mug|June cap|January tee)/g)].map((m) => m[1]).filter((t, i, all) => all.indexOf(t) === i)
+    }
+    const down = await order("created-descending")
+    check("Date, new to old: June, March, January", down.join(",") === "June cap,March mug,January tee", down)
+    const up = await order("created-ascending")
+    check("Date, old to new: January, March, June", up.join(",") === "January tee,March mug,June cap", up)
+    const asIs = await order("manual")
+    check("  Featured keeps the creator's order", asIs.join(",") === "March mug,June cap,January tee", asIs)
+
+    /* Storelib's own templates: Newest on a list in the creator's order. */
+    const newest = applyCatalogQuery([mid, fresh, old] as never[], parseCatalogQuery(new URLSearchParams("sort=newest") as never)).map((c) => (c as Card).settings.title)
+    check("a Storelib template's Newest: June, March, January", newest.join(",") === "June cap,March mug,January tee", newest)
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

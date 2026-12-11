@@ -479,8 +479,9 @@ export function productObject(card: CardLike, extra: { descriptionHtml?: string;
     requires_selling_plan: false,
     selling_plan_groups: [],
     quantity_price_breaks_configured: false,
-    published_at: null,
-    created_at: null,
+    /* When it was made (round 90): a product is live once published, so both say it. */
+    published_at: typeof s.created_at === "string" && s.created_at ? s.created_at : null,
+    created_at: typeof s.created_at === "string" && s.created_at ? s.created_at : null,
     template_suffix: null,
     /* Storelib's own: what kind of product this is and its checkout. */
     kind: String(s.kind ?? ""),
