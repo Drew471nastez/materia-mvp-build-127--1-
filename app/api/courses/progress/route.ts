@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { isUuid, keepsProgress } from "@/lib/courses/access"
-import { shouldAutoComplete } from "@/lib/courses/progress"
+import { crossesFinish } from "@/lib/courses/progress"
 import { saveLessonProgress } from "@/lib/courses/progress-write"
 import { PRIVATE, sessionUserId } from "@/lib/courses/route-auth"
 import { lessonContext, outlineOf, readCourseTreeById, syncEnrollment, toProgress } from "@/lib/courses/server"
@@ -60,7 +60,8 @@ export async function POST(request: Request) {
     const length = duration ?? existing?.durationSeconds ?? ctx.lesson.duration_seconds ?? null
 
     let complete = asked
-    if (complete === undefined && !existing?.completedAt && position !== null && shouldAutoComplete(position, length)) complete = true
+    /* Past the line from before it, not a place sent again from past it: a lesson marked not finished stays so (lib/courses/progress crossesFinish). */
+    if (complete === undefined && !existing?.completedAt && position !== null && crossesFinish(position, existing ? existing.positionSeconds : null, length)) complete = true
 
     const row: Record<string, unknown> = { course_id: ctx.course.id, updated_at: now }
     if (position !== null) row.last_position_seconds = position

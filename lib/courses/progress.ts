@@ -141,6 +141,19 @@ export function shouldAutoComplete(positionSeconds: number, durationSeconds: num
 }
 
 /**
+ * WHETHER THIS PLACE FINISHES THE LESSON ON ITS OWN (round 89): when it
+ * passes AUTO_COMPLETE_RATIO and the place saved before it had not. A lesson
+ * the buyer marked not finished keeps that: the player sends its place again
+ * every fifteen seconds and as the page closes, from where they already were,
+ * past the line, and each of those used to mark it finished again behind
+ * their back. Watched across the line again (from earlier on), it finishes.
+ */
+export function crossesFinish(positionSeconds: number, previousSeconds: number | null | undefined, durationSeconds: number | null | undefined): boolean {
+  if (!shouldAutoComplete(positionSeconds, durationSeconds)) return false
+  return !(typeof previousSeconds === "number" && shouldAutoComplete(previousSeconds, durationSeconds))
+}
+
+/**
  * Where the video starts. From the saved place, unless that place is at the
  * very start or the very end (a finished lesson opened again plays from the
  * top rather than showing its last frame).
