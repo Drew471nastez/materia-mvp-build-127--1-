@@ -156,7 +156,8 @@ async function main() {
     const created = hook.slice(hook.indexOf('if (event.type === "charge.dispute.created") {'), hook.indexOf('if (event.type === "charge.dispute.closed") {'))
     const closedBlock = hook.slice(hook.indexOf('if (event.type === "charge.dispute.closed") {'), hook.indexOf('if (event.type === "charge.dispute.updated") {'))
     const updated = hook.slice(hook.indexOf('if (event.type === "charge.dispute.updated") {'))
-    check("the webhook closes access when a chargeback opens", /if \(!inquiry\) await closeAccessForDispute\(supabaseAdmin, paymentIntentId/.test(created))
+    /* Changed on purpose (Round 90): money moves and access closes only while the case is open (`moves` is !inquiry and not already decided for the seller), so a late created event after a won dispute takes nothing (tests/money-path-r90). */
+    check("the webhook closes access when a chargeback opens", /const moves = !inquiry && !decidedForSeller/.test(created) && /if \(moves\) await closeAccessForDispute\(supabaseAdmin, paymentIntentId/.test(created))
     check("and when an inquiry becomes one", /markPaymentDisputed\(supabaseAdmin, paymentIntentId\)\s*await closeAccessForDispute\(/.test(updated))
     check("and opens it again when one is won", /restorePaymentAfterWonDispute\(supabaseAdmin, piId\)\s*await reopenAccessAfterWonDispute\(supabaseAdmin, piId/.test(closedBlock))
   }
