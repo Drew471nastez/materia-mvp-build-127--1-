@@ -790,6 +790,8 @@ const SUITES = [
   "tests/platform-reliability-r88.test.ts",
   /* Round 88 follow ups: an email's download link counts only what was signed, a segment by purchases fails rather than guess, the nightly rollup refills the week. */
   "tests/platform-followups-r88.test.ts",
+  /* Round 89: a deleted comment comes off the post's count once, a member is found by name however many people Storelib has, a lesson marked not finished stays so, a declined booking says Declined. */
+  "tests/community-courses-r89.test.ts",
   /* OnePage tips on the seller's balance (part 471): a paid tip is one sale on the ledger (amount less the fee Stripe kept, in the wallet's currency), posted once whichever of the webhook and the visitor's return comes first; a refund or a dispute takes it back as an order's does; part 471 posts the tips from before once; Payouts lists them as "Tip from <name or Anonymous>". */
   "tests/tips-ledger.test.ts",
   /* Background jobs run once and stop (a Stripe event taken before it is handled, a job cut off every time ends), and run-now part 189 */
