@@ -346,9 +346,61 @@ async function byCountry(
   return { members: await toMemberViews(db, communityId, found), nextCursor: more && after ? encodeDirectoryCursor(after) : null }
 }
 
+/** How many people one read of a name search takes, and the most members the search walks when Storelib has more people by that name. */
+export const NAME_SEARCH_CHUNK = 200
+export const NAME_SEARCH_MEMBERS_MAX = 2000
+
 /**
- * Active members, newest first, a page at a time. With a search, the people
- * whose name or username matches (at most 200 looked at) who are members.
+ * THE MEMBERS A NAME FINDS (round 89). The name is on profiles, which cannot
+ * be joined to the members here in one read. It used to be the first 200
+ * people on all of Storelib whose name or username held the words, kept when
+ * they were members here: once Storelib had more than 200 people with "an"
+ * or "jo" in their name, the member named Anna or Jo was not among them, and
+ * the directory said "Nobody by that name" and the @ list offered nobody.
+ * Now, when the people by that name are more than one read, the community's
+ * own members are walked instead (NAME_SEARCH_CHUNK at a time, by id), each
+ * chunk looked up in profiles by id and name, so how many people Storelib
+ * has no longer decides who is found. At most NAME_SEARCH_CHUNK ids come
+ * back, the most the page's own read takes; null when the read failed.
+ */
+export async function searchMemberIds(db: Db, communityId: string, q: string): Promise<string[] | null> {
+  const like = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`
+  const named = `display_name.ilike.${JSON.stringify(like)},username.ilike.${JSON.stringify(like)}`
+  const { data, error } = await db.from("profiles").select("id").or(named).limit(NAME_SEARCH_CHUNK)
+  if (error) {
+    if (!missing(error)) console.error(`[communities] member search: ${reasonOf(error)}`)
+    return null
+  }
+  const people = ((data as { id: string }[] | null) ?? []).map((r) => r.id)
+  /* Every one of them in hand: the page's own read keeps the members among them. */
+  if (people.length < NAME_SEARCH_CHUNK) return people
+  /* The members among the people already read come first, so a community larger than the walk still finds them. */
+  const { data: first } = await db.from("community_members").select("user_id").eq("community_id", communityId).eq("status", "active").in("user_id", people)
+  const found: string[] = [...new Set(((first as { user_id: string }[] | null) ?? []).map((r) => r.user_id))]
+  let after: string | null = null
+  for (let walked = 0; walked < NAME_SEARCH_MEMBERS_MAX && found.length < NAME_SEARCH_CHUNK; ) {
+    let read = db.from("community_members").select("id, user_id").eq("community_id", communityId).eq("status", "active")
+    if (after) read = read.gt("id", after)
+    const { data: rows, error: rowsError } = await read.order("id", { ascending: true }).limit(NAME_SEARCH_CHUNK)
+    if (rowsError) {
+      if (!missing(rowsError)) console.error(`[communities] member search: ${reasonOf(rowsError)}`)
+      return found.length ? found : null
+    }
+    const chunk = (rows as { id: string; user_id: string }[] | null) ?? []
+    if (!chunk.length) break
+    walked += chunk.length
+    after = chunk[chunk.length - 1].id
+    const { data: hits, error: hitError } = await db.from("profiles").select("id").in("id", chunk.map((r) => r.user_id)).or(named)
+    if (hitError) return found.length ? found : null
+    for (const h of (hits as { id: string }[] | null) ?? []) if (found.length < NAME_SEARCH_CHUNK && !found.includes(h.id)) found.push(h.id)
+    if (chunk.length < NAME_SEARCH_CHUNK) break
+  }
+  return found
+}
+
+/**
+ * Active members, newest first, a page at a time. With a search, the members
+ * whose name or username matches (searchMemberIds).
  */
 export async function listMembers(db: Db, communityId: string, query: DirectoryQuery): Promise<{ members: MemberView[]; nextCursor: string | null }> {
   const limit = Math.max(1, Math.min(50, Math.floor(query.limit ?? DIRECTORY_PAGE)))
@@ -356,14 +408,8 @@ export async function listMembers(db: Db, communityId: string, query: DirectoryQ
   try {
     let matchIds: string[] | null = null
     if (q) {
-      const like = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`
-      const { data, error } = await db.from("profiles").select("id").or(`display_name.ilike.${JSON.stringify(like)},username.ilike.${JSON.stringify(like)}`).limit(200)
-      if (error) {
-        if (!missing(error)) console.error(`[communities] member search: ${reasonOf(error)}`)
-        return { members: [], nextCursor: null }
-      }
-      matchIds = ((data as { id: string }[] | null) ?? []).map((r) => r.id)
-      if (!matchIds.length) return { members: [], nextCursor: null }
+      matchIds = await searchMemberIds(db, communityId, q)
+      if (!matchIds?.length) return { members: [], nextCursor: null }
     }
     /* One page of the members' keyset, from a cursor: the plain directory reads one, the country filter reads several. */
     const readPage = (after: DirectoryCursor | null, size: number) => {
