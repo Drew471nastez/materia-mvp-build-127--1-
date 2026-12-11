@@ -27,7 +27,7 @@ import { cachedOriginalProducts, cachedTranslations } from "./server"
 import { marketPricing, siteLanguages, type LiveMarket, type SiteLanguages } from "./live"
 import { cachedRates } from "./fx-server"
 import { pricingFor } from "./pricing"
-import { commerceInMarket, compatPrices, compatShop, themeCountries } from "./compat-prices"
+import { commerceInMarket, compatPrices, compatShop, shownCents, themeCountries } from "./compat-prices"
 import { localizeMenus, localizeSections, translationMap, valueFor, type TranslationMap } from "./translate"
 import { linkLanguageScript } from "./link-script"
 import { compatCardIn, compatCollectionIn, compatFields, compatThemeWords, compatUiWords } from "./compat-fields"
@@ -99,7 +99,8 @@ export async function localizeCompatSite(site: SiteData, locale: string | null, 
     /* A product shown in its own words in every language (Products › Translations) keeps them. */
     const worded = original.has(c.id) ? c : compatCardIn(c, map, opts)
     /* In the market's currency, as the builder's canvas previews it (lib/markets/compat-prices.ts). */
-    return pricing ? { ...worded, settings: compatPrices(worded.settings, pricing, code ?? langs.defaultLanguage, c.id) } : worded
+    /* Its price in hundredths too, which the price filter and sort read first (compat-prices.ts shownCents). */
+    return pricing ? { ...worded, ...("price_cents" in worded ? { price_cents: shownCents((worded as O).price_cents, pricing) } : {}), settings: compatPrices(worded.settings, pricing, code ?? langs.defaultLanguage, c.id) } : worded
   }
   /*
     THE PAGE'S SEARCH ENGINE TEXT (Website settings › SEO, each page's own),

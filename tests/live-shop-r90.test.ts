@@ -18,12 +18,19 @@
  * 3. Page 2 of a collection with two values of one filter ticked (Size S
  *    and M) kept only the last: the page's query was read one value a key,
  *    so the list and its count changed under the visitor.
+ * 4. A visitor shown prices in a market's currency (Markets and languages)
+ *    filtered by price in the store's: the cards say yen, the From and To
+ *    boxes are read as yen, but each product's own price in minor units
+ *    (price_cents) stayed in dollars. ¥1,000 to ¥100,000 left none of a
+ *    shop whose cheapest is ¥4,218, and the slider ended at the dollar max.
  *
  *   node <run-some> tests/live-shop-r90.test.ts
  */
 import { answer, type SiteData, type SiteRequest } from "../lib/storelib-theme/compat/site"
 import { importTemplate } from "../scripts/theme-templates/site"
 import { auditSite } from "../scripts/theme-templates/fixtures"
+import { compatPrices } from "../lib/markets/compat-prices"
+import { pricingFor } from "../lib/markets/pricing"
 
 let passed = 0
 let failed = 0
@@ -117,6 +124,26 @@ async function main() {
     const two = await get(s, pages[0] ?? "/collections/all?page=2")
     const count = (h: string) => /(\d+) products?/.exec(h.replace(/<[^>]+>/g, " "))?.[1] ?? null
     check("  and page 2 counts the same 40 products page 1 did", count(two) === "40" && count(html) === "40", { one: count(html), two: count(two) })
+  }
+
+  console.log("\n4. a price filter in a market's currency reads the prices in that currency\n")
+  {
+    const now = Date.parse("2026-10-11T12:00:00Z")
+    const fx = { asOf: "2026-10-09", rates: { USD: 1.1, JPY: 160 } }
+    const pricing = pricingFor({ id: "jp", name: "Japan", currency: "JPY", rounding: "none", adjustBps: 0 }, "USD", fx, now)!
+    const withCents = site.products.map((c) => ({ ...c, settings: { ...c.settings, price_cents: Math.round(Number(String(c.settings.price).replace(/[^0-9.]/g, "")) * 100), variants: ((c.settings.variants as Record<string, unknown>[] | undefined) ?? []).map((v) => ({ ...v, price_cents: Math.round(Number(String(v.price).replace(/[^0-9.]/g, "")) * 100) })) } }))
+    const inYen = withCents.map((c) => ({ ...c, settings: compatPrices(c.settings, pricing, "en", c.id) }))
+    const s: SiteData = { ...site, products: inYen as Card[], collections: [], shop: { ...site.shop, currency: "JPY", moneyFormat: "¥{{amount_no_decimals}}" } }
+    const count = (h: string) => /(\d+) products?/.exec(h.replace(/<[^>]+>/g, " "))?.[1] ?? null
+    const all = count(await get(s, "/collections/all"))
+    const cheapest = Math.min(...inYen.map((c) => Math.round(Number(c.settings.price))))
+    check("the shop's cards are in yen, the cheapest above ¥1,000", cheapest > 1000, { cheapest })
+    const wide = count(await get(s, "/collections/all?filter.v.price.gte=1000&filter.v.price.lte=100000"))
+    check("  ¥1,000 to ¥100,000 keeps every product", wide !== null && wide === all, { all, wide })
+    const under = count(await get(s, "/collections/all?filter.v.price.lte=1000"))
+    check("  up to ¥1,000 keeps none", under === "0" || under === null, { under })
+    const conv = (c: Card) => (c.settings as Record<string, unknown>).price_cents
+    check("  each card's price_cents is the yen price the card says, in hundredths", inYen.every((c, i) => conv(c) === Math.round(Number(c.settings.price) * 100) && conv(withCents[i] as Card) !== conv(c)), inYen.slice(0, 2).map((c) => [c.settings.price, conv(c)]))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

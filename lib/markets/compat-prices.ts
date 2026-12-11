@@ -106,6 +106,20 @@ function shownPrice(v: unknown, pricing: Pricing): unknown {
   return out === null ? v : (out / 100).toFixed(2)
 }
 
+/*
+  A PRICE IN HUNDREDTHS, AS THE CARD CARRIES IT BESIDE THE WORDS (round 90):
+  the price filter and the price sort read these, not the printed price
+  (lib/products/catalog-filters.ts cardPrices). Left in the store's
+  currency, a visitor shown yen filtered by dollars: "¥1,000 to ¥100,000"
+  kept nothing of a shop whose cheapest card said ¥4,218. Converted the way
+  the printed price is (shownPrice), so the two always agree.
+*/
+export function shownCents(v: unknown, pricing: Pricing): unknown {
+  if (typeof v !== "number" || !Number.isFinite(v)) return v
+  return convertedCents(Math.round(v), pricing) ?? v
+}
+const centsIn = (o: O, pricing: Pricing): O => ("price_cents" in o ? { price_cents: shownCents(o.price_cents, pricing) } : {})
+
 /** A product card's settings with its prices, and each variant's, in the market's currency. */
 export function compatPrices(settings: O, pricing: Pricing, lang = "en", id?: string): O {
   /* The Bundles and upsells block's figures (lib/storelib-theme/compat/offers-app-block.ts), worked out again in the market: each option's price as its card, each discount the checkout's share. */
@@ -115,8 +129,9 @@ export function compatPrices(settings: O, pricing: Pricing, lang = "en", id?: st
     ...(offers ? { storelib_offers_shown: offers } : {}),
     price: shownPrice(settings.price, pricing),
     compare_price: shownPrice(settings.compare_price, pricing),
+    ...centsIn(settings, pricing),
     currency: pricing.currency,
-    variants: Array.isArray(settings.variants) ? (settings.variants as O[]).map((v) => ({ ...v, price: shownPrice(v.price, pricing), compare_price: shownPrice(v.compare_price, pricing) })) : settings.variants,
+    variants: Array.isArray(settings.variants) ? (settings.variants as O[]).map((v) => ({ ...v, price: shownPrice(v.price, pricing), compare_price: shownPrice(v.compare_price, pricing), ...(v && typeof v === "object" ? centsIn(v, pricing) : {}) })) : settings.variants,
   }
 }
 
