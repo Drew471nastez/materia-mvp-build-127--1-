@@ -130,6 +130,14 @@ export function eventGateFor(e: EventRow, viewer: Viewer, ticket: TicketView | n
  * outside a page's own view (the .ics route, the replay check).
  */
 export async function eventDetailsOpen(db: Db, e: EventRow, viewer: Viewer, now: number = Date.now()): Promise<boolean> {
+  /*
+    AND THE EVENT'S OWN RULE (round 90). An event for one tier, a product's
+    buyers or a level shows the others a teaser and no calendar link
+    (eventDetail: card.locked), but this check only knew about tickets, so
+    the .ics route handed any member the full description of a free event
+    meant for another tier.
+  */
+  if (!evaluateAccess(parseAccessRule(e.access), accessViewer(viewer)).ok) return false
   if (!isPaidEvent(e)) return true
   const tickets = await ticketsOf(db, viewer.userId, [e.id])
   return eventGateFor(e, viewer, tickets.get(e.id) ?? null, now).open
