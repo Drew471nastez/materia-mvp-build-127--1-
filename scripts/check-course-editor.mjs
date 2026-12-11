@@ -7,8 +7,8 @@
  * kept in the page:
  *
  *   EMPTY     one line and "Add a module"
- *   BUILD     a module comes with its first lesson, open; a second lesson
- *             is added and numbered 2
+ *   BUILD     a module comes with its first lesson; a second lesson is
+ *             added with Add lesson, numbered 2 and open
  *   LESSON    title, video upload or a YouTube/Vimeo link, notes, files,
  *             free preview; a bad link is said to be one
  *   UPLOAD    a video goes up with its real progress, then the lesson shows
@@ -79,8 +79,9 @@ window.fetch = async (input, init) => {
   const b = JSON.parse(init.body)
   window.__actions.push(b)
   await new Promise((r) => setTimeout(r, 120))
-  if (b.action === "add-module") { tree.courseId = tree.courseId || id(); tree.modules.push({ id: id(), title: b.title, lessons: [lesson("Lesson 1")] }) }
-  if (b.action === "add-lesson") tree.modules.find((m) => m.id === b.moduleId).lessons.push(lesson(b.title))
+  /* The ids the page made are kept, as lib/courses/manage.ts keeps them (round 33). */
+  if (b.action === "add-module") { tree.courseId = tree.courseId || id(); tree.modules.push({ id: b.moduleId || id(), title: b.title, lessons: [{ ...lesson(b.lessonTitle || "Lesson 1"), id: b.lessonId || id() }] }) }
+  if (b.action === "add-lesson") tree.modules.find((m) => m.id === b.moduleId).lessons.push({ ...lesson(b.title), id: b.lessonId || id() })
   if (b.action === "update-lesson") { const l = find(b.lessonId); if (b.title !== undefined) l.title = b.title; if (b.notes !== undefined) l.notes = b.notes; if (b.durationSeconds !== undefined) l.durationSeconds = b.durationSeconds; if (b.externalUrl !== undefined) l.externalUrl = b.externalUrl; if (typeof b.isPreview === "boolean") l.isPreview = b.isPreview }
   if (b.action === "order-lessons") { const m = tree.modules.find((x) => x.id === b.moduleId); m.lessons = b.ids.map((i) => m.lessons.find((l) => l.id === i)) }
   if (b.action === "upload-prepare") return json({ signedUrl: "https://storelib.com/__upload?token=x", token: "x", path: "c/course-media/" + b.lessonId + "/1-a.webm" })
@@ -92,12 +93,15 @@ window.fetch = async (input, init) => {
 const browser = await puppeteer.launch({ executablePath: CHROMIUM, args: ["--no-sandbox"] })
 /* A small real video, for the length the page reads from the file. */
 const videoFile = join(stubs, "lesson.webm")
+/* Round 91: without the player probe's sample video the file is 2 KB of nothing, which has no length to read; the length is then not checked, and the run says so. */
+let realVideo = true
 {
   const vp = join(root, ".course-player-probe/video.webm")
   try {
     writeFileSync(videoFile, readFileSync(vp))
   } catch {
     writeFileSync(videoFile, Buffer.alloc(2048))
+    realVideo = false
   }
 }
 
@@ -125,10 +129,13 @@ for (const [label, vp] of [
   await p.screenshot({ path: join(shots, `${label}-editor-empty.png`) })
 
   await p.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.includes("Add a module")).click())
-  await p.waitForSelector("[data-lesson-panel]")
-  expect(true, "BUILD: a module comes with its first lesson, open")
+  /* Round 91: a new module comes with its first lesson, closed, the caret in the module's name; Add lesson is what opens a lesson. */
+  await p.waitForFunction(() => document.querySelectorAll("[data-lesson]").length === 1 && !!document.querySelector("[data-add-lesson]"))
+  expect(true, "BUILD: a module comes with its first lesson")
   await p.evaluate(() => document.querySelector("[data-add-lesson]").click())
   await p.waitForFunction(() => document.querySelectorAll("[data-lesson]").length === 2)
+  await p.waitForSelector("[data-lesson-panel]")
+  expect(true, "BUILD: Add lesson opens the new lesson")
   const numbers = await p.evaluate(() => [...document.querySelectorAll("[data-lesson] > button")].map((b) => b.innerText.split("\n")[0]))
   expect(numbers.join(",") === "1,2", "BUILD: the second lesson is numbered 2", numbers)
   const panel = await p.evaluate(() => document.querySelector("[data-lesson-panel]").innerText)
@@ -149,7 +156,11 @@ for (const [label, vp] of [
   await sleep(400)
   const after = await p.evaluate(() => ({ panel: document.querySelector("[data-lesson-panel]").innerText, actions: window.__actions.map((a) => a.action) }))
   expect(after.actions.includes("upload-prepare") && after.actions.includes("upload-complete"), "UPLOAD: prepared, sent, completed", after.actions)
-  expect(/Private, only buyers can watch/.test(after.panel) && after.actions.includes("update-lesson"), "UPLOAD: the lesson shows its private video, and its length is saved", after.panel.replace(/\s+/g, " ").slice(0, 160))
+  if (realVideo) expect(/Private, only buyers can watch/.test(after.panel) && after.actions.includes("update-lesson"), "UPLOAD: the lesson shows its private video, and its length is saved", after.panel.replace(/\s+/g, " ").slice(0, 160))
+  else {
+    expect(/Private, only buyers can watch/.test(after.panel), "UPLOAD: the lesson shows its private video", after.panel.replace(/\s+/g, " ").slice(0, 160))
+    console.log("  skip  UPLOAD: its length is saved (no sample video at .course-player-probe/video.webm)")
+  }
   await p.screenshot({ path: join(shots, `${label}-editor-lesson.png`), fullPage: true })
 
   /* Order: the open lesson (the second, just added) moved up is first */
@@ -160,6 +171,9 @@ for (const [label, vp] of [
     () => expect(false, "ORDER: move up puts the lesson first, and the new order is sent"),
   )
 
+  /* Round 91: the module's cover button, the one control the desktop row drew under 32px (48 by 27). */
+  const cover = await p.evaluate(() => { const r = document.querySelector("[data-cover-thumb=bar] button")?.getBoundingClientRect(); return r ? { w: Math.round(r.width), h: Math.round(r.height * 10) / 10 } : null })
+  console.log(`        module cover button ${JSON.stringify(cover)}`)
   const fit = await p.evaluate(() => {
     const small = [...document.querySelectorAll("[data-course-editor] button")].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 32).map((b) => b.getAttribute("aria-label") || b.textContent.trim())
     return { scroll: document.scrollingElement.scrollWidth, width: innerWidth, small }

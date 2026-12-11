@@ -365,7 +365,7 @@ function CoverThumb({ url, label, onChange, notify, size }: { url: string | null
     }
   }
   return (
-    <span className={cn("relative shrink-0 overflow-hidden rounded-md border border-black/[0.06] bg-[#f1f2f4]", size === "bar" ? "block h-[42px] w-14 sm:aspect-[16/9] sm:h-auto sm:w-12" : "block aspect-[16/9] w-full max-w-[240px] rounded-xl")} data-cover-thumb={size}>
+    <span className={cn("relative shrink-0 overflow-hidden rounded-md border border-black/[0.06] bg-[#f1f2f4]", size === "bar" ? "block h-[42px] w-14 sm:h-[34px] sm:w-[60px]" : "block aspect-[16/9] w-full max-w-[240px] rounded-xl")} data-cover-thumb={size}>
       {url ? (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img src={url} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
