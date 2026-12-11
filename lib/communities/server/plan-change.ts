@@ -78,6 +78,21 @@ export interface StripeSub {
   items: { data: { id: string; price?: { id: string } | null }[] }
   /** The fee Stripe takes on every invoice of this subscription (lib/memberships/billing membershipFee). */
   application_fee_percent?: number | null
+  /** The creator's own rate put on it at checkout (lib/tax/membership.ts), as Stripe returns it: added on top unless inclusive. */
+  default_tax_rates?: { percentage?: number | null; inclusive?: boolean | null }[] | null
+}
+
+/**
+ * The tax Stripe adds ON TOP of a price on this subscription's invoices (round 90): its exclusive default rates. Stripe
+ * takes application_fee_percent of the invoice's total, tax and all, so the percent is worked out on the price plus this.
+ * A tax inside the price, or Stripe Tax (worked out at payment, not known here), adds 0.
+ */
+export function addedTaxCentsOf(sub: Pick<StripeSub, "default_tax_rates">, amountCents: number): number {
+  if (!(amountCents > 0) || !Array.isArray(sub.default_tax_rates)) return 0
+  return sub.default_tax_rates.reduce((n, t) => {
+    const pct = Number(t?.percentage)
+    return t && t.inclusive !== true && Number.isFinite(pct) && pct > 0 ? n + Math.round((amountCents * pct) / 100) : n
+  }, 0)
 }
 
 export interface PlanChangeDeps {
@@ -91,17 +106,18 @@ export interface PlanChangeDeps {
    * The fee percent for the new price, as a new subscription to it would carry (lib/memberships/billing membershipFee).
    * Null when it could not be worked out: the subscription then keeps the percent it has. Optional, so older callers keep working.
    */
-  feePercent?: (amountCents: number, currency: string) => Promise<number | null>
+  feePercent?: (amountCents: number, currency: string, addedTaxCents?: number) => Promise<number | null>
   /** The member's email that their plan changed (MEMBERSHIP_PLAN_CHANGED), from the row as it now is. Never throws. */
   tell: (membershipId: string, extra: { fromTitle: string; changeKind: ChangeKind; changeId: string }) => Promise<unknown>
 }
 
 export function defaultPlanChangeDeps(db: Db, creatorId?: string | null): PlanChangeDeps {
   return {
-    feePercent: async (amountCents, currency) => {
+    feePercent: async (amountCents, currency, addedTaxCents = 0) => {
       if (!creatorId || !(amountCents > 0)) return null
       const { membershipFee } = await import("@/lib/memberships/billing")
-      const fee = await membershipFee(db as never, creatorId, amountCents, currency.toUpperCase())
+      /* The fee on the price; its percent on the price plus the tax added on top (round 90), as the membership checkout does. */
+      const fee = await membershipFee(db as never, creatorId, amountCents, currency.toUpperCase(), addedTaxCents > 0 ? amountCents + addedTaxCents : undefined)
       return Number.isFinite(fee.percent) ? fee.percent : null
     },
     retrieve: async (id) => {
@@ -332,7 +348,7 @@ export async function applyPlanChange(db: Db, community: CommunityRow, person: P
   const oldPercent = typeof v.sub.application_fee_percent === "number" ? v.sub.application_fee_percent : null
   let newPercent: number | null = null
   try {
-    newPercent = deps.feePercent ? await deps.feePercent(v.amountCents, (v.plan.currency || "usd").toLowerCase()) : null
+    newPercent = deps.feePercent ? await deps.feePercent(v.amountCents, (v.plan.currency || "usd").toLowerCase(), addedTaxCentsOf(v.sub, v.amountCents)) : null
   } catch {
     newPercent = null
   }

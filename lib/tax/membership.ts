@@ -109,15 +109,25 @@ export async function membershipTaxQuote(
 export async function membershipTaxForSubscription(
   db: Db,
   sale: { creatorId: string; productId: string; amountCents: number; currency: string; country: string | null; ip: string | null; customerId: string },
-): Promise<{ automaticTax?: true; taxRateIds?: string[]; source: TaxSource }> {
+): Promise<{
+  automaticTax?: true
+  taxRateIds?: string[]
+  source: TaxSource
+  /**
+   * The tax Stripe will add ON TOP of each invoice's price, when it is known here (the creator's own rate, added
+   * rather than included): 0 otherwise. Stripe takes a subscription's application_fee_percent of the invoice's
+   * total, tax and all, so the checkout works the percent out on the price plus this (round 90).
+   */
+  addedTaxCents: number
+}> {
   if (stripeTaxOn()) {
     if (sale.ip) await stripe.customers.update(sale.customerId, { tax: { ip_address: sale.ip } })
     else if (sale.country) await stripe.customers.update(sale.customerId, { address: { country: sale.country } })
-    else return { source: "none" }
-    return { automaticTax: true, source: "stripe_tax" }
+    else return { source: "none", addedTaxCents: 0 }
+    return { automaticTax: true, source: "stripe_tax", addedTaxCents: 0 }
   }
   const quote = await membershipTaxQuote(db, { ...sale })
-  if (!quote || !quote.rateBps || !sale.country) return { source: "none" }
+  if (!quote || !quote.rateBps || !sale.country) return { source: "none", addedTaxCents: 0 }
   const rate = await stripe.taxRates.create(
     {
       display_name: quote.label.replace(/\s+\d+(\.\d+)?%$/, "").slice(0, 50) || "Tax",
@@ -129,7 +139,7 @@ export async function membershipTaxForSubscription(
     },
     { idempotencyKey: `storelib-tax-rate:${sale.creatorId}:${sale.country}:${quote.rateBps}:${quote.included ? "in" : "ex"}` },
   )
-  return { taxRateIds: [rate.id], source: "creator" }
+  return { taxRateIds: [rate.id], source: "creator", addedTaxCents: quote.included ? 0 : Math.max(0, Math.round(quote.taxCents)) }
 }
 
 /**

@@ -34,6 +34,34 @@ export function isPayoutLedgerSkip(e: unknown): boolean {
   return e instanceof PayoutLedgerSkip || (e as { skip?: unknown } | null)?.skip === true
 }
 
+/*
+  A PAYOUT ONLY MOVES FORWARD (round 90). Stripe does not promise the order of its events and sends one again when a
+  delivery failed, so a payout.created or payout.updated from before a payout was paid (or failed) can arrive after it.
+  The row took whatever came last: a paid payout read "pending" or "in transit" on Payouts and in the admin, and a
+  failed one read as on its way, which also stopped the "payout still failed" reminder (lib/notify/conditions). Each
+  status has a place, and an event never takes the row back to an earlier one. A paid payout the bank sends back is
+  failed after paid, which is forward, so it is taken.
+*/
+const PAYOUT_STEP: Record<string, number> = { pending: 0, in_transit: 1, paid: 2, failed: 3, canceled: 3 }
+
+export function payoutStep(status: string | null | undefined): number {
+  return PAYOUT_STEP[String(status ?? "")] ?? 0
+}
+
+/** The status (and why it failed) to write for this event: the event's, unless the row already holds a later one. */
+export async function payoutStatusToWrite(
+  admin: { from: (table: string) => any }, // eslint-disable-line @typescript-eslint/no-explicit-any
+  payout: Pick<Stripe.Payout, "id" | "status"> & { failure_code?: string | null; failure_message?: string | null },
+): Promise<{ status: string; failure_code: string | null; failure_message: string | null }> {
+  const incoming = { status: String(payout.status), failure_code: payout.failure_code || null, failure_message: payout.failure_message || null }
+  const { data, error } = await admin.from("payouts").select("status, failure_code, failure_message").eq("stripe_payout_id", payout.id).maybeSingle()
+  /* Unread is not "nothing there": thrown, so Stripe sends the event again rather than a status being written over. */
+  if (error) throw new Error(`payout ${payout.id} not read: ${error.message}`)
+  const kept = data as { status?: string | null; failure_code?: string | null; failure_message?: string | null } | null
+  if (!kept?.status || payoutStep(kept.status) <= payoutStep(incoming.status)) return incoming
+  return { status: kept.status, failure_code: kept.failure_code ?? null, failure_message: kept.failure_message ?? null }
+}
+
 /** Connected-account payout lifecycle (Connect webhook destination). */
 export async function handleConnectPayoutEvent(admin: SupabaseClient, event: Stripe.Event): Promise<void> {
   if (!isConnectPayoutEvent(event.type)) return
@@ -56,19 +84,18 @@ export async function handleConnectPayoutEvent(admin: SupabaseClient, event: Str
         : null
 
   {
+    const standing = await payoutStatusToWrite(admin, payout)
     const { error: upsertError } = await admin.from("payouts").upsert(
       {
         creator_id: creator.id,
         stripe_payout_id: payout.id,
         amount_cents: payout.amount,
         currency: payout.currency,
-        status: payout.status,
+        ...standing,
         arrival_date: arrivalDate,
         description: payout.description,
         destination,
         method: payout.method,
-        failure_code: (payout as { failure_code?: string }).failure_code || null,
-        failure_message: (payout as { failure_message?: string }).failure_message || null,
         stripe_created: new Date(payout.created * 1000).toISOString(),
         webhook_received_at: new Date().toISOString(),
       },

@@ -267,6 +267,20 @@ async function main() {
     const sent6: Record<string, unknown>[] = []
     await applyPlanChange(world() as never, community, person, { tierId: "t-pre", interval: "month" }, deps({ retrieve: subWith, feePercent: async () => 13, update: async (_id, params) => { sent6.push(params); return {} } }))
     check("r35 the same percent: nothing extra sent", !sent6.some((x) => "application_fee_percent" in x), sent6)
+
+    /*
+      Round 90: Stripe takes the fee percent of the invoice's total, tax and all. With the creator's own rate added on
+      top (the subscription's default_tax_rates, lib/tax/membership.ts), the percent is worked out on the price plus
+      that tax, as the membership checkout does, so the upgrade's invoice pays the fee on the price alone.
+    */
+    const asked: unknown[][] = []
+    const taxedSub = async () => ({ ...(await subWith()), default_tax_rates: [{ percentage: 20, inclusive: false }] })
+    await applyPlanChange(world() as never, community, person, { tierId: "t-pre", interval: "month" }, deps({ retrieve: taxedSub, feePercent: async (...args: unknown[]) => { asked.push(args); return 8.4 }, update: async () => ({}) }))
+    const [price, , added] = (asked[0] ?? []) as [number, string, number | undefined]
+    check("r90 a 20% tax added on top: the percent is asked for on the price plus that tax", price > 0 && added === Math.round(price * 0.2), asked)
+    const askedIn: unknown[][] = []
+    await applyPlanChange(world() as never, community, person, { tierId: "t-pre", interval: "month" }, deps({ retrieve: async () => ({ ...(await subWith()), default_tax_rates: [{ percentage: 20, inclusive: true }] }), feePercent: async (...args: unknown[]) => { askedIn.push(args); return 8.4 }, update: async () => ({}) }))
+    check("r90   a tax inside the price adds nothing", !((askedIn[0]?.[2] as number | undefined) ?? 0), askedIn)
   }
   {
     /* A change that is not paid first (here: monthly to yearly on the same plan) carries the percent in the same call. */

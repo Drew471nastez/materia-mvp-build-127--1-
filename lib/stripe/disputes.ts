@@ -81,6 +81,28 @@ export async function disputeContext(dispute: Stripe.Dispute, accountFromEvent: 
 }
 
 /**
+ * WHERE THE CASE IS NOW, not where it was when an event was sent (round 90).
+ * Stripe resends an event whose delivery failed for up to three days and
+ * does not promise their order, so a charge.dispute.created or .updated can
+ * arrive after the bank has decided. Read from Stripe with the key the
+ * dispute lives under. Null when it cannot be read: the event is then acted
+ * on as before.
+ */
+export async function disputeStatusNow(ctx: Pick<DisputeContext, "onPlatform" | "accountId">, disputeId: string): Promise<string | null> {
+  try {
+    const now = ctx.onPlatform || !ctx.accountId ? await stripe.disputes.retrieve(disputeId) : await stripe.disputes.retrieve(disputeId, {}, { stripeAccount: ctx.accountId })
+    return typeof now?.status === "string" ? now.status : null
+  } catch {
+    return null
+  }
+}
+
+/** Decided for the seller (won), or an inquiry the bank closed: nothing is to be taken from them, and nothing held. */
+export function closedForSeller(status: string | null | undefined): boolean {
+  return status === "won" || status === "warning_closed"
+}
+
+/**
  * The creator a dispute belongs to. The account the money went to decides
  * first (it is where the money is); then the creator the checkout named;
  * then the order the payment wrote.

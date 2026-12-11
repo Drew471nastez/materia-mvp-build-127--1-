@@ -260,7 +260,8 @@ async function main() {
 
     const hook = read("app/api/stripe/webhook/route.ts")
     const created = hook.slice(hook.indexOf('if (event.type === "charge.dispute.created") {'), hook.indexOf('if (event.type === "charge.dispute.closed") {'))
-    check("the webhook posts the tip before the dispute takes it back", /noteTipDispute\(supabaseAdmin, paymentIntentId, "opened"\)\n\s*if \(!inquiry\) await takeBack\(\)/.test(created))
+    /* Changed on purpose (Round 90): money moves and access closes only while the case is open (`moves` is !inquiry and not already decided for the seller), so a late created event after a won dispute takes nothing (tests/money-path-r90). */
+    check("the webhook posts the tip before the dispute takes it back", /noteTipDispute\(supabaseAdmin, paymentIntentId, "opened"\)\n\s*if \(moves\) await takeBack\(\)/.test(created))
     check("  on an inquiry turned chargeback too, and on the close", /noteTipDispute\(supabaseAdmin, paymentIntentId, "opened"\)\n\s*const taken = await takeBack\(\)/.test(hook) && /noteTipDispute\(supabaseAdmin, paymentIntentId, dispute\.status === "won" \? "won" : "lost"\)/.test(hook))
   }
 

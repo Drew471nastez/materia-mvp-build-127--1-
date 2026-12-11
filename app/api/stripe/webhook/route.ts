@@ -18,13 +18,13 @@ import { syncChargeRefund } from "@/lib/stripe/refund-sync"
 import { closeAccessForDispute, disputedProductName, markPaymentDisputed, reopenAccessAfterWonDispute, restorePaymentAfterWonDispute } from "@/lib/stripe/dispute-orders"
 import { communityAccessAfterEntitlement } from "@/lib/communities/server/payment-hooks"
 import { disputeFeeMinor, isClosed, isInquiry, outcomeOf } from "@/lib/stripe/dispute-facts"
-import { disputeContext, disputeCreator, giveBackAfterWon, readDispute, reversedFor, saveDispute, takeBackForDispute } from "@/lib/stripe/disputes"
+import { closedForSeller, disputeContext, disputeCreator, disputeStatusNow, giveBackAfterWon, readDispute, reversedFor, saveDispute, takeBackForDispute } from "@/lib/stripe/disputes"
 import { decimalsOf } from "@/lib/payments/money"
 import { toLedger } from "@/lib/payments/ledger-currency"
 import { emit, type EmitInput } from "@/lib/notify/outbox"
 import { raiseSaleEvents } from "@/lib/orders/sale-events"
 import { claimStripeEvent, noteStripeEvent, postLedger, stripeEventHandled } from "@/lib/payments/ledger"
-import { isPayoutLedgerSkip, PayoutLedgerSkip } from "@/lib/stripe/connect-payout-webhook"
+import { isPayoutLedgerSkip, PayoutLedgerSkip, payoutStatusToWrite } from "@/lib/stripe/connect-payout-webhook"
 import { forgetPayoutsRead } from "@/lib/payments/payouts-read-cache"
 import { verifyStripeEvent } from "@/lib/stripe/webhook-secrets"
 import { reportError } from "@/lib/observability/report"
@@ -1508,19 +1508,19 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
 
     // Upsert payout record in DB (keyed by the payout, so a replay writes the same row)
     {
+      /* Never back to an earlier status because an older event came late (lib/stripe/connect-payout-webhook, round 90). */
+      const standing = await payoutStatusToWrite(supabaseAdmin, payout)
       const { error: upsertError } = await supabaseAdmin.from("payouts").upsert(
         {
           creator_id: creator.id,
           stripe_payout_id: payout.id,
           amount_cents: payout.amount,
           currency: payout.currency,
-          status: payout.status,
+          ...standing,
           arrival_date: arrivalDate,
           description: payout.description,
           destination,
           method: payout.method,
-          failure_code: (payout as any).failure_code || null,
-          failure_message: (payout as any).failure_message || null,
           stripe_created: new Date(payout.created * 1000).toISOString(),
           webhook_received_at: new Date().toISOString(),
         },
@@ -1774,6 +1774,15 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
       const disputeFeeCents = ctx.onPlatform ? 0 : disputeFeeMinor((dispute as { balance_transactions?: unknown }).balance_transactions)
       const evidenceDueBy = dispute.evidence_details?.due_by ? new Date(dispute.evidence_details.due_by * 1000).toISOString() : null
       const paymentIntentId = ctx.paymentIntentId
+      /*
+        AN EVENT THAT CAME AFTER THE DECISION (round 90). A created or updated event delivered once the bank had
+        decided for the seller took their share back, held it on their balance and closed the buyer's library, and
+        the closed event that would give it back had already been handled. Stripe's dispute as it is now decides:
+        won (or an inquiry closed), and this event moves no money and marks nothing. Lost: the share stays taken,
+        as it would have been in order.
+      */
+      const statusNow = event.type === "charge.dispute.closed" ? dispute.status : await disputeStatusNow(ctx, dispute.id)
+      const decidedForSeller = event.type !== "charge.dispute.closed" && closedForSeller(statusNow)
       const disputeFacts = {
         disputeId: dispute.id,
         amountCents: dispute.amount,
@@ -1870,26 +1879,28 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
           amount_minor: disputeAmountCents,
           currency: disputeCurrency,
           reason: dispute.reason || null,
-          status: dispute.status,
+          status: decidedForSeller && statusNow ? statusNow : dispute.status,
           inquiry,
           evidence_due_by: evidenceDueBy,
           opened_at: new Date(dispute.created * 1000).toISOString(),
         })
 
         /* A OnePage tip: on the balance before the dispute takes it back, and marked disputed (lib/onepage/tips-ledger). */
-        if (!inquiry) await (await import("@/lib/onepage/tips-ledger")).noteTipDispute(supabaseAdmin, paymentIntentId, "opened")
-        if (!inquiry) await takeBack()
+        /* Money moves only for a case still open (or lost): never for one already decided for the seller. */
+        const moves = !inquiry && !decidedForSeller
+        if (moves) await (await import("@/lib/onepage/tips-ledger")).noteTipDispute(supabaseAdmin, paymentIntentId, "opened")
+        if (moves) await takeBack()
 
         /* The sale's rows: marked disputed only when money moved (an inquiry leaves them sales), and named in the email either way. */
         let productName: string | null = null
         let orderId: string | null = null
         if (paymentIntentId) {
           try {
-            const rows = inquiry
+            const rows = !moves
               ? (((await supabaseAdmin.from("orders").select("id, product_id").eq("stripe_payment_intent_id", paymentIntentId)).data ?? []) as Array<{ id: string; product_id: string | null }>)
               : await markPaymentDisputed(supabaseAdmin, paymentIntentId)
             /* The bank holds the money: the product leaves the buyer's library until the dispute is won (lib/stripe/dispute-orders). */
-            if (!inquiry) await closeAccessForDispute(supabaseAdmin, paymentIntentId, "stripe_payment_intent_id", communityAccessAfterEntitlement)
+            if (moves) await closeAccessForDispute(supabaseAdmin, paymentIntentId, "stripe_payment_intent_id", communityAccessAfterEntitlement)
             orderId = rows[0]?.id ?? null
             const productIds = [...new Set(rows.map((r) => r.product_id).filter((id): id is string => !!id))]
             if (productIds.length > 0) {
@@ -2061,9 +2072,9 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
 
       /* Evidence submitted, a status that moved: each update is its own Stripe event. */
       if (event.type === "charge.dispute.updated") {
-        await saveDispute(supabaseAdmin, { stripe_dispute_id: dispute.id, status: dispute.status, inquiry, evidence_due_by: evidenceDueBy })
-        /* An inquiry the bank turned into a chargeback on the same case: the money moves now, once. */
-        if (!inquiry && !isClosed(dispute.status)) {
+        await saveDispute(supabaseAdmin, { stripe_dispute_id: dispute.id, status: decidedForSeller && statusNow ? statusNow : dispute.status, inquiry, evidence_due_by: evidenceDueBy })
+        /* An inquiry the bank turned into a chargeback on the same case: the money moves now, once. Not once the case is decided for the seller. */
+        if (!inquiry && !isClosed(dispute.status) && !decidedForSeller) {
           await (await import("@/lib/onepage/tips-ledger")).noteTipDispute(supabaseAdmin, paymentIntentId, "opened")
           const taken = await takeBack()
           if (taken && paymentIntentId) {

@@ -171,7 +171,6 @@ export async function POST(request: Request) {
 
   try {
     const price = await ensurePrice(admin, plan, product, interval)
-    const fee = await membershipFee(admin, creator.id, price.amountCents, (plan.currency || PLAN_CURRENCY).toUpperCase())
     const customerId = await buyerCustomer(admin, { email, name, userId: user?.id ?? null })
     if (paymentMethodId) await stripe.paymentMethods.attach(paymentMethodId, { customer: customerId })
     /* Round AG: the tax this buyer pays, the same the checkout showed (lib/tax/membership.ts): Stripe Tax, the creator's rate, or none. */
@@ -185,6 +184,13 @@ export async function POST(request: Request) {
       ip: buyerIp(h),
       customerId,
     })
+    /*
+      THE FEE ON THE PRICE, AS A PERCENT OF WHAT STRIPE WILL CHARGE (round 90). A subscription's application_fee_percent
+      is taken of the invoice's total, so with a tax added on top the first payment paid Storelib's fee on the tax too
+      ($20 + $4 tax at 4.25%: $1.02 rather than $0.85). The fee is worked out on the price, and its percent on the price
+      plus the tax added, as each renewal's exact fee is (lib/memberships/webhook.ts exactRenewalFee).
+    */
+    const fee = await membershipFee(admin, creator.id, price.amountCents, (plan.currency || PLAN_CURRENCY).toUpperCase(), taxing.addedTaxCents > 0 ? price.amountCents + taxing.addedTaxCents : undefined)
     const created = await createSubscription({
       automaticTax: taxing.automaticTax,
       taxRateIds: taxing.taxRateIds,

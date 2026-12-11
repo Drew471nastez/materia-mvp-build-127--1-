@@ -6,6 +6,7 @@ import { lineMoney } from "@/lib/analytics/reports"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { readStoreCurrency } from "@/lib/store/selling-currency-read"
 import { inStoreCurrency } from "@/lib/money/report-currency-server"
+import { allPages } from "@/lib/payments/paged-read"
 
 /**
  * GET /api/stripe/revenue-chart?timeframe=today|yesterday|last_7|this_month|last_90|last_365|all_time
@@ -142,17 +143,24 @@ export async function GET(request: Request) {
       seriesEndDate = new Date(rangeEnd)
     }
 
-    let query = adminSupabase
-      .from("orders")
-      .select("status, amount_cents, fee_cents, refund_amount_cents, created_at, currency")
-      .in("product_id", productIds)
-      .in("status", ["completed", "refunded"])
-      .order("created_at", { ascending: true })
-
-    if (createdGte) query = query.gte("created_at", createdGte.toISOString())
-    if (createdLte) query = query.lte("created_at", createdLte.toISOString())
-
-    const { data: inPeriod } = await query
+    /*
+      EVERY SALE OF THE PERIOD, A PAGE AT A TIME (lib/payments/paged-read). One read stops at 1,000 rows, and this one
+      is oldest first: a store past its thousandth sale in the period had its newest sales left off the chart and its
+      totals (round 90). A page that fails fails the chart rather than drawing part of the sales.
+    */
+    const gte = createdGte ? createdGte.toISOString() : null
+    const lte = createdLte ? createdLte.toISOString() : null
+    const { data: inPeriod } = await allPages((from, to) => {
+      let query = adminSupabase
+        .from("orders")
+        .select("id, status, amount_cents, fee_cents, refund_amount_cents, created_at, currency")
+        .in("product_id", productIds)
+        .in("status", ["completed", "refunded"])
+      if (gte) query = query.gte("created_at", gte)
+      if (lte) query = query.lte("created_at", lte)
+      return query.order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to)
+    })
+    if (!inPeriod) return NextResponse.json({ error: "Revenue could not be loaded. Try again in a moment." }, { status: 503 })
 
     /*
       IN THE STORE'S CURRENCY. Every sale counts, each converted at its own
