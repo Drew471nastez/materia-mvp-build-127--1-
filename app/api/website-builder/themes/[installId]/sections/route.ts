@@ -227,7 +227,7 @@ async function readGET(req: Request, { params }: Params) {
   return NextResponse.json({
     page,
     sections: clean,
-    has_draft: data?.draft_sections !== null,
+    has_draft: !!data && data.draft_sections !== null,
     /* What a save of this page sends back as base_version (lib/website-builder/draft-version.ts). */
     version: pageVersion(data),
     ...(reviewsOn ? { reviews_on: true } : {}),
