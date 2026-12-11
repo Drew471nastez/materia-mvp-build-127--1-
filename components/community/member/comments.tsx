@@ -84,6 +84,7 @@ import { relativeTime } from "@/lib/communities/format"
 import { EMBED_NAMES, MAX_COMMENT_GIFS, MAX_COMMENT_MEDIA } from "@/lib/communities/post-media"
 import type { CommentView, FeedPostView, PostMedia, ViewerView } from "@/lib/communities/types"
 import { api, apiBase } from "./api"
+import { goneOnce } from "./comment-gone"
 import { holdAnchor, LAND_MS, landComment, scrollCommentIntoView } from "./arrive"
 import { BodyText } from "./body-text"
 import type { ConfirmState, ReportTargetRef } from "./dialogs"
@@ -134,6 +135,8 @@ interface Rows {
   media: boolean
   /** The people on screen, for "@" in a reply. */
   nearby: () => MentionPerson[]
+  /** A comment deleted or removed here: the post's count comes down by one, once, whether this or the live change is first (./comment-gone). */
+  gone: (id: string) => void
 }
 
 export interface CommentsPageData {
@@ -464,13 +467,14 @@ export function CommentsSection({ post, slug, viewer, initial, me: givenMe = nul
     }
     return out
   }, [viewer.userId])
-  const rows: Rows = { ...rowsBase, media: mediaReady, nearby }
+  const onCountRef = useRef(onCount)
+  onCountRef.current = onCount
+  const [countGone] = useState(() => goneOnce(() => onCountRef.current))
+  const rows: Rows = { ...rowsBase, media: mediaReady, nearby, gone: countGone }
 
   /* Somebody else's comment, by id from the post's channel, read through the gate and landed at the end of its list. */
   const cursorRef = useRef(cursor)
   cursorRef.current = cursor
-  const onCountRef = useRef(onCount)
-  onCountRef.current = onCount
   useEffect(() => {
     if (visitor) return
     const taken = new Set<string>()
@@ -534,8 +538,8 @@ export function CommentsSection({ post, slug, viewer, initial, me: givenMe = nul
     const gone = (id: string) => {
       const list = listRef.current
       if (!list?.some((c) => c.id === id || c.replies.some((r) => r.id === id))) return
-      update(id, (x) => (x.replies.length ? { ...x, deleted: true, body: "Deleted", author: null, media: undefined, canEdit: false, canModerate: false, reactionCount: 0 } : null))
-      onCountRef.current?.(-1)
+      update(id, (x) => (x.deleted ? x : x.replies.length ? { ...x, deleted: true, body: "Deleted", author: null, media: undefined, canEdit: false, canModerate: false, reactionCount: 0 } : null))
+      countGone(id)
     }
     return listenLive(post.communityId, post.id, "comment-change", (p) => {
       const id = typeof p.commentId === "string" ? p.commentId : ""
@@ -1229,6 +1233,7 @@ function CommentItem({
               return false
             }
             update(c.id, (x) => (x.replies.length ? { ...x, deleted: true, body: "Deleted", author: null, canEdit: false, canModerate: false, reactionCount: 0 } : null))
+            rows.gone(c.id)
             toast("Comment deleted")
             return true
           },
@@ -1257,6 +1262,7 @@ function CommentItem({
               return false
             }
             update(c.id, (x) => (x.replies.length ? { ...x, deleted: true, body: "Removed by a moderator", author: null, canEdit: false, canModerate: false } : null))
+            rows.gone(c.id)
             toast("Comment removed")
             return true
           },
