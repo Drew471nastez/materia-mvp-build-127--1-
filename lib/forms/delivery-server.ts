@@ -12,7 +12,9 @@ import { answerText, type Answer } from "./definition"
 import { MAX_ATTEMPTS, retryDelayMs, signWebhook, webhookUrlProblem } from "./webhook"
 import { FORM_UPLOAD_BUCKET } from "./uploads-server"
 import { expireUnpaidBookings } from "./booking-payment"
-import { visitorBookingMail } from "@/lib/bookings/emails"
+import { visitorBookingMail, when as bookingWhen } from "@/lib/bookings/emails"
+import { emailLanguageFor } from "@/lib/emails/words-server"
+import { et, inEmailLanguage } from "@/lib/emails/words"
 import { bookingManagePath } from "@/lib/bookings/manage-token"
 import type { StoredLocation } from "@/lib/bookings/calendar-file"
 
@@ -205,6 +207,17 @@ function when(iso: string, tz: string | null | undefined): string {
   }
 }
 
+/** The booking form's own time zone (its booking settings), or null. */
+async function bookingZone(db: Db, formId: string, ownerId: string): Promise<string | null> {
+  try {
+    const { data: f } = await db.from("native_forms").select("published").eq("id", formId).eq("owner_id", ownerId).maybeSingle()
+    const tz = (f?.published as { booking?: { timezone?: unknown } } | null)?.booking?.timezone
+    return typeof tz === "string" && tz ? tz : null
+  } catch {
+    return null
+  }
+}
+
 function answerFacts(answers: Answer[]): { label: string; value: string }[] {
   return answers.map((a) => ({ label: a.label, value: a.type === "file" ? a.file?.name || "File" : answerText(a) || "No answer" }))
 }
@@ -227,12 +240,7 @@ async function ownerEmail(db: Db, job: JobRow, s: SubmissionRow, booking: Bookin
     ? `${platformOrigin()}/app/bookings?booking=${encodeURIComponent(booking.id)}`
     : `${platformOrigin()}/app/contacts/forms?form=${encodeURIComponent(job.form_id)}&view=responses&response=${encodeURIComponent(s.id)}`
   const who = s.contact_name || s.contact_email || "Someone"
-  let ownerZone: string | null = null
-  if (booking) {
-    const { data: f } = await db.from("native_forms").select("published").eq("id", job.form_id).eq("owner_id", job.owner_id).maybeSingle()
-    const tz = (f?.published as { booking?: { timezone?: unknown } } | null)?.booking?.timezone
-    ownerZone = typeof tz === "string" ? tz : null
-  }
+  const ownerZone = booking ? await bookingZone(db, job.form_id, job.owner_id) : null
   const subject = booking ? `${booking.status === "confirmed" ? "New booking" : "Booking request"}: ${s.form_title}`.slice(0, 200) : `New response: ${s.form_title}`.slice(0, 200)
   const slot = booking ? [{ label: booking.status === "confirmed" ? "Time" : "Requested time", value: `${when(booking.starts_at, ownerZone)}${booking.status === "pending" ? " (waiting for your answer)" : ""}` }] : []
   const mail = platformEmail({
@@ -254,6 +262,16 @@ async function visitorEmail(db: Db, job: JobRow, s: SubmissionRow, booking: Book
   const identity = await resolveCreatorIdentityForUser(db, job.owner_id).catch(() => null)
   const confirmed = job.provider === "booking_confirmed"
   /*
+    Round 91: in the store's language (lib/emails/words-server.ts, the store's
+    default language with its approved and Storelib's curated words), and in
+    the visitor's zone, else the booking form's own zone, never UTC.
+  */
+  const [language, formZone] = await Promise.all([
+    identity?.creatorId ? emailLanguageFor(identity.creatorId, null).catch(() => null) : Promise.resolve(null),
+    bookingZone(db, job.form_id, job.owner_id),
+  ])
+  const zone = booking.visitor_timezone || formZone
+  /*
     Round AR: a confirmation carries the .ics and "Add to Google Calendar",
     where it happens, and the signed link to change or cancel; a request
     received says it waits for the creator (lib/bookings/emails.ts). A
@@ -266,15 +284,17 @@ async function visitorEmail(db: Db, job: JobRow, s: SubmissionRow, booking: Book
     try {
       manageUrl = `${platformOrigin()}${bookingManagePath(booking.id)}`
     } catch {}
-    const mail = visitorBookingMail({
-      kind: confirmed ? "confirmed" : "requested",
-      title: s.form_title,
-      booking: { id: booking.id, startsAt: booking.starts_at, endsAt: booking.ends_at, visitorTimezone: booking.visitor_timezone, ownerTimezone: "UTC", location: booking.location || null, sequence: booking.reschedule_count || 0 },
-      hostName: host,
-      hostEmail: identity?.replyTo || identity?.sellerEmail || null,
-      visitorEmail: s.contact_email,
-      manageUrl,
-    })
+    const mail = inEmailLanguage(language?.lang, language?.words, () =>
+      visitorBookingMail({
+        kind: confirmed ? "confirmed" : "requested",
+        title: s.form_title,
+        booking: { id: booking.id, startsAt: booking.starts_at, endsAt: booking.ends_at, visitorTimezone: booking.visitor_timezone, ownerTimezone: formZone || "UTC", location: booking.location || null, sequence: booking.reschedule_count || 0 },
+        hostName: host,
+        hostEmail: identity?.replyTo || identity?.sellerEmail || null,
+        visitorEmail: s.contact_email!,
+        manageUrl,
+      }),
+    )
     const sent = await sendEmail({
       to: s.contact_email,
       subject: mail.subject,
@@ -291,16 +311,20 @@ async function visitorEmail(db: Db, job: JobRow, s: SubmissionRow, booking: Book
     return
   }
   if (confirmed || job.provider === "visitor_email") throw permanent("The booking changed before this email went out.")
-  const at = when(booking.starts_at, booking.visitor_timezone)
-  const subject = (confirmed ? `Confirmed: ${s.form_title}, ${at}` : `Not available: ${s.form_title}`).slice(0, 200)
+  /* What is left is a declined request: the time they asked for is not available. */
   const name = identity?.fromName || "Storelib"
-  const mail = platformEmail({
-    subject,
-    heading: confirmed ? "Your booking is confirmed" : "That time is not available",
-    paragraphs: confirmed
-      ? [`Your booking is confirmed for ${at}.`, "Reply to this email if you need to change it."]
-      : [`The time you asked for, ${at}, is not available.`, "Reply to this email or book another time."],
-    sender: identity?.fromName ? { kind: "store", name } : null,
+  const { subject, mail } = inEmailLanguage(language?.lang, language?.words, () => {
+    const at = bookingWhen(booking.starts_at, zone)
+    const subject = et("Not available: {title}", { title: s.form_title }).slice(0, 200)
+    return {
+      subject,
+      mail: platformEmail({
+        subject,
+        heading: et("That time is not available"),
+        paragraphs: [et("The time you asked for, {when}, is not available.", { when: at }), et("Reply to this email or book another time.")],
+        sender: identity?.fromName ? { kind: "store", name } : null,
+      }),
+    }
   })
   const sent = await sendEmail({
     to: s.contact_email,
