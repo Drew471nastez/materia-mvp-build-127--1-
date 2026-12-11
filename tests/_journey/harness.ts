@@ -35,6 +35,8 @@ const ROUTES: Record<string, () => Promise<RouteModule>> = {
   /* Round 90: an account code's tries, sent at once (tests/account-codes-r90.test.ts). */
   "/api/auth/verify-email-change": () => import("@/app/api/auth/verify-email-change/route"),
   "/api/auth/delete-account": () => import("@/app/api/auth/delete-account/route"),
+  "/api/auth/confirm-email": () => import("@/app/api/auth/confirm-email/route"),
+  "/api/security/confirm-device": () => import("@/app/api/security/confirm-device/route"),
   /* Round 51: Contacts, the store's people (tests/contacts-r51.test.ts). */
   "/api/contacts": () => import("@/app/api/contacts/route"),
   "/api/contacts/export": () => import("@/app/api/contacts/export/route"),

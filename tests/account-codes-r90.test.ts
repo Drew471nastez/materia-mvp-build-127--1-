@@ -78,6 +78,46 @@ async function main() {
     check("delete account: the count is on the code", row?.attempts === 1, row)
   }
 
+  /*
+    ── The sign up code and the device code (lib/auth/code-guard.ts) ──
+    These count wrong tries in rate_limit_hits and had the same race: the
+    count was read, the code compared, and the wrong one recorded after. A
+    try is now recorded first and counted with the others, and a sixth is
+    refused without being compared. Each guess comes from its own address,
+    as a script spreading them out would, so the per address limit is not
+    what stops it. A guess that got past the code check is any answer that
+    is not 400 or 429 (the journey's Auth cannot finish what follows).
+  */
+  const fromEverywhere = (i: number) => ({ "x-forwarded-for": `198.51.100.${i + 1}` })
+  {
+    const me = await j.signUp("confirm-r90@example.com", { confirmed: false })
+    j.rows("verification_codes").push({ id: crypto.randomUUID(), user_id: me.id, email: "confirm-r90@example.com", code: RIGHT, expires_at: later(), used_at: null, created_at: new Date(Date.now() - 1000).toISOString() })
+    const answers = await Promise.all(guesses().map((g, i) => j.call("POST /api/auth/confirm-email", { as: me, body: { userId: me.id, code: g }, headers: fromEverywhere(i) })))
+    const through = answers.filter((a) => a.status !== 400 && a.status !== 429)
+    check("sign up code: forty guesses at once and the right one: the right one is not let through", through.length === 0, answers.map((a) => a.status))
+  }
+  {
+    const me = await j.signUp("confirm2-r90@example.com", { confirmed: false })
+    j.rows("verification_codes").push({ id: crypto.randomUUID(), user_id: me.id, email: "confirm2-r90@example.com", code: RIGHT, expires_at: later(), used_at: null, created_at: new Date(Date.now() - 1000).toISOString() })
+    for (let i = 0; i < 4; i++) await j.call("POST /api/auth/confirm-email", { as: me, body: { userId: me.id, code: String(200000 + i) }, headers: fromEverywhere(i) })
+    const right = await j.call("POST /api/auth/confirm-email", { as: me, body: { userId: me.id, code: RIGHT }, headers: fromEverywhere(9) })
+    check("sign up code: the right code as the fifth try is still checked", right.status !== 400 && right.status !== 429, right)
+  }
+  {
+    const orderId = crypto.randomUUID()
+    j.rows("verification_codes").push({ id: crypto.randomUUID(), order_id: orderId, email: "buyer-r90@example.com", code: RIGHT, expires_at: later(), used_at: null, created_at: new Date(Date.now() - 1000).toISOString() })
+    const answers = await Promise.all(guesses().map((g, i) => j.call("POST /api/security/confirm-device", { body: { orderId, code: g }, headers: fromEverywhere(i) })))
+    const through = answers.filter((a) => a.status !== 400 && a.status !== 429)
+    check("device code: forty guesses at once and the right one: the right one is not let through", through.length === 0, answers.map((a) => a.status))
+  }
+  {
+    const orderId = crypto.randomUUID()
+    j.rows("verification_codes").push({ id: crypto.randomUUID(), order_id: orderId, email: "buyer2-r90@example.com", code: RIGHT, expires_at: later(), used_at: null, created_at: new Date(Date.now() - 1000).toISOString() })
+    for (let i = 0; i < 4; i++) await j.call("POST /api/security/confirm-device", { body: { orderId, code: String(300000 + i) }, headers: fromEverywhere(i) })
+    const right = await j.call("POST /api/security/confirm-device", { body: { orderId, code: RIGHT }, headers: fromEverywhere(9) })
+    check("device code: the right code as the fifth try is still checked", right.status !== 400 && right.status !== 429, right)
+  }
+
   console.log(`\naccount-codes-r90: ${passed} passed, ${failed} failed`)
   if (failed) {
     console.log(failures.map((f) => `  - ${f}`).join("\n"))

@@ -72,6 +72,29 @@ export async function recordWrongCode(db: GuardDb, bucket: string, subject: stri
   }
 }
 
+/**
+ * ONE TRY, RECORDED BEFORE THE CODE IS COMPARED (round 90). The count was
+ * read, the code compared, and a wrong one recorded after: guesses sent
+ * together all read the same count, were all compared, and the right one
+ * among them went through. Now each try is written first and then counted
+ * with every try since `sinceIso`, its own included. Written before counted,
+ * so of any number sent at once only WRONG_CODE_LIMIT see a count within
+ * it; a later one is refused without being compared. The right code costs a
+ * try too, which only matters to the sixth guess.
+ *
+ * Fails open like the rest of the limiter: a write or a count that failed
+ * leaves the code itself as the gate. Returns the count with this try.
+ */
+export async function takeCodeTry(db: GuardDb, bucket: string, subject: string, sinceIso: string): Promise<number> {
+  await recordWrongCode(db, bucket, subject)
+  return wrongCodeCount(db, bucket, subject, sinceIso)
+}
+
+/** A code that can no longer be used (used, or past its time): typing it again is not a guess at a live one. */
+export function deadCode(row: CodeRow, now: number): boolean {
+  return !!row.used_at || !row.expires_at || !(Date.parse(String(row.expires_at)) > now)
+}
+
 /** Every unused code for this account or order, marked used. */
 export async function burnCodes(db: GuardDb, column: "user_id" | "order_id", value: string, nowIso = new Date().toISOString()): Promise<void> {
   try {
@@ -112,21 +135,24 @@ export async function checkDeviceCode(db: GuardDb, orderId: string, code: string
   const nowIso = new Date(now).toISOString()
   const subject = `order:${orderId}`
   const codes = await recentCodes(db, "order_id", orderId)
-  const wrong = await wrongCodeCount(db, DEVICE_WRONG_BUCKET, subject, countFrom(codes, DEVICE_CODE_MINUTES, now))
-  if (wrong >= WRONG_CODE_LIMIT) {
+  const since = countFrom(codes, DEVICE_CODE_MINUTES, now)
+  /* Already out of tries: said so, whatever was typed. */
+  if ((await wrongCodeCount(db, DEVICE_WRONG_BUCKET, subject, since)) >= WRONG_CODE_LIMIT) {
     await burnCodes(db, "order_id", orderId, nowIso)
     return { ok: false, status: 429, error: "Too many wrong codes. Ask for a new one.", locked: true }
   }
-  const live = codes.filter((row) => !row.used_at && !!row.expires_at && Date.parse(String(row.expires_at)) > now)
-  const match = live.find((row) => codeMatches(row.code, code))
+  /* A used or expired code typed again is not a guess at a new one: answered without taking a try (it is compared with dead codes only). */
+  if (codes.some((row) => deadCode(row, now) && codeMatches(row.code, code))) return { ok: false, status: 400, error: "Invalid or expired verification code", locked: false }
+  const tries = await takeCodeTry(db, DEVICE_WRONG_BUCKET, subject, since)
+  if (tries > WRONG_CODE_LIMIT) {
+    await burnCodes(db, "order_id", orderId, nowIso)
+    return { ok: false, status: 429, error: "Too many wrong codes. Ask for a new one.", locked: true }
+  }
+  const match = codes.find((row) => !deadCode(row, now) && codeMatches(row.code, code))
   if (!match) {
-    /* A used or expired code typed again is not a guess at a new one; anything else is. */
-    if (!codes.some((row) => codeMatches(row.code, code))) {
-      await recordWrongCode(db, DEVICE_WRONG_BUCKET, subject)
-      if (wrong + 1 >= WRONG_CODE_LIMIT) {
-        await burnCodes(db, "order_id", orderId, nowIso)
-        return { ok: false, status: 400, error: "Too many wrong codes. Ask for a new one.", locked: true }
-      }
+    if (tries >= WRONG_CODE_LIMIT) {
+      await burnCodes(db, "order_id", orderId, nowIso)
+      return { ok: false, status: 400, error: "Too many wrong codes. Ask for a new one.", locked: true }
     }
     return { ok: false, status: 400, error: "Invalid or expired verification code", locked: false }
   }
