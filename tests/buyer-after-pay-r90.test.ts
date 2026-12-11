@@ -77,7 +77,8 @@ async function icsFollowsTheRule() {
 }
 
 type Row = Record<string, unknown>
-function bookingsDb(rows: Row[]) {
+function bookingsDb(rows: Row[], stale?: Row) {
+  let firstRead = true
   return {
     from(table: string) {
       if (table !== "form_bookings") throw new Error(table)
@@ -85,6 +86,11 @@ function bookingsDb(rows: Row[]) {
       const filters: ((r: Row) => boolean)[] = []
       let single = false
       const run = () => {
+        /* stale: what the first read saw, before a cancel landed between that read and the update. */
+        if (stale && firstRead && !patch && single) {
+          firstRead = false
+          return { data: { ...stale }, error: null }
+        }
         const hit = rows.filter((r) => filters.every((f) => f(r)))
         if (patch) for (const r of hit) Object.assign(r, patch)
         return { data: single ? (hit[0] ? { ...hit[0] } : null) : hit.map((r) => ({ ...r })), error: null }
@@ -95,6 +101,7 @@ function bookingsDb(rows: Row[]) {
         eq: (k: string, v: unknown) => (filters.push((r) => r[k] === v), q),
         neq: (k: string, v: unknown) => (filters.push((r) => r[k] !== v), q),
         in: (k: string, v: unknown[]) => (filters.push((r) => v.includes(r[k])), q),
+        is: (k: string, v: unknown) => (filters.push((r) => (r[k] ?? null) === v), q),
         maybeSingle: () => ((single = true), q),
         then: (resolve: (v: unknown) => void) => resolve(run()),
       }
@@ -121,6 +128,12 @@ async function cancelledStaysCancelled() {
     check(`cancelled by the ${by}: the payment is held for review, not a confirmation`, verdict.kind === "review", verdict)
     check(`cancelled by the ${by}: the booking stays cancelled and nobody is emailed`, rows[0].status === "cancelled" && rows[0].payment_status === "review" && emails === 0, { status: rows[0].status, payment: rows[0].payment_status, emails })
   }
+  /* The race: the webhook read the booking as a hold that ran out, then the creator's cancel landed before its update. */
+  const raced = [row({ cancelled_by: "owner" })]
+  let racedEmails = 0
+  await applyBookingPayment(bookingsDb(raced, row({ cancelled_by: null })) as never, pi, async () => void racedEmails++)
+  check("a cancel that lands between the read and the update: the update itself refuses it", raced[0].status === "cancelled" && raced[0].payment_status === "review" && racedEmails === 0, { status: raced[0].status, payment: raced[0].payment_status, emails: racedEmails })
+
   const expired = [row({ cancelled_by: null, payment_note: "The hold ran out before payment." })]
   let emails = 0
   const verdict = await applyBookingPayment(bookingsDb(expired) as never, pi, async () => void emails++)
@@ -144,11 +157,45 @@ function contactPerCourse() {
   check("and the row written carries it", /metadata: \{ user_id: userId,[^}]*product_id: product\.id/.test(route))
 }
 
+function emailChangeRetry() {
+  out("\n5. a failed email change can be tried again with the same codes")
+  const route = read("app/api/auth/verify-email-change/route.ts")
+  const fail = route.indexOf("if (updateError) {")
+  const failBody = route.slice(fail, route.indexOf("\n    }\n", fail))
+  check("when Supabase refuses the change, the pending code is put back (verified false), so Try again finds it", /from\("email_change_codes"\)\.update\(\{ verified: false \}\)\.eq\("id", pending\.id\)/.test(failBody), failBody.slice(0, 200))
+}
+
+async function moveToSameTime() {
+  out("\n6. moving a booking to the time it already has is not a move")
+  const { moveBooking } = await import("@/lib/bookings/server")
+  const START = "2030-06-03T08:00:00.000Z"
+  const booking = { id: "c0000000-0000-4000-8000-000000000001", owner_id: "owner", form_id: "form", submission_id: "sub", starts_at: START, ends_at: "2030-06-03T08:30:00.000Z", hold_until: "2030-06-03T08:40:00.000Z", status: "confirmed", visitor_timezone: null, created_at: START, decided_at: null, reschedule_count: 1 }
+  const writes: unknown[] = []
+  const db = {
+    from(table: string) {
+      const q: Record<string, unknown> = {
+        select: () => q,
+        eq: () => q,
+        in: () => q,
+        update: (v: unknown) => (writes.push(v), q),
+        maybeSingle: () => Promise.resolve({ data: table === "form_bookings" ? { ...booking } : null, error: null }),
+      }
+      return q
+    },
+  }
+  const r = await moveBooking(db as never, { ownerId: "owner", bookingId: booking.id, start: START, by: "visitor", nowMs: Date.parse("2030-06-01T00:00:00Z") })
+  check("the server says it is already the booking's time, and writes nothing", r.ok === false && /already/.test((r as { error: string }).error) && writes.length === 0, r)
+  const page = read("app/(storelib)/booking/[token]/manage-booking.tsx")
+  check("after a move the picked time and day are cleared, so Change time opens fresh", /setMode\("view"\)\s*\n\s*setPicked\(null\)\s*\n\s*setDay\(null\)/.test(page))
+}
+
 async function main() {
   await icsFollowsTheRule()
   await cancelledStaysCancelled()
   receiptContrast()
   contactPerCourse()
+  emailChangeRetry()
+  await moveToSameTime()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))

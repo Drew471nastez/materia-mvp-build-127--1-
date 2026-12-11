@@ -37,6 +37,7 @@ function fakeDb(rows: Row[]) {
         eq: (k: string, v: unknown) => (filters.push((r) => r[k] === v), q),
         neq: (k: string, v: unknown) => (filters.push((r) => r[k] !== v), q),
         in: (k: string, v: unknown[]) => (filters.push((r) => v.includes(r[k])), q),
+        is: (k: string, v: unknown) => (filters.push((r) => (r[k] ?? null) === v), q),
         lt: (k: string, v: string) => (filters.push((r) => r[k] !== null && r[k] < v), q),
         maybeSingle: () => ((single = true), q),
         then: (resolve: (v: unknown) => void) => resolve(run()),
