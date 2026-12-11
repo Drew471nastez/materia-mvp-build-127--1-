@@ -40,6 +40,7 @@ import { methodOf, readMethod } from "./fulfillment"
 import { madeToOrder } from "./partner"
 import { physicalReadiness, readinessTransition, type PhysicalReadiness, type ReadinessFacts, type ReadinessProduct, type ReadinessState } from "./readiness"
 import type { Location } from "./types"
+import { rotate, startingPoint } from "@/lib/observability/run-rotation"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -324,6 +325,9 @@ export interface ReadinessSweep {
  * recorded and told (a product published from the browser, which no
  * Settings route sees). Only when physical commerce is on.
  */
+const PRODUCT_PAGE = 1000
+const PRODUCT_PAGES = 50
+
 export async function sweepPhysicalReadiness(db: Db, opts: { budgetMs?: number } = {}): Promise<ReadinessSweep> {
   const out: ReadinessSweep = { available: true, checked: 0, notified: 0 }
   const stopAt = Date.now() + (opts.budgetMs ?? 8_000)
@@ -331,13 +335,36 @@ export async function sweepPhysicalReadiness(db: Db, opts: { budgetMs?: number }
   if (!(await isPhysicalCommerceEnabled())) return { ...out, available: false }
   const probe = await db.from("physical_readiness_state").select("creator_id").limit(1)
   if (probe.error) return { ...out, available: false }
-  const { data, error } = await db.from("products").select("creator_id").eq("type", "physical").eq("status", "published").limit(5000)
-  if (error) return { ...out, available: false }
-  const { data: states } = await db.from("physical_readiness_state").select("creator_id").eq("broken", true)
-  const creators = [...new Set(((data ?? []) as { creator_id: string }[]).map((r) => r.creator_id))]
-  const brokenOnes = new Set(((states ?? []) as { creator_id: string }[]).map((s) => s.creator_id))
+  /*
+    EVERY STORE, AND EACH RUN STARTING AT ITS OWN POINT (round 91). One read
+    of `limit(5000)` was answered with PostgREST's 1,000 rows, so a store
+    whose products came after them was never checked, and the stores were
+    walked in that order until the 8 s ran out, so the same few at the top
+    were checked every hour and the rest never told their checkout had
+    stopped. The products are read a thousand at a time, and the stores are
+    walked from this hour's own point round (lib/observability/run-rotation).
+  */
+  const seen = new Set<string>()
+  for (let page = 0; page < PRODUCT_PAGES && Date.now() < stopAt; page++) {
+    const { data, error } = await db.from("products").select("creator_id").eq("type", "physical").eq("status", "published").order("creator_id", { ascending: true }).order("id", { ascending: true }).range(page * PRODUCT_PAGE, page * PRODUCT_PAGE + PRODUCT_PAGE - 1)
+    if (error) {
+      if (page === 0) return { ...out, available: false }
+      break
+    }
+    const rows = (data ?? []) as { creator_id: string }[]
+    for (const r of rows) seen.add(r.creator_id)
+    if (rows.length < PRODUCT_PAGE) break
+  }
+  const states: { creator_id: string }[] = []
+  for (let page = 0; page < PRODUCT_PAGES; page++) {
+    const { data } = await db.from("physical_readiness_state").select("creator_id").eq("broken", true).order("creator_id", { ascending: true }).range(page * PRODUCT_PAGE, page * PRODUCT_PAGE + PRODUCT_PAGE - 1)
+    const rows = (data ?? []) as { creator_id: string }[]
+    states.push(...rows)
+    if (rows.length < PRODUCT_PAGE) break
+  }
   /* A store recorded broken that has nothing live any more is read too, so it is recorded as fine. */
-  for (const id of brokenOnes) if (!creators.includes(id)) creators.push(id)
+  for (const s of states) seen.add(s.creator_id)
+  const creators = rotate([...seen].sort(), startingPoint(Date.now()))
   for (const creatorId of creators) {
     if (Date.now() > stopAt) break
     out.checked++

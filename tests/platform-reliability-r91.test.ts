@@ -31,6 +31,7 @@
  */
 import { fakeDb } from "./_fake-db"
 import { sweepReviewRequests } from "../lib/reviews/requests-server"
+import { sweepPhysicalReadiness } from "../lib/physical/readiness-server"
 
 let passed = 0
 let failed = 0
@@ -118,10 +119,37 @@ async function reviewBusyStore() {
   check("no order still inside its wait gets one", ![...planned].some((o) => String(o).startsWith("a")))
 }
 
+async function physicalStores() {
+  console.log("\n3. Every store selling physical products has its readiness checked")
+  process.env.PHYSICAL_COMMERCE_ENABLED = "1"
+  /* 100 stores with ten products each fill the first 1,000 rows; 100 more stores come after them. */
+  const products: any[] = []
+  for (let c = 0; c < 200; c++) for (let p = 0; p < (c < 100 ? 10 : 1); p++) products.push({ id: id(c * 10 + p, "f"), creator_id: id(c), type: "physical", status: "published", title: "Mug", price_cents: 1200 })
+  const start = Date.UTC(2026, 11, 1, 0, 25)
+  const w = world({ products, physical_readiness_state: [] }, { stepMs: 20, start })
+  const reached = new Set<string>()
+  let perRun = 0
+  for (let hour = 0; hour < 72; hour++) {
+    const at = start + hour * HOUR
+    w.setClock(at)
+    w.log.length = 0
+    const r = await sweepPhysicalReadiness(w.db, { budgetMs: 8_000 })
+    if (hour === 0) perRun = r.checked
+    for (const e of w.log) if (e.table === "products" && e.op === "select") {
+      const c = e.filters.find((f) => f[0] === "eq" && f[1] === "creator_id")
+      if (c) reached.add(String(c[2]))
+    }
+  }
+  check("one run fits only part of the stores", perRun > 0 && perRun < 200, { perRun })
+  check("every one of 200 stores is checked within three days of hourly runs", reached.size === 200, { reached: reached.size })
+  check("a store whose products come after the first 1,000 rows is checked at all", [100, 150, 199].every((i) => reached.has(id(i))))
+}
+
 async function main() {
   try {
     await reviewStores()
     await reviewBusyStore()
+    await physicalStores()
   } finally {
     Date.now = realNow
   }
