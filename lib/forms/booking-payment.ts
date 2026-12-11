@@ -169,7 +169,8 @@ export async function applyBookingPayment(db: Db, pi: PaidIntent, queueEmail: Qu
   if (!id || !UUID.test(id)) return { kind: "ignore" }
   let { data, error } = await db.from("form_bookings").select(`${COLUMNS},cancelled_by`).eq("id", id).maybeSingle()
   /* Before part 410 there is no cancelled_by: read without it, as lib/bookings/server does. */
-  if (error && (error.code === "42703" || error.code === "PGRST204")) ({ data, error } = await db.from("form_bookings").select(COLUMNS).eq("id", id).maybeSingle())
+  const hasCancelledBy = !(error && (error.code === "42703" || error.code === "PGRST204"))
+  if (!hasCancelledBy) ({ data, error } = await db.from("form_bookings").select(COLUMNS).eq("id", id).maybeSingle())
   if (error) throw new Error("booking read failed")
   const b = data as BookingPaymentRow | null
   const verdict = paymentVerdict(b, pi)
@@ -186,13 +187,15 @@ export async function applyBookingPayment(db: Db, pi: PaidIntent, queueEmail: Qu
     else return { kind: "duplicate" }
   } else if (verdict.kind === "late") {
     /* Paid after the hold ran out: confirm it if the time is still free, else keep the payment on record for the owner to refund. */
-    const { data: rows, error: e } = await db
+    let revive = db
       .from("form_bookings")
       .update({ status: "confirmed", decided_at: now, payment_status: "paid", payment_intent_id: pi.id, paid_at: now, payment_note: null })
       .eq("id", id)
       .eq("status", "cancelled")
       .in("payment_status", ["unpaid", "failed"])
-      .select("id")
+    /* And still a hold that ran out when it is written (round 90): a cancel by a person landing after the read above is not undone. */
+    if (hasCancelledBy) revive = revive.is("cancelled_by", null)
+    const { data: rows, error: e } = await revive.select("id")
     if (!e && rows?.length) {
       await queueEmail(b!)
       return { kind: "confirm" }

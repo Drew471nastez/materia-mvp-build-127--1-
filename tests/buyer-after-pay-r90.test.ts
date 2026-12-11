@@ -77,7 +77,8 @@ async function icsFollowsTheRule() {
 }
 
 type Row = Record<string, unknown>
-function bookingsDb(rows: Row[]) {
+function bookingsDb(rows: Row[], stale?: Row) {
+  let firstRead = true
   return {
     from(table: string) {
       if (table !== "form_bookings") throw new Error(table)
@@ -85,6 +86,11 @@ function bookingsDb(rows: Row[]) {
       const filters: ((r: Row) => boolean)[] = []
       let single = false
       const run = () => {
+        /* stale: what the first read saw, before a cancel landed between that read and the update. */
+        if (stale && firstRead && !patch && single) {
+          firstRead = false
+          return { data: { ...stale }, error: null }
+        }
         const hit = rows.filter((r) => filters.every((f) => f(r)))
         if (patch) for (const r of hit) Object.assign(r, patch)
         return { data: single ? (hit[0] ? { ...hit[0] } : null) : hit.map((r) => ({ ...r })), error: null }
@@ -95,6 +101,7 @@ function bookingsDb(rows: Row[]) {
         eq: (k: string, v: unknown) => (filters.push((r) => r[k] === v), q),
         neq: (k: string, v: unknown) => (filters.push((r) => r[k] !== v), q),
         in: (k: string, v: unknown[]) => (filters.push((r) => v.includes(r[k])), q),
+        is: (k: string, v: unknown) => (filters.push((r) => (r[k] ?? null) === v), q),
         maybeSingle: () => ((single = true), q),
         then: (resolve: (v: unknown) => void) => resolve(run()),
       }
@@ -121,6 +128,12 @@ async function cancelledStaysCancelled() {
     check(`cancelled by the ${by}: the payment is held for review, not a confirmation`, verdict.kind === "review", verdict)
     check(`cancelled by the ${by}: the booking stays cancelled and nobody is emailed`, rows[0].status === "cancelled" && rows[0].payment_status === "review" && emails === 0, { status: rows[0].status, payment: rows[0].payment_status, emails })
   }
+  /* The race: the webhook read the booking as a hold that ran out, then the creator's cancel landed before its update. */
+  const raced = [row({ cancelled_by: "owner" })]
+  let racedEmails = 0
+  await applyBookingPayment(bookingsDb(raced, row({ cancelled_by: null })) as never, pi, async () => void racedEmails++)
+  check("a cancel that lands between the read and the update: the update itself refuses it", raced[0].status === "cancelled" && raced[0].payment_status === "review" && racedEmails === 0, { status: raced[0].status, payment: raced[0].payment_status, emails: racedEmails })
+
   const expired = [row({ cancelled_by: null, payment_note: "The hold ran out before payment." })]
   let emails = 0
   const verdict = await applyBookingPayment(bookingsDb(expired) as never, pi, async () => void emails++)
