@@ -290,6 +290,11 @@ export class StripeWorld {
       if (!ch) throw notFound("charge")
       return w.expand(ch, opts?.expand ?? [])
     })
+    c.disputes.retrieve = rec("disputes.retrieve", (did: string) => {
+      const d = w.disputes.get(did)
+      if (!d) throw notFound("dispute")
+      return { ...d }
+    })
     c.disputes.list = rec("disputes.list", (params: Obj) => {
       const data = [...w.disputes.values()].filter((d) => (!params?.charge || d.charge === params.charge) && (!params?.payment_intent || d.payment_intent === params.payment_intent))
       return { object: "list", data: data.map((d) => ({ ...d })), has_more: false }

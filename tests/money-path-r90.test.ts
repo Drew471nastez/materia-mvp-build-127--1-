@@ -16,11 +16,20 @@
  *    late payout.created or payout.updated rewrote a paid payout as
  *    pending or in transit, and a failed one as on its way (which also
  *    stopped the "payout still failed" reminder).
+ *
+ * 3. A dispute event that came after the dispute was decided acted as if
+ *    the case were still open. Stripe resends an event whose delivery
+ *    failed for up to three days, and does not promise their order: a
+ *    charge.dispute.created (or .updated) that arrived after the bank had
+ *    decided for the seller took the seller's share back, held it on their
+ *    balance, marked the sale disputed and took the product out of the
+ *    buyer's library, and nothing ever gave any of it back.
  */
 import "./_journey/env"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { Journey } from "./_journey/harness"
+import { instantOrderBody } from "../lib/onepage/product-block"
 
 let passed = 0
 let failed = 0
@@ -101,6 +110,69 @@ async function main() {
     check("  the Connect route keeps paid for a second payout too", statusOf("po_r90_platform") === "paid", statusOf("po_r90_platform"))
     const main = code("app/api/stripe/webhook/route.ts")
     check("  the platform webhook's copy of the payout write uses the same rule", /payoutStatusToWrite\(/.test(main))
+  }
+
+  section("3. A dispute already won: a late created or updated event takes nothing back")
+  {
+    const buyer = await j.signUp("dora-r90@example.com", { name: "Dora Buyer" })
+    const p = newProduct(j, creatorId, { type: "digital", title: "Synth Kit", priceCents: 2500 })
+    const started = await j.call("POST /api/checkout/stripe-session", { as: buyer, body: instantOrderBody({ productId: p, email: "dora-r90@example.com", name: "Dora Buyer" }, false), headers: { "x-forwarded-for": "198.51.100.90" } })
+    const piId = started.json?.paymentIntentId as string | undefined
+    check("the sale is made", !!piId, started.json)
+    if (piId) {
+      const paid = j.world.payIntent(piId)
+      await j.webhook("payment_intent.succeeded", j.world.intents.get(piId)!)
+      const order = () => j.rows("orders").find((o) => o.stripe_payment_intent_id === piId)
+      const owns = () => j.rows("entitlements").some((e) => e.buyer_id === buyer.id && e.product_id === p)
+      check("  a completed order in the buyer's library", order()?.status === "completed" && owns(), order()?.status)
+      const dispute = j.world.dispute(paid.charge!.id)
+      const opened = { ...dispute }
+      const transfer = j.world.transfers.get(paid.charge!.transfer as string)!
+      /* The bank decides for the seller before the created event got through (its first delivery failed). */
+      dispute.status = "won"
+      const closed = await j.webhook("charge.dispute.closed", { ...dispute })
+      const late = await j.webhook("charge.dispute.created", opened, { id: "evt_r90_dispute_created_late" })
+      const updated = await j.webhook("charge.dispute.updated", { ...opened, status: "under_review" }, { id: "evt_r90_dispute_updated_late" })
+      check("  every event answered", closed.status === 200 && late.status === 200 && updated.status === 200, [closed.status, late.status, updated.status])
+      check("  the seller's share is not taken back", (transfer.amount_reversed ?? 0) === 0, transfer.amount_reversed)
+      const held = j.rows("ledger_events").filter((e) => e.stripe_dispute_id === dispute.id && e.event_type === "dispute_created")
+      check("  nothing held on the seller's balance", held.length === 0, held.map((e) => e.amount_cents))
+      check("  the order is still a sale", order()?.status === "completed", order()?.status)
+      check("  and still in the buyer's library", owns())
+      const record = j.rows("payment_disputes").find((d) => d.stripe_dispute_id === dispute.id)
+      check("  the dispute's record says won, not open again", record?.status === "won", record?.status)
+
+      /* Lost before the late event: the money stays with the buyer, so taking the share back is right. */
+      const buyer2 = await j.signUp("lars-r90@example.com", { name: "Lars Buyer" })
+      const q = newProduct(j, creatorId, { type: "digital", title: "Pad Kit", priceCents: 2400 })
+      const started2 = await j.call("POST /api/checkout/stripe-session", { as: buyer2, body: instantOrderBody({ productId: q, email: "lars-r90@example.com", name: "Lars Buyer" }, false), headers: { "x-forwarded-for": "198.51.100.91" } })
+      const pi2 = started2.json?.paymentIntentId as string
+      const paid2 = j.world.payIntent(pi2)
+      await j.webhook("payment_intent.succeeded", j.world.intents.get(pi2)!)
+      const d2 = j.world.dispute(paid2.charge!.id)
+      const opened2 = { ...d2 }
+      d2.status = "lost"
+      await j.webhook("charge.dispute.closed", { ...d2 })
+      await j.webhook("charge.dispute.created", opened2, { id: "evt_r90_dispute2_created_late" })
+      const t2 = j.world.transfers.get(paid2.charge!.transfer as string)!
+      check("a dispute already lost: the late created event still takes the seller's share back", (t2.amount_reversed ?? 0) > 0 && j.rows("orders").find((o) => o.stripe_payment_intent_id === pi2)?.status === "disputed", { reversed: t2.amount_reversed })
+
+      /* The ordinary order still works: opened, then won. */
+      const buyer3 = await j.signUp("mia-r90@example.com", { name: "Mia Buyer" })
+      const r3 = newProduct(j, creatorId, { type: "digital", title: "Lead Kit", priceCents: 2300 })
+      const started3 = await j.call("POST /api/checkout/stripe-session", { as: buyer3, body: instantOrderBody({ productId: r3, email: "mia-r90@example.com", name: "Mia Buyer" }, false), headers: { "x-forwarded-for": "198.51.100.92" } })
+      const pi3 = started3.json?.paymentIntentId as string
+      const paid3 = j.world.payIntent(pi3)
+      await j.webhook("payment_intent.succeeded", j.world.intents.get(pi3)!)
+      const d3 = j.world.dispute(paid3.charge!.id)
+      await j.webhook("charge.dispute.created", { ...d3 })
+      const t3 = j.world.transfers.get(paid3.charge!.transfer as string)!
+      const takenOpen = t3.amount_reversed
+      check("an open dispute in order still takes the share back and closes the library", takenOpen > 0 && j.rows("orders").find((o) => o.stripe_payment_intent_id === pi3)?.status === "disputed", takenOpen)
+      d3.status = "won"
+      await j.webhook("charge.dispute.closed", { ...d3 })
+      check("  and gives it back when won", j.rows("orders").find((o) => o.stripe_payment_intent_id === pi3)?.status === "completed" && j.rows("ledger_events").some((e) => e.stripe_dispute_id === d3.id && e.event_type === "dispute_closed"))
+    }
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)
