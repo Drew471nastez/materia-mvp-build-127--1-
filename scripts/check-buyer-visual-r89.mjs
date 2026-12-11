@@ -202,7 +202,6 @@ export const EmbeddedCheckoutProvider = ({ children }) => children
         })
         await sleep(500)
         const m = await p.evaluate(measure)
-        if (process.env.FIND) console.log(await p.evaluate(`(${process.env.FIND})()`))
         await p.screenshot({ path: join(shots, `${which}-${cur}-${w}.png`), fullPage: true })
         expect(m.scrollW <= m.W, `SIDEWAYS: the page does not scroll sideways`, { scrollW: m.scrollW, W: m.W })
         expect(m.outN === 0, `EDGES: nothing past the screen's edge`, m.out)
