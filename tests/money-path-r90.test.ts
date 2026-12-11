@@ -30,6 +30,14 @@
  *    tax included, and the checkout worked the percent out on the price
  *    alone: with the creator's 20% VAT added on top, the first $20 payment
  *    paid the fee on $24. Renewals were already set to the exact fee.
+ *    A community plan change set its percent the same way (follow up).
+ *
+ * 5. Payouts' order panel, after a refund, took the whole order amount off
+ *    both Pending and Available until the balances were read again: a
+ *    $100 sale refunded for what was left of it ($60) showed $100 gone from
+ *    each figure, $200 in all, though $55.20 of the seller's share went.
+ *    It now takes the seller's share of what was refunded, from where that
+ *    sale's money is: Pending while it is still settling, else Available.
  */
 import "./_journey/env"
 import { readFileSync } from "node:fs"
@@ -220,6 +228,29 @@ async function main() {
     const inside = await membershipTaxForSubscription(admin, { creatorId, productId: club, amountCents: 2000, currency: "usd", country: "DE", ip: null, customerId: "cus_r90" })
     s.taxRates.create = before
     check("  a tax inside the price adds nothing", (inside as { addedTaxCents?: number }).addedTaxCents === 0, inside)
+  }
+
+  section("5. Payouts' order panel: a refund takes the seller's share of it, from where the sale's money is")
+  {
+    type Effect = { pending: number; available: number }
+    let refundBalanceEffect: ((r: Record<string, unknown>) => Effect | null) | null = null
+    try {
+      refundBalanceEffect = (await import("../lib/payments/refund-balance")).refundBalanceEffect as never
+    } catch {
+      refundBalanceEffect = null
+    }
+    const now = Date.parse("2026-12-11T12:00:00Z")
+    const order = { refundedCents: 6000, orderAmountCents: 10000, feeCents: 800, orderCurrency: "usd", balanceCurrency: "usd", settleDays: 7, now }
+    const settling = refundBalanceEffect?.({ ...order, createdAt: "2026-12-09T12:00:00Z", pending: 9200, available: 5000 }) ?? null
+    check("a $60 refund of a $100 sale with an $8 fee, still settling: $55.20 off Pending, nothing off Available", settling?.pending === 5520 && settling?.available === 0, settling)
+    const settled = refundBalanceEffect?.({ ...order, createdAt: "2026-11-01T12:00:00Z", pending: 9200, available: 8000 }) ?? null
+    check("  the same refund of a sale that has settled: $55.20 off Available, nothing off Pending", settled?.pending === 0 && settled?.available === 5520, settled)
+    const short = refundBalanceEffect?.({ ...order, createdAt: "2026-11-01T12:00:00Z", pending: 9200, available: 2000 }) ?? null
+    check("  more than Available holds: the rest from Pending, never below zero on screen", short?.available === 2000 && short?.pending === 3520, short)
+    const other = refundBalanceEffect ? refundBalanceEffect({ ...order, orderCurrency: "eur", createdAt: "2026-12-09T12:00:00Z", pending: 9200, available: 5000 }) : undefined
+    check("  a sale in another currency than the balance: no guess, the balances are read again instead", other === null, other)
+    const page = code("app/(storelib)/app/payouts/payouts-client.tsx")
+    check("the panel no longer takes the whole order amount off both figures", !/onRefundSuccess\?\.\(order\.amount_cents\)/.test(page) && /refundBalanceEffect\(/.test(page))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

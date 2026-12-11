@@ -117,6 +117,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useReasons } from "@/lib/store/use-reasons";
 import type { StorelibStatusView } from "@/lib/payments/stripe/status";
 import { tt } from "@/lib/i18n/text"
+import { refundBalanceEffect } from "@/lib/payments/refund-balance"
 import { calculateStorelibFee } from "@/lib/payments/fees/calculate"
 import { ratePercentLabel } from "@/lib/payments/fees/config"
 import { appLocale, zoned } from "@/lib/i18n/format"
@@ -1697,7 +1698,8 @@ function OrderDetailsModal({
   /** Opened from a row's Refund: the refund's own panel comes up over it. */
   refundOnOpen?: boolean;
   onClose: () => void;
-  onRefundSuccess?: (refundedAmountCents: number) => void;
+  /** What this refund gave back (the server's answer) and the order it came from. */
+  onRefundSuccess?: (refundedAmountCents: number, order: OrderPayment) => void;
 }) {
   const [isVisible, setIsVisible] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -1912,8 +1914,8 @@ function OrderDetailsModal({
         return;
       }
       setRefundDone(true);
-      // Pass the refunded amount so the parent can instantly update the balance UI
-      onRefundSuccess?.(order.amount_cents);
+      /* What this refund gave back, as the server says (what was left of the order, not the whole of it), so the figures move by that. */
+      onRefundSuccess?.(typeof json.amount === "number" ? json.amount : Math.max(0, (order.amount_cents || 0) - (order.status === "refunded" ? order.refund_amount_cents || 0 : 0)), order);
       showNotification(tt("Refund issued"));
     } catch (e: any) {
       setRefundError(e.message);
@@ -4215,13 +4217,27 @@ export function PayoutsClient({
         currency={selectedOrder?.currency || salesCurrency}
         refundOnOpen={refundOnOpen}
         onClose={() => setSelectedOrder(null)}
-        onRefundSuccess={(refundedAmountCents) => {
-          // Take the refunded amount off the figures at once: the creator
-          // sees it the moment the refund confirms, without waiting for
-          // Stripe's API to catch up. It may sit in pending or available,
-          // so both come down by it (never below zero).
-          setPendingBalance((prev) => Math.max(0, prev - refundedAmountCents));
-          setAvailableBalance((prev) => Math.max(0, prev - refundedAmountCents));
+        onRefundSuccess={(refundedAmountCents, refundedOrder) => {
+          /*
+            The seller's share of what was refunded comes off at once, from where that sale's money is (Pending while
+            it settles, else Available), without waiting for Stripe's API to catch up (lib/payments/refund-balance). It
+            took the whole order amount off both figures (round 90). A sale in another currency moves nothing here.
+          */
+          const effect = refundBalanceEffect({
+            refundedCents: refundedAmountCents,
+            orderAmountCents: refundedOrder.amount_cents,
+            feeCents: refundedOrder.fee_cents,
+            orderCurrency: refundedOrder.currency || salesCurrency,
+            balanceCurrency,
+            createdAt: refundedOrder.created_at,
+            settleDays,
+            pending: pendingBalance,
+            available: availableBalance,
+          });
+          if (effect) {
+            setPendingBalance((prev) => Math.max(0, prev - effect.pending));
+            setAvailableBalance((prev) => Math.max(0, prev - effect.available));
+          }
           // Then re-read the real Stripe balances: now, and again after 3s
           // in case the transfer reversal takes a moment to show.
           refreshBalances({ fresh: true });
