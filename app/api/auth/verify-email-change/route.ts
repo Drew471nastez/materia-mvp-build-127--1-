@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { readCurrentUser } from "@/lib/auth/current-user"
 import { accountErrorKind } from "@/lib/auth/account-errors"
-import { MAX_CODE_ATTEMPTS, codeMatches, wrongCodeMessage } from "@/lib/account/codes"
+import { codeMatches, spendCodeTry, wrongCodeMessage } from "@/lib/account/codes"
 import { VERIFIED_EMAIL_KEY } from "@/lib/auth/verified-email"
 
 export const runtime = "nodejs"
@@ -54,23 +54,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "That code has expired. Ask for a new one." }, { status: 400 })
     }
 
-    const attempts = typeof pending.attempts === "number" ? pending.attempts : 0
-    if (attempts >= MAX_CODE_ATTEMPTS) {
-      await adminSupabase.from("email_change_codes").delete().eq("id", pending.id)
-      return NextResponse.json({ error: wrongCodeMessage(attempts) }, { status: 400 })
-    }
-
     const needsCurrent = typeof pending.current_email_code === "string" && pending.current_email_code.length > 0
     if (needsCurrent && !/^\d{6}$/.test(currentCode)) {
       return NextResponse.json({ error: "Enter the 6 digit code from your current email too." }, { status: 400 })
     }
 
-    const right = codeMatches(pending.code, code) && (!needsCurrent || codeMatches(pending.current_email_code, currentCode))
-    if (!right) {
-      const next = attempts + 1
-      if (next >= MAX_CODE_ATTEMPTS) await adminSupabase.from("email_change_codes").delete().eq("id", pending.id)
-      else await adminSupabase.from("email_change_codes").update({ attempts: next }).eq("id", pending.id)
-      return NextResponse.json({ error: wrongCodeMessage(next) }, { status: 400 })
+    /* The try is taken before the codes are compared, so guesses sent together are counted too (lib/account/codes.ts spendCodeTry, round 90). */
+    const tried = await spendCodeTry(adminSupabase, "email_change_codes", pending, () => codeMatches(pending.code, code) && (!needsCurrent || codeMatches(pending.current_email_code, currentCode)))
+    if (tried.right === false) {
+      return NextResponse.json({ error: wrongCodeMessage(tried.tries) }, { status: 400 })
     }
 
     await adminSupabase.from("email_change_codes").update({ verified: true }).eq("id", pending.id)

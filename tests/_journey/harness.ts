@@ -32,6 +32,9 @@ type RouteModule = Record<string, Handler | unknown>
 /* Every route the journey drives, by its folder path. Literal imports, so the compiler takes each one along. */
 const ROUTES: Record<string, () => Promise<RouteModule>> = {
   "/api/onboarding/finalize": () => import("@/app/api/onboarding/finalize/route"),
+  /* Round 90: an account code's tries, sent at once (tests/account-codes-r90.test.ts). */
+  "/api/auth/verify-email-change": () => import("@/app/api/auth/verify-email-change/route"),
+  "/api/auth/delete-account": () => import("@/app/api/auth/delete-account/route"),
   /* Round 51: Contacts, the store's people (tests/contacts-r51.test.ts). */
   "/api/contacts": () => import("@/app/api/contacts/route"),
   "/api/contacts/export": () => import("@/app/api/contacts/export/route"),
