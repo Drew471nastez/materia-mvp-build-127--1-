@@ -628,7 +628,8 @@ const F: Record<string, FilterFn> = {
   replace: (v, [a, b]) => str(v).split(str(a)).join(str(b)),
   replace_first: (v, [a, b]) => str(v).replace(str(a), () => str(b)),
   replace_last: (v, [a, b]) => { const s = str(v), x = str(a), i = s.lastIndexOf(x); return i < 0 || !x ? s : s.slice(0, i) + str(b) + s.slice(i + x.length) },
-  split: (v, [a]) => { const s = str(v); if (!s) return []; const parts = s.split(str(a)); while (parts.length && parts[parts.length - 1] === "") parts.pop(); return parts },
+  /* Round 89: `split: ' '` is Ruby's split on one space, which splits on every run of ASCII white space (new lines too) and drops what leads: "a  b\nc" is three words, as Shopify reads it. */
+  split: (v, [a]) => { const s = str(v); if (!s) return []; const by = str(a); const parts = by === " " ? s.replace(/^[ \t\n\v\f\r]+/, "").split(/[ \t\n\v\f\r]+/) : s.split(by); while (parts.length && parts[parts.length - 1] === "") parts.pop(); return parts },
   slice: (v, [start, len]) => {
     const s = Math.trunc(num(start))
     const l = len === undefined ? 1 : Math.trunc(num(len))
