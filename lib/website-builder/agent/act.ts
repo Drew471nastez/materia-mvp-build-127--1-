@@ -77,7 +77,28 @@ export function asksForChange(prompt: string, intent: Intent | null | undefined,
   if (POLITE_ASK.test(text)) return CHANGE_VERB.test(text)
   if (QUESTION_WORD.test(text)) return false
   if (intent && intent.kind !== "LOCAL_EDIT" && intent.kind !== "CONTENT_CHANGE" && intent.kind !== "STYLE_CHANGE") return true
-  return CHANGE_VERB.test(text) || isVagueAsk(text) || /\b(bigger|smaller|darker|lighter|bolder|wider|narrower|tighter|more|less)\b/i.test(text)
+  if (CHANGE_VERB.test(text) || isVagueAsk(text) || /\b(bigger|smaller|darker|lighter|bolder|wider|narrower|tighter|more|less)\b/i.test(text)) return true
+  return otherLanguageAsk(text)
+}
+
+/*
+  ROUND 89: A CHANGE ASKED FOR IN ANOTHER LANGUAGE. The verbs above are English, so "Rends le titre plus grand" or
+  "Haz el título más grande" was never held to a change: the model's "J'ai agrandi le titre", with no tool called,
+  was reported as done. Words that are not English are read by their shape instead: a question (a question mark,
+  or Spanish's opening one) and a short thank you, greeting or word of praise are answers; anything else asks for
+  a change. English keeps the rules above, so a short English reply ("Looks great") is never pushed to act.
+*/
+const ENGLISH_WORD = /\b(?:the|this|that|these|those|my|your|our|please|it|its|is|are|was|and|with|of|to|be|for|from|can|you|i|me|we|looks?|good|great|nice|ok|okay|cool|perfect|thanks?|hi|hello|hey|yes|no)\b/i
+const NOT_ASCII_LETTER = /[^\u0000-\u007f]/
+const OTHER_QUESTION = /[?？]|^¿/
+const THANKS_OR_PRAISE = /(?:merci|gracias|danke|grazie|obrigad|bedankt|dank je|tack|dzięki|спасибо|ありがとう|谢谢|謝謝|감사|bonjour|salut|hola|hallo|ciao|olá|ola|hej|привет|こんにちは|你好|안녕|parfait|perfecto|perfekt|perfetto|perfeito|génial|genial|super|très bien|muy bien|sehr gut|molto bene|muito bem|bravo|joli|bonito|schön|bello|bom|bueno)/i
+
+function otherLanguageAsk(text: string): boolean {
+  const foreign = NOT_ASCII_LETTER.test(text.replace(/[\p{P}\p{S}\s]/gu, "")) || (!ENGLISH_WORD.test(text) && text.split(/\s+/).length >= 3)
+  if (!foreign) return false
+  if (OTHER_QUESTION.test(text)) return false
+  if (THANKS_OR_PRAISE.test(text) && text.split(/\s+/).length <= 4) return false
+  return true
 }
 
 /** Said to the model beside an open ended request with a section in hand. */
