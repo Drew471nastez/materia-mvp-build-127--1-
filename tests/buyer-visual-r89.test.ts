@@ -26,6 +26,14 @@
  *    width under 390 (7 checks failed). The heading now shrinks only where
  *    the sentence would not fit, and from 390 up keeps 28px and 34px
  *    (all checks pass).
+ *
+ * 3. A creator's "Sales", "Joined" and "Products" too faint to read. The
+ *    About block drew its small labels in the page's text colour at half
+ *    strength: 3.92 to 1 on the live /noah-marceca and /tired-mom-co, under
+ *    WCAG's 4.5 for 12px. The real block on all nine schemes a creator can
+ *    pick (scripts/check-about-stats-r89.mjs): 3.04 to 3.53 on the seven
+ *    light ones (14 checks failed). At 70% they read 5.45 to 9.11 on every
+ *    scheme (all pass).
  */
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -65,9 +73,18 @@ function heroFits() {
   check("phones from 640 up keep 52px", (hero.match(/sm:text-\[52px\]/g) ?? []).length >= 2)
 }
 
+function aboutLabels() {
+  out("\n3. the About block's labels can be read")
+  const src = read("components/store-builder/unified-section-renderer.tsx")
+  const labels = ["Sales", "Joined", "Products"].map((l) => new RegExp("style=\\{\\{ color: textColor \\? `\\$\\{textColor\\}b3` : \"#6b7280\" \\}\\}\\s*>\\s*" + l + "\\s*<").test(src))
+  check("Sales, Joined and Products in the text colour at 70%", labels.every(Boolean), labels)
+  check("none left at half strength", !src.includes("`${textColor}80`"))
+}
+
 function main() {
   checkoutWidth()
   heroFits()
+  aboutLabels()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))
