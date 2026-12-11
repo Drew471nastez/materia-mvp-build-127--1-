@@ -47,3 +47,13 @@ export async function refundJobEdit(db: AiDb, jobId: string): Promise<void> {
     /* the edit stays counted: the conservative answer */
   }
 }
+
+/**
+ * Round 89: an edit reserved for a job whose row never went in (the website already has a live job, or the insert
+ * failed) is given back at once. Only for a reservation under a key the server made for this press alone: a key the
+ * browser sends again would find the refunded reservation and run free. Never throws.
+ */
+export async function releaseUnstartedEdit(db: AiDb, creatorId: string, ref: string | null): Promise<void> {
+  if (!ref) return
+  await settleAiEdit(db, creatorId, ref, { result: "refunded", costUsd: 0 })
+}

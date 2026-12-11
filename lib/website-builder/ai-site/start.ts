@@ -31,6 +31,24 @@ type Db = { from: (table: string) => any } // eslint-disable-line @typescript-es
 /* Round BB: three AI websites may build at once per store (one per website, enforced by the jobs table). */
 export const MAX_RUNNING_JOBS = 3
 
+/**
+ * ROUND 89: WHETHER THIS WEBSITE HAS AN AI JOB GOING (queued or running), apart from `except`. The jobs table keeps
+ * one live job per website (ai_site_jobs_one_live_per_install, SQL part 401) whenever it was last touched, so this
+ * reads every live one, not the last twenty minutes'. Asked before an AI edit is reserved, so a press the index
+ * would refuse never takes one. A read that fails answers false: the index still refuses the row, and the route
+ * gives the edit back then.
+ */
+export async function liveJobOnWebsite(db: Db, opts: { creatorId: string; installId: string; except?: string }): Promise<boolean> {
+  try {
+    let q = db.from(JOBS_TABLE).select("id").eq("install_id", opts.installId).eq("creator_id", opts.creatorId).in("status", ["queued", "running"])
+    if (opts.except) q = q.neq("id", opts.except)
+    const { data, error } = await q.limit(1)
+    return !error && Array.isArray(data) && data.length > 0
+  } catch {
+    return false
+  }
+}
+
 /** The Website page's key for one press: 8 to 80 letters, digits and dashes. */
 export function isStartKey(v: unknown): v is string {
   return typeof v === "string" && /^[A-Za-z0-9-]{8,80}$/.test(v)

@@ -126,19 +126,23 @@ export async function POST(req: Request) {
 
   /* Wave 20: Storelib staff testing the product (the admin session, read on the server) are not counted or capped; the job is marked so its later turns are not either. */
   const aiStaff = generating ? await aiStaffRequest() : false
-  let reservation: string | null = null
-  if (generating) {
-    /* One of the plan's AI edits, reserved before the website is made (wave 19, lib/ai-usage/jobs-server.ts): the press's own key, so the same press twice is one edit. */
-    const aiRefused = await reserveJobEdit(admin as never, creatorId, key ?? null, { staff: async () => aiStaff, reserved: (ref) => void (reservation = ref) })
-    if (aiRefused) return aiRefused
-  }
-
+  /*
+    Round 89: the busy checks before the edit is reserved. The Website page sends a new key after a refusal, so an
+    edit reserved and then refused here was never used again and never given back: each refused press was an edit.
+  */
   if (generating && !noJobsTable) {
     const busy = await rateLimit({ bucket: "site-generate", subjects: [`creator:${creatorId}`], windows: LIMITS.siteGenerate, message: "You have started several AI websites in a short time. Wait a few minutes, then try again." })
     if (busy) return busy
     const since = new Date(Date.now() - 20 * 60_000).toISOString()
     const { count } = await admin.from(JOBS_TABLE).select("id", { count: "exact", head: true }).eq("creator_id", creatorId).in("status", ["queued", "running"]).gte("updated_at", since)
     if ((count ?? 0) >= MAX_RUNNING_JOBS) return NextResponse.json({ error: "A website is already being made with AI. Wait for it to finish, then start another.", code: "ai_busy" }, { status: 429 })
+  }
+
+  let reservation: string | null = null
+  if (generating) {
+    /* One of the plan's AI edits, reserved before the website is made (wave 19, lib/ai-usage/jobs-server.ts): the press's own key, so the same press twice is one edit. */
+    const aiRefused = await reserveJobEdit(admin as never, creatorId, key ?? null, { staff: async () => aiStaff, reserved: (ref) => void (reservation = ref) })
+    if (aiRefused) return aiRefused
   }
 
   /*
