@@ -68,6 +68,8 @@ export interface BookingPaymentRow {
   payment_currency: string | null
   payment_intent_id: string | null
   created_at: string
+  /** "owner" or "visitor" when a person cancelled it (lib/bookings/server cancelBooking); empty when the hold ran out. */
+  cancelled_by?: string | null
 }
 
 /** May a checkout start for this booking now? An error the buyer reads, or null. */
@@ -116,6 +118,14 @@ export function paymentVerdict(b: BookingPaymentRow | null, pi: PaidIntent): Pay
   if (!b.payment_currency || pi.currency.toLowerCase() !== b.payment_currency.toLowerCase()) return { kind: "review", reason: "The payment was in another currency." }
   const recorded = b.payment_amount_cents ?? -1
   if (recorded <= 0 || pi.amount_received < recorded || Number(pi.metadata[BOOKING_AMOUNT_KEY]) !== recorded) return { kind: "review", reason: "The amount paid does not match the booking." }
+  /*
+    ONLY A HOLD THAT RAN OUT COMES BACK (round 90). A booking the creator
+    or the visitor cancelled on purpose was confirmed again by a payment
+    made in a checkout left open, with a confirmation email, while the
+    creator's calendar said it was off. That payment is kept for the
+    creator to refund, as one for a time somebody else took.
+  */
+  if (b.status === "cancelled" && b.cancelled_by) return { kind: "review", reason: `Paid after the ${b.cancelled_by === "owner" ? "creator" : "buyer"} cancelled the booking. Refund it or book another time.` }
   if (b.status === "cancelled" || b.status === "declined") return { kind: "late" }
   return { kind: "confirm" }
 }
@@ -157,7 +167,9 @@ export type QueueEmail = (b: BookingPaymentRow) => Promise<void>
 export async function applyBookingPayment(db: Db, pi: PaidIntent, queueEmail: QueueEmail, now = new Date().toISOString()): Promise<PaymentVerdict> {
   const id = pi.metadata[BOOKING_METADATA_KEY]
   if (!id || !UUID.test(id)) return { kind: "ignore" }
-  const { data, error } = await db.from("form_bookings").select(COLUMNS).eq("id", id).maybeSingle()
+  let { data, error } = await db.from("form_bookings").select(`${COLUMNS},cancelled_by`).eq("id", id).maybeSingle()
+  /* Before part 410 there is no cancelled_by: read without it, as lib/bookings/server does. */
+  if (error && (error.code === "42703" || error.code === "PGRST204")) ({ data, error } = await db.from("form_bookings").select(COLUMNS).eq("id", id).maybeSingle())
   if (error) throw new Error("booking read failed")
   const b = data as BookingPaymentRow | null
   const verdict = paymentVerdict(b, pi)
