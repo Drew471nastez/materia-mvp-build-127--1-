@@ -10,11 +10,17 @@
  *          draw a translation as markup, on the live site and in the
  *          builder's canvas on storelib.com, so it ran there. The `rich`
  *          flag that chose the cleaner was the browser's to send.
+ *   R89-2  /api/community-roles/discord/join and telegram/join took
+ *          ?back=/<tab>/evil.com: the check refused "//" and newlines but
+ *          not a tab, and the URL parser drops a tab, so the redirect went
+ *          to https://evil.com from a storelib.com link, signed in or not.
  */
 import { existsSync } from "node:fs"
 import { saveTranslations } from "@/lib/markets/server"
 import { localizeSections, translationMap, valueFor, sourceHash, MAX_TRANSLATION_LENGTH, type TranslationRow } from "@/lib/markets/translate"
 import type { SectionInstance } from "@/lib/website-builder/types"
+import { safeBack } from "@/lib/community-roles/oauth-state"
+import { readCode } from "./_source"
 
 let passed = 0
 let failed = 0
@@ -101,6 +107,22 @@ async function translationsNeverOpenATag() {
   check("a clean rich translation is laid over unchanged", valueFor(rich, "section:s1:body") === `<p>Fait <a href="https://example.com/">main</a>.</p>`)
 }
 
+/* ── R89-2 ───────────────────────────────────────────────────────────────── */
+
+function joinBackStaysOnStorelib() {
+  console.log("\nR89-2. Join Discord or Telegram goes back to a page of Storelib only")
+  /* lib/community-roles/route-helpers.ts backTo: new URL(safeBack(path) ?? "/account/library", platformOrigin()). */
+  const landing = (raw: string) => new URL(safeBack(raw) ?? "/account/library", "https://storelib.com")
+  for (const raw of ["/\t/evil.com", "/\n/evil.com", "/\r/evil.com", "/\t\t/evil.com/login", "/\u0000/evil.com", " /x"]) {
+    const to = landing(raw)
+    check(`back=${JSON.stringify(raw)} lands on storelib.com`, to.host === "storelib.com", to.toString())
+  }
+  check("a page of Storelib is kept", safeBack("/account/library?tab=courses") === "/account/library?tab=courses")
+  check("  //, a backslash and an address elsewhere are refused as before", safeBack("//evil.com") === null && safeBack("/\\evil.com") === null && safeBack("https://evil.com") === null)
+  const helpers = readCode("lib/community-roles/route-helpers.ts")
+  check("backTo still reads every back through safeBack", /new URL\(safeBack\(path\) \?\? "\/account\/library"/.test(helpers))
+}
+
 /* ── In a real browser ───────────────────────────────────────────────────── */
 
 async function inChromium() {
@@ -128,6 +150,7 @@ async function inChromium() {
 
 async function main() {
   await translationsNeverOpenATag()
+  joinBackStaysOnStorelib()
   await inChromium()
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) {
