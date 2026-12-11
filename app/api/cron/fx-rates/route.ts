@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { requireBearerSecret } from "@/lib/api/require-secret"
 import { recordCronRun } from "@/lib/observability/report"
 import { keptDays, refreshHistory, refreshRates } from "@/lib/markets/fx-server"
+import { postAwaitingRates } from "@/lib/payments/awaiting-rate"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -29,7 +31,9 @@ async function run(request: Request) {
   if (denied) return denied
   const out = await refreshRates()
   const history = await refreshHistory(undefined, { full: (await keptDays()) < 250 })
-  return NextResponse.json({ ...out, history }, { status: out.ok ? 200 : 502 })
+  /* A sale, refund or dispute held for want of a rate is posted as soon as there is one (lib/payments/awaiting-rate). Never throws. */
+  const awaiting = await postAwaitingRates(createAdminClient())
+  return NextResponse.json({ ...out, history, awaiting }, { status: out.ok ? 200 : 502 })
 }
 
 export async function GET(request: Request) {

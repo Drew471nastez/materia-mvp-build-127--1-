@@ -781,7 +781,7 @@ export const deDict: Record<string, string> = {
   "nav.storeBuilder": "Shop-Editor",
   "nav.creatorPage": "Creator-Seite",
   "nav.websiteBuilder": "Website",
-  "nav.unlockBenefits": "Mehr Vorteile freischalten",
+  "nav.unlockBenefits": "Sieh, was Grow bietet",
   "nav.upgradeToPro": "Auf Grow upgraden",
   "nav.wishlist": "Merkliste",
   "notifications.all": "Alle",

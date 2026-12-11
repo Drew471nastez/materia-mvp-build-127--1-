@@ -41,8 +41,8 @@ import { businessFromMetadata } from "./business"
 import { invoiceFilename, invoiceForOrder, renderInvoicePdf } from "./invoice"
 import { raiseSaleEvents } from "@/lib/orders/sale-events"
 import { verifiedAccountForEmail } from "@/lib/orders/attach-guest-orders"
-import { postLedger } from "@/lib/payments/ledger"
 import { ledgerAmountText, toLedger } from "@/lib/payments/ledger-currency"
+import { postInWallet } from "@/lib/payments/awaiting-rate"
 import type { PaidCheckout } from "@/lib/payments/checkout"
 import { communityAccessAfterEntitlement } from "@/lib/communities/server/payment-hooks"
 import { SALE_HOLDER_KEY, claimSale, releaseSale } from "./sales-limit"
@@ -694,8 +694,9 @@ export async function recordSale(
   const saleText = `Sale: ${ledgerAmountText(total, wallet, { amount: s.total, currency: s.currency })} (net ${ledgerAmountText(net, { ...wallet, converted: false }, { amount: net, currency: wallet.currency })})`
 
   /* Once per order, in one locked step in the database (lib/payments/ledger): the
-     webhook's Checkout Session path writes the same key, so a sale is never counted twice. */
-  const posted = await postLedger(admin, {
+     webhook's Checkout Session path writes the same key, so a sale is never counted twice.
+     In another currency for want of a rate, it is held off the balance until one comes (lib/payments/awaiting-rate). */
+  const posted = await postInWallet(admin, {
     creatorId: s.creatorId,
     key: `sale:${s.orderId}`,
     op: "sale",

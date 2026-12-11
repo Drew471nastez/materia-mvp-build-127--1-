@@ -3272,6 +3272,8 @@ interface PayoutTipRow {
   walletCurrency: string;
   createdAt: string;
   status: "paid" | "refunded" | "disputed";
+  /** Not on the balance yet: kept in its own currency until there is an exchange rate (lib/payments/awaiting-rate). */
+  awaitingRate?: boolean;
 }
 
 /** "Tip from Sam", or from Anonymous when the tipper left no name. */
@@ -3287,7 +3289,8 @@ function tipLabel(name: string | null): string {
 function TipsList({ tips, page = 0, pageSize = 10 }: { tips: PayoutTipRow[]; page?: number; pageSize?: number }) {
   const visible = tips.slice(page * pageSize, page * pageSize + pageSize);
   const day = (iso: string) => new Date(iso).toLocaleDateString(appLocale(), zoned({ month: "short", day: "numeric", year: "numeric" }));
-  const badge = (t: PayoutTipRow) => (t.status === "paid" ? null : <SaleBadge status={t.status} />);
+  const badge = (t: PayoutTipRow) =>
+    t.awaitingRate && t.status === "paid" ? <StatusBadge tone="attention">{tt("Not converted yet")}</StatusBadge> : t.status === "paid" ? null : <SaleBadge status={t.status} />;
   return (
     <>
       <ul aria-label={tt("Tips")} className="md:hidden" data-tips-list="">
@@ -3321,7 +3324,7 @@ function TipsList({ tips, page = 0, pageSize = 10 }: { tips: PayoutTipRow[]; pag
               <td className="truncate bg-white px-3 text-[#1a1a2e]">{tipLabel(t.name)}</td>
               <td className="whitespace-nowrap bg-white px-3 text-right font-medium tabular-nums text-[#1a1a2e]">{fmt(t.amountCents, t.currency)}</td>
               <td className="hidden whitespace-nowrap bg-white px-3 text-right tabular-nums text-[#4b5563] lg:table-cell">{fmt(t.netCents, t.walletCurrency)}</td>
-              <td className="bg-white pl-3 pr-4">{t.status === "paid" ? <SaleBadge status="completed" /> : badge(t)}</td>
+              <td className="bg-white pl-3 pr-4">{badge(t) ?? <SaleBadge status="completed" />}</td>
             </tr>
           ))}
         </tbody>

@@ -7,7 +7,7 @@ import { senderPicture } from "@/lib/email-campaigns/sender"
 import { allocateRefund, feeShare, type RefundLine } from "./refund-allocation"
 import { ownerAddress } from "@/lib/businesses/email-alias"
 import { emit } from "@/lib/notify/outbox"
-import { postLedger } from "@/lib/payments/ledger"
+import { postInWallet } from "@/lib/payments/awaiting-rate"
 import { ledgerAmountText, toLedger } from "@/lib/payments/ledger-currency"
 import { communityAccessAfterEntitlement } from "@/lib/communities/server/payment-hooks"
 import { creditNoteNumber, creditNotePath, issueCreditNote, type CreditNoteRow } from "@/lib/checkout/credit-note"
@@ -76,15 +76,27 @@ interface RefundEvent {
   amount_cents: number | null
 }
 
-/** Every refund already recorded against these rows, by any refund. */
+/**
+ * Every refund already recorded against these rows, by any refund, IN THE
+ * CHARGE'S CURRENCY: what each one gave back is compared with Stripe's
+ * refunds and the row's own amount, both in it. A line converted into the
+ * wallet's currency keeps what was charged in metadata.charged_cents (round
+ * 91); read as the converted figure, a lei order refunded in two parts
+ * counted 60 lei as 13.20, so the second part never made it a full refund:
+ * the product stayed in the buyer's library and the order read 53.20 lei
+ * refunded of 100.
+ */
 async function refundEventsFor(db: Db, orderIds: string[]): Promise<RefundEvent[]> {
   const { data, error } = await db
     .from("ledger_events")
-    .select("order_id, stripe_refund_id, amount_cents")
+    .select("order_id, stripe_refund_id, amount_cents, metadata")
     .eq("event_type", "refund")
     .in("order_id", orderIds)
   if (error) throw new Error(`refund events read failed: ${error.message}`)
-  return (data ?? []) as RefundEvent[]
+  return ((data ?? []) as Array<RefundEvent & { metadata?: Record<string, unknown> | null }>).map((e) => {
+    const charged = Number(e.metadata?.charged_cents)
+    return { order_id: e.order_id, stripe_refund_id: e.stripe_refund_id, amount_cents: Number.isFinite(charged) && charged >= 0 && e.metadata?.charged_cents !== null ? charged : e.amount_cents }
+  })
 }
 
 async function creatorOf(db: Db, productId: string | null): Promise<string | null> {
@@ -229,7 +241,8 @@ async function applyToLedger(db: Db, row: OrderRow, refund: Stripe.Refund, charg
   /* One locked step in the database (lib/payments/ledger), once per refund and row:
      where the money comes from is decided against the balance as it is at that
      moment, not as it was read a moment earlier. Below: before run-now part 64. */
-  const posted = await postLedger(db, {
+  /* In another currency for want of a rate, or behind a sale still held for one, it is held off the balance too and posted after the sale (lib/payments/awaiting-rate). */
+  const posted = await postInWallet(db, {
     creatorId,
     key: `refund:${refund.id}:${row.id}`,
     op: held ? "debit_pending_first" : "debit_available_first",
@@ -243,9 +256,11 @@ async function applyToLedger(db: Db, row: OrderRow, refund: Stripe.Refund, charg
       order_id: row.id,
       stripe_refund_id: refund.id,
       description: `Refund: ${ledgerAmountText(cents, wallet, { amount: charged, currency: chargeCurrency })}`,
+      /* What was charged back, in the charge's currency: refundEventsFor reads it. */
+      metadata: { charged_cents: Math.max(0, Math.round(charged)), charged_currency: String(chargeCurrency || "").toLowerCase() },
       add_lifetime_refunds: cents,
     },
-  })
+  }, { waitFor: [...new Set([row.id, ...purchase])].map((id) => `sale:${id}`) })
   if (posted.unavailable === false) return posted.applied ? "recorded" : "duplicate"
 
   const { data: ledger } = await db.from("seller_ledger").select("*").eq("creator_id", creatorId).maybeSingle()

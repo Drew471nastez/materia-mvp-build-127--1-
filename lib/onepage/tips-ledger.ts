@@ -38,7 +38,8 @@ import "server-only"
  * it against stubs (tests/tips-ledger.test.ts).
  */
 import type Stripe from "stripe"
-import { postLedger, type LedgerResult } from "@/lib/payments/ledger"
+import type { LedgerResult } from "@/lib/payments/ledger"
+import { AWAITING_PREFIX, postInWallet } from "@/lib/payments/awaiting-rate"
 import type { LedgerAmounts } from "@/lib/payments/ledger-currency"
 import { feeShare } from "@/lib/stripe/refund-allocation"
 
@@ -143,9 +144,13 @@ export type TipPost = "posted" | "already" | "unavailable" | "skipped"
 /** Whether the tip's sale is on the ledger already (one row under its key). A failed read is "no": the key still holds. */
 async function tipSaleRow(db: Db, sessionId: string): Promise<{ amount_cents: number | null; fee_cents: number | null; released_at: string | null; currency: string | null } | null> {
   try {
+    type Sale = { amount_cents: number | null; fee_cents: number | null; released_at: string | null; currency: string | null }
     const { data, error } = await db.from("ledger_events").select("amount_cents, fee_cents, released_at, currency").eq("idempotency_key", tipLedgerKey(sessionId)).limit(1).maybeSingle()
     if (error) return null
-    return (data as { amount_cents: number | null; fee_cents: number | null; released_at: string | null; currency: string | null } | null) ?? null
+    if (data) return data as Sale
+    /* Held for an exchange rate (lib/payments/awaiting-rate): its amount and fee in its own currency still give a refund its share of the fee. */
+    const held = await db.from("ledger_events").select("amount_cents, fee_cents, released_at, currency").eq("idempotency_key", `${AWAITING_PREFIX}${tipLedgerKey(sessionId)}`).limit(1).maybeSingle()
+    return held.error ? null : ((held.data as Sale | null) ?? null)
   } catch {
     return null
   }
@@ -173,7 +178,8 @@ export async function postTipSale(db: Db, tip: TipLedgerRow, deps?: TipLedgerDep
   const now = d.now ? d.now() : Date.now()
   const holdUntil = facts.availableOn ?? new Date(now + 3 * DAY_MS)
   const key = tipLedgerKey(tip.checkout_session_id)
-  const posted: LedgerResult = await postLedger(db, {
+  /* Without a rate, held off the balance until one comes (lib/payments/awaiting-rate). */
+  const posted: LedgerResult = await postInWallet(db, {
     creatorId: tip.creator_id,
     key,
     op: "sale",
@@ -267,7 +273,8 @@ export async function syncTipRefunds(db: Db, stripe: RefundStripe, charge: Strip
     const fee = feeShare(Number(sale?.fee_cents) || 0, Number(sale?.amount_cents) || walletTip, walletCents)
     const net = Math.max(0, walletCents - fee)
     const held = !!sale && !sale.released_at
-    const posted = await postLedger(db, {
+    /* Without a rate, or behind the tip still held for one, held too and posted after it (lib/payments/awaiting-rate). */
+    const posted = await postInWallet(db, {
       creatorId: tip.creator_id,
       key: tipRefundKey(refund.id, tip.checkout_session_id),
       op: held ? "debit_pending_first" : "debit_available_first",
@@ -284,7 +291,7 @@ export async function syncTipRefunds(db: Db, stripe: RefundStripe, charge: Strip
         metadata: { kind: "tip", tip_key: tipLedgerKey(tip.checkout_session_id), tip_id: tip.id ?? null, checkout_session_id: tip.checkout_session_id, tipper_name: tip.tipper_name ?? null, charged_cents: cents, charged_currency: String(charge.currency || tip.currency || "").toLowerCase() },
         add_lifetime_refunds: walletCents,
       },
-    })
+    }, { waitFor: [tipLedgerKey(tip.checkout_session_id)] })
     if (posted.unavailable === true) break
     if (posted.applied) result.applied++
     else result.skipped++
@@ -320,6 +327,8 @@ export interface PayoutTip {
   walletCurrency: string
   createdAt: string
   status: "paid" | "refunded" | "disputed"
+  /** Held off the balance for want of an exchange rate (lib/payments/awaiting-rate): the net is in the tip's own currency until then. */
+  awaitingRate?: boolean
 }
 
 /**
@@ -330,17 +339,20 @@ export interface PayoutTip {
  */
 export async function payoutTips(db: Db, creatorId: string, limit = 50): Promise<PayoutTip[]> {
   try {
-    const { data, error } = await db
-      .from("ledger_events")
-      .select("id, created_at, amount_cents, net_seller_cents, currency, metadata, idempotency_key")
-      .eq("creator_id", creatorId)
-      .eq("event_type", "sale")
-      .like("idempotency_key", "tip:%")
-      .order("created_at", { ascending: false })
-      .limit(limit)
+    /* The posted tips, and those held for an exchange rate (lib/payments/awaiting-rate), which are listed too rather than missing until a rate comes. */
+    const read = (prefix: string) =>
+      db
+        .from("ledger_events")
+        .select("id, created_at, amount_cents, net_seller_cents, currency, metadata, idempotency_key")
+        .eq("creator_id", creatorId)
+        .eq("event_type", "sale")
+        .like("idempotency_key", `${prefix}%`)
+        .order("created_at", { ascending: false })
+        .limit(limit)
+    const [{ data, error }, held] = await Promise.all([read("tip:"), read(`${AWAITING_PREFIX}tip:`).then((r: { data: unknown }) => r, () => ({ data: [] }))])
     if (error || !Array.isArray(data)) return []
     type Row = { id: string; created_at: string; amount_cents: number | null; net_seller_cents: number | null; currency: string | null; metadata: Record<string, unknown> | null; idempotency_key: string | null }
-    const rows = data as Row[]
+    const rows = [...(data as Row[]), ...(Array.isArray(held.data) ? (held.data as Row[]) : [])].sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0)).slice(0, limit)
     const sessions = rows.map((r) => String(r.metadata?.checkout_session_id ?? String(r.idempotency_key ?? "").slice(4))).filter(Boolean)
     const status = new Map<string, string>()
     if (sessions.length > 0) {
@@ -362,6 +374,7 @@ export async function payoutTips(db: Db, creatorId: string, limit = 50): Promise
         walletCurrency: String(r.currency || "usd").toLowerCase(),
         createdAt: r.created_at,
         status: s === "refunded" || s === "disputed" ? s : "paid",
+        awaitingRate: String(r.idempotency_key ?? "").startsWith(AWAITING_PREFIX),
       }
     })
   } catch {

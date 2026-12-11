@@ -18,6 +18,8 @@
  *
  *   npx tsx --conditions=react-server tests/order-followups.test.ts
  */
+/* Changed on purpose (Round 91): the orders here are in dollars, the live build's wallet currency, so the suite says so. Under the lei default a dollar sale has no rate here and is now held off the balance for one (lib/payments/awaiting-rate) instead of being added to a lei balance as it was. */
+import "./_usd"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { fakeDb } from "./_fake-db"
