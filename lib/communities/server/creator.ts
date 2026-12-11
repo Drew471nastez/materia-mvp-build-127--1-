@@ -1,4 +1,5 @@
 import "server-only"
+import { createHash } from "node:crypto"
 import { displayEmail } from "@/lib/businesses/email-alias"
 import { welcomeVideoSrc } from "@/lib/communities/post-media"
 
@@ -1445,6 +1446,20 @@ export async function updateEvent(db: Db, a: { community: CommunityRow; creatorI
   if (moved) await eventScheduled(db, data as EventRow, { announce: false })
   /* Members who are going hear that it moved (worker N2's fan out, lib/communities/server/notify.ts). */
   if (moved) await notifyEventChanged(db, { eventId: e.id, communityId: a.community.id, change: "moved", startsAt: (data as EventRow).starts_at, actorId: a.actorId })
+  /*
+    Round 91: a new address or link is told to them too ("Event updated", which notify.ts and the fan out
+    already carry but nothing queued). Only a save that changes the place tells them, so saving it again tells nobody
+    twice; the key is the new place and the moment, so going back to an earlier place is news again.
+  */
+  else {
+    const saved = data as EventRow
+    const placeOf = (r: Pick<EventRow, "location" | "meeting_url" | "livestream_url">) => [r.location, r.meeting_url, r.livestream_url].map((v) => (v ?? "").trim()).join("\n")
+    const place = placeOf(saved)
+    if (place !== placeOf(e)) {
+      const stamp = `${createHash("sha256").update(place, "utf8").digest("hex").slice(0, 12)}:${new Date().toISOString()}`
+      await notifyEventChanged(db, { eventId: e.id, communityId: a.community.id, change: "updated", stamp, actorId: a.actorId })
+    }
+  }
   return { ok: true, event: eventView(data as EventRow) }
 }
 

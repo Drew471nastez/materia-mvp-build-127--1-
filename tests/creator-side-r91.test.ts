@@ -22,6 +22,11 @@
  *    off. Its lessons were opened only while the module still had a price
  *    (the player's openModulesFor and the lesson's own check), so a creator
  *    who stopped selling a module alone locked everyone who had paid for it.
+ *
+ * 5. A new place or meeting link for an event was told to nobody. The
+ *    "Event updated" message exists end to end (notify.ts, fanout_event.ts)
+ *    but the editor's save never queued it, so the people going kept the old
+ *    address or link from their reminder until the day.
  */
 import { readFileSync } from "node:fs"
 import { fakeDb } from "./_fake-db"
@@ -115,6 +120,24 @@ async function main() {
     check("a real move is told to the people going", jobs.some((j) => j.kind === "fanout_event" && j.payload?.change === "moved"), jobs)
     const row = (db.tables.community_events as Record<string, unknown>[])[0]
     check("and its reminders are due again", row.reminder_24h_at === null, row.reminder_24h_at)
+  }
+
+  console.log("\n5. a new place or link is told to the people going")
+  {
+    const db = eventDb()
+    await updateEvent(db as never, { community, creatorId: UID(90), eventId: EID, actorId: OWNER, input: eventInput({ meetingUrl: "https://meet.example.com/new-room" }) })
+    const jobs = db.tables.community_jobs as { kind: string; payload: { change?: string; stamp?: string } }[]
+    check("a new meeting link queues Event updated", jobs.some((j) => j.kind === "fanout_event" && j.payload?.change === "updated"), jobs)
+    check("and not Event moved", !jobs.some((j) => j.payload?.change === "moved"))
+    const again = await updateEvent(db as never, { community, creatorId: UID(90), eventId: EID, actorId: OWNER, input: eventInput({ meetingUrl: "https://meet.example.com/new-room" }) })
+    const updates = (db.tables.community_jobs as { payload: { change?: string } }[]).filter((j) => j.payload?.change === "updated")
+    check("saving it again tells nobody twice", again.ok && updates.length === 1, updates.length)
+    const quiet = eventDb()
+    await updateEvent(quiet as never, { community, creatorId: UID(90), eventId: EID, actorId: OWNER, input: eventInput({ description: "Bring negatives." }) })
+    check("a new description alone is not news", !(quiet.tables.community_jobs as { payload: { change?: string } }[]).some((j) => j.payload?.change), quiet.tables.community_jobs)
+    const placed = eventDb()
+    await updateEvent(placed as never, { community, creatorId: UID(90), eventId: EID, actorId: OWNER, input: eventInput({ kind: "in_person", location: "Studio 4, Strada Lipscani 12" }) })
+    check("a new address queues Event updated", (placed.tables.community_jobs as { payload: { change?: string } }[]).some((j) => j.payload?.change === "updated"))
   }
 
   console.log("\n3. complimentary access keeps to the rank rule")
