@@ -243,7 +243,7 @@ function fit(which) {
       if (r.width && r.right > sr.right + 0.5) bad.push(`STRIP words "${t.textContent.trim().slice(0, 30)}" run to ${Math.round(r.right)} past ${Math.round(sr.right)}`)
     }
   }
-  if (which === "home") {
+  if (which === "home" || which === "analytics") {
     for (const tab of document.querySelectorAll("[role=tablist] [role=tab][data-tab]")) {
       const label = tab.querySelector("span")
       if (label && !whole(label)) bad.push(`METRICS "${label.textContent}" cut`)

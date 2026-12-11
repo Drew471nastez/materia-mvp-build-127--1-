@@ -9,6 +9,7 @@
  *   ?which=memberships  a long title and big member counts
  *   ?which=onboarding   the onboarding, opened
  *   ?which=toasts       a long toast over the shell's pill
+ *   ?which=analytics    Analytics, its figures counted from 300 visits
  */
 import React, { Suspense } from "react"
 import { createRoot } from "react-dom/client"
@@ -27,12 +28,33 @@ import { PayoutsClient } from "@/app/(storelib)/app/payouts/payouts-client"
 import { SettingsFormNew } from "@/components/app/settings-form-new"
 import { WebsiteBuilderClient, type WebsiteSummary } from "@/app/(storelib)/app/website-builder/website-builder-client"
 import { CouponsClient } from "@/app/(storelib)/app/coupons/coupons-client"
+import { buildReports } from "@/lib/analytics/reports"
+import { AnalyticsClient } from "@/app/(storelib)/app/analytics/analytics-client"
 import { MobileNavPill } from "@/components/app/sidebar-mobile-nav"
 import { NAV_ICONS, NAV_ICONS_EXTRA } from "@/components/app/sidebar-desktop-nav"
 
 const which = new URLSearchParams(location.search).get("which") || "home"
 const at = (d: number) => new Date(Date.UTC(2026, 11, 1 + d)).toISOString()
-window.fetch = (async () => new Response("{}", { status: 200 })) as typeof fetch
+/* Analytics' figures: counted by the real buildReports from rows; commerce's cards refuse, so only the figures are drawn. */
+window.fetch = (async (input: RequestInfo | URL) => {
+  const url = String(input instanceof Request ? input.url : input)
+  if (url.includes("/api/analytics/commerce")) return new Response("{}", { status: 500 })
+  if (url.includes("/api/analytics/reports")) {
+    const q = new URL(url, location.href).searchParams
+    const end = Number(q.get("end")) || Date.parse(q.get("end") || "") || Date.UTC(2026, 11, 10)
+    const start = Number(q.get("start")) || Date.parse(q.get("start") || "") || end - 7 * 86_400_000
+    const span = { start, end }
+    const views = Array.from({ length: 300 }, (_, i) => ({
+      session_id: `s${i}`, visitor_id: `v${i % 200}`, created_at: new Date(start + ((end - start) * i) / 300).toISOString(),
+      source_category: ["direct", "social_instagram", "organic_search"][i % 3], referrer_domain: "Direct",
+      country_code: "DE", country_name: "Germany", city: "Garmisch-Partenkirchen", device_type: i % 2 ? "mobile" : "desktop",
+      browser: "Safari", os: "iOS", page_url: "https://storelib.com/hohenzollern-fotografie", utm_campaign: null,
+    }))
+    const reports = buildReports({ views, steps: [], orders: [], window: span, previous: null, timeZone: "UTC", mainDomain: "storelib.com", productTitles: {} } as never)
+    return new Response(JSON.stringify({ reports, allTime: { views: views.length, orders: 0, salesCents: 0 }, truncated: false }), { headers: { "content-type": "application/json" } })
+  }
+  return new Response("{}", { status: 200 })
+}) as typeof fetch
 window.open = (() => null) as typeof window.open
 ;(window as unknown as Record<string, unknown>).__toast = toast
 
@@ -145,6 +167,8 @@ function Screen() {
           </div>
         </Shell>
       )
+    case "analytics":
+      return <Shell><AnalyticsClient creatorId="c1" userId="u1" products={[{ id: "p1", title: LONG }] as never} properties={{ onePageId: null, websites: [], defaultWebsite: null }} /></Shell>
     case "settings":
       return (
         <Shell>
