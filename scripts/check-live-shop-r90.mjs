@@ -14,7 +14,7 @@
  *   page 2     two sizes ticked, the link to page 2 keeps both, and page 2
  *              counts what page 1 counted
  *
- * tests/live-shop-r90.test.ts pins the same through the engine.
+ * tests/live-sites-r90.test.ts pins the same through the engine.
  */
 import { join } from "node:path"
 import puppeteer from "puppeteer-core"

@@ -31,7 +31,7 @@
  *    its sizes, which Materia's own search asks for: variants.title)
  *    found nothing.
  *
- *   node <run-some> tests/live-shop-r90.test.ts
+ *   node <run-some> tests/live-sites-r90.test.ts
  */
 import { answer, type SiteData, type SiteRequest } from "../lib/storelib-theme/compat/site"
 import { importTemplate } from "../scripts/theme-templates/site"

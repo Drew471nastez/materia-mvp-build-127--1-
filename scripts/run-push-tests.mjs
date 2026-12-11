@@ -804,6 +804,8 @@ const SUITES = [
   "tests/buyer-visual-r89.test.ts",
   /* Round 89: every check of an owner-set staff action reads the owner's role permissions (Learn, the calendar, settings, reports). */
   "tests/community-role-perms-r89.test.ts",
+  /* Round 90 live sites: the language and country selectors keep the page, a ranged price sorts by its lowest, page 2 keeps every filter value, a market price filter reads that currency, brand, tags and sizes reach the theme and search. */
+  "tests/live-sites-r90.test.ts",
   /* OnePage tips on the seller's balance (part 471): a paid tip is one sale on the ledger (amount less the fee Stripe kept, in the wallet's currency), posted once whichever of the webhook and the visitor's return comes first; a refund or a dispute takes it back as an order's does; part 471 posts the tips from before once; Payouts lists them as "Tip from <name or Anonymous>". */
   "tests/tips-ledger.test.ts",
   /* Background jobs run once and stop (a Stripe event taken before it is handled, a job cut off every time ends), and run-now part 189 */
