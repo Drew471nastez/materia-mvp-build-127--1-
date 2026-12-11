@@ -660,14 +660,14 @@ export function ReceiptView({
           <h1 className="text-[24px] font-bold leading-tight text-[#1a1a2e] sm:text-[28px]">
             {headlineFor(receipt.state, receipt.buyer.firstName, ct)}
           </h1>
-          <p className="mt-1.5 text-[14px] text-[#6b7280]">
+          <p className="mt-1.5 text-[14px] text-[#4b5563]">
             <Slot sentence={ct("Order {number} · {date}", { number: receipt.number })} name="date">
               <LocalDate iso={receipt.createdAt} locale={locale} timeZone={timeZone} />
             </Slot>
           </p>
           {subline ? <p className="mt-3 text-[14px] leading-relaxed text-[#4b5563]">{subline}</p> : null}
           {receipt.state === "pending" && polls < PENDING_POLL_LIMIT ? (
-            <p className="mt-3 flex items-center gap-2 text-[13px] text-[#6b7280]" aria-live="polite">
+            <p className="mt-3 flex items-center gap-2 text-[13px] text-[#4b5563]" aria-live="polite">
               <span className="h-2 w-2 animate-pulse rounded-full bg-[#f59e0b]" aria-hidden />
               {ct("Checking with the bank")}
             </p>
@@ -979,7 +979,7 @@ export function ReceiptView({
         {help && receipt.state !== "pending" ? <OrderHelp kind="digital" token={primary.token} storeName={receipt.seller.name} openCase={help.openCase} contact={{ email: receipt.seller.supportEmail ?? null, phone: null }} className="mt-6 print:hidden" /> : null}
 
         {/* Who to ask, and what the seller promised about refunds. */}
-        <div data-receipt-help="" className="mt-6 space-y-1.5 border-t border-[#e4e7ec] pt-3 text-[13px] leading-relaxed text-[#6b7280]">
+        <div data-receipt-help="" className="mt-6 space-y-1.5 border-t border-[#e4e7ec] pt-3 text-[13px] leading-relaxed text-[#4b5563]">
           <ContactSeller
             sellerName={receipt.seller.name}
             supportEmail={receipt.seller.supportEmail ?? null}

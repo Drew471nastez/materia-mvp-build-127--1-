@@ -463,7 +463,7 @@ export function ReviewForm({
         rows={4}
         className="mt-2 block min-h-[104px] w-full resize-none rounded-xl border border-[#e4e7ec] bg-white px-3.5 py-3 text-[16px] leading-relaxed text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#9ca3af] focus:border-[#c4c9d2] focus:shadow-[0_0_0_4px_rgba(26,26,46,0.06)] sm:text-[15px]"
       />
-      <div className="mt-1.5 flex items-center justify-between gap-3 text-[12px] tabular-nums text-[#9ca3af]">
+      <div className="mt-1.5 flex items-center justify-between gap-3 text-[12px] tabular-nums text-[#6b7280]">
         <span>{trimmed.length > 0 && trimmed.length < MIN_REVIEW_CHARS ? `${MIN_REVIEW_CHARS - trimmed.length} more to go` : ""}</span>
         <span>
           {content.length} / {MAX_REVIEW_CHARS}
