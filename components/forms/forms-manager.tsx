@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils"
 import { tt } from "@/lib/i18n/text"
 import { appLocale } from "@/lib/i18n/format"
 import { formsRequest } from "@/lib/forms/client"
+import { draftNumber, settleNumber } from "@/lib/forms/number-draft"
+import { ownerDay } from "@/lib/forms/slots"
 import { noteBuilderDraft } from "@/lib/forms/preview-forms"
 import { formPath } from "@/lib/forms/actions"
 import { platformOrigin } from "@/lib/onepage/return-address"
@@ -1284,19 +1286,19 @@ function BookingEditor({ booking, onChange }: { booking?: BookingSettings; onCha
           <div className="grid grid-cols-2 gap-3">
             <label className={FIELD_STACK}>
               <span className={LABEL}>{tt("Length (minutes)")}</span>
-              <input className={FIELD} type="number" min={5} max={480} value={b.duration} onChange={(e) => set({ duration: Number(e.target.value) || 30 })} />
+              <NumberField min={5} max={480} value={b.duration} onChange={(duration) => set({ duration })} />
             </label>
             <label className={FIELD_STACK}>
               <span className={LABEL}>{tt("Break after (minutes)")}</span>
-              <input className={FIELD} type="number" min={0} max={240} value={b.buffer} onChange={(e) => set({ buffer: Number(e.target.value) || 0 })} />
+              <NumberField min={0} max={240} value={b.buffer} onChange={(buffer) => set({ buffer })} />
             </label>
             <label className={FIELD_STACK}>
               <span className={LABEL}>{tt("Notice (hours)")}</span>
-              <input className={FIELD} type="number" min={0} max={720} value={b.notice_hours} onChange={(e) => set({ notice_hours: Number(e.target.value) || 0 })} />
+              <NumberField min={0} max={720} value={b.notice_hours} onChange={(notice_hours) => set({ notice_hours })} />
             </label>
             <label className={FIELD_STACK}>
               <span className={LABEL}>{tt("Days ahead")}</span>
-              <input className={FIELD} type="number" min={1} max={365} value={b.days_ahead} onChange={(e) => set({ days_ahead: Number(e.target.value) || 30 })} />
+              <NumberField min={1} max={365} value={b.days_ahead} onChange={(days_ahead) => set({ days_ahead })} />
             </label>
             <label className={FIELD_STACK}>
               <span className={LABEL}>{tt("Most per day")}</span>
@@ -1352,7 +1354,7 @@ function BookingEditor({ booking, onChange }: { booking?: BookingSettings; onCha
                           <div key={i} className="flex min-w-0 items-center gap-2">
                             <input className={cn(FIELD, "h-10 min-w-0 flex-1 px-2.5 tabular-nums sm:max-w-[132px] max-sm:[&::-webkit-calendar-picker-indicator]:hidden")} type="time" aria-label={tt("{day} from", { day: days[day] })} value={w.start} onChange={(e) => write(windows.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))} />
                             <span className="shrink-0 text-[13px] text-[#6b7280]">{tt("to")}</span>
-                            <input className={cn(FIELD, "h-10 min-w-0 flex-1 px-2.5 tabular-nums sm:max-w-[132px] max-sm:[&::-webkit-calendar-picker-indicator]:hidden")} type="time" aria-label={tt("{day} until", { day: days[day] })} value={w.end} onChange={(e) => write(windows.map((x, j) => (j === i ? { ...x, end: e.target.value } : x)))} />
+                            <input className={cn(FIELD, "h-10 min-w-0 flex-1 px-2.5 tabular-nums sm:max-w-[132px] max-sm:[&::-webkit-calendar-picker-indicator]:hidden")} type="time" aria-label={tt("{day} until", { day: days[day] })} value={shownEnd(w.end)} onChange={(e) => write(windows.map((x, j) => (j === i ? { ...x, end: e.target.value } : x)))} />
                             {windows.length > 1 ? (
                               <button type="button" className={cn(iconButton, "h-10 w-10 shrink-0")} aria-label={tt("Remove hours")} onClick={() => write(windows.filter((_, j) => j !== i))}>
                                 <X className="h-4 w-4" />
@@ -1375,7 +1377,7 @@ function BookingEditor({ booking, onChange }: { booking?: BookingSettings; onCha
               })}
             </div>
           </fieldset>
-          <DateChanges overrides={b.overrides || []} onChange={(overrides) => set({ overrides: overrides.length ? overrides : undefined })} />
+          <DateChanges timezone={b.timezone} overrides={b.overrides || []} onChange={(overrides) => set({ overrides: overrides.length ? overrides : undefined })} />
           <Toggle label={tt("Confirm each request myself")} checked={b.approval} onChange={(on) => set({ approval: on })} />
           <WhereEditor value={b.location} onChange={(location) => set({ location })} />
           <Pick
@@ -1456,9 +1458,38 @@ function WhereEditor({ value, onChange }: { value?: BookingSettings["location"];
   )
 }
 
+/* Hours that end at midnight are kept as 24:00 (lib/forms/definition); a time field draws that as 00:00. */
+const shownEnd = (end: string) => (end === "24:00" ? "00:00" : end)
+
+/* Round 89: a whole number that can be cleared and typed; saved while it is one in range, settled when the field is left (lib/forms/number-draft). */
+function NumberField({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (n: number) => void }) {
+  const [text, setText] = useState<string | null>(null)
+  return (
+    <input
+      className={FIELD}
+      type="number"
+      inputMode="numeric"
+      min={min}
+      max={max}
+      value={text ?? String(value)}
+      onChange={(e) => {
+        setText(e.target.value)
+        const n = draftNumber(e.target.value, min, max)
+        if (n !== null && n !== value) onChange(n)
+      }}
+      onBlur={() => {
+        const n = settleNumber(text ?? String(value), min, max, value)
+        if (n !== value) onChange(n)
+        setText(null)
+      }}
+    />
+  )
+}
+
 /* Round AR: dates that differ from the week, each with its own hours or none (a day off). */
-function DateChanges({ overrides, onChange }: { overrides: NonNullable<BookingSettings["overrides"]>; onChange: (o: NonNullable<BookingSettings["overrides"]>) => void }) {
-  const today = new Date().toISOString().slice(0, 10)
+function DateChanges({ timezone, overrides, onChange }: { timezone: string; overrides: NonNullable<BookingSettings["overrides"]>; onChange: (o: NonNullable<BookingSettings["overrides"]>) => void }) {
+  /* Today where the bookings are kept (round 89), not in UTC: a date change for today is offered before UTC's midnight and never for a date already gone there. */
+  const today = ownerDay(timezone, Date.now())
   const write = (i: number, patch: Partial<NonNullable<BookingSettings["overrides"]>[number]>) => onChange(overrides.map((o, j) => (j === i ? { ...o, ...patch } : o)))
   const free = () => {
     let d = new Date(`${today}T12:00:00Z`)
@@ -1482,7 +1513,7 @@ function DateChanges({ overrides, onChange }: { overrides: NonNullable<BookingSe
                     <>
                       <input className={cn(FIELD, "h-10 min-w-0 flex-1 px-2.5 tabular-nums")} type="time" aria-label={tt("From")} value={o.windows[0].start} onChange={(e) => write(i, { windows: [{ ...o.windows[0], start: e.target.value }] })} />
                       <span className="shrink-0 text-[13px] text-[#6b7280]">{tt("to")}</span>
-                      <input className={cn(FIELD, "h-10 min-w-0 flex-1 px-2.5 tabular-nums")} type="time" aria-label={tt("Until")} value={o.windows[0].end} onChange={(e) => write(i, { windows: [{ ...o.windows[0], end: e.target.value }] })} />
+                      <input className={cn(FIELD, "h-10 min-w-0 flex-1 px-2.5 tabular-nums")} type="time" aria-label={tt("Until")} value={shownEnd(o.windows[0].end)} onChange={(e) => write(i, { windows: [{ ...o.windows[0], end: e.target.value }] })} />
                     </>
                   ) : (
                     <span className={muted}>{tt("Day off")}</span>

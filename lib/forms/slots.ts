@@ -128,7 +128,8 @@ export function generateSlots(
     const special = overrides.get(key)
     const windows = (special ? special.map((w) => ({ day: weekday, ...w })) : settings.weekly.filter((w) => w.day === weekday)).sort((a, b) => minutes(a.start) - minutes(b.start))
     for (const w of windows) {
-      const close = minutes(w.end)
+      /* An end of 00:00 is midnight at the end of the day, as 24:00 is (lib/forms/definition endTime). */
+      const close = w.end === "00:00" ? 24 * 60 : minutes(w.end)
       for (let at = minutes(w.start); at + length <= close; at += step) {
         const start = zonedInstant(tz, y, m, d, Math.floor(at / 60), at % 60)
         if (start === null || start < earliest || start >= latest) continue

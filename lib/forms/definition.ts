@@ -190,6 +190,11 @@ export class FormValidationError extends Error {}
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "")
 const ID = /^[\w-]{1,64}$/
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+/** An end of hours: HH:MM, where 00:00 (or 24:00) is midnight at the end of the day (round 89), kept as 24:00. */
+function endTime(v: unknown): string | null {
+  if (v === "24:00" || v === "00:00") return "24:00"
+  return typeof v === "string" && TIME.test(v) ? v : null
+}
 const fail = (message: string): never => {
   throw new FormValidationError(message)
 }
@@ -227,7 +232,7 @@ export function validateBooking(raw: unknown): BookingSettings {
     const r = (w || {}) as Record<string, unknown>
     const day = typeof r.day === "number" && Number.isInteger(r.day) && r.day >= 0 && r.day <= 6 ? r.day : fail("Availability needs a weekday.")
     const start = typeof r.start === "string" && TIME.test(r.start) ? r.start : fail("Use HH:MM times for availability.")
-    const end = typeof r.end === "string" && TIME.test(r.end) ? r.end : fail("Use HH:MM times for availability.")
+    const end = endTime(r.end) ?? fail("Use HH:MM times for availability.")
     if (end <= start) return fail("Each availability window must end after it starts.")
     return { day, start, end }
   })
@@ -252,7 +257,7 @@ export function validateBooking(raw: unknown): BookingSettings {
     const windows = list.map((w) => {
       const x = (w || {}) as Record<string, unknown>
       const start = typeof x.start === "string" && TIME.test(x.start) ? x.start : fail("Use HH:MM times for availability.")
-      const end = typeof x.end === "string" && TIME.test(x.end) ? x.end : fail("Use HH:MM times for availability.")
+      const end = endTime(x.end) ?? fail("Use HH:MM times for availability.")
       if (end <= start) return fail("Each availability window must end after it starts.")
       return { start, end }
     })
