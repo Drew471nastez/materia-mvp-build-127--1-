@@ -12,7 +12,7 @@ import { canContinue, publicView } from "@/lib/website-builder/ai-site/job"
 import { driveJob, kickJob } from "@/lib/website-builder/ai-site/runner"
 import { planContinue } from "@/lib/website-builder/ai-site/agent-runner"
 import { recordFromRow, type AgentJobRow } from "@/lib/website-builder/ai-site/agent-view"
-import { isStartKey, MAX_RUNNING_JOBS } from "@/lib/website-builder/ai-site/start"
+import { isStartKey, liveJobOnWebsite, MAX_RUNNING_JOBS } from "@/lib/website-builder/ai-site/start"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -90,6 +90,8 @@ async function agentContinue(req: Request, row: AgentJobRow, creatorId: string):
     if (same) return NextResponse.json({ job: { id: (same as { id: string }).id } })
     if (live) return NextResponse.json(SAME_SITE, { status: 409 })
     if (await othersLive()) return NextResponse.json(BUSY, { status: 429 })
+    /* Round 89: another job on this website (an Edit with AI, a redesign) refuses the new row; said before an edit is reserved for it. */
+    if (await liveJobOnWebsite(admin, { creatorId, installId: job.installId, except: job.id })) return NextResponse.json(SAME_SITE, { status: 409 })
     /* Start over is a whole new build, so it is counted as one (the create and redesign routes' bucket): only the per-minute Continue limit applied, 40 full builds an hour. After the key lookup, so the same press sent twice is counted once. */
     const capped = await rateLimit({ bucket: "site-generate", subjects: [`creator:${creatorId}`], windows: LIMITS.siteGenerate, message: "You have started several AI websites in a short time. Wait a few minutes, then try again." })
     if (capped) return capped
@@ -124,6 +126,8 @@ async function agentContinue(req: Request, row: AgentJobRow, creatorId: string):
     return NextResponse.json({ ok: true, status: job.status })
   }
   if (await othersLive()) return NextResponse.json(BUSY, { status: 429 })
+  /* Round 89: a job started on this website since this one stopped refuses the revive (one live job per website); said before an edit is reserved. */
+  if (await liveJobOnWebsite(admin, { creatorId, installId: job.installId, except: job.id })) return NextResponse.json(SAME_SITE, { status: 409 })
   /* Continuing is more of Storelib's AI: one of the plan's AI edits (wave 19), keyed by the job and its turn count so a double press is one. */
   const aiStaff = await aiStaffRequest()
   let reservation: string | null = null

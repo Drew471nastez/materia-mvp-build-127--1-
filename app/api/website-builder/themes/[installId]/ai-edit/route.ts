@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server"
 import { reserveJobEdit } from "@/lib/ai-usage/jobs-server"
-import { rememberJobReservation } from "@/lib/ai-usage/job-reservation"
+import { releaseUnstartedEdit, rememberJobReservation } from "@/lib/ai-usage/job-reservation"
 import { randomUUID } from "node:crypto"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -12,7 +12,7 @@ import { JOBS_TABLE } from "@/lib/website-builder/ai-site/server"
 import { ownOrigin } from "@/lib/website-builder/ai-site/own-origin"
 import { kickJob } from "@/lib/website-builder/ai-site/runner"
 import { agentEnabledFor } from "@/lib/website-builder/ai-site/agent-access"
-import { MAX_RUNNING_JOBS } from "@/lib/website-builder/ai-site/start"
+import { liveJobOnWebsite, MAX_RUNNING_JOBS } from "@/lib/website-builder/ai-site/start"
 import { editJobOptions, editJobPrompt, parseEditRequest } from "@/lib/website-builder/ai-site/edit-job"
 import { fileCols, resolveRef } from "@/lib/website-builder/theme-file-refs"
 
@@ -20,6 +20,8 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 type Params = { params: Promise<{ installId: string }> }
+
+const BUSY_SITE = { error: "Another AI build is running on this website. Wait for it, or cancel it first.", code: "ai_busy_site" }
 
 /**
  * POST /api/website-builder/themes/[installId]/ai-edit   body ComponentEditRequest
@@ -67,6 +69,8 @@ export async function POST(req: Request, { params }: Params) {
   const since = new Date(Date.now() - 20 * 60_000).toISOString()
   const { count } = await admin.from(JOBS_TABLE).select("id", { count: "exact", head: true }).eq("creator_id", site.creatorId).in("status", ["queued", "running"]).gte("updated_at", since)
   if ((count ?? 0) >= MAX_RUNNING_JOBS) return NextResponse.json({ error: "Another AI build is running. Wait for it to finish, then try again.", code: "ai_busy" }, { status: 429 })
+  /* Round 89: and one per website (the jobs table's own rule), asked before an edit is reserved: refused there, the press kept the edit. */
+  if (await liveJobOnWebsite(admin, { creatorId: site.creatorId, installId })) return NextResponse.json(BUSY_SITE, { status: 409 })
 
   /* One of the plan's AI edits, reserved before the job is written (wave 19, lib/ai-usage/jobs-server.ts). */
   const editKey = `edit-${randomUUID()}`
@@ -91,8 +95,15 @@ export async function POST(req: Request, { params }: Params) {
     })
     .select("id")
     .single()
-  if (error?.code === "23505") return NextResponse.json({ error: "Another AI build is running on this website. Wait for it, or cancel it first.", code: "ai_busy_site" }, { status: 409 })
-  if (error || !made) return NextResponse.json({ error: "Could not start. Try again." }, { status: 500 })
+  /* The row did not go in, so nothing will run: the edit reserved for it goes back (its key is this press's own, never sent again). */
+  if (error?.code === "23505") {
+    await releaseUnstartedEdit(admin as never, site.creatorId, reservation)
+    return NextResponse.json(BUSY_SITE, { status: 409 })
+  }
+  if (error || !made) {
+    await releaseUnstartedEdit(admin as never, site.creatorId, reservation)
+    return NextResponse.json({ error: "Could not start. Try again." }, { status: 500 })
+  }
   const id = (made as { id: string }).id
   /* Round 85: the reserved edit's reference on the job, so a failure that made nothing gives it back (a no-op until ai_site_jobs.ai_reservation exists). */
   await rememberJobReservation(admin as never, id, reservation)

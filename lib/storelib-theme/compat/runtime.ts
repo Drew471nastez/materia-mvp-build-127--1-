@@ -622,6 +622,12 @@ function renderTablerow(n: Extract<Node, { k: "tablerow" }>, ctx: Ctx, out: stri
   }
 }
 
+/** `{% include 'x' for v %}`: each member of a list, or v itself once when it is not one (Liquid's include). */
+function listForInclude(v: unknown): unknown[] {
+  const isList = Array.isArray(v) || (!!v && typeof v === "object" && Array.isArray((v as Record<string, unknown>).__list__))
+  return isList ? toList(v) : [v]
+}
+
 function renderSnippet(n: Extract<Node, { k: "render" }>, ctx: Ctx, out: string[]) {
   const named = evaluate(n.name, ctx)
   /* `{% render block %}`: an app block, which has no snippet; Storelib draws its own in its place when it has one. */
@@ -648,14 +654,21 @@ function renderSnippet(n: Extract<Node, { k: "render" }>, ctx: Ctx, out: string[
       return
     }
   }
+  const as = n.with?.as ?? name
   if (n.include) {
-    /* include shares everything, and its assigns are the caller's. */
-    ctx.frames.push(args)
-    ctx.depth++
-    try { renderNodes(tree.nodes, ctx, out) } finally { ctx.depth--; ctx.frames.pop() }
+    /*
+      include shares everything, and its assigns are the caller's. Round 89: `with x` hands it x under the snippet's
+      name (or `as`), and `for list` draws it once a member, as Shopify does; both were dropped, so an older theme's
+      `{% include 'product-card' with product %}` drew a card of nothing.
+    */
+    const each = !n.with ? [args] : n.with.isFor ? listForInclude(evaluate(n.with.e, ctx)).map((item) => ({ ...args, [as]: item })) : [{ ...args, [as]: evaluate(n.with.e, ctx) }]
+    for (const frame of each) {
+      ctx.frames.push(frame)
+      ctx.depth++
+      try { renderNodes(tree.nodes, ctx, out) } finally { ctx.depth--; ctx.frames.pop() }
+    }
     return
   }
-  const as = n.with?.as ?? name
   if (n.with?.isFor) {
     const items = toList(evaluate(n.with.e, ctx))
     items.forEach((item, i) => {
