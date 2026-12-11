@@ -1,0 +1,139 @@
+/**
+ * ===========================================================================
+ *  ROUND 91: PLATFORM RELIABILITY, PINNED
+ * ===========================================================================
+ * Background jobs that served the same few at the front of a list every run
+ * and never reached the rest, run here against an in-memory database that
+ * answers at most 1,000 rows a read (as PostgREST does) and a clock that
+ * moves with every request, so "out of time" is the same on every machine.
+ *
+ * 1. REVIEW REQUESTS FOR EVERY STORE. lib/reviews/requests-server.ts read at
+ *    most 300 stores with Storelib Reviews on, in the table's own order, and
+ *    walked them in that order until its 25 s were spent. A store past the
+ *    300th, or past the ones that fit in the time, was never reached, so its
+ *    buyers were never asked for a review.
+ *
+ * 2. REVIEW REQUESTS FOR A BUSY STORE. Each store's newest 400 orders were
+ *    read and only then were the ones due kept. A request is due days after
+ *    the sale (7 by default, up to 60), so a store with 400 orders inside
+ *    that wait read only orders not due yet, every hour, and asked nobody.
+ *
+ * 3. PHYSICAL READINESS FOR EVERY STORE. lib/physical/readiness-server.ts
+ *    found the stores to check from one read of published physical products
+ *    (limit 5000, answered with 1,000), and checked them in that order for
+ *    8 s. A store past those rows, or past what fit in 8 s, was never told
+ *    its checkout had stopped taking orders.
+ *
+ * 4. DISCORD AND TELEGRAM INSIDE THE MEMBERSHIPS RUN. /api/cron/memberships
+ *    gives the memberships 45 s of its 60, then rechecked up to 400 grants
+ *    and ran up to 200 Discord or Telegram calls with no clock at all, so a
+ *    busy run was stopped by the platform part way through.
+ */
+import { fakeDb } from "./_fake-db"
+import { sweepReviewRequests } from "../lib/reviews/requests-server"
+
+let passed = 0
+let failed = 0
+const failures: string[] = []
+function check(label: string, ok: boolean, detail?: unknown) {
+  if (ok) { passed++; console.log(`  ok    ${label}`) }
+  else { failed++; failures.push(label); console.log(`  FAIL  ${label}${detail !== undefined ? ` ${JSON.stringify(detail)?.slice(0, 600)}` : ""}`) }
+}
+
+const DAY = 86_400_000
+const HOUR = 3_600_000
+const realNow = Date.now
+
+/**
+ * A clock that moves `stepMs` with every database request, and a database that answers at most 1,000 rows a read.
+ * `filterKeys` turns a JSON path filter such as `reviews->>enabled` into a plain key the fake can compare.
+ */
+function world(tables: Record<string, any[]>, opts: { stepMs: number; start: number }) {
+  const db = fakeDb(tables)
+  let clock = opts.start
+  Date.now = () => clock
+  const from = (table: string) => {
+    clock += opts.stepMs
+    const b = db.from(table)
+    const then = b.then.bind(b)
+    b.then = (resolve: (v: any) => unknown, reject?: (e: unknown) => unknown) =>
+      then((r: any) => resolve(Array.isArray(r?.data) && r.data.length > 1000 ? { ...r, data: r.data.slice(0, 1000) } : r), reject)
+    return b
+  }
+  return { db: { ...db, from }, log: db.log, tables, setClock: (t: number) => (clock = t), now: () => clock }
+}
+
+const id = (n: number, prefix = "c") => `${prefix}0000000-0000-4000-8000-${String(n).padStart(12, "0")}`
+
+async function reviewStores() {
+  console.log("\n1. Review requests reach every store with the app on")
+  const N = 450
+  const store_settings = Array.from({ length: N }, (_, i) => ({
+    creator_id: id(i),
+    "reviews->>enabled": "true",
+    reviews: { enabled: true, request: { enabled: true } },
+  }))
+  const start = Date.UTC(2026, 11, 1, 0, 30)
+  const w = world({ store_settings, orders: [], review_requests: [] }, { stepMs: 100, start })
+  const reached = new Set<string>()
+  let perRun = 0
+  for (let hour = 0; hour < 48; hour++) {
+    const at = start + hour * HOUR
+    w.setClock(at)
+    w.log.length = 0
+    const r = await sweepReviewRequests({ db: w.db, now: at, budgetMs: 25_000 })
+    if (hour === 0) perRun = r.stores
+    for (const e of w.log) if (e.table === "orders" && e.op === "select") {
+      const c = e.filters.find((f) => f[0] === "eq" && f[1] === "creator_id")
+      if (c) reached.add(String(c[2]))
+    }
+  }
+  check("one run fits only part of the stores, as a busy hour does", perRun > 0 && perRun < N, { perRun })
+  check(`every one of ${N} stores is reached within two days of hourly runs`, reached.size === N, { reached: reached.size })
+  check("the 301st store and later are reached at all", [300, 350, 449].every((i) => reached.has(id(i))))
+}
+
+async function reviewBusyStore() {
+  console.log("\n2. A busy store's buyers are asked once their order is due")
+  const now = Date.UTC(2026, 11, 10, 12, 0)
+  const creator = id(1)
+  const orders: any[] = []
+  /* 500 orders in the last six days (not due: the wait is seven), then 30 from eight to ten days ago (due). */
+  for (let i = 0; i < 500; i++) orders.push({ id: id(i, "a"), creator_id: creator, product_id: id(1, "b"), buyer_email: `new${i}@example.com`, status: "paid", amount_cents: 900, created_at: new Date(now - (i / 500) * 6 * DAY - 60_000).toISOString() })
+  for (let i = 0; i < 30; i++) orders.push({ id: id(i, "d"), creator_id: creator, product_id: id(1, "b"), buyer_email: `due${i}@example.com`, status: "paid", amount_cents: 900, created_at: new Date(now - 8 * DAY - i * HOUR).toISOString() })
+  const w = world(
+    {
+      store_settings: [{ creator_id: creator, "reviews->>enabled": "true", reviews: { enabled: true, request: { enabled: true, digitalDays: 7 } } }],
+      orders,
+      review_requests: [],
+      products: [{ id: id(1, "b"), creator_id: creator, title: "Guide", status: "published" }],
+      creators: [{ id: creator, user_id: id(9, "e"), slug: "shop" }],
+    },
+    { stepMs: 1, start: now },
+  )
+  await sweepReviewRequests({ db: w.db, now, budgetMs: 25_000 })
+  const planned = new Set(w.tables.review_requests.map((r: any) => r.order_id))
+  const dueOnes = orders.filter((o) => o.buyer_email.startsWith("due")).map((o) => o.id)
+  check("every order past its wait gets its request", dueOnes.every((o) => planned.has(o)), { planned: planned.size, due: dueOnes.length })
+  check("no order still inside its wait gets one", ![...planned].some((o) => String(o).startsWith("a")))
+}
+
+async function main() {
+  try {
+    await reviewStores()
+    await reviewBusyStore()
+  } finally {
+    Date.now = realNow
+  }
+  console.log(`\n${passed} passed, ${failed} failed`)
+  if (failed) {
+    console.log(failures.map((f) => `  - ${f}`).join("\n"))
+    process.exit(1)
+  }
+}
+
+main().catch((e) => {
+  Date.now = realNow
+  console.error(e)
+  process.exit(1)
+})

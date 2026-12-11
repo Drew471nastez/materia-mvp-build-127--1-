@@ -56,14 +56,17 @@ import { orderStoreUrl } from "@/lib/physical/store-link"
 import { loadBrand } from "@/lib/email-campaigns/brand-server"
 import { cleanOrigin } from "@/lib/orders/order-source"
 import { mediaUrl } from "@/lib/storage/media-url"
+import { rotate, startingPoint } from "@/lib/observability/run-rotation"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
 
 const ORDER_COLUMNS = "id, creator_id, product_id, buyer_id, buyer_email, buyer_first_name, status, amount_cents, refund_amount_cents, created_at, requires_shipping, checkout_id, source, source_detail"
 const LOOKBACK_DAYS = 120
-const STORES_PER_RUN = 300
+const STORE_PAGE = 1000
+const STORE_PAGES = 50
 const ORDERS_PER_STORE = 400
+const ORDER_PAGES = 5
 const MAX_ATTEMPTS = 3
 
 export interface SweepResult {
@@ -81,13 +84,21 @@ export interface SweepResult {
 
 const lower = (s: unknown) => (typeof s === "string" ? s.trim().toLowerCase() : "")
 
-/** The stores with the app and its request email on. */
+/**
+ * The stores with the app and its request email on, every one of them, a
+ * thousand a read (round 91). It read at most 300, in the table's own order,
+ * so the 301st store to turn Reviews on never had a buyer asked.
+ */
 async function storesAsking(db: Db): Promise<{ creatorId: string; settings: ReviewsAppSettings }[]> {
-  const { data, error } = await db.from("store_settings").select("creator_id, reviews").eq("reviews->>enabled", "true").limit(STORES_PER_RUN)
-  if (error) return []
-  return ((data ?? []) as { creator_id: string; reviews: unknown }[])
-    .map((r) => ({ creatorId: r.creator_id, settings: readReviewsApp(r.reviews) }))
-    .filter((s) => s.settings.enabled && s.settings.request.enabled)
+  const rows: { creator_id: string; reviews: unknown }[] = []
+  for (let page = 0; page < STORE_PAGES; page++) {
+    const { data, error } = await db.from("store_settings").select("creator_id, reviews").eq("reviews->>enabled", "true").order("creator_id", { ascending: true }).range(page * STORE_PAGE, page * STORE_PAGE + STORE_PAGE - 1)
+    if (error) break
+    const got = (data ?? []) as { creator_id: string; reviews: unknown }[]
+    rows.push(...got)
+    if (got.length < STORE_PAGE) break
+  }
+  return rows.map((r) => ({ creatorId: r.creator_id, settings: readReviewsApp(r.reviews) })).filter((s) => s.settings.enabled && s.settings.request.enabled)
 }
 
 /** When each checkout's parcel shipped and was delivered. */
@@ -310,13 +321,34 @@ async function step(db: Db, row: RequestRow, settings: ReviewsAppSettings, remin
 /** Plan what is due for one store. */
 async function planStore(db: Db, creatorId: string, settings: ReviewsAppSettings, now: number, out: SweepResult): Promise<void> {
   const since = new Date(Math.max(now - LOOKBACK_DAYS * 86_400_000, settings.enabledAt ? Date.parse(settings.enabledAt) : 0)).toISOString()
-  const { data, error } = await db.from("orders").select(ORDER_COLUMNS).eq("creator_id", creatorId).gte("created_at", since).order("created_at", { ascending: false }).limit(ORDERS_PER_STORE)
-  if (error) return
-  const orders = ((data ?? []) as Record<string, any>[]).filter((o) => o.product_id && typeof o.buyer_email === "string" && o.buyer_email.includes("@"))
-  if (orders.length === 0) return
-  const { data: had } = await db.from("review_requests").select("order_id").in("order_id", orders.map((o) => o.id))
-  const known = new Set(((had ?? []) as { order_id: string }[]).map((r) => r.order_id))
-  const fresh = orders.filter((o) => !known.has(o.id))
+  /*
+    ONLY ORDERS THAT CAN BE DUE, A PAGE AT A TIME (round 91). The newest 400
+    were read and only then were the due ones kept; a request is due days
+    after the sale, so a store with 400 orders inside that wait read only
+    orders not due yet, every hour, and asked nobody. Nothing is due before
+    the shorter of the two waits (a parcel's starts when it ships, later
+    still), so younger orders are left out of the read, and further pages
+    are read while they still bring orders with no request.
+  */
+  const waitMs = Math.min(settings.request.digitalDays, settings.request.physicalDays) * 86_400_000
+  const until = new Date(now - waitMs).toISOString()
+  const fresh: Record<string, any>[] = []
+  for (let page = 0; page < ORDER_PAGES; page++) {
+    const { data, error } = await db.from("orders").select(ORDER_COLUMNS).eq("creator_id", creatorId).gte("created_at", since).lte("created_at", until).order("created_at", { ascending: false }).order("id", { ascending: true }).range(page * ORDERS_PER_STORE, page * ORDERS_PER_STORE + ORDERS_PER_STORE - 1)
+    if (error) break
+    const got = (data ?? []) as Record<string, any>[]
+    const orders = got.filter((o) => o.product_id && typeof o.buyer_email === "string" && o.buyer_email.includes("@"))
+    let unasked: Record<string, any>[] = []
+    if (orders.length > 0) {
+      const { data: had, error: hadError } = await db.from("review_requests").select("order_id").in("order_id", orders.map((o) => o.id))
+      if (hadError) break
+      const known = new Set(((had ?? []) as { order_id: string }[]).map((r) => r.order_id))
+      unasked = orders.filter((o) => !known.has(o.id))
+    }
+    fresh.push(...unasked)
+    /* A page of orders that all have their request: older ones were planned by earlier runs. */
+    if (got.length < ORDERS_PER_STORE || unasked.length === 0) break
+  }
   if (fresh.length === 0) return
   const ships = await shipmentsFor(db, [...new Set(fresh.filter((o) => o.requires_shipping && o.checkout_id).map((o) => String(o.checkout_id)))])
   let origin: string | null | undefined
@@ -379,7 +411,14 @@ export async function sweepReviewRequests(opts: { now?: number; budgetMs?: numbe
   const started = Date.now()
   const budget = opts.budgetMs ?? 40_000
   const out: SweepResult = { stores: 0, planned: 0, sent: 0, reminded: 0, skipped: 0, failed: 0 }
-  const stores = await storesAsking(db)
+  /*
+    EACH RUN STARTS SOMEWHERE ELSE IN THE LIST (round 91). The stores were
+    walked from the top until the time ran out, so the same ones at the top
+    were served every hour and the rest never. Now each hour starts at its
+    own point (startingPoint) and goes round, so every store is reached
+    within a few runs however many there are.
+  */
+  const stores = rotate(await storesAsking(db), startingPoint(now))
   for (const s of stores) {
     if (Date.now() - started > budget) break
     out.stores++
