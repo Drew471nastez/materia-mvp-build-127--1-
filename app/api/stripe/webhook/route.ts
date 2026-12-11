@@ -24,6 +24,7 @@ import { toLedger } from "@/lib/payments/ledger-currency"
 import { emit, type EmitInput } from "@/lib/notify/outbox"
 import { raiseSaleEvents } from "@/lib/orders/sale-events"
 import { claimStripeEvent, noteStripeEvent, postLedger, stripeEventHandled } from "@/lib/payments/ledger"
+import { postInWallet } from "@/lib/payments/awaiting-rate"
 import { isPayoutLedgerSkip, PayoutLedgerSkip, payoutStatusToWrite } from "@/lib/stripe/connect-payout-webhook"
 import { forgetPayoutsRead } from "@/lib/payments/payouts-read-cache"
 import { verifyStripeEvent } from "@/lib/stripe/webhook-secrets"
@@ -825,7 +826,8 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
         const wallet = await toLedger([totalAmount, netSeller, applicationFeeAmount], session.currency)
         const [wTotal, wNet, wFee] = wallet.amounts
         const saleLine = `Sale: ${ledgerAmountText(wTotal, wallet, { amount: totalAmount, currency: session.currency })} (net ${ledgerAmountText(wNet, { ...wallet, converted: false }, { amount: wNet, currency: wallet.currency })})`
-        const posted = await postLedger(supabaseAdmin, {
+        /* Without a rate it is held off the balance until one comes (lib/payments/awaiting-rate). */
+        const posted = await postInWallet(supabaseAdmin, {
           creatorId,
           key: `sale:${order.id}`,
           op: "sale",
@@ -1816,8 +1818,9 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
         const deductionWallet = await toLedger([totalDeduction, disputeFeeCents], disputeCurrency)
         const [walletDeduction, walletFee] = deductionWallet.amounts
 
-        /* Once per dispute, in one locked step (lib/payments/ledger). Below: before run-now part 64. */
-        const posted = await postLedger(supabaseAdmin, {
+        /* Once per dispute, in one locked step (lib/payments/ledger). Below: before run-now part 64.
+           Without a rate it is held off the balance until one comes (lib/payments/awaiting-rate). */
+        const posted = await postInWallet(supabaseAdmin, {
           creatorId: creator.id,
           key: `dispute:${dispute.id}:dispute_created`,
           op: "debit_available_first",
@@ -1970,7 +1973,8 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
             const restoredWallet = await toLedger([totalRestored], disputeCurrency)
             const [walletRestored] = restoredWallet.amounts
             /* Once per dispute, in one locked step (lib/payments/ledger). Below: before run-now part 64. */
-            const posted = await postLedger(supabaseAdmin, {
+            /* Held, as the opening was, without a rate or while the opening still waits for one (lib/payments/awaiting-rate). */
+            const posted = await postInWallet(supabaseAdmin, {
               creatorId: creator.id,
               key: `dispute:${dispute.id}:dispute_closed`,
               op: "credit_available",
@@ -1982,7 +1986,7 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
                 stripe_dispute_id: dispute.id,
                 description: `Dispute won: ${amountText(totalRestored, disputeCurrency)} returned`,
               },
-            })
+            }, { waitFor: [`dispute:${dispute.id}:dispute_created`] })
             const { data: ledger } = posted.unavailable
               ? await supabaseAdmin.from("seller_ledger").select("*").eq("creator_id", creator.id).single()
               : { data: null }

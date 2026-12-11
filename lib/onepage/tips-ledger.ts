@@ -38,7 +38,8 @@ import "server-only"
  * it against stubs (tests/tips-ledger.test.ts).
  */
 import type Stripe from "stripe"
-import { postLedger, type LedgerResult } from "@/lib/payments/ledger"
+import type { LedgerResult } from "@/lib/payments/ledger"
+import { postInWallet } from "@/lib/payments/awaiting-rate"
 import type { LedgerAmounts } from "@/lib/payments/ledger-currency"
 import { feeShare } from "@/lib/stripe/refund-allocation"
 
@@ -173,7 +174,8 @@ export async function postTipSale(db: Db, tip: TipLedgerRow, deps?: TipLedgerDep
   const now = d.now ? d.now() : Date.now()
   const holdUntil = facts.availableOn ?? new Date(now + 3 * DAY_MS)
   const key = tipLedgerKey(tip.checkout_session_id)
-  const posted: LedgerResult = await postLedger(db, {
+  /* Without a rate, held off the balance until one comes (lib/payments/awaiting-rate). */
+  const posted: LedgerResult = await postInWallet(db, {
     creatorId: tip.creator_id,
     key,
     op: "sale",
@@ -267,7 +269,8 @@ export async function syncTipRefunds(db: Db, stripe: RefundStripe, charge: Strip
     const fee = feeShare(Number(sale?.fee_cents) || 0, Number(sale?.amount_cents) || walletTip, walletCents)
     const net = Math.max(0, walletCents - fee)
     const held = !!sale && !sale.released_at
-    const posted = await postLedger(db, {
+    /* Without a rate, or behind the tip still held for one, held too and posted after it (lib/payments/awaiting-rate). */
+    const posted = await postInWallet(db, {
       creatorId: tip.creator_id,
       key: tipRefundKey(refund.id, tip.checkout_session_id),
       op: held ? "debit_pending_first" : "debit_available_first",
@@ -284,7 +287,7 @@ export async function syncTipRefunds(db: Db, stripe: RefundStripe, charge: Strip
         metadata: { kind: "tip", tip_key: tipLedgerKey(tip.checkout_session_id), tip_id: tip.id ?? null, checkout_session_id: tip.checkout_session_id, tipper_name: tip.tipper_name ?? null, charged_cents: cents, charged_currency: String(charge.currency || tip.currency || "").toLowerCase() },
         add_lifetime_refunds: walletCents,
       },
-    })
+    }, { waitFor: [tipLedgerKey(tip.checkout_session_id)] })
     if (posted.unavailable === true) break
     if (posted.applied) result.applied++
     else result.skipped++

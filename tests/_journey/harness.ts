@@ -90,6 +90,9 @@ const ROUTES: Record<string, () => Promise<RouteModule>> = {
   "/api/cron/physical": () => import("@/app/api/cron/physical/route"),
   "/api/cron/process-scheduled-emails": () => import("@/app/api/cron/process-scheduled-emails/route"),
   "/api/cron/notify": () => import("@/app/api/cron/notify/route"),
+  /* Round 91: a sale, refund or dispute held for an exchange rate is posted by these two daily jobs (tests/ledger-awaiting-rate-r91.test.ts). */
+  "/api/cron/release-holds": () => import("@/app/api/cron/release-holds/route"),
+  "/api/cron/fx-rates": () => import("@/app/api/cron/fx-rates/route"),
   "/api/cron/translation-jobs": () => import("@/app/api/cron/translation-jobs/route"),
   "/api/cron/translations": () => import("@/app/api/cron/translations/route"),
   "/api/coupons": () => import("@/app/api/coupons/route"),

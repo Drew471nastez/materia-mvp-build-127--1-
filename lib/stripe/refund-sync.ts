@@ -7,7 +7,7 @@ import { senderPicture } from "@/lib/email-campaigns/sender"
 import { allocateRefund, feeShare, type RefundLine } from "./refund-allocation"
 import { ownerAddress } from "@/lib/businesses/email-alias"
 import { emit } from "@/lib/notify/outbox"
-import { postLedger } from "@/lib/payments/ledger"
+import { postInWallet } from "@/lib/payments/awaiting-rate"
 import { ledgerAmountText, toLedger } from "@/lib/payments/ledger-currency"
 import { communityAccessAfterEntitlement } from "@/lib/communities/server/payment-hooks"
 import { creditNoteNumber, creditNotePath, issueCreditNote, type CreditNoteRow } from "@/lib/checkout/credit-note"
@@ -229,7 +229,8 @@ async function applyToLedger(db: Db, row: OrderRow, refund: Stripe.Refund, charg
   /* One locked step in the database (lib/payments/ledger), once per refund and row:
      where the money comes from is decided against the balance as it is at that
      moment, not as it was read a moment earlier. Below: before run-now part 64. */
-  const posted = await postLedger(db, {
+  /* In another currency for want of a rate, or behind a sale still held for one, it is held off the balance too and posted after the sale (lib/payments/awaiting-rate). */
+  const posted = await postInWallet(db, {
     creatorId,
     key: `refund:${refund.id}:${row.id}`,
     op: held ? "debit_pending_first" : "debit_available_first",
@@ -245,7 +246,7 @@ async function applyToLedger(db: Db, row: OrderRow, refund: Stripe.Refund, charg
       description: `Refund: ${ledgerAmountText(cents, wallet, { amount: charged, currency: chargeCurrency })}`,
       add_lifetime_refunds: cents,
     },
-  })
+  }, { waitFor: [...new Set([row.id, ...purchase])].map((id) => `sale:${id}`) })
   if (posted.unavailable === false) return posted.applied ? "recorded" : "duplicate"
 
   const { data: ledger } = await db.from("seller_ledger").select("*").eq("creator_id", creatorId).maybeSingle()

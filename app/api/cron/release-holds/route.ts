@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { pushPayoutsAvailable, type PayoutPush } from "@/lib/payments/payout-push"
 import { requireBearerSecret } from "@/lib/api/require-secret"
 import { releaseDueHolds } from "@/lib/payments/ledger"
+import { postAwaitingRates } from "@/lib/payments/awaiting-rate"
 import { recordCronRun } from "@/lib/observability/report"
 
 export const runtime = "nodejs"
@@ -43,6 +44,11 @@ async function runJob(request: Request) {
 
     const adminSupabase = createAdminClient()
     const now = new Date()
+
+    /* Sales, refunds and disputes held for want of an exchange rate are posted first, converted, once
+       (lib/payments/awaiting-rate), so a sale whose hold has ended is released in this same run. Never throws. */
+    const awaiting = await postAwaitingRates(adminSupabase)
+    if (awaiting.posted > 0 || awaiting.waiting > 0) console.log(`[Release Holds] held for a rate: ${awaiting.posted} posted, ${awaiting.waiting} still waiting`)
 
     /* In the database, creator by creator, each under a lock and each once
        (public.ledger_release_due, run-now part 64). Two runs at once, or a
