@@ -36,7 +36,6 @@ import "server-only"
  * limited per member.
  */
 import { evaluateAccess, parseAccessRule } from "../access"
-import { can } from "../permissions"
 import type { CommunityRow } from "../types"
 import { memberHref } from "@/components/community/member/person-href"
 import { rankAll, rankItem, searchWords } from "@/components/community/member/search-rank"
@@ -45,7 +44,7 @@ import { programGate } from "../learn"
 import { ownedPrograms, programViewer, readPrograms } from "./learn"
 import type { Viewer } from "./context"
 import { missing, nowIso, reasonOf, type Db } from "./db"
-import { authorViews, excerpt, listMembers } from "./directory"
+import { authorViews, directoryOpenTo, excerpt, listMembers } from "./directory"
 import { accessOf, canSeeSpace, listSpaces } from "./feed"
 
 /** Shorter than this is not searched: one letter matches everything. */
@@ -263,7 +262,7 @@ export async function searchCommunity(db: Db, community: SearchCommunityRow, vie
   }
 
   const members = async (): Promise<SearchMemberHit[]> => {
-    if (!community.directory_enabled && !can(viewer.role, "manage_members")) return []
+    if (!directoryOpenTo(community, viewer)) return []
     const found = await listMembers(db, community.id, { q: words.length > 1 ? q : longest, limit: 20 })
     const hits = found.members.map((m) => ({ id: m.userId, name: m.name, username: m.username, avatarUrl: m.avatarUrl, role: m.role, href: memberHref(community.slug, { id: m.userId, username: m.username, hasStorefront: m.hasStorefront }) }))
     return rankAll(hits, (m) => rankItem([{ text: m.name, weight: 3 }, { text: m.username, weight: 2 }], words), SEARCH_MEMBERS)
@@ -318,7 +317,7 @@ export async function searchIndex(db: Db, community: SearchCommunityRow, viewer:
     }
   }
   const members = async (): Promise<SearchMemberHit[]> => {
-    if (!community.directory_enabled && !can(viewer.role, "manage_members")) return []
+    if (!directoryOpenTo(community, viewer)) return []
     const found = await listMembers(db, community.id, { limit: INDEX_MEMBERS })
     return found.members.map((m) => ({ id: m.userId, name: m.name, username: m.username, avatarUrl: m.avatarUrl, role: m.role, href: memberHref(community.slug, { id: m.userId, username: m.username, hasStorefront: m.hasStorefront }) }))
   }

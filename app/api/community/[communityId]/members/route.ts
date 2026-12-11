@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server"
 import { requireCommunitiesOn } from "@/lib/communities/flag"
-import { can } from "@/lib/communities/permissions"
 import { ROLES, isOneOf } from "@/lib/communities/types"
 import { requireMember } from "@/lib/communities/server/context"
 import { admin } from "@/lib/communities/server/db"
-import { listMembers } from "@/lib/communities/server/directory"
+import { directoryOpenTo, listMembers } from "@/lib/communities/server/directory"
 import { NO_STORE, sessionUserId } from "@/lib/communities/server/feed"
 
 export const runtime = "nodejs"
@@ -30,7 +29,7 @@ export async function GET(request: Request, { params }: Params) {
   const limit = Math.max(1, Math.min(50, Number(sp.get("limit")) || 30))
   const q = sp.get("q") ?? ""
   const mentionLookup = limit <= 8 && q.trim().length > 0
-  if (!gate.community.directory_enabled && !can(gate.viewer.role, "manage_members") && !mentionLookup) {
+  if (!directoryOpenTo(gate.community, gate.viewer) && !mentionLookup) {
     return NextResponse.json({ error: "directory_off" }, { status: 403, headers: NO_STORE })
   }
   const role = sp.get("role")

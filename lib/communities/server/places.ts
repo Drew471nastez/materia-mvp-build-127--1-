@@ -30,7 +30,7 @@ import { chatIntro, dmStartFor } from "@/lib/communities/server/chat-settings"
 import { findProgram, listPrograms, programCard, programOutline, programPlayer } from "@/lib/communities/server/learn"
 import { libraryItemPage, libraryShelf, touchItem } from "@/lib/communities/server/library"
 import { eventDetail, isEventId, listEvents, monthEvents } from "@/lib/communities/server/events"
-import { authorViews, leaderboardRows, levelNames, listMembers, locationsReady } from "@/lib/communities/server/directory"
+import { authorViews, directoryOpenTo, leaderboardRows, levelNames, listMembers, locationsReady } from "@/lib/communities/server/directory"
 import { leaderboard } from "@/lib/communities/server/points"
 import { listNotifications } from "@/lib/communities/server/mentions"
 import { loadSalesPage } from "@/lib/communities/server/public"
@@ -167,7 +167,7 @@ export async function loadPlace(db: Db, community: CommunityRow, viewer: Viewer,
       return ok({ kind: "event", event, eventsHref: `/community/${community.slug}/events`, aboutHref: `/community/${community.slug}/about` })
     }
     case "members": {
-      if (!community.directory_enabled && !can(viewer.role, "manage_members")) return off
+      if (!directoryOpenTo(community, viewer)) return off
       const [first, byCountry] = await Promise.all([listMembers(db, community.id, {}), locationsReady(db)])
       /* Round 38: the viewer's standing for starting a conversation, so the list greys a Message they may not send. */
       const dmStart = community.chat_enabled ? await dmStartFor(db, community, viewer) : null

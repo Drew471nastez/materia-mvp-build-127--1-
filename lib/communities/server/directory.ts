@@ -15,11 +15,13 @@ import "server-only"
  * a name, a picture, a role, a level and a short bio, and nothing more.
  */
 import { evaluateAccess, type AccessViewer } from "../access"
-import type { AuthorView, MemberView, Role } from "../types"
+import type { AuthorView, CommunityRow, MemberView, Role } from "../types"
+import { can, type RolePermissions } from "../permissions"
 import type { MemberProfileView } from "@/components/community/member/view-types"
 import { ensureUsernames } from "@/lib/profile/ensure-username"
 import { isCountryCode, placeLine } from "../location"
 import { missing, reasonOf, type Db } from "./db"
+import { peopleWithin } from "./people-search"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -346,56 +348,37 @@ async function byCountry(
   return { members: await toMemberViews(db, communityId, found), nextCursor: more && after ? encodeDirectoryCursor(after) : null }
 }
 
-/** How many people one read of a name search takes, and the most members the search walks when Storelib has more people by that name. */
+/** How many people one read of a name search takes, and the most ids it answers with (the page's own read takes that many). */
 export const NAME_SEARCH_CHUNK = 200
-export const NAME_SEARCH_MEMBERS_MAX = 2000
 
 /**
- * THE MEMBERS A NAME FINDS (round 89). The name is on profiles, which cannot
- * be joined to the members here in one read. It used to be the first 200
- * people on all of Storelib whose name or username held the words, kept when
- * they were members here: once Storelib had more than 200 people with "an"
- * or "jo" in their name, the member named Anna or Jo was not among them, and
- * the directory said "Nobody by that name" and the @ list offered nobody.
- * Now, when the people by that name are more than one read, the community's
- * own members are walked instead (NAME_SEARCH_CHUNK at a time, by id), each
- * chunk looked up in profiles by id and name, so how many people Storelib
- * has no longer decides who is found. At most NAME_SEARCH_CHUNK ids come
- * back, the most the page's own read takes; null when the read failed.
+ * THE MEMBERS A NAME FINDS (round 89). It used to be the first 200 people on
+ * all of Storelib whose name held the words, kept when they were members
+ * here, so the member called Anna was not found once Storelib had more than
+ * 200 people with "an" in their name. Now through peopleWithin
+ * (./people-search), which walks this community's own active members when
+ * the people by that name are more than one read. Null when the read failed.
  */
 export async function searchMemberIds(db: Db, communityId: string, q: string): Promise<string[] | null> {
   const like = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`
-  const named = `display_name.ilike.${JSON.stringify(like)},username.ilike.${JSON.stringify(like)}`
-  const { data, error } = await db.from("profiles").select("id").or(named).limit(NAME_SEARCH_CHUNK)
-  if (error) {
-    if (!missing(error)) console.error(`[communities] member search: ${reasonOf(error)}`)
-    return null
-  }
-  const people = ((data as { id: string }[] | null) ?? []).map((r) => r.id)
-  /* Every one of them in hand: the page's own read keeps the members among them. */
-  if (people.length < NAME_SEARCH_CHUNK) return people
-  /* The members among the people already read come first, so a community larger than the walk still finds them. */
-  const { data: first } = await db.from("community_members").select("user_id").eq("community_id", communityId).eq("status", "active").in("user_id", people)
-  const found: string[] = [...new Set(((first as { user_id: string }[] | null) ?? []).map((r) => r.user_id))]
-  let after: string | null = null
-  for (let walked = 0; walked < NAME_SEARCH_MEMBERS_MAX && found.length < NAME_SEARCH_CHUNK; ) {
-    let read = db.from("community_members").select("id, user_id").eq("community_id", communityId).eq("status", "active")
-    if (after) read = read.gt("id", after)
-    const { data: rows, error: rowsError } = await read.order("id", { ascending: true }).limit(NAME_SEARCH_CHUNK)
-    if (rowsError) {
-      if (!missing(rowsError)) console.error(`[communities] member search: ${reasonOf(rowsError)}`)
-      return found.length ? found : null
-    }
-    const chunk = (rows as { id: string; user_id: string }[] | null) ?? []
-    if (!chunk.length) break
-    walked += chunk.length
-    after = chunk[chunk.length - 1].id
-    const { data: hits, error: hitError } = await db.from("profiles").select("id").in("id", chunk.map((r) => r.user_id)).or(named)
-    if (hitError) return found.length ? found : null
-    for (const h of (hits as { id: string }[] | null) ?? []) if (found.length < NAME_SEARCH_CHUNK && !found.includes(h.id)) found.push(h.id)
-    if (chunk.length < NAME_SEARCH_CHUNK) break
-  }
-  return found
+  const active = () => db.from("community_members").select("id, user_id").eq("community_id", communityId).eq("status", "active")
+  const found = await peopleWithin(db, {
+    filter: `display_name.ilike.${JSON.stringify(like)},username.ilike.${JSON.stringify(like)}`,
+    cap: NAME_SEARCH_CHUNK,
+    within: (ids) => active().in("user_id", ids),
+    walk: (after, size) => (after ? active().gt("id", after) : active()).order("id", { ascending: true }).limit(size),
+  })
+  if (!found) console.error("[communities] member search: the name read failed")
+  return found ? found.ids : null
+}
+
+/**
+ * Whether this viewer may list the members: anybody while the directory is
+ * on; with it off, staff whose role may manage members as the owner set the
+ * roles (round 89: the owner's choice, not the defaults).
+ */
+export function directoryOpenTo(community: Pick<CommunityRow, "directory_enabled">, viewer: { role?: Role | null; perms?: RolePermissions | null }): boolean {
+  return !!community.directory_enabled || can(viewer.role ?? null, "manage_members", viewer.perms ?? null)
 }
 
 /**
