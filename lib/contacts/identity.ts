@@ -130,6 +130,8 @@ export interface SourceRecord {
   active?: boolean | null
   /** order: paid (completed, refunded, partly refunded). */
   paid?: boolean
+  /** order: the payment it is part of ("s:<Stripe session>"), so a basket's lines are one order. Null: its own. */
+  payment?: string | null
   /** community member or membership that is live now. */
   live?: boolean
   communityId?: string | null
@@ -323,7 +325,8 @@ export function personOf(identity: string, rows: readonly SourceRecord[], accoun
     student: rows.some((r) => r.kind === "enrollment"),
     subscription,
     origin,
-    orders: rows.filter((r) => r.kind === "order" && r.paid).length,
+    /* One per payment, as Customers, Orders and Analytics count them (round 90): a basket of three was three. */
+    orders: new Set(rows.filter((r) => r.kind === "order" && r.paid).map((r) => r.payment || `o:${r.id}`)).size,
     forms: rows.filter((r) => r.kind === "form_submission").length,
     tags: uniq(rows.flatMap((r) => (r.kind === "contact" || r.kind === "subscriber" ? (r.tags ?? []) : []))).sort(cmpId).slice(0, 50),
     communities: uniq(rows.map((r) => (r.kind === "community_member" ? r.communityId : null))).sort(cmpId),
