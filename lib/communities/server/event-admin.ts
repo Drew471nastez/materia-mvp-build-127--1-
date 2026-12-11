@@ -32,6 +32,7 @@ import "server-only"
 import { can, type RolePermissions } from "../permissions"
 import { seatsLeft } from "../event-tickets"
 import { SEARCH_CAP, safeSearch } from "../search"
+import { peopleWithin } from "./people-search"
 import { taggedSearchPattern } from "@/lib/businesses/email-alias"
 import { EVENT_COLUMNS, EVENT_COLUMNS_PRICED, type CommunityRow, type EventRow, type Role } from "../types"
 import { isUuid } from "@/components/community/creator/logic"
@@ -174,8 +175,12 @@ function holderCursorParts(raw: unknown): { at: string; id: string } | null {
   }
 }
 
-/** The people whose name (or email, for whoever may see one) matches, at most SEARCH_CAP of them. */
-async function profileIdsMatching(db: Db, q: string, withEmail: boolean): Promise<{ ids: string[]; capped: boolean }> {
+/**
+ * The people in one list (an event's tickets, a community's members) whose name, or email for whoever may see one,
+ * matches: at most SEARCH_CAP. Round 89: through peopleWithin (./people-search), so somebody past the first SEARCH_CAP
+ * people on all of Storelib by that name is still found. `rows` is the list, as { id, user_id }.
+ */
+async function idsMatchingIn(db: Db, q: string, withEmail: boolean, rows: () => Db): Promise<{ ids: string[]; capped: boolean }> {
   const s = safeSearch(q)
   if (s.length < 2) return { ids: [], capped: false }
   const parts = [`display_name.ilike.*${s}*`, `username.ilike.*${s.replace(/^@/, "")}*`]
@@ -183,10 +188,18 @@ async function profileIdsMatching(db: Db, q: string, withEmail: boolean): Promis
   /* A second business's address is shown without its tag (lib/businesses/email-alias), so the address shown finds it. */
   const tagged = withEmail ? taggedSearchPattern(s) : null
   if (tagged) parts.push(`email.ilike.*${tagged}`)
-  const { data, error } = await db.from("profiles").select("id").or(parts.join(",")).limit(SEARCH_CAP)
-  if (error) return { ids: [], capped: false }
-  const ids = ((data as { id: string }[] | null) ?? []).map((p) => p.id)
-  return { ids, capped: ids.length >= SEARCH_CAP }
+  const found = await peopleWithin(db, {
+    filter: parts.join(","),
+    cap: SEARCH_CAP,
+    within: (ids) => rows().in("user_id", ids),
+    walk: (after, size) => (after ? rows().gt("id", after) : rows()).order("id", { ascending: true }).limit(size),
+  })
+  return found ?? { ids: [], capped: false }
+}
+
+/** The holders of this event's tickets whose name matches (idsMatchingIn). */
+export function holderIdsMatching(db: Db, eventId: string, q: string, withEmail: boolean): Promise<{ ids: string[]; capped: boolean }> {
+  return idsMatchingIn(db, q, withEmail, () => db.from("community_event_tickets").select("id, user_id").eq("event_id", eventId))
 }
 
 /**
@@ -196,7 +209,7 @@ async function profileIdsMatching(db: Db, q: string, withEmail: boolean): Promis
  * read rather than a walk through all of them.
  */
 async function holdersMatching(db: Db, a: { eventId: string; q: string; cursor: unknown; withEmail: boolean }): Promise<{ rows: TicketHolderRow[]; nextCursor: string | null; capped: boolean }> {
-  const found = await profileIdsMatching(db, a.q, a.withEmail)
+  const found = await holderIdsMatching(db, a.eventId, a.q, a.withEmail)
   if (!found.ids.length) return { rows: [], nextCursor: null, capped: found.capped }
   let q = db
     .from("community_event_tickets")
@@ -284,7 +297,7 @@ export async function loadEventTicketPanel(
  */
 export async function searchMembersToInvite(db: Db, a: { communityId: string; eventId: string; q: string; withEmail: boolean; role: Role; perms?: RolePermissions | null }): Promise<InvitePickMember[]> {
   if (!can(a.role, "price_events", a.perms)) return []
-  const found = await profileIdsMatching(db, a.q, a.withEmail)
+  const found = await idsMatchingIn(db, a.q, a.withEmail, () => db.from("community_members").select("id, user_id").eq("community_id", a.communityId).eq("status", "active"))
   if (!found.ids.length) return []
   const { data, error } = await db.from("community_members").select("user_id").eq("community_id", a.communityId).eq("status", "active").in("user_id", found.ids).limit(20)
   if (error) return []

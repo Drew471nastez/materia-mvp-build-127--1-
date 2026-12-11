@@ -35,6 +35,7 @@ import { communityCategoryId } from "@/lib/explore/communities-mode"
 import { queueCommunityFanout } from "@/lib/notifications/fanout"
 import { parseAccessRule } from "../access"
 import { SEARCH_CAP, safeSearch } from "../search"
+import { peopleWithin } from "./people-search"
 import { taggedSearchPattern } from "@/lib/businesses/email-alias"
 import { priceLine } from "../format"
 import { LENGTHS, MAX_SPACES } from "../limits"
@@ -1742,7 +1743,12 @@ async function takenAway(db: Db, communityId: string, rows: ListMember[]): Promi
   return out
 }
 
-async function searchUserIds(db: Db, q: string, withEmail: boolean): Promise<{ ids: string[]; capped: boolean }> {
+/**
+ * The people in this community (any standing) whose name, or email for whoever may see one, matches: at most
+ * SEARCH_CAP. Round 89: through peopleWithin (./people-search), so a member past the first SEARCH_CAP people on all
+ * of Storelib by that name is still found; `capped` says the answer may be short and a narrower search would help.
+ */
+export async function memberIdsMatching(db: Db, communityId: string, q: string, withEmail: boolean): Promise<{ ids: string[]; capped: boolean }> {
   const s = safeSearch(q)
   if (s.length < 2) return { ids: [], capped: false }
   const parts = [`display_name.ilike.*${s}*`, `username.ilike.*${s.replace(/^@/, "")}*`]
@@ -1750,10 +1756,14 @@ async function searchUserIds(db: Db, q: string, withEmail: boolean): Promise<{ i
   /* A second business's address is shown without its tag (lib/businesses/email-alias), so the address shown finds it. */
   const tagged = withEmail ? taggedSearchPattern(s) : null
   if (tagged) parts.push(`email.ilike.*${tagged}`)
-  const { data, error } = await db.from("profiles").select("id").or(parts.join(",")).limit(SEARCH_CAP)
-  if (error) return { ids: [], capped: false }
-  const ids = ((data as { id: string }[] | null) ?? []).map((p) => p.id)
-  return { ids, capped: ids.length >= SEARCH_CAP }
+  const rows = () => db.from("community_members").select("id, user_id").eq("community_id", communityId)
+  const found = await peopleWithin(db, {
+    filter: parts.join(","),
+    cap: SEARCH_CAP,
+    within: (ids) => rows().in("user_id", ids),
+    walk: (after, size) => (after ? rows().gt("id", after) : rows()).order("id", { ascending: true }).limit(size),
+  })
+  return found ?? { ids: [], capped: false }
 }
 
 function sortColumn(status: MemberQuery["status"]): "joined_at" | "requested_at" | "created_at" {
@@ -1854,7 +1864,7 @@ export async function listMembers(db: Db, communityId: string, query: MemberQuer
   const spec = memberSortSpec(query)
   const valueOf = (r: ListMember): string | number | null => (r as unknown as Record<string, string | number | null>)[spec.col] ?? null
   if (query.q) {
-    const found = await searchUserIds(db, query.q, opts.withEmail)
+    const found = await memberIdsMatching(db, communityId, query.q, opts.withEmail)
     if (found.ids.length === 0) return { rows: [], next: null, capped: false }
     const chunks: string[][] = []
     for (let i = 0; i < found.ids.length; i += 100) chunks.push(found.ids.slice(i, i + 100))
