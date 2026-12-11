@@ -82,6 +82,8 @@ export async function POST(request: Request) {
       app_metadata: { [VERIFIED_EMAIL_KEY]: String(pending.new_email).trim().toLowerCase() },
     })
     if (updateError) {
+      /* The change did not happen: the codes stay good (round 90). Marked used above, a "Try again" with them was answered "That code has expired". */
+      await adminSupabase.from("email_change_codes").update({ verified: false }).eq("id", pending.id)
       const kind = accountErrorKind(updateError)
       console.error("[verify-email-change] updateUserById:", updateError.code ?? kind)
       if (kind === "email_taken") {

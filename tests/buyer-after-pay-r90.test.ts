@@ -157,11 +157,20 @@ function contactPerCourse() {
   check("and the row written carries it", /metadata: \{ user_id: userId,[^}]*product_id: product\.id/.test(route))
 }
 
+function emailChangeRetry() {
+  out("\n5. a failed email change can be tried again with the same codes")
+  const route = read("app/api/auth/verify-email-change/route.ts")
+  const fail = route.indexOf("if (updateError) {")
+  const failBody = route.slice(fail, route.indexOf("\n    }\n", fail))
+  check("when Supabase refuses the change, the pending code is put back (verified false), so Try again finds it", /from\("email_change_codes"\)\.update\(\{ verified: false \}\)\.eq\("id", pending\.id\)/.test(failBody), failBody.slice(0, 200))
+}
+
 async function main() {
   await icsFollowsTheRule()
   await cancelledStaysCancelled()
   receiptContrast()
   contactPerCourse()
+  emailChangeRetry()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))
