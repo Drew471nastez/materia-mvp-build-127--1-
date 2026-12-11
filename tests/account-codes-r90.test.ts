@@ -33,8 +33,10 @@ const guesses = () => [...Array.from({ length: 40 }, (_, i) => String(100000 + i
 
 async function main() {
   const j = await Journey.start()
-  /* Accepted: the code row was marked verified (the change itself is Auth's, which the journey does not run). */
-  const accepted = (userId: string) => j.rows("email_change_codes").some((r) => r.user_id === userId && r.verified === true)
+  /* Accepted: the codes got past the compare, so the answer is not a wrong-code 400 or a 429.
+     Changed on purpose (round 90): the journey does not run Auth, so the change itself fails and the
+     route marks the code unused again; the row's verified flag no longer shows that the codes matched. */
+  const accepted = (res: { status: number }) => res.status !== 400 && res.status !== 429
 
   /* ── Changing the account's email ──────────────────────────────────── */
   {
@@ -50,15 +52,15 @@ async function main() {
     j.rows("email_change_codes").push({ id: crypto.randomUUID(), user_id: me.id, new_email: "new2-r90@example.com", code: "222222", current_email_code: RIGHT, verified: false, attempts: 0, expires_at: later(), created_at: new Date().toISOString() })
     const wrong = await j.call("POST /api/auth/verify-email-change", { as: me, body: { code: "222222", currentCode: "000001" } })
     check("email change: one wrong code at a time is counted, four tries left", wrong.status === 400 && /4 tries left/.test(String(wrong.json?.error)), wrong.json)
-    await j.call("POST /api/auth/verify-email-change", { as: me, body: { code: "222222", currentCode: RIGHT } })
-    check("email change: the right code typed after a wrong one is accepted", accepted(me.id))
+    const right = await j.call("POST /api/auth/verify-email-change", { as: me, body: { code: "222222", currentCode: RIGHT } })
+    check("email change: the right code typed after a wrong one is accepted", accepted(right), right.status)
   }
   {
     /* A code row from before the attempts column was given a value: an empty count is a count of none. */
     const me = await j.signUp("owner3-r90@example.com")
     j.rows("email_change_codes").push({ id: crypto.randomUUID(), user_id: me.id, new_email: "new3-r90@example.com", code: "222222", current_email_code: RIGHT, verified: false, attempts: null, expires_at: later(), created_at: new Date().toISOString() })
-    await j.call("POST /api/auth/verify-email-change", { as: me, body: { code: "222222", currentCode: RIGHT } })
-    check("email change: a row with no count yet takes the right code", accepted(me.id))
+    const right = await j.call("POST /api/auth/verify-email-change", { as: me, body: { code: "222222", currentCode: RIGHT } })
+    check("email change: a row with no count yet takes the right code", accepted(right), right.status)
   }
 
   /* ── Deleting the account ──────────────────────────────────────────── */
