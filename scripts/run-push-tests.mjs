@@ -806,6 +806,15 @@ const SUITES = [
   "tests/community-role-perms-r89.test.ts",
   /* Round 90 buyers after paying: an event calendar file follows the event's access, a payment after a cancel waits for review, receipt text contrast, the course question limit per course. */
   "tests/buyer-after-pay-r90.test.ts",
+  /* Round 90 creator app: physical orders start purchase automations, Customers and Contacts count paid payments, Emails Sent and its paged reads, coupon badges and membership words in the dashboard language. */
+  "tests/creator-app-r90.test.ts",
+  "tests/creator-app-r90b.test.ts",
+  /* Round 90 paid access: Discord and Telegram join and guest memberships need a proven address, a lapsed membership's products stop giving access. */
+  "tests/paid-access-r90.test.ts",
+  /* Round 90 account codes: guesses sent together each spend a try (email change, delete account, sign up, new device). */
+  "tests/account-codes-r90.test.ts",
+  /* Round 90: a lesson's length comes from the creator's own play only. */
+  "tests/lesson-length-r90.test.ts",
   /* OnePage tips on the seller's balance (part 471): a paid tip is one sale on the ledger (amount less the fee Stripe kept, in the wallet's currency), posted once whichever of the webhook and the visitor's return comes first; a refund or a dispute takes it back as an order's does; part 471 posts the tips from before once; Payouts lists them as "Tip from <name or Anonymous>". */
   "tests/tips-ledger.test.ts",
   /* Background jobs run once and stop (a Stripe event taken before it is handled, a job cut off every time ends), and run-now part 189 */
