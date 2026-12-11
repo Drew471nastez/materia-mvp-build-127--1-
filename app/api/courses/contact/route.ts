@@ -60,7 +60,8 @@ export async function POST(request: Request) {
       .from("security_events")
       .select("id", { count: "exact", head: true })
       .eq("event_type", "course_creator_contacted")
-      .contains("metadata", { user_id: userId })
+      /* Per course, as said above (round 90): counted across every course, five questions to one creator left the buyer unable to write to any other. */
+      .contains("metadata", { user_id: userId, product_id: product.id })
       .gte("created_at", since)
     if ((count ?? 0) >= MAX_PER_DAY) {
       return NextResponse.json({ error: "You have written 5 times today. The creator will reply by email." }, { status: 429, headers: PRIVATE })
