@@ -24,6 +24,12 @@
  *    decided for the seller took the seller's share back, held it on their
  *    balance, marked the sale disputed and took the product out of the
  *    buyer's library, and nothing ever gave any of it back.
+ *
+ * 4. A membership's first payment paid Storelib's fee on the tax. Stripe
+ *    takes a subscription's application_fee_percent of the invoice's total,
+ *    tax included, and the checkout worked the percent out on the price
+ *    alone: with the creator's 20% VAT added on top, the first $20 payment
+ *    paid the fee on $24. Renewals were already set to the exact fee.
  */
 import "./_journey/env"
 import { readFileSync } from "node:fs"
@@ -173,6 +179,41 @@ async function main() {
       await j.webhook("charge.dispute.closed", { ...d3 })
       check("  and gives it back when won", j.rows("orders").find((o) => o.stripe_payment_intent_id === pi3)?.status === "completed" && j.rows("ledger_events").some((e) => e.stripe_dispute_id === d3.id && e.event_type === "dispute_closed"))
     }
+  }
+
+  section("4. A membership's first payment: the fee on the price, never on the tax added to it")
+  {
+    const { createAdminClient } = await import("../lib/supabase/admin")
+    const { membershipTaxForSubscription } = await import("../lib/tax/membership")
+    const { membershipFee } = await import("../lib/memberships/billing")
+    const { feeFromPercent } = await import("../lib/memberships/state")
+    const admin = createAdminClient()
+    const club = newProduct(j, creatorId, { type: "membership", title: "Sample Club", priceCents: 2000 })
+    j.db.insert("commerce_settings", { creator_id: creatorId, tax_mode: "manual", prices_include_tax: false, tax_on_shipping: false, tax_digital: true }, {})
+    j.db.insert("commerce_tax_rates", { creator_id: creatorId, country: "DE", region: null, name: "VAT", rate_bps: 2000 }, {})
+    const s = j.stripe as any
+    const before = s.taxRates?.create
+    s.taxRates.create = async (params: any) => ({ id: "txr_r90", object: "tax_rate", ...params })
+    const taxing = await membershipTaxForSubscription(admin, { creatorId, productId: club, amountCents: 2000, currency: "usd", country: "DE", ip: null, customerId: "cus_r90" })
+    s.taxRates.create = before
+    const added = Number((taxing as { addedTaxCents?: number }).addedTaxCents ?? 0)
+    check("the creator's 20% VAT is put on the subscription", taxing.source === "creator" && (taxing.taxRateIds ?? []).length === 1, taxing)
+    check("  and says what it adds on top of $20: $4.00", added === 400, taxing)
+
+    /* What the checkout now sends, and what Stripe then takes of the $24 invoice. */
+    const onPrice = await membershipFee(admin, creatorId, 2000, "USD", 2400)
+    const percent = (await membershipFee(admin, creatorId, 2000, "USD", added > 0 ? 2000 + added : undefined)).percent
+    const taken = feeFromPercent(2400, percent)
+    check("Stripe's percent of the $24 invoice is the fee on the $20 price (to the cent)", Math.abs(taken - onPrice.cents) <= 1, { taken, fee: onPrice.cents, percent })
+    const route = code("app/api/memberships/checkout/route.ts")
+    check("  the checkout works the percent out on the price plus the tax added", /membershipFee\(admin, creator\.id, price\.amountCents, [^\n]*taxing\.addedTaxCents/.test(route) && route.indexOf("membershipTaxForSubscription(admin") < route.indexOf("const fee = await membershipFee("))
+
+    /* Prices including tax: nothing is added, so the percent is on the price as before. */
+    j.db.rows("commerce_settings").forEach((r) => { if (r.creator_id === creatorId) r.prices_include_tax = true })
+    s.taxRates.create = async (params: any) => ({ id: "txr_r90_in", object: "tax_rate", ...params })
+    const inside = await membershipTaxForSubscription(admin, { creatorId, productId: club, amountCents: 2000, currency: "usd", country: "DE", ip: null, customerId: "cus_r90" })
+    s.taxRates.create = before
+    check("  a tax inside the price adds nothing", (inside as { addedTaxCents?: number }).addedTaxCents === 0, inside)
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)
