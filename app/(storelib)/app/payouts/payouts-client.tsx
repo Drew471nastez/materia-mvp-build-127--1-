@@ -3958,7 +3958,10 @@ export function PayoutsClient({
           <div
             role="tablist"
             aria-label={tt("Show")}
-            className={cn("relative grid h-11 shrink-0 md:h-8", tabs.length === 3 ? "w-[252px] grid-cols-3 md:w-[240px]" : "w-[176px] grid-cols-2 md:w-[168px]")}
+            /* As wide as the longest name needs, the columns still equal so the white segment slides by whole
+               steps, and never narrower than before. A fixed 176px cut "Auszahlungen" and "Transferencias" to
+               "Auszahl..." (round 89). Past the row's width it shrinks and the names take an ellipsis again. */
+            className={cn("relative grid h-11 w-max max-w-full shrink md:h-8", tabs.length === 3 ? "grid-cols-3 [min-width:min(252px,100%)] md:[min-width:min(240px,100%)]" : "grid-cols-2 [min-width:min(176px,100%)] md:[min-width:min(168px,100%)]")}
           >
             <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[4px] top-[4px] rounded-[9px] bg-[#eceef1] md:inset-y-0" />
             <span
