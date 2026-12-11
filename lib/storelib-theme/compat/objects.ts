@@ -439,9 +439,10 @@ export function productObject(card: CardLike, extra: { descriptionHtml?: string;
     url: String(s.url ?? `/products/${handle}`),
     description,
     content: description,
-    vendor: "",
+    /* Its brand and tags from Products (round 90): they reached the filters only (./facets.ts), so Show vendor drew nothing and a product's Tags said N/A. */
+    vendor: typeof s.vendor === "string" ? s.vendor.trim() : "",
     type: String(s.category ?? s.kind ?? ""),
-    tags: [],
+    tags: Array.isArray(s.tags) ? (s.tags as unknown[]).filter((t): t is string => typeof t === "string" && t.trim() !== "").map((t) => t.trim()) : [],
     available: variants.some((v) => v.available),
     /*
       Its lowest variant's, as Shopify's product.price is. Read from the card's price it was 0 for every product whose

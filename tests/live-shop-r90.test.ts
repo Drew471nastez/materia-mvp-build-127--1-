@@ -23,6 +23,13 @@
  *    boxes are read as yen, but each product's own price in minor units
  *    (price_cents) stayed in dollars. ¥1,000 to ¥100,000 left none of a
  *    shop whose cheapest is ¥4,218, and the slider ended at the dollar max.
+ * 5. The brand and the tags a creator gives a product in Products reached
+ *    the filters only: the theme's product.vendor was always "" and
+ *    product.tags always empty (Show vendor drew nothing, Tags said N/A),
+ *    and the search box found a product by its title, category and words
+ *    only, so "Northwind" (its brand), "organic" (a tag) or "XL" (one of
+ *    its sizes, which Materia's own search asks for: variants.title)
+ *    found nothing.
  *
  *   node <run-some> tests/live-shop-r90.test.ts
  */
@@ -30,6 +37,7 @@ import { answer, type SiteData, type SiteRequest } from "../lib/storelib-theme/c
 import { importTemplate } from "../scripts/theme-templates/site"
 import { auditSite } from "../scripts/theme-templates/fixtures"
 import { compatPrices } from "../lib/markets/compat-prices"
+import { productObject } from "../lib/storelib-theme/compat/objects"
 import { pricingFor } from "../lib/markets/pricing"
 
 let passed = 0
@@ -144,6 +152,32 @@ async function main() {
     check("  up to ¥1,000 keeps none", under === "0" || under === null, { under })
     const conv = (c: Card) => (c.settings as Record<string, unknown>).price_cents
     check("  each card's price_cents is the yen price the card says, in hundredths", inYen.every((c, i) => conv(c) === Math.round(Number(c.settings.price) * 100) && conv(withCents[i] as Card) !== conv(c)), inYen.slice(0, 2).map((c) => [c.settings.price, conv(c)]))
+  }
+
+  console.log("\n5. a product's brand, tags and options, in the theme and in search\n")
+  {
+    const p = clone(first)
+    Object.assign(p.settings, { title: "Plain hoodie", slug: "plain-hoodie", url: "/products/plain-hoodie", vendor: "Northwind", tags: ["organic", "winter"], options: [{ name: "Size", values: ["S", "XL"] }] })
+    p.settings.variants = ["S", "XL"].map((x, k) => ({ id: `00000000-0000-4000-8000-${String(990000 + k).padStart(12, "0")}`, name: x, options: [x], price: "$50.00", compare_price: "", available: true, image: "" }))
+    const o = productObject(p)
+    check("product.vendor is its brand", o.vendor === "Northwind", o.vendor)
+    check("  product.tags are its tags", JSON.stringify(o.tags) === JSON.stringify(["organic", "winter"]), o.tags)
+    const other = clone(first)
+    Object.assign(other.settings, { title: "Linen shirt", slug: "linen-shirt", url: "/products/linen-shirt", vendor: "", tags: [], options: [{ name: "Size", values: ["S", "M"] }] })
+    other.settings.variants = ["S", "M"].map((x, k) => ({ id: `00000000-0000-4000-8000-${String(991000 + k).padStart(12, "0")}`, name: x, options: [x], price: "$40.00", compare_price: "", available: true, image: "" }))
+    other.id = "00000000-0000-4000-8000-000000991999"
+    const s: SiteData = { ...site, products: [p, other], collections: [] }
+    const found = async (q: string) => {
+      const r = await answer(s, request(`/search/suggest.json?q=${encodeURIComponent(q)}&resources[limit]=10`))
+      return ((JSON.parse(String(r.body)).resources.results.products ?? []) as { title: string }[]).map((x) => x.title)
+    }
+    for (const [q, want] of [["northwind", "Plain hoodie"], ["organic hoodie", "Plain hoodie"], ["xl", "Plain hoodie"], ["linen", "Linen shirt"]] as const) {
+      const got = await found(q)
+      check(`  "${q}" finds ${want} and only it`, got.length === 1 && got[0] === want, got)
+    }
+    const page = await get(s, "/search?q=northwind")
+    const said = /(\d+) results? found/.exec(page.replace(/<[^>]+>/g, " "))?.[1] ?? null
+    check("  the search page finds it by its brand too", said === "1" && /Plain hoodie/i.test(page), said)
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

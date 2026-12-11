@@ -1570,8 +1570,16 @@ function searchProducts(products: CardLike[], terms: string): CardLike[] {
   if (fields) return fields
   const words = terms.toLowerCase().split(/\s+/).filter(Boolean)
   if (!words.length) return []
+  /*
+    WHAT A SEARCH READS (round 90), as Shopify's does by default and as
+    Materia's own search asks (title, vendor, product_type, variants.title):
+    its brand, its tags and its options' values too. "Northwind", "organic"
+    or "XL" found nothing, though the filters beside the results had them.
+  */
+  const words_ = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [])
   return products.filter((p) => {
-    const hay = `${String(p.settings.title ?? "")} ${String(p.settings.category ?? "")} ${String(p.settings.description ?? "")}`.toLowerCase()
+    const options = Array.isArray(p.settings.options) ? (p.settings.options as { values?: unknown }[]).flatMap((o) => words_(o?.values)) : []
+    const hay = [p.settings.title, p.settings.category, p.settings.description, p.settings.vendor, ...words_(p.settings.tags), ...options].map((x) => (typeof x === "string" ? x : "")).join(" ").toLowerCase()
     return words.every((w) => hay.includes(w))
   })
 }
