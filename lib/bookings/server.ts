@@ -163,6 +163,8 @@ export async function moveBooking(
   if (!before) return { ok: false, status: 404, error: "Booking not found." }
   if (!(ACTIVE as readonly string[]).includes(before.status)) return { ok: false, status: 409, error: "This booking was cancelled, so it cannot be moved." }
   if (input.by === "visitor" && Date.parse(before.starts_at) <= now) return { ok: false, status: 409, error: "This booking has already started." }
+  /* Its own time is free to it (excludeId), so a move to it was taken and announced as a change to both sides (round 90). */
+  if (Date.parse(input.start) === Date.parse(before.starts_at)) return { ok: false, status: 409, error: "That is already the booking's time. Choose another." }
   const form = await readFormSettings(db, input.ownerId, before.form_id)
   if (!form) return { ok: false, status: 409, error: "This booking form is no longer taking bookings." }
   const settings = input.by === "owner" ? { ...form.settings, notice_hours: 0, max_per_day: undefined } : form.settings

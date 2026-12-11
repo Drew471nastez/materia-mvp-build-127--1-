@@ -80,6 +80,8 @@ export function ManageBooking({ token }: { token: string }) {
       return
     }
     setMode("view")
+    setPicked(null)
+    setDay(null)
     setDone(word)
     await read()
   }

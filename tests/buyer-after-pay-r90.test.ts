@@ -165,12 +165,37 @@ function emailChangeRetry() {
   check("when Supabase refuses the change, the pending code is put back (verified false), so Try again finds it", /from\("email_change_codes"\)\.update\(\{ verified: false \}\)\.eq\("id", pending\.id\)/.test(failBody), failBody.slice(0, 200))
 }
 
+async function moveToSameTime() {
+  out("\n6. moving a booking to the time it already has is not a move")
+  const { moveBooking } = await import("@/lib/bookings/server")
+  const START = "2030-06-03T08:00:00.000Z"
+  const booking = { id: "c0000000-0000-4000-8000-000000000001", owner_id: "owner", form_id: "form", submission_id: "sub", starts_at: START, ends_at: "2030-06-03T08:30:00.000Z", hold_until: "2030-06-03T08:40:00.000Z", status: "confirmed", visitor_timezone: null, created_at: START, decided_at: null, reschedule_count: 1 }
+  const writes: unknown[] = []
+  const db = {
+    from(table: string) {
+      const q: Record<string, unknown> = {
+        select: () => q,
+        eq: () => q,
+        in: () => q,
+        update: (v: unknown) => (writes.push(v), q),
+        maybeSingle: () => Promise.resolve({ data: table === "form_bookings" ? { ...booking } : null, error: null }),
+      }
+      return q
+    },
+  }
+  const r = await moveBooking(db as never, { ownerId: "owner", bookingId: booking.id, start: START, by: "visitor", nowMs: Date.parse("2030-06-01T00:00:00Z") })
+  check("the server says it is already the booking's time, and writes nothing", r.ok === false && /already/.test((r as { error: string }).error) && writes.length === 0, r)
+  const page = read("app/(storelib)/booking/[token]/manage-booking.tsx")
+  check("after a move the picked time and day are cleared, so Change time opens fresh", /setMode\("view"\)\s*\n\s*setPicked\(null\)\s*\n\s*setDay\(null\)/.test(page))
+}
+
 async function main() {
   await icsFollowsTheRule()
   await cancelledStaysCancelled()
   receiptContrast()
   contactPerCourse()
   emailChangeRetry()
+  await moveToSameTime()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))
