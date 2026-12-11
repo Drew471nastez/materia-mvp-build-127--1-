@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { monthlyLimit } from "@/lib/email-campaigns/limits"
 import { usedThisMonth } from "@/lib/email-campaigns/queue"
 import { campaignSentCount } from "@/lib/email-campaigns/state"
+import { recipientStatsByCampaign, unsubscribesByCampaign } from "@/lib/email-campaigns/stats-server"
 
 /** The Sent view: everything that has been through Send, however it ended, so nothing disappears. */
 const SENT_VIEW = ["queued", "sending", "sent", "partially_failed", "failed", "cancelled"]
@@ -82,45 +83,12 @@ export async function GET(request: NextRequest) {
 
     const campaignIds = campaigns.map(c => c.id)
 
-    // Get recipient stats from campaign_recipients
-    /* In pages: PostgREST answers a thousand rows at a time, and a list past that was undercounted. */
-    const recipientStats: { campaign_id: string; opened_at: string | null; clicked_at: string | null }[] = []
-    for (let from = 0; from < 200_000; from += 1000) {
-      const { data: page } = await adminSupabase
-        .from("campaign_recipients")
-        .select("campaign_id, opened_at, clicked_at")
-        .in("campaign_id", campaignIds)
-        .in("status", WENT_OUT)
-        .order("id", { ascending: true })
-        .range(from, from + 999)
-      recipientStats.push(...(page ?? []))
-      if (!page || page.length < 1000) break
-    }
-
-    // Aggregate by campaign
-    const statsByCampaign: Record<string, { sent: number; opened: number; clicked: number }> = {}
-    for (const r of recipientStats || []) {
-      if (!statsByCampaign[r.campaign_id]) {
-        statsByCampaign[r.campaign_id] = { sent: 0, opened: 0, clicked: 0 }
-      }
-      statsByCampaign[r.campaign_id].sent++
-      if (r.opened_at) statsByCampaign[r.campaign_id].opened++
-      if (r.clicked_at) statsByCampaign[r.campaign_id].clicked++
-    }
-
-    // Get unsubscribe counts from email_events
-    const { data: unsubEvents } = await adminSupabase
-      .from("email_events")
-      .select("campaign_id")
-      .in("campaign_id", campaignIds)
-      .eq("event_type", "unsubscribed")
-
-    const unsubsByCampaign: Record<string, number> = {}
-    for (const e of unsubEvents || []) {
-      if (e.campaign_id) {
-        unsubsByCampaign[e.campaign_id] = (unsubsByCampaign[e.campaign_id] || 0) + 1
-      }
-    }
+    /* Recipients and unsubscribes, a hundred campaigns and a thousand rows at a time (lib/email-campaigns/stats-server, round 90). */
+    const [statsByCampaign, unsubsByCampaign] = await Promise.all([
+      /* A read that fails counts nothing, as before, rather than failing the page. */
+      recipientStatsByCampaign(adminSupabase, campaignIds, WENT_OUT).catch(() => (console.error("[stats] recipients not read"), {} as Awaited<ReturnType<typeof recipientStatsByCampaign>>)),
+      unsubscribesByCampaign(adminSupabase, campaignIds).catch(() => (console.error("[stats] unsubscribes not read"), {} as Record<string, number>)),
+    ])
 
     // Build campaigns with stats
     const campaignsWithStats = campaigns.map(c => {
