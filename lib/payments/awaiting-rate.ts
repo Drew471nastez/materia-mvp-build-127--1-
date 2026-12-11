@@ -227,23 +227,3 @@ export async function postAwaitingRates(db: Db, deps: { rates?: () => Promise<Fx
   }
   return run
 }
-
-/** What is held for a rate for one creator, by currency, for the balance's own page. Empty on any failure. */
-export async function awaitingByCurrency(db: Db, creatorId: string): Promise<Array<{ currency: string; netCents: number }>> {
-  try {
-    const { data, error } = await db.from("ledger_events").select("event_type, net_seller_cents, currency, metadata").eq("creator_id", creatorId).like("idempotency_key", `${AWAITING_PREFIX}%`).limit(500)
-    if (error || !Array.isArray(data)) return []
-    const sums = new Map<string, number>()
-    for (const r of data as Array<{ event_type: string; net_seller_cents: number | null; currency: string | null; metadata: Record<string, unknown> | null }>) {
-      const held = r.metadata?.awaiting_rate as AwaitingChange | undefined
-      const cur = String(r.currency || "").toLowerCase()
-      if (!held || !cur) continue
-      const n = Math.max(0, Number(r.net_seller_cents) || 0)
-      const sign = held.op === "sale" || held.op === "credit_available" ? 1 : held.op === "debit_pending_first" || held.op === "debit_available_first" ? -1 : 0
-      sums.set(cur, (sums.get(cur) ?? 0) + sign * n)
-    }
-    return [...sums].filter(([, n]) => n !== 0).map(([currency, netCents]) => ({ currency, netCents }))
-  } catch {
-    return []
-  }
-}
