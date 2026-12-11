@@ -7,6 +7,7 @@ import { ExternalLink, Globe, Loader2, Plus, X } from "lucide-react"
 import { BOLT_PATH } from "@/components/app/upgrade-bolt"
 
 import { DnsSetup, type DnsCheckResult } from "@/components/domains/dns-setup"
+import { afterTakeOver } from "@/lib/custom-domains/replace"
 import { MobileEditorSheet } from "@/components/website-builder/mobile-editor-sheet"
 import { Badge } from "@/components/website-builder/website-settings/parts"
 import { describe, recordsFor, type DomainRow } from "@/components/website-builder/website-settings/domains"
@@ -158,6 +159,9 @@ type Checked = Record<string, { result: DnsCheckResult; checks: RecordCheck[] | 
 function ConnectBody({ domains, onChanged, onClose }: { domains: DomainRow[]; onChanged: (domains: DomainRow[]) => void; onClose: () => void }) {
   const primary = domains.find((d) => d.is_primary ?? true) ?? domains[0] ?? null
   const current = domains.length === 1 ? domains[0] : null
+  /* A new domain waiting to take over from the live one (lib/custom-domains/replace.ts): its records are the ones to add now. */
+  const incoming = primary?.status === "active" ? (domains.find((d) => d.is_primary === false && d.status !== "active") ?? null) : null
+  const setup = incoming ?? (primary && primary.status !== "active" ? primary : null)
   const [changing, setChanging] = useState(false)
   const [draft, setDraft] = useState("")
   const [adding, setAdding] = useState(false)
@@ -185,7 +189,8 @@ function ConnectBody({ domains, onChanged, onClose }: { domains: DomainRow[]; on
       const d = (await res.json().catch(() => ({}))) as { domain?: DomainRow; error?: string }
       if (!res.ok || !d.domain) throw new Error(d.error || tt("Could not connect that domain"))
       const added = d.domain
-      onChanged(current ? [added] : [added, ...domains])
+      /* The old one stays, and keeps serving, until the new one is connected. */
+      onChanged([added, ...domains])
       setDraft("")
       setConfirming(false)
       setChanging(false)
@@ -214,6 +219,7 @@ function ConnectBody({ domains, onChanged, onClose }: { domains: DomainRow[]; on
         fixes?: string[]
         issues?: string[]
         warnings?: string[]
+        replaced?: string[]
       }
       if (!res.ok) throw new Error(r.error || tt("Could not check the DNS records"))
       const message = r.verified
@@ -221,7 +227,7 @@ function ConnectBody({ domains, onChanged, onClose }: { domains: DomainRow[]; on
           ? tt("DNS is right. The certificate is being issued, which usually takes a few minutes.")
           : tt("Connected. Your website is live at this domain.")
         : r.message || tt("The records are not showing yet. DNS can take up to a day to reach everyone; check again later.")
-      if (r.verified) onChanged(domains.map((x) => (x.id === d.id ? { ...x, status: r.sslPending ? "ssl_provisioning" : "active" } : x)))
+      if (r.verified) onChanged(afterTakeOver(domains, d.id, r.replaced).map((x) => (x.id === d.id ? { ...x, status: r.sslPending ? "ssl_provisioning" : "active" } : x)))
       setChecked((all) => ({
         ...all,
         [d.id]: {
@@ -264,19 +270,26 @@ function ConnectBody({ domains, onChanged, onClose }: { domains: DomainRow[]; on
         </div>
       )}
 
-      {primary && primary.status !== "active" && !changing && (
-        <DnsSetup
-          domain={primary.domain}
-          records={recordsFor(primary)}
-          checks={checked[primary.id]?.checks ?? null}
-          status={primary.status}
-          checking={checking}
-          onCheck={() => void check(primary)}
-          checkLabel={checked[primary.id] ? tt("Check again") : tt("Check DNS")}
-          result={checked[primary.id]?.result ?? null}
-          fixes={checked[primary.id]?.fixes ?? []}
-          tone="dark"
-        />
+      {setup && !changing && (
+        <div className="space-y-2.5" data-domain-setup={setup.domain}>
+          {incoming && primary && (
+            <p className="text-[13.5px] leading-snug text-white/60">
+              {tt("Add these records where you bought the domain, then press Check DNS. {domain} keeps showing your website until then.", { domain: primary.domain })}
+            </p>
+          )}
+          <DnsSetup
+            domain={setup.domain}
+            records={recordsFor(setup)}
+            checks={checked[setup.id]?.checks ?? null}
+            status={setup.status}
+            checking={checking}
+            onCheck={() => void check(setup)}
+            checkLabel={checked[setup.id] ? tt("Check again") : tt("Check DNS")}
+            result={checked[setup.id]?.result ?? null}
+            fixes={checked[setup.id]?.fixes ?? []}
+            tone="dark"
+          />
+        </div>
       )}
 
       {showField ? (
@@ -318,7 +331,7 @@ function ConnectBody({ domains, onChanged, onClose }: { domains: DomainRow[]; on
           </div>
           {confirming && current ? (
             <p className="text-[13.5px] leading-snug text-amber-200">
-              {tt("This replaces {domain}. For 30 days {domain2} sends its visitors on to {clean}, then it stops. Press Replace to go ahead.", { domain: current.domain, domain2: current.domain, clean })}
+              {tt("{domain} keeps showing your website until {clean} is connected. Then {domain2} sends its visitors to {clean2} for 30 days. Press Replace to go ahead.", { domain: current.domain, clean, domain2: current.domain, clean2: clean })}
             </p>
           ) : (
             <p className="text-[13px] leading-snug text-white/50">

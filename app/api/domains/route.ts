@@ -32,7 +32,8 @@ import {
   type Schema,
 } from "@/lib/custom-domains/store"
 import { disableStripePaymentDomains } from "@/lib/custom-domains/stripe-pmd"
-import { insertsAsPrimary, primaryAfterReplace } from "@/lib/custom-domains/primary"
+import { insertsAsPrimary } from "@/lib/custom-domains/primary"
+import { cancelReplacement, graceUntil, isLive, planReplacement } from "@/lib/custom-domains/replace"
 import { HOST_RESERVED_SUFFIXES } from "@/lib/custom-domains/targets"
 import { addDomainHosts, recommendedRecords, removeDomainHosts, vercelConfigured } from "@/lib/custom-domains/vercel"
 import { creatorSitePlan } from "@/lib/sites/plan-server"
@@ -317,27 +318,32 @@ export async function POST(request: Request) {
     // Our own redirect memory for this name, from a time it was removed, is over.
     await admin.from("domain_redirects").delete().eq("domain", cleanDomain).eq("creator_id", creatorId)
 
-    // Replacing: the old ones send their visitors to this one for the grace period.
+    /*
+      Replacing (round 91, lib/custom-domains/replace.ts). A live old domain keeps
+      serving the site until this one verifies; only then is it taken off and
+      sent on here with a 301 (app/api/domains/verify, markLive). An old one that
+      never went live serves nothing, so it goes now. An old database has one
+      domain per creator and no primary, so it is swapped at once, as before.
+    */
     if (replacing) {
-      const keepUntil = new Date()
-      keepUntil.setDate(keepUntil.getDate() + GRACE_DAYS)
+      const waits = schema === "current" && !community
+      const live = waits ? samePurpose.filter(isLive) : []
       for (const old of samePurpose) {
-        await admin.from("domain_redirects").upsert(
-          {
-            domain: old.domain,
-            creator_id: creatorId,
-            redirect_to: `https://${servingHost(cleanDomain)}`,
-            http_code: 301,
-            reason: "changed",
-            keep_until: keepUntil.toISOString(),
-          },
-          { onConflict: "domain" },
-        )
+        if (live.includes(old)) continue
+        if (schema === "legacy") {
+          await admin.from("domain_redirects").upsert(
+            { domain: old.domain, creator_id: creatorId, redirect_to: `https://${servingHost(cleanDomain)}`, http_code: 301, reason: "changed", keep_until: graceUntil(Date.now()) },
+            { onConflict: "domain" },
+          )
+          // Left on Vercel on purpose, so the redirect answers; app/api/domains/cleanup detaches it later.
+        }
         await admin.from("custom_domains").delete().eq("id", old.id).eq("creator_id", creatorId)
-        // Left on Vercel on purpose, so the redirect answers; app/api/domains/cleanup detaches it later.
+        if (schema !== "legacy") await removeDomainHosts(old.domain)
       }
-      /* The old ones gone, the new one is the primary (round 91, lib/custom-domains/primary.ts). */
-      if (primaryAfterReplace({ replacing, community: !!community, schema })) {
+      if (live.length) {
+        await planReplacement(admin, { creatorId, olds: live, to: cleanDomain, servedAt: servingHost })
+      } else if (waits) {
+        /* Nothing live to wait for: this one is the primary now (lib/custom-domains/primary.ts). */
         const made = await makePrimary(admin, creatorId, newRow)
         if (made.ok) newRow.is_primary = true
         else {
@@ -481,6 +487,8 @@ export async function DELETE(request: Request) {
     }
 
     await ensurePrimary(admin, creatorId, purpose)
+    /* A new domain removed before it worked: the ones it was to replace stay, with nothing waiting to send them on. */
+    await cancelReplacement(admin, { creatorId, domain: domainRecord.domain, servedAt: servingHost })
     const reread = await listCreatorDomains(admin, creatorId)
     /* Round 85: when the list cannot be read again, the rows read before the removal, less the one removed, stand in for it. An empty list hid every other domain and sent this one's visitors to the storelib.com address rather than the primary. */
     const after = reread.error && reread.error !== "missing_table" ? { ...reread, rows: rows.filter((r) => r.id !== domainId), schema, targets } : reread

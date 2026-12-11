@@ -26,7 +26,7 @@
  *          was deleted.
  */
 import { readCode } from "./_source"
-import { insertsAsPrimary, primaryAfterReplace } from "@/lib/custom-domains/primary"
+import { insertsAsPrimary } from "@/lib/custom-domains/primary"
 
 let passed = 0
 let failed = 0
@@ -96,19 +96,20 @@ console.log("\nR91-3  replacing the website's domain")
   const now = table([{ ...old }])
   const samePurpose = now.rows.filter((r) => r.purpose === "website")
   const err = now.insert({ id: "d2", creator_id: "c1", purpose: "website", domain: "new.com", is_primary: insertsAsPrimary({ replacing: true, community: false, samePurpose }) })
+  /* Changed on purpose (Round 91): the old one now goes only once the new one verifies (lib/custom-domains/replace.ts, tests/domains-replace-r91.test.ts). */
   for (const r of samePurpose) now.remove(r.id)
-  if (primaryAfterReplace({ replacing: true, community: false, schema: "current" })) now.makePrimary("d2")
+  now.makePrimary("d2")
   check("a replacement goes in, and is the one primary once the old one is gone", err === null && now.rows.length === 1 && now.rows[0].domain === "new.com" && now.rows[0].is_primary === true, now.rows)
 
   check("a domain added beside others is primary only when none is", insertsAsPrimary({ replacing: false, community: false, samePurpose: [] }) && !insertsAsPrimary({ replacing: false, community: false, samePurpose: [{ is_primary: true }] }))
-  check("a community's domain is never a primary", !insertsAsPrimary({ replacing: false, community: true, samePurpose: [] }) && !primaryAfterReplace({ replacing: true, community: true, schema: "current" }))
-  check("an old database has no primary to set", !primaryAfterReplace({ replacing: true, community: false, schema: "legacy" }))
+  check("a community's domain is never a primary", !insertsAsPrimary({ replacing: false, community: true, samePurpose: [] }) && !insertsAsPrimary({ replacing: true, community: true, samePurpose: [] }))
 
   const route = readCode("app/api/domains/route.ts")
   check("the route inserts with insertsAsPrimary", /is_primary: insertsAsPrimary\(\{ replacing, community: !!community, samePurpose \}\)/.test(route))
   check("and no longer as primary whenever it replaces", !/is_primary: replacing \|\|/.test(route))
   const replaceBlock = route.slice(route.indexOf("if (replacing) {"), route.indexOf("recommendedRecords(cleanDomain)"))
-  check("the new one is made the primary after the old ones are deleted", /\.delete\(\)\.eq\("id", old\.id\)[\s\S]*primaryAfterReplace\([\s\S]*makePrimary\(admin, creatorId, newRow\)/.test(replaceBlock), replaceBlock.slice(0, 200))
+  /* Changed on purpose (Round 91): made primary at once only when no live old domain is waiting; otherwise the verify does it (finishReplacement). */
+  check("the new one is made the primary once nothing live is left to wait for", /\.delete\(\)\.eq\("id", old\.id\)[\s\S]*else if \(waits\)[\s\S]*makePrimary\(admin, creatorId, newRow\)/.test(replaceBlock), replaceBlock.slice(0, 200))
   const ui = readCode("components/website-builder/website-settings/domains.tsx")
   check("Website settings › Domains is a caller that replaces", /purpose: "website", replace: Boolean\(current\)/.test(ui))
 }

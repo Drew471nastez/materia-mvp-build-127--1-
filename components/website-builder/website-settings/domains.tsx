@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react"
 import { AddressValue, Badge, Card, ErrorNote, Lead, PageTitle, Row, buttonClass, inputClass, primaryButtonClass, textLinkClass, useSettingsLook } from "./parts"
 import type { SettingsContext } from "./types"
 import { DnsSetup, type DnsCheckResult } from "@/components/domains/dns-setup"
+import { afterTakeOver } from "@/lib/custom-domains/replace"
 import { CNAME_TARGET, DEFAULT_A, type DnsRecord } from "@/lib/custom-domains/hostname"
 import type { RecordCheck } from "@/lib/custom-domains/dns-help"
 import { cn } from "@/lib/utils"
@@ -103,15 +104,16 @@ export function DomainSettings({ ctx }: { ctx: SettingsContext }) {
   const [note, setNote] = useState<string | null>(null)
   /* The last check of each domain: its line, a status per record, and what to fix. */
   const [checked, setChecked] = useState<Record<string, { result: DnsCheckResult; checks: RecordCheck[] | null; fixes: string[] }>>({})
-  /* One website domain is replaced by a new one (it redirects for 30 days); a creator who
-     connected several in Settings adds alongside them, and manages them there. */
+  /* One website domain is replaced by a new one, which takes over once it is connected
+     (lib/custom-domains/replace.ts); a creator who connected several in Settings adds
+     alongside them, and manages them there. */
   const current = domains && domains.length === 1 ? domains[0] : null
   const clean = draft.trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, "").replace(/\/.*$/, "")
 
   const add = async () => {
     if (!clean) return
-    /* A site has one domain: a new one replaces the old, which then
-       redirects for 30 days (app/api/domains). Said, and asked, first. */
+    /* A site has one domain: a new one replaces the old, which keeps serving until the
+       new one is connected and then redirects for 30 days (app/api/domains). Said, and asked, first. */
     if (current && current.domain !== clean && !confirming) {
       setConfirming(true)
       return
@@ -128,10 +130,15 @@ export function DomainSettings({ ctx }: { ctx: SettingsContext }) {
       const d = (await res.json().catch(() => ({}))) as { domain?: DomainRow; error?: string }
       if (!res.ok || !d.domain) throw new Error(d.error || tt("Could not connect that domain"))
       const added = d.domain
-      setDomains((prev) => (current ? [added] : [added, ...(prev ?? [])]))
+      /* The old one stays listed, and serving, until the new one is connected. */
+      setDomains((prev) => [added, ...(prev ?? [])])
       setDraft("")
       setConfirming(false)
-      setNote(tt("Now add these records where you bought the domain, then press Check DNS."))
+      setNote(
+        current
+          ? tt("Add these records where you bought the domain, then press Check DNS. {domain} keeps showing your website until then.", { domain: current.domain })
+          : tt("Now add these records where you bought the domain, then press Check DNS."),
+      )
     } catch (e) {
       setError(e instanceof Error ? e.message : tt("Could not connect that domain"))
     } finally {
@@ -161,6 +168,7 @@ export function DomainSettings({ ctx }: { ctx: SettingsContext }) {
         fixes?: string[]
         issues?: string[]
         warnings?: string[]
+        replaced?: string[]
       }
       if (!res.ok) throw new Error(r.error || tt("Could not check the DNS records"))
       const message = r.verified
@@ -169,7 +177,10 @@ export function DomainSettings({ ctx }: { ctx: SettingsContext }) {
           : tt("Connected. Your website is live at this domain.")
         : r.message || tt("The records are not showing yet. DNS can take up to a day to reach everyone; check again later.")
       if (r.verified) {
-        setDomains((prev) => (prev ?? []).map((x) => (x.id === d.id ? { ...x, status: r.sslPending ? "ssl_provisioning" : "active", ...(r.sslPending ? {} : { ssl_status: "active" }) } : x)))
+        /* A domain that replaced the old one has taken over now: the old one is off the list (lib/custom-domains/replace.ts). */
+        setDomains((prev) =>
+          afterTakeOver(prev ?? [], d.id, r.replaced).map((x) => (x.id === d.id ? { ...x, status: r.sslPending ? "ssl_provisioning" : "active", ...(r.sslPending ? {} : { ssl_status: "active" }) } : x)),
+        )
         if (!r.sslPending) setNote(message)
       }
       /* Asked by itself and still waiting: the line under the records stays as the last press left it. */
@@ -310,7 +321,7 @@ export function DomainSettings({ ctx }: { ctx: SettingsContext }) {
             )}
             {confirming && current && (
               <p className="text-[13.5px] leading-snug text-amber-200">
-                {tt("This replaces {domain}. For 30 days {domain2} sends its visitors on to {clean}, then it stops. Press Replace to go ahead.", { domain: current.domain, domain2: current.domain, clean })}
+                {tt("{domain} keeps showing your website until {clean} is connected. Then {domain2} sends its visitors to {clean2} for 30 days. Press Replace to go ahead.", { domain: current.domain, clean, domain2: current.domain, clean2: clean })}
               </p>
             )}
           </div>
