@@ -24,7 +24,7 @@ import { toLedger } from "@/lib/payments/ledger-currency"
 import { emit, type EmitInput } from "@/lib/notify/outbox"
 import { raiseSaleEvents } from "@/lib/orders/sale-events"
 import { claimStripeEvent, noteStripeEvent, postLedger, stripeEventHandled } from "@/lib/payments/ledger"
-import { isPayoutLedgerSkip, PayoutLedgerSkip } from "@/lib/stripe/connect-payout-webhook"
+import { isPayoutLedgerSkip, PayoutLedgerSkip, payoutStatusToWrite } from "@/lib/stripe/connect-payout-webhook"
 import { forgetPayoutsRead } from "@/lib/payments/payouts-read-cache"
 import { verifyStripeEvent } from "@/lib/stripe/webhook-secrets"
 import { reportError } from "@/lib/observability/report"
@@ -1508,19 +1508,19 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
 
     // Upsert payout record in DB (keyed by the payout, so a replay writes the same row)
     {
+      /* Never back to an earlier status because an older event came late (lib/stripe/connect-payout-webhook, round 90). */
+      const standing = await payoutStatusToWrite(supabaseAdmin, payout)
       const { error: upsertError } = await supabaseAdmin.from("payouts").upsert(
         {
           creator_id: creator.id,
           stripe_payout_id: payout.id,
           amount_cents: payout.amount,
           currency: payout.currency,
-          status: payout.status,
+          ...standing,
           arrival_date: arrivalDate,
           description: payout.description,
           destination,
           method: payout.method,
-          failure_code: (payout as any).failure_code || null,
-          failure_message: (payout as any).failure_message || null,
           stripe_created: new Date(payout.created * 1000).toISOString(),
           webhook_received_at: new Date().toISOString(),
         },
