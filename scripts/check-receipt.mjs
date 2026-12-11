@@ -326,6 +326,23 @@ async function open(viewport, which, reviewCheck, { ssr = false, ssrcase = "" } 
 }
 
 try {
+  /* Round 89: SWEEP_CASES=long reads only those cases, at 320 to 1280, by their glyphs (scripts/visual-measure-r89.mjs). */
+  if (process.env.SWEEP_CASES) {
+    const { visualMeasure } = await import("./visual-measure-r89.mjs")
+    for (const which of process.env.SWEEP_CASES.split(",")) {
+      for (const w of [320, 375, 390, 768, 1280]) {
+        const page = await open(w < 768 ? { width: w, height: 760, isMobile: true, hasTouch: true } : { width: w, height: 900 }, which)
+        const m = await page.evaluate(visualMeasure)
+        if (SHOTS) await page.screenshot({ path: join(SHOTS, `long-${which}-${w}.png`), fullPage: true })
+        console.log(`\n${which} @ ${w}`)
+        expect(m.sideways <= 0, "does not scroll sideways", JSON.stringify({ scrollW: m.scrollW, W: m.W }))
+        expect(m.offscreen.length === 0, "no text past the screen's edge", JSON.stringify(m.offscreen.slice(0, 4)))
+        expect(m.cut.length === 0, "no text cut off without an ellipsis", JSON.stringify(m.cut.slice(0, 4)))
+        expect(m.contrast.length === 0, "text meets WCAG contrast", JSON.stringify(m.contrast.slice(0, 4)))
+        await page.close()
+      }
+    }
+  } else {
   /* ── Pictures of every case, and the checks that hold for all of them ── */
   for (const [label, viewport] of VIEWPORTS) {
     for (const which of CASES) {
@@ -993,6 +1010,7 @@ try {
       return page
     }, { shots: SHOTS })
     expect(problems.length === 0, "the receipt reads clean at every width", problems)
+  }
   }
 } finally {
   await browser.close()

@@ -479,7 +479,7 @@ export default function MembershipCheckout({ product, creator, plan, userEmail, 
             {plan.benefits.slice(0, 6).map((b, i) => (
               <li key={i} className="flex gap-2.5 text-[14px] leading-snug text-[#374151]">
                 <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#1a1a2e]" />
-                <span>{b}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{b}</span>
               </li>
             ))}
           </ul>

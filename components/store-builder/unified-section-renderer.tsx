@@ -767,7 +767,7 @@ function UnifiedAboutSection({
                 <div>
                   <p
                     className="text-xs uppercase tracking-wide mb-1"
-                    style={{ color: textColor ? `${textColor}80` : "#6b7280" }}
+                    style={{ color: textColor ? `${textColor}b3` : "#6b7280" }}
                   >
                     Sales
                   </p>
@@ -788,7 +788,7 @@ function UnifiedAboutSection({
                 <div>
                   <p
                     className="text-xs uppercase tracking-wide mb-1"
-                    style={{ color: textColor ? `${textColor}80` : "#6b7280" }}
+                    style={{ color: textColor ? `${textColor}b3` : "#6b7280" }}
                   >
                     Joined
                   </p>
@@ -819,7 +819,7 @@ function UnifiedAboutSection({
                 <div>
                   <p
                     className="text-xs uppercase tracking-wide mb-1"
-                    style={{ color: textColor ? `${textColor}80` : "#6b7280" }}
+                    style={{ color: textColor ? `${textColor}b3` : "#6b7280" }}
                   >
                     Products
                   </p>
