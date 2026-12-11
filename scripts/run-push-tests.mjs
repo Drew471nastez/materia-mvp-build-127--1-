@@ -794,6 +794,8 @@ const SUITES = [
   "tests/community-courses-r89.test.ts",
   /* Round 89 follow ups: people searches walk the list when a name is common, the directory follows role permissions, availability numbers, today and midnight, Show more, unread with no author. */
   "tests/community-bookings-followups-r89.test.ts",
+  /* Round 89: every check of an owner-set staff action reads the owner's role permissions (Learn, the calendar, settings, reports). */
+  "tests/community-role-perms-r89.test.ts",
   /* OnePage tips on the seller's balance (part 471): a paid tip is one sale on the ledger (amount less the fee Stripe kept, in the wallet's currency), posted once whichever of the webhook and the visitor's return comes first; a refund or a dispute takes it back as an order's does; part 471 posts the tips from before once; Payouts lists them as "Tip from <name or Anonymous>". */
   "tests/tips-ledger.test.ts",
   /* Background jobs run once and stop (a Stripe event taken before it is handled, a job cut off every time ends), and run-now part 189 */
