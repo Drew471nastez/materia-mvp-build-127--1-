@@ -32,6 +32,7 @@ import {
   type Schema,
 } from "@/lib/custom-domains/store"
 import { disableStripePaymentDomains } from "@/lib/custom-domains/stripe-pmd"
+import { insertsAsPrimary, primaryAfterReplace } from "@/lib/custom-domains/primary"
 import { HOST_RESERVED_SUFFIXES } from "@/lib/custom-domains/targets"
 import { addDomainHosts, recommendedRecords, removeDomainHosts, vercelConfigured } from "@/lib/custom-domains/vercel"
 import { creatorSitePlan } from "@/lib/sites/plan-server"
@@ -283,7 +284,8 @@ export async function POST(request: Request) {
           ? {
               ...legacyRow,
               purpose,
-              is_primary: replacing || !samePurpose.some((r) => r.is_primary === true),
+              /* Not yet when it replaces: the old primary is still here, and the index allows one (lib/custom-domains/primary.ts). */
+              is_primary: insertsAsPrimary({ replacing, community: !!community, samePurpose }),
               dns_records: firstRecords,
               ...(community ? { is_primary: false, target_type: COMMUNITY_TARGET, target_id: community.id } : {}),
             }
@@ -333,6 +335,15 @@ export async function POST(request: Request) {
         )
         await admin.from("custom_domains").delete().eq("id", old.id).eq("creator_id", creatorId)
         // Left on Vercel on purpose, so the redirect answers; app/api/domains/cleanup detaches it later.
+      }
+      /* The old ones gone, the new one is the primary (round 91, lib/custom-domains/primary.ts). */
+      if (primaryAfterReplace({ replacing, community: !!community, schema })) {
+        const made = await makePrimary(admin, creatorId, newRow)
+        if (made.ok) newRow.is_primary = true
+        else {
+          console.error("[domains] the new domain could not be made the primary:", made.error)
+          await ensurePrimary(admin, creatorId, purpose)
+        }
       }
     }
 
