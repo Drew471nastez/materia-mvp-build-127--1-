@@ -62,9 +62,18 @@ export async function readConnection(db: Db, ownerId: string): Promise<Connectio
 
 export async function saveTokens(db: Db, ownerId: string, tokens: Tokens): Promise<{ ok: boolean; missing?: boolean }> {
   const existing = await readConnection(db, ownerId)
-  const refresh = tokens.refreshToken || (existing.kind === "connected" ? openSecret(existing.row.refresh_token_sealed) : null)
+  /*
+    ANOTHER GOOGLE ACCOUNT IS A NEW START (round 91). The calendars chosen were the first account's: kept, its
+    busy calendars went on being asked for (or blocking) and bookings were written to a calendar the new account
+    may not have. Its refresh token is never kept under the new address either; without one of its own the
+    connection is not saved.
+  */
+  const before = existing.kind === "connected" ? existing.row : null
+  const sameAccount = !before || !before.google_email || !tokens.email || before.google_email.trim().toLowerCase() === tokens.email.trim().toLowerCase()
+  const refresh = tokens.refreshToken || (before && sameAccount ? openSecret(before.refresh_token_sealed) : null)
   if (!refresh) return { ok: false }
   const row = {
+    ...(sameAccount ? {} : { busy_calendar_ids: ["primary"], write_calendar_id: "primary" }),
     owner_id: ownerId,
     google_email: tokens.email,
     refresh_token_sealed: sealSecret(refresh),
@@ -75,7 +84,7 @@ export async function saveTokens(db: Db, ownerId: string, tokens: Tokens): Promi
     last_error: null,
     updated_at: new Date().toISOString(),
   }
-  const { error } = await db.from("google_calendar_connections").upsert(row, { onConflict: "owner_id" })
+  const { error } = await db.from("google_calendar_connections").upsert(row, { onConflict: "owner_id", ignoreDuplicates: false })
   if (error) return { ok: false, missing: missingTable(error) }
   return { ok: true }
 }
