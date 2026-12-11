@@ -1429,17 +1429,22 @@ export async function updateEvent(db: Db, a: { community: CommunityRow; creatorI
     if (replay === false) return no(400, "No video with that id in your Storelib videos.", "replay")
     patch.replay_video_id = replay
   }
-  /* A new time means the reminders are due again. */
-  if (patch.starts_at !== e.starts_at) {
+  /*
+    A new time means the reminders are due again. Round 91: compared as instants. The editor's start is
+    "...T17:00:00.000Z" and the database answers "...T17:00:00+00:00", so as text every save was a move:
+    a fixed typo told everybody going that the event had moved, and cleared the reminders already sent.
+  */
+  const moved = Date.parse(String(patch.starts_at)) !== Date.parse(e.starts_at)
+  if (moved) {
     patch.reminder_24h_at = null
     patch.reminder_1h_at = null
   }
   const { data, error } = await db.from("community_events").update(patch).eq("id", e.id).eq("community_id", a.community.id).select(await eventReadColumns(db)).single()
   if (error || !data) return no(500, "The event could not be saved. Try again.")
-  await audit(db, { communityId: a.community.id, actorId: a.actorId, actorKind: "member", action: "event.updated", targetType: "event", targetId: e.id, targetLabel: a.input.title, detail: { moved: patch.starts_at !== e.starts_at } })
-  if (patch.starts_at !== e.starts_at) await eventScheduled(db, data as EventRow, { announce: false })
+  await audit(db, { communityId: a.community.id, actorId: a.actorId, actorKind: "member", action: "event.updated", targetType: "event", targetId: e.id, targetLabel: a.input.title, detail: { moved } })
+  if (moved) await eventScheduled(db, data as EventRow, { announce: false })
   /* Members who are going hear that it moved (worker N2's fan out, lib/communities/server/notify.ts). */
-  if (patch.starts_at !== e.starts_at) await notifyEventChanged(db, { eventId: e.id, communityId: a.community.id, change: "moved", startsAt: (data as EventRow).starts_at, actorId: a.actorId })
+  if (moved) await notifyEventChanged(db, { eventId: e.id, communityId: a.community.id, change: "moved", startsAt: (data as EventRow).starts_at, actorId: a.actorId })
   return { ok: true, event: eventView(data as EventRow) }
 }
 
