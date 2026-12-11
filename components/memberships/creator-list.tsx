@@ -25,10 +25,11 @@ import { GUTTER, LIST_BAR, LIST_WIDTH, PaneBar, StatusBadge, card } from "@/app/
 import { money, pricePer } from "@/lib/memberships/state"
 import type { CreatorMembershipRow } from "@/lib/memberships/view-types"
 import { tt } from "@/lib/i18n/text"
+import { formatNumber } from "@/lib/i18n/format"
 
 function priceLine(r: CreatorMembershipRow): string {
   const parts = [r.monthlyPriceCents ? pricePer(r.monthlyPriceCents, "month") : "", r.yearlyPriceCents ? pricePer(r.yearlyPriceCents, "year") : ""].filter(Boolean)
-  return parts.length ? parts.join(" or ") : tt("No price yet")
+  return parts.length ? parts.join(tt(" or ")) : tt("No price yet")
 }
 
 export function CreatorMembershipsList({ rows, failed = false }: { rows: CreatorMembershipRow[]; failed?: boolean }) {
@@ -69,14 +70,14 @@ export function CreatorMembershipsList({ rows, failed = false }: { rows: Creator
                     <p className="mt-0.5 truncate text-[13px] text-[#6b7280]">{priceLine(r)}</p>
                   </div>
                   <div className="hidden text-right sm:block">
-                    <p className="text-[15px] font-semibold tabular-nums text-[#1a1a2e]">{r.stats.members}</p>
+                    <p className="text-[15px] font-semibold tabular-nums text-[#1a1a2e]">{formatNumber(r.stats.members)}</p>
                     <p className="text-[12px] text-[#6b7280]">{tt("{n, plural, one {member} other {members}}", { n: r.stats.members })}</p>
                   </div>
                   <div className="hidden w-[120px] text-right sm:block">
                     <p className="text-[15px] font-semibold tabular-nums text-[#1a1a2e]">{money(r.stats.monthlyCents)}</p>
                     <p className="text-[12px] text-[#6b7280]">{tt("a month")}</p>
                   </div>
-                  <p className="text-[13px] tabular-nums text-[#6b7280] sm:hidden">{r.stats.members}</p>
+                  <p className="text-[13px] tabular-nums text-[#6b7280] sm:hidden">{formatNumber(r.stats.members)}</p>
                   <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-[#b6bac2]" />
                 </Link>
               </li>
