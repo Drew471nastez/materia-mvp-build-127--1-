@@ -207,7 +207,8 @@ async function main() {
     const hook = strip(read("app/api/stripe/webhook/route.ts"))
     check("the Checkout Session path no longer writes order_count 1 over the customer", !/order_count: 1,/.test(hook) && /await recordCustomer\(supabaseAdmin, \{ creatorId, email: buyerEmail/.test(hook))
     const customers = strip(read("app/(storelib)/app/customers/page.tsx"))
-    check("Customers matches an order to its customer whatever the address's case", /* Changed on purpose (round rel-db): one map by lower case address */ /ordersByEmail\.get\(emailKey\(email\)\)/.test(customers) && /trim\(\)\.toLowerCase\(\)/.test(customers) && !/o\.buyer_email === email/.test(customers) && /toLowerCase\(\)/.test(customers))
+    /* Changed on purpose (Round 90): the orders are counted by lib/customers/spent customerOrders, keyed by the trimmed lower case address (tests/creator-app-r90.test.ts checks "Ana@x.com" against "ana@x.com"). */
+    check("Customers matches an order to its customer whatever the address's case", /customerOrders\(allOrders\)/.test(customers) && /email\.trim\(\)\.toLowerCase\(\)/.test(read("lib/customers/spent.ts")) && !/o\.buyer_email === email/.test(customers))
   }
 
   console.log("\n6. What can be refunded, and by whom")

@@ -39,6 +39,7 @@ import type { CreatorMembershipScreen, FeedPost, MemberView, PostRow } from "@/l
 import { PostView, fileSize } from "./post-view"
 import { StatusLabel } from "./status-line"
 import { tt } from "@/lib/i18n/text"
+import { formatNumber } from "@/lib/i18n/format"
 import { asSet, num, stableKey } from "@/lib/forms/dirty"
 import { askBeforeLeaving } from "@/lib/ui/leave-guard"
 import { useConfirm } from "@/app/(storelib)/app/products/new/confirm-sheet"
@@ -384,10 +385,10 @@ function Members({ screen }: { screen: CreatorMembershipScreen }) {
   }, [screen.members])
   const shown = filter === "all" ? screen.members : screen.members.filter((m) => filterOf(m) === filter)
   const figures = [
-    { label: tt("Members"), value: String(screen.stats.members) },
+    { label: tt("Members"), value: formatNumber(screen.stats.members) },
     { label: tt("A month"), value: money(screen.stats.monthlyCents) },
-    { label: tt("In a trial"), value: String(screen.stats.trialing) },
-    { label: tt("Payment failed"), value: String(screen.stats.pastDue) },
+    { label: tt("In a trial"), value: formatNumber(screen.stats.trialing) },
+    { label: tt("Payment failed"), value: formatNumber(screen.stats.pastDue) },
   ]
   return (
     <div className="space-y-4">
@@ -821,7 +822,7 @@ export function CreatorMembershipScreenView({ screen: initial, initialTab, isNew
               className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3.5 text-[14px] font-medium transition-colors duration-100", tab === t.value ? "bg-[#e6e8ec] text-[#1a1a2e]" : "text-[#4b5563] hover:bg-[#eef0f2]")}
             >
               {t.label}
-              {typeof t.count === "number" ? <span className="tabular-nums text-[#9ca3af]">{t.count}</span> : null}
+              {typeof t.count === "number" ? <span className="tabular-nums text-[#9ca3af]">{formatNumber(t.count)}</span> : null}
             </button>
           ))}
         </div>

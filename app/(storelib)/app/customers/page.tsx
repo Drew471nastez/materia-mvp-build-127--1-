@@ -14,12 +14,12 @@ import { orderCurrency } from "@/lib/orders/money"
 import { formatMinor } from "@/lib/markets/money"
 import { readStoreCurrency } from "@/lib/store/selling-currency-read"
 import { withOrderCurrency } from "@/lib/store/currency-at-read"
-import { customerSpent, type SpentRow } from "@/lib/customers/spent"
+import { customerOrders, customerSpent, type SpentRow } from "@/lib/customers/spent"
 import { readCreatorOrders } from "@/lib/analytics/creator-orders"
 import { KEYSET_PAGE, keysetFrom, readByKeyset } from "@/lib/analytics/keyset"
 
 /* What this page reads off an order: the list's last order, the counts and what each customer spent. */
-const CUSTOMER_ORDER_COLUMNS = "id, created_at, buyer_email, amount_cents, currency, status, refund_amount_cents, provider, product_id, product:products(id, title, type)"
+const CUSTOMER_ORDER_COLUMNS = "id, created_at, buyer_email, amount_cents, currency, status, refund_amount_cents, provider, product_id, stripe_session_id, product:products(id, title, type)"
 type CustomerOrder = {
   id: string
   created_at: string
@@ -30,6 +30,7 @@ type CustomerOrder = {
   refund_amount_cents: number | null
   provider: string | null
   product_id: string | null
+  stripe_session_id: string | null
   product: { id: string; title: string | null; type: string | null } | null
 }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -116,20 +117,12 @@ export default async function CustomersPage() {
     })
   }
 
-  /* By address whatever its case: the customer row is kept in lower case, an order keeps the address as it was typed (a corrected one too), so "Ana@x.com" read as no orders. */
-  /* One pass over the orders, newest first within each address (was a filter of every order per customer). */
-  const emailKey = (a: unknown) => (typeof a === "string" ? a.trim().toLowerCase() : "")
-  const ordersByEmail = new Map<string, CustomerOrder[]>()
-  for (const o of allOrders) {
-    const k = emailKey(o.buyer_email)
-    if (!k) continue
-    const list = ordersByEmail.get(k)
-    if (list) list.push(o)
-    else ordersByEmail.set(k, [o])
-  }
-  const getCustomerOrders = (email: string) => {
-    return ordersByEmail.get(emailKey(email)) ?? []
-  }
+  /*
+    By address whatever its case: the customer row is kept in lower case, an order keeps the address as it was typed.
+    Round 90: paid orders only, one per payment, as Contacts and Analytics count them (lib/customers/spent customerOrders);
+    every row was counted, a failed card and each line of a basket too, and the last could be a payment that never went through.
+  */
+  const ordersOf = customerOrders(allOrders)
 
   /*
     WHAT A CUSTOMER SPENT, IN THE STORE'S CURRENCY. The kept total adds each
@@ -147,8 +140,8 @@ export default async function CustomersPage() {
   /* Round 52: drawn as Orders and People are (./customers-view.tsx); each row opens the person in Contacts, so no View contact line under every name. */
   const rows: CustomerLine[] | null = customers && readRows
     ? customers.map((customer) => {
-        const orders = getCustomerOrders(customer.email)
-        const lastOrder = orders[0]
+        const orders = ordersOf(customer.email)
+        const lastOrder = orders.last
         return {
           id: customer.id,
           name: [customer.first_name, customer.last_name].filter(Boolean).join(" "),
@@ -156,8 +149,8 @@ export default async function CustomersPage() {
           email: displayEmail(customer.email) ?? "",
           location: customer.city && customer.country ? `${customer.city}, ${customer.country}` : null,
           href: `/app/contacts/open?from=customer&id=${customer.id}`,
-          lastOrder: lastOrder ? { title: lastOrder.product?.title ?? null, day: formatDate(lastOrder.created_at) } : null,
-          orders: orders.length,
+          lastOrder: lastOrder ? { title: lastOrder.title, day: formatDate(lastOrder.created_at) } : null,
+          orders: orders.count,
           spent: formatPrice(spentOf(customer), storeCurrency),
           joined: formatDate(customer.created_at),
         }

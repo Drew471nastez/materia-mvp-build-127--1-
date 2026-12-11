@@ -179,7 +179,7 @@ export async function readSources(db: Db, scope: ContactsScope, where: Where): P
     readSource(
       "orders",
       (s) => db.from("orders").select(s).eq("creator_id", c).in("status", PAID_STATUSES),
-      ["id, buyer_id, buyer_email, buyer_first_name, buyer_last_name, status, created_at", "id, buyer_id, buyer_email, status, created_at"],
+      ["id, buyer_id, buyer_email, buyer_first_name, buyer_last_name, status, created_at, stripe_session_id", "id, buyer_id, buyer_email, buyer_first_name, buyer_last_name, status, created_at", "id, buyer_id, buyer_email, status, created_at"],
       where,
       { user: "buyer_id", email: "buyer_email", at: "created_at" },
     ),
@@ -222,7 +222,7 @@ export async function readSources(db: Db, scope: ContactsScope, where: Where): P
     records.push({ kind: "subscriber", id: String(r.id), userId: null, email: normalizeEmail(r.email), name: text(r.name), at: iso(r.subscribed_at, r.created_at), status: (r.status as string) ?? null, active: (r.is_active as boolean | null) ?? null, tags: Array.isArray(r.tags) ? (r.tags as string[]) : [], origin: originOfSubscriber(r.source_detail, r.source) })
   for (const r of customers) records.push({ kind: "customer", id: String(r.id), userId: null, email: normalizeEmail(r.email), name: full(r.first_name, r.last_name), at: iso(r.created_at) })
   for (const r of orders)
-    records.push({ kind: "order", id: String(r.id), userId: (r.buyer_id as string) ?? null, email: normalizeEmail(r.buyer_email), name: full(r.buyer_first_name, r.buyer_last_name), at: iso(r.created_at), paid: PAID_STATUSES.includes(String(r.status)) })
+    records.push({ kind: "order", id: String(r.id), userId: (r.buyer_id as string) ?? null, email: normalizeEmail(r.buyer_email), name: full(r.buyer_first_name, r.buyer_last_name), at: iso(r.created_at), paid: PAID_STATUSES.includes(String(r.status)), payment: r.stripe_session_id ? `s:${r.stripe_session_id}` : null })
   for (const r of memberships)
     records.push({ kind: "membership", id: String(r.id), userId: (r.buyer_id as string) ?? null, email: normalizeEmail(r.buyer_email), name: text(r.buyer_name), at: iso(r.created_at), live: LIVE_MEMBERSHIP.includes(String(r.status)) })
   for (const r of members)

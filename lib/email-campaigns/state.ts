@@ -164,3 +164,15 @@ export const STATUS_LABEL: Record<CampaignStatus, string> = {
   failed: "Not sent",
   cancelled: "Stopped",
 }
+
+/**
+ * HOW MANY A CAMPAIGN WENT TO, for Emails' overview and its list (app/api/email/stats). `wentOut` is its recipient
+ * rows the provider took, null when it has none. A campaign with none is one sent before recipient rows were kept,
+ * and its audience is all there is to count, but only when it was sent: a campaign cancelled, failed or still
+ * queued with none went to nobody. Round 90: those counted their whole audience as sent, so Sent read too high and
+ * the open and click rates too low.
+ */
+export function campaignSentCount(status: string | null | undefined, wentOut: number | null | undefined, audienceCount: number | null | undefined): number {
+  if (wentOut && wentOut > 0) return wentOut
+  return status === "sent" ? Math.max(0, Number(audienceCount) || 0) : 0
+}

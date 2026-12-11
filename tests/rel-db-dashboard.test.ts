@@ -272,7 +272,8 @@ async function pastAThousand() {
   check("Customers reads its orders by creator, a page at a time", /readCreatorOrders<CustomerOrder>\(admin, creator\.id, CUSTOMER_ORDER_COLUMNS\)/.test(customers) && !/\.in\("product_id"/.test(customers))
   check("  and every customer, a page at a time", /readByKeyset<CustomerRow>\(/.test(customers) && /\.from\("customers"\)/.test(customers) && /\.limit\(KEYSET_PAGE\)/.test(customers))
   check("  newest first, as the list showed them", (customers.match(/r\.rows\.reverse\(\)/g) ?? []).length === 2)
-  check("  each customer's orders from one pass, not a filter per customer", /ordersByEmail\.get\(emailKey\(email\)\)/.test(customers) && !/allOrders\?\.filter/.test(customers))
+  /* Changed on purpose (Round 90): the one pass is lib/customers/spent customerOrders, which also counts paid payments only. */
+  check("  each customer's orders from one pass, not a filter per customer", /const ordersOf = customerOrders\(allOrders\)/.test(customers) && !/allOrders\?\.filter/.test(customers))
   check("  never an ECB download from the render", /storeCurrency, \{ noFetch: true \}\)/.test(customers))
   const payouts = readCode("app/(storelib)/app/payouts/page.tsx")
   check("Payouts: no product id list, no unpaged tax or dispute read", !/\.in\("product_id"/.test(payouts) && /readCreatorOrders<[^>]+>\(adminSupabase, creator\.id, "id, amount_cents, created_at, status, currency"/.test(payouts) && /statuses: \["disputed"\]/.test(payouts))

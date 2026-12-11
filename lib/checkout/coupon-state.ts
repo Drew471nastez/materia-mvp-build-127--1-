@@ -6,6 +6,7 @@
  * re-exports all of these, so server code imports them from there as before.
  */
 import type { CouponRow } from "./coupons"
+import { tt } from "@/lib/i18n/text"
 
 /** A code as a buyer types it: letters, digits, - and _, 3 to 32 of them. */
 export const CODE_PATTERN = /^[A-Z0-9_-]{3,32}$/
@@ -25,10 +26,11 @@ export function couponState(
   return "active"
 }
 
+/* In the dashboard's language when it is read (round 90: they were English in every language). */
 export const COUPON_STATE_LABEL: Record<CouponState, string> = {
-  active: "Active",
-  scheduled: "Scheduled",
-  expired: "Expired",
-  used_up: "Used up",
-  off: "Off",
+  get active() { return tt("Active") },
+  get scheduled() { return tt("Scheduled") },
+  get expired() { return tt("Expired") },
+  get used_up() { return tt("Used up") },
+  get off() { return tt("Off") },
 }

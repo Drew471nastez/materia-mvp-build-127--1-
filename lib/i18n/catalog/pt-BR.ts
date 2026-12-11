@@ -5,6 +5,8 @@
  * keys, no trailing comma). A sentence missing here shows in English.
  */
 const words: Record<string, string> = {
+ "{months}mo ago": "há {months} m",
+ "Used up": "Esgotado",
  "From a Storelib template": "A partir de um modelo da Storelib",
  "Starts from the closest template and makes it yours.": "Começa pelo modelo mais próximo e o deixa com a sua cara.",
  "{name}, home page": "{name}, página inicial",

@@ -56,6 +56,7 @@ import { SOLD_OUT_REASON, refundOverLimit } from "./sold-out-refund"
 import { verifiedAccountForEmail } from "@/lib/orders/attach-guest-orders"
 import { noteFromMetadata } from "./site-checkout"
 import { applyEarlyDispute, applyEarlyRefund } from "./early-refund"
+import { basketFlowParams } from "./purchase-flows"
 
 type Db = FulfilContext["admin"]
 
@@ -604,20 +605,16 @@ async function sideEffects(
       const source = contactSourceOfOrder(ctx.origin)
       /* One basket is one purchase to the creator's automations: one thank
          you, not one per product. Keyed by the basket's first order. */
-      const names = [...new Set(s.created.map((l) => titles.get(l.productId)).filter((t): t is string => Boolean(t)))]
-      await idempotent("email flows", () =>
-        triggerEmailFlows(admin, {
-          triggerType: "purchase",
-          creatorId: ctx.creatorId,
-          recipientEmail: buyerEmail,
-          recipientName: ctx.buyerFirstName ?? undefined,
-          productTitle: names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0],
-          productId: s.created[0].productId,
-          productIds: s.created.map((l) => l.productId),
-          orderId: s.firstOrderId,
-          source,
-        }),
-      )
+      const flow = basketFlowParams({
+        creatorId: ctx.creatorId,
+        buyerEmail,
+        firstName: ctx.buyerFirstName,
+        productIds: s.created.map((l) => l.productId),
+        titles: s.created.map((l) => titles.get(l.productId)),
+        orderId: s.firstOrderId,
+        source,
+      })
+      if (flow) await idempotent("email flows", () => triggerEmailFlows(admin, flow))
     }
     /* The code's use, once for the basket: only the caller that wrote its
        first line gets here, and that line is written once. */
