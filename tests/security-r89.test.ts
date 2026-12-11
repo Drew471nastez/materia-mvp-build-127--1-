@@ -14,12 +14,16 @@
  *          ?back=/<tab>/evil.com: the check refused "//" and newlines but
  *          not a tab, and the URL parser drops a tab, so the redirect went
  *          to https://evil.com from a storelib.com link, signed in or not.
+ *   R89-3  checkout's Back took ?from=/<tab>/evil.com the same way: a link
+ *          to a real Storelib checkout whose Back button, and the arrow's
+ *          href, went to https://evil.com.
  */
 import { existsSync } from "node:fs"
 import { saveTranslations } from "@/lib/markets/server"
 import { localizeSections, translationMap, valueFor, sourceHash, MAX_TRANSLATION_LENGTH, type TranslationRow } from "@/lib/markets/translate"
 import type { SectionInstance } from "@/lib/website-builder/types"
 import { safeBack } from "@/lib/community-roles/oauth-state"
+import * as returnUrl from "@/lib/checkout/return-url"
 import { readCode } from "./_source"
 
 let passed = 0
@@ -123,6 +127,28 @@ function joinBackStaysOnStorelib() {
   check("backTo still reads every back through safeBack", /new URL\(safeBack\(path\) \?\? "\/account\/library"/.test(helpers))
 }
 
+/* ── R89-3 ───────────────────────────────────────────────────────────────── */
+
+const BAD_FROM = ["/\t/evil.com", "/\n/evil.com", "/\r/evil.com", "/\t\t/evil.com/login", "/\u0000/evil.com", "/\\evil.com", "//evil.com", "https://evil.com"]
+
+function checkoutBackStaysHere() {
+  console.log("\nR89-3. Checkout's Back with ?from= goes to a page of Storelib only")
+  const fromPath = (returnUrl as Record<string, unknown>).checkoutFromPath as ((raw: string | null) => string | null) | undefined
+  check("lib/checkout/return-url.ts has checkoutFromPath", typeof fromPath === "function")
+  if (typeof fromPath === "function") {
+    for (const raw of BAD_FROM) {
+      const kept = fromPath(raw)
+      const to = new URL(kept ?? "/u/maker/p/thing", "https://storelib.com")
+      check(`from=${JSON.stringify(raw)} lands on storelib.com`, kept === null && to.host === "storelib.com", { kept, to: to.toString() })
+    }
+    check("a product page on Storelib is kept", fromPath("/u/maker/p/thing?ref=home") === "/u/maker/p/thing?ref=home")
+    check("no from is no from", fromPath(null) === null && fromPath("") === null)
+  }
+  const client = readCode("app/(storelib)/checkout/checkout-client.tsx")
+  check("checkout-client reads ?from= through checkoutFromPath", /checkoutFromPath\(searchParams\.get\("from"\)\)/.test(client))
+  check("  and nowhere with the old inline check", !/from\.startsWith\("\/"\) && !from\.startsWith\("\/\/"\)/.test(client))
+}
+
 /* ── In a real browser ───────────────────────────────────────────────────── */
 
 async function inChromium() {
@@ -143,6 +169,17 @@ async function inChromium() {
       const ran = await page.evaluate(() => (window as unknown as { __r89?: number }).__r89 === 1)
       check(`${p.name}: ${p.runs ? "runs" : "runs nothing"}`, ran === p.runs, { ran })
     }
+    /* What the browser does with the old rule's pick: location.replace("/<tab>/evil.com") from a Storelib page. */
+    const asked: string[] = []
+    await page.setRequestInterception(true)
+    page.on("request", (req) => {
+      asked.push(req.url())
+      if (new URL(req.url()).host === "storelib.test") req.respond({ status: 200, contentType: "text/html", body: "<!doctype html><title>checkout</title>" })
+      else req.respond({ status: 200, contentType: "text/html", body: "<!doctype html><title>elsewhere</title>" })
+    })
+    await page.goto("https://storelib.test/checkout?productId=1", { waitUntil: "load" })
+    await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.evaluate(() => window.location.replace("/\t/evil.com"))])
+    check("control: the old rule's pick, /<tab>/evil.com, leaves for evil.com in a browser", new URL(page.url()).host === "evil.com", { url: page.url(), asked })
   } finally {
     await browser.close()
   }
@@ -151,6 +188,7 @@ async function inChromium() {
 async function main() {
   await translationsNeverOpenATag()
   joinBackStaysOnStorelib()
+  checkoutBackStaysHere()
   await inChromium()
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) {
