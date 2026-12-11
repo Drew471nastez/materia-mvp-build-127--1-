@@ -200,13 +200,16 @@ async function main() {
     /* Changed on purpose (round 87): the typed address is escaped for ilike, so _ and % in it are literal (likeExact). */
     check("a taken address is found in profiles, not the first page of users", /from\("profiles"\)[\s\S]{0,80}\.ilike\("email", likeExact\(cleanEmail\)\)/.test(send) && !/listUsers/.test(send))
     check("both codes are needed to finish", /codeMatches\(pending\.code, code\) && \(!needsCurrent \|\| codeMatches\(pending\.current_email_code, currentCode\)\)/.test(verify))
-    check("wrong codes are counted and the change thrown away after five", /update\(\{ attempts: next \}\)/.test(verify) && /next >= MAX_CODE_ATTEMPTS/.test(verify))
+    /* Changed on purpose (Round 90): the try is taken before the codes are compared, by lib/account/codes spendCodeTry, so guesses sent at once count too (tests/account-codes-r90.test.ts). */
+    const codes = readCode("lib/account/codes.ts")
+    check("wrong codes are counted and the change thrown away after five", /spendCodeTry\(adminSupabase, "email_change_codes"/.test(verify) && /update\(\{ attempts: tries \+ 1 \}\)/.test(codes) && /tries \+ 1 >= MAX_CODE_ATTEMPTS/.test(codes))
     check("the old address is told once, by the notification engine from the auth.users trigger, with both addresses", /'user\.email_changed'[\s\S]{0,200}'previousEmail', OLD\.email, 'newEmail', NEW\.email/.test(readCode("supabase/sql/run-now/40_notification_engine.sql")) && !/sendEmail\(|user\.email_changed/.test(verify))
     check("a password changed here is told too, after Supabase says yes", /fetch\("\/api\/auth\/password-changed", \{ method: "POST" \}\)/.test(panels))
     check("and the sheet asks for both", /Code sent to/.test(panels) && /double &&/.test(panels))
 
     const del = readCode("app/api/auth/delete-account/route.ts")
-    check("deleting an account counts wrong codes too", /update\(\{ attempts: next \}\)/.test(del) && /codeMatches\(codeRecord\.code/.test(del))
+    /* Changed on purpose (Round 90): counted through spendCodeTry, as the email change is. */
+    check("deleting an account counts wrong codes too", /spendCodeTry\(adminSupabase, "account_delete_codes"/.test(del) && /codeMatches\(codeRecord\.code/.test(del))
 
     const form = readCode("components/app/settings-form-new.tsx")
     /* Changed on purpose (r53): through lib/auth/log-out, which also ends the session on the server whatever Auth answers. */
