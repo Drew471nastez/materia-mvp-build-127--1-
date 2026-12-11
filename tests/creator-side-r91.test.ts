@@ -180,7 +180,10 @@ async function main() {
     check("the people going hear it once", told.length === 1, told.length)
     const audits = (db.tables.community_audit_log as { action: string }[]).filter((a) => a.action === "event.cancelled")
     check("and the log says it once", audits.length === 1, audits.length)
+    /* A notice's key carries its millisecond (notify.ts notifyEventChanged), so the test waits as a person would between presses. */
+    await new Promise((r) => setTimeout(r, 5))
     const back = await setEventCancelled(db as never, { communityId: CID, eventId: EID, actorId: OWNER, cancelled: false })
+    await new Promise((r) => setTimeout(r, 5))
     const again = await setEventCancelled(db as never, { communityId: CID, eventId: EID, actorId: OWNER, cancelled: true })
     const told2 = (db.tables.community_jobs as { payload: { change?: string } }[]).filter((j) => j.payload?.change === "cancelled")
     check("put back on and cancelled again is news again", back.ok && again.ok && told2.length === 2, told2.length)
