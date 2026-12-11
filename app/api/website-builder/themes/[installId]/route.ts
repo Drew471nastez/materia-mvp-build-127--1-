@@ -260,27 +260,50 @@ export async function DELETE(_req: Request, { params }: Params) {
   if (!isOwner) return NextResponse.json({ error: OWNER_KEEPS_SITE }, { status: 403 })
 
   // Prevent deleting the live theme
-  const { data: install } = await supabase!
+  const { data: install, error: statusError } = await supabase!
     .from("store_theme_installs")
     .select("status")
     .eq("id", installId)
     .single()
 
-  if (install?.status === "published") {
+  /*
+    NOT KNOWN TO BE LIVE IS NOT KNOWN TO BE SAFE (round 91). A read that
+    failed left `install` empty, the check below passed, and the live website
+    was deleted: every visitor got a 404 until another one was published.
+    The delete itself is conditional too, so a Publish landing between the
+    read and the delete cannot have its website taken away either.
+  */
+  if (statusError || !install) {
+    console.error("[themes/delete] the status could not be read", { code: statusError?.code })
+    return NextResponse.json({ error: "Could not check this website just now. Nothing was deleted. Try again." }, { status: 503 })
+  }
+  if (install.status === "published") {
     return NextResponse.json(
       { error: "Cannot delete the live theme. Publish another theme first." },
       { status: 400 },
     )
   }
 
-  const { error: deleteError } = await supabase!
+  const { data: gone, error: deleteError } = await supabase!
     .from("store_theme_installs")
     .delete()
     .eq("id", installId)
+    .neq("status", "published")
+    .select("id")
 
   if (deleteError) {
     console.error("[themes/delete] failed", { code: deleteError.code })
     return NextResponse.json({ error: "Could not delete this website. Try again." }, { status: 500 })
+  }
+  /* Nothing deleted: it went live in between (refused as above), or it was already gone (a second press: done). */
+  if (!gone || gone.length === 0) {
+    const { data: now } = await supabase!.from("store_theme_installs").select("status").eq("id", installId).maybeSingle()
+    if (now) {
+      return NextResponse.json(
+        { error: "Cannot delete the live theme. Publish another theme first." },
+        { status: 400 },
+      )
+    }
   }
   return NextResponse.json({ ok: true })
 }
