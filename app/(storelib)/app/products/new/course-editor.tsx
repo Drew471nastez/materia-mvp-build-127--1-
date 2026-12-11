@@ -609,7 +609,22 @@ function LessonPanel(props: Parameters<typeof LessonRow>[0]) {
     onFocused()
   }, [focus, onFocused])
   const notesTimer = useRef<number | null>(null)
-  useEffect(() => () => { if (notesTimer.current) window.clearTimeout(notesTimer.current) }, [])
+  /*
+    NOTES WAITING TO BE SAVED GO WHEN THE PANEL DOES (round 91). Closing the lesson, or opening
+    another, inside the moment after typing used to clear the timer and drop the last words typed.
+    The save waiting is sent now instead; the editor's queue outlives the panel.
+  */
+  const pendingNotes = useRef<(() => void) | null>(null)
+  useEffect(
+    () => () => {
+      if (notesTimer.current) window.clearTimeout(notesTimer.current)
+      notesTimer.current = null
+      const send = pendingNotes.current
+      pendingNotes.current = null
+      send?.()
+    },
+    [],
+  )
   useEffect(() => {
     if (editing.current !== "title") setTitle(l.title)
     if (editing.current !== "notes") setNotes(l.notes)
@@ -745,9 +760,15 @@ function LessonPanel(props: Parameters<typeof LessonRow>[0]) {
             setNotes(html)
             editing.current = "notes"
             if (notesTimer.current) window.clearTimeout(notesTimer.current)
-            notesTimer.current = window.setTimeout(() => {
-              editing.current = null
+            const send = () => {
+              pendingNotes.current = null
               if (html !== l.notes) void act({ action: "update-lesson", lessonId: l.id, notes: isBlankHtml(html) ? "" : html })
+            }
+            pendingNotes.current = send
+            notesTimer.current = window.setTimeout(() => {
+              notesTimer.current = null
+              editing.current = null
+              send()
             }, 900)
           }}
           label={tt("Notes")}
