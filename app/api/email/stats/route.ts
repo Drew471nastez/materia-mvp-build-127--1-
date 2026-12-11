@@ -3,6 +3,7 @@ import { requireTeamPermission } from "@/lib/team/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { monthlyLimit } from "@/lib/email-campaigns/limits"
 import { usedThisMonth } from "@/lib/email-campaigns/queue"
+import { campaignSentCount } from "@/lib/email-campaigns/state"
 
 /** The Sent view: everything that has been through Send, however it ended, so nothing disappears. */
 const SENT_VIEW = ["queued", "sending", "sent", "partially_failed", "failed", "cancelled"]
@@ -124,7 +125,7 @@ export async function GET(request: NextRequest) {
     // Build campaigns with stats
     const campaignsWithStats = campaigns.map(c => {
       const stats = statsByCampaign[c.id] || { sent: 0, opened: 0, clicked: 0 }
-      const recipientCount = stats.sent || c.audience_count || 0
+      const recipientCount = campaignSentCount(c.status, stats.sent, c.audience_count)
       return {
         id: c.id,
         subject: c.subject,
@@ -155,7 +156,7 @@ export async function GET(request: NextRequest) {
 
     for (const c of campaignsInRange) {
       const stats = statsByCampaign[c.id] || { sent: 0, opened: 0, clicked: 0 }
-      totalSent += stats.sent || c.audience_count || 0
+      totalSent += campaignSentCount(c.status, stats.sent, c.audience_count)
       totalOpens += stats.opened || 0
       totalClicks += stats.clicked || 0
       totalUnsubscribed += unsubsByCampaign[c.id] || 0
