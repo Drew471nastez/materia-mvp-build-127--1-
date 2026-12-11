@@ -27,12 +27,23 @@
  *    "Event updated" message exists end to end (notify.ts, fanout_event.ts)
  *    but the editor's save never queued it, so the people going kept the old
  *    address or link from their reminder until the day.
+ *
+ * 6. Reconnecting Google Calendar as a different Google account kept the
+ *    first account's calendars: its busy calendars kept blocking bookings
+ *    (or were never read again) and new bookings were written to a calendar
+ *    the new account may not have. With no refresh token in the new answer,
+ *    the first account's refresh token was even kept under the new address.
+ *
+ * 7. Cancelling an event that was already cancelled (a second press, a second
+ *    tab) told everybody going a second time.
  */
 import { readFileSync } from "node:fs"
 import { fakeDb } from "./_fake-db"
 import { stripComments } from "./_source"
 import { checkEvent, type EventInput } from "@/components/community/creator/logic"
-import { grantComplimentary, revokeComplimentary, updateEvent } from "@/lib/communities/server/creator"
+import { grantComplimentary, revokeComplimentary, setEventCancelled, updateEvent } from "@/lib/communities/server/creator"
+import { saveTokens } from "@/lib/google-calendar/server"
+import { openSecret, sealSecret } from "@/lib/physical/secrets"
 import { openModulesFor } from "@/lib/communities/server/module-sales"
 import type { CommunityRow } from "@/lib/communities/types"
 
@@ -138,6 +149,41 @@ async function main() {
     const placed = eventDb()
     await updateEvent(placed as never, { community, creatorId: UID(90), eventId: EID, actorId: OWNER, input: eventInput({ kind: "in_person", location: "Studio 4, Strada Lipscani 12" }) })
     check("a new address queues Event updated", (placed.tables.community_jobs as { payload: { change?: string } }[]).some((j) => j.payload?.change === "updated"))
+  }
+
+  console.log("\n6. Google Calendar reconnected as another account")
+  {
+    process.env.COMMERCE_SECRETS_KEY = process.env.COMMERCE_SECRETS_KEY || "test-only-key-for-r91"
+    const row = () => ({ owner_id: OWNER, google_email: "studio@example.com", refresh_token_sealed: sealSecret("1//studio"), access_token_sealed: sealSecret("ya29.studio"), access_expires_at: "2999-01-01T00:00:00.000Z", busy_calendar_ids: ["studio@example.com", "team-cal@group.calendar.google.com"], write_calendar_id: "team-cal@group.calendar.google.com", status: "connected", last_error: null, updated_at: "" })
+    const tokens = (email: string, refresh: string | null) => ({ accessToken: "ya29.new", expiresAt: Date.UTC(2999, 0, 1), refreshToken: refresh, scope: "openid email https://www.googleapis.com/auth/calendar", email })
+    const other = fakeDb({ google_calendar_connections: [row()] })
+    const saved = await saveTokens(other as never, OWNER, tokens("me@personal.example", "1//personal"))
+    const r = (other.tables.google_calendar_connections as Record<string, unknown>[])[0]
+    check("another account starts from its own primary calendar", saved.ok && JSON.stringify(r.busy_calendar_ids) === '["primary"]' && r.write_calendar_id === "primary", r)
+    const noRefresh = fakeDb({ google_calendar_connections: [row()] })
+    const kept = await saveTokens(noRefresh as never, OWNER, tokens("me@personal.example", null))
+    const r2 = (noRefresh.tables.google_calendar_connections as Record<string, unknown>[])[0]
+    check("another account without a refresh token never keeps the first account's", !kept.ok && openSecret(r2.refresh_token_sealed as string) === "1//studio" && r2.google_email === "studio@example.com", { kept, email: r2.google_email })
+    const same = fakeDb({ google_calendar_connections: [row()] })
+    const again = await saveTokens(same as never, OWNER, tokens("Studio@Example.com", null))
+    const r3 = (same.tables.google_calendar_connections as Record<string, unknown>[])[0]
+    check("the same account reconnecting keeps its calendars and refresh token", again.ok && r3.write_calendar_id === "team-cal@group.calendar.google.com" && (r3.busy_calendar_ids as string[]).length === 2 && openSecret(r3.refresh_token_sealed as string) === "1//studio", r3)
+  }
+
+  console.log("\n7. an event cancelled twice is told once")
+  {
+    const db = eventDb()
+    const first = await setEventCancelled(db as never, { communityId: CID, eventId: EID, actorId: OWNER, cancelled: true })
+    const second = await setEventCancelled(db as never, { communityId: CID, eventId: EID, actorId: OWNER, cancelled: true })
+    const told = (db.tables.community_jobs as { payload: { change?: string } }[]).filter((j) => j.payload?.change === "cancelled")
+    check("both presses answer ok", first.ok && second.ok)
+    check("the people going hear it once", told.length === 1, told.length)
+    const audits = (db.tables.community_audit_log as { action: string }[]).filter((a) => a.action === "event.cancelled")
+    check("and the log says it once", audits.length === 1, audits.length)
+    const back = await setEventCancelled(db as never, { communityId: CID, eventId: EID, actorId: OWNER, cancelled: false })
+    const again = await setEventCancelled(db as never, { communityId: CID, eventId: EID, actorId: OWNER, cancelled: true })
+    const told2 = (db.tables.community_jobs as { payload: { change?: string } }[]).filter((j) => j.payload?.change === "cancelled")
+    check("put back on and cancelled again is news again", back.ok && again.ok && told2.length === 2, told2.length)
   }
 
   console.log("\n3. complimentary access keeps to the rank rule")
