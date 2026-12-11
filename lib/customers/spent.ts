@@ -55,3 +55,38 @@ export function customerSpent(rows: SpentRow[], fromOrders: boolean): (customer:
     return Math.max(0, gross - back)
   }
 }
+
+export interface CustomerOrderRow extends SpentRow {
+  id: string
+  created_at: string
+  stripe_session_id?: string | null
+  product?: { title?: string | null } | null
+}
+
+/**
+ * HOW MANY ORDERS A CUSTOMER PLACED, AND THEIR LAST (round 90). Customers
+ * counted every order row: a card that failed, a payment still pending, a
+ * cash on delivery the buyer refused, and each line of one basket. Its Last
+ * order could be a payment that never went through. Now, as Contacts and
+ * Analytics count them: orders that were paid (refunded or not, PAID
+ * above), one per payment (a basket's lines share their Stripe session,
+ * lib/orders/order-view orderKeyOf), and the last of those.
+ */
+export function customerOrders<T extends CustomerOrderRow>(rows: T[]): (email: string | null | undefined) => { count: number; last: { created_at: string; title: string | null } | null } {
+  const payments = new Map<string, Set<string>>()
+  const last = new Map<string, T>()
+  for (const o of rows) {
+    const k = key(o.buyer_email)
+    if (!k || !PAID.has(String(o.status))) continue
+    const set = payments.get(k) ?? new Set<string>()
+    set.add(o.stripe_session_id ? `s:${o.stripe_session_id}` : `o:${o.id}`)
+    payments.set(k, set)
+    const seen = last.get(k)
+    if (!seen || o.created_at > seen.created_at || (o.created_at === seen.created_at && o.id < seen.id)) last.set(k, o)
+  }
+  return (email) => {
+    const k = key(email)
+    const o = last.get(k)
+    return { count: payments.get(k)?.size ?? 0, last: o ? { created_at: o.created_at, title: o.product?.title ?? null } : null }
+  }
+}
