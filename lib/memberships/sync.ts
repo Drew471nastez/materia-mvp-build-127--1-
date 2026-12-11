@@ -32,6 +32,7 @@ import { beginFollowups, resumeFollowups, sent, type Followups } from "@/lib/che
 import { fieldsFromSubscription, graceEndsAt, grantsAccess, isMembershipSubscription, transitions, type Transition } from "./state"
 import { MEMBERSHIP_COLUMNS, receiptTokenFor, siteUrl, type Db, type MembershipRow } from "./server"
 import { communityAccessAfterMembership } from "@/lib/communities/server/payment-hooks"
+import { verifiedAccountForEmail } from "@/lib/orders/attach-guest-orders"
 import { communityCancellationAfterMembership } from "@/lib/communities/server/membership-lifecycle"
 import { defaultDuplicateDeps, originalOf, otherMemberships, settleDuplicate, type DuplicateDeps } from "./duplicates"
 
@@ -170,13 +171,22 @@ async function applyEffects(admin: Db, before: MembershipRow | null, row: Member
   void before
 }
 
-/** The account a membership's buyer has, by id or by the confirmed address they paid with; written onto the row when found. */
+/**
+ * The account a membership's buyer has, by id or by the address they paid
+ * with when an account PROVED that address and it is still its current one
+ * (lib/orders/attach-guest-orders verifiedAccountForEmail, as guest orders
+ * join). Written onto the row when found. Round 90: this read the profile's
+ * verified mark alone, with an empty mark counted as verified, so an
+ * account made with the buyer's address (or one that proved its own and
+ * then took the buyer's) was given the guest's membership, its posts, its
+ * included products and its community.
+ */
 export async function buyerAccountOf(admin: Db, row: Pick<MembershipRow, "id" | "buyer_id" | "buyer_email">): Promise<string | null> {
   if (row.buyer_id) return row.buyer_id
-  const { data: profile } = await admin.from("profiles").select("id, email_verified").eq("email", row.buyer_email).maybeSingle()
-  if (!profile?.id || profile.email_verified === false) return null
-  await admin.from("memberships").update({ buyer_id: profile.id }).eq("id", row.id).is("buyer_id", null)
-  return profile.id as string
+  const accountId = await verifiedAccountForEmail(admin, row.buyer_email)
+  if (!accountId) return null
+  await admin.from("memberships").update({ buyer_id: accountId }).eq("id", row.id).is("buyer_id", null)
+  return accountId
 }
 
 /**
