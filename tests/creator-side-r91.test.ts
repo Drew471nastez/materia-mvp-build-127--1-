@@ -11,12 +11,18 @@
  *    as text with the one the database answers ("...T17:00:00+00:00"), which
  *    never match, so a fixed typo in the title pushed "Event moved" to every
  *    member going and cleared the reminders already sent.
+ *
+ * 3. Complimentary access went round the rank rule. Members > Give access
+ *    and End access asked only manage_members, which every admin has: an
+ *    admin could give another admin (or a moderator with People switched
+ *    on, an admin) complimentary access and then end it, which expires them
+ *    out of the community, though nobody may act on an equal or above.
  */
 import { readFileSync } from "node:fs"
 import { fakeDb } from "./_fake-db"
 import { stripComments } from "./_source"
 import { checkEvent, type EventInput } from "@/components/community/creator/logic"
-import { updateEvent } from "@/lib/communities/server/creator"
+import { grantComplimentary, revokeComplimentary, updateEvent } from "@/lib/communities/server/creator"
 import type { CommunityRow } from "@/lib/communities/types"
 
 let passed = 0
@@ -103,6 +109,47 @@ async function main() {
     check("a real move is told to the people going", jobs.some((j) => j.kind === "fanout_event" && j.payload?.change === "moved"), jobs)
     const row = (db.tables.community_events as Record<string, unknown>[])[0]
     check("and its reminders are due again", row.reminder_24h_at === null, row.reminder_24h_at)
+  }
+
+  console.log("\n3. complimentary access keeps to the rank rule")
+  {
+    const ADMIN_A = UID(30)
+    const ADMIN_B = UID(31)
+    const MEMBER = UID(32)
+    const TIER = UID(40)
+    const member = (id: string, userId: string, role: string, source: string) => ({ id, community_id: CID, user_id: userId, status: "active", role, tier_id: TIER, source, source_membership_id: null, source_product_id: null, joined_at: "2026-01-01T00:00:00+00:00", points: 0, level: 1 })
+    const db = () =>
+      fakeDb({
+        community_tiers: [{ id: TIER, community_id: CID, name: "Members", archived_at: null }],
+        community_members: [member(UID(50), ADMIN_A, "admin", "free"), member(UID(51), ADMIN_B, "admin", "manual"), member(UID(52), MEMBER, "member", "free"), member(UID(53), OWNER, "owner", "owner")],
+        community_activity: [],
+        community_audit_log: [],
+      })
+    const rowOf = (d: ReturnType<typeof db>, userId: string) => (d.tables.community_members as Record<string, unknown>[]).find((m) => m.user_id === userId)!
+
+    const d1 = db()
+    const ended = await revokeComplimentary(d1 as never, { community, actorId: ADMIN_A, actorRole: "admin", userId: ADMIN_B } as never)
+    check("an admin cannot end another admin's access", !ended.ok && rowOf(d1, ADMIN_B).status === "active", { ended, status: rowOf(d1, ADMIN_B).status })
+
+    const d2 = db()
+    const given = await grantComplimentary(d2 as never, { community, actorId: ADMIN_A, actorRole: "admin", userId: ADMIN_B, tierId: TIER } as never)
+    check("an admin cannot turn another admin's access into complimentary access", !given.ok && rowOf(d2, ADMIN_B).source === "manual" && rowOf(d2, ADMIN_A).source === "free", given)
+    const d2b = db()
+    const self = await grantComplimentary(d2b as never, { community, actorId: ADMIN_A, actorRole: "admin", userId: ADMIN_A, tierId: TIER } as never)
+    check("nor their own", !self.ok && rowOf(d2b, ADMIN_A).source === "free", self)
+
+    const d3 = db()
+    const toMember = await grantComplimentary(d3 as never, { community, actorId: ADMIN_A, actorRole: "admin", userId: MEMBER, tierId: TIER } as never)
+    check("an admin still gives a member complimentary access", toMember.ok && rowOf(d3, MEMBER).source === "manual", toMember)
+    const back = await revokeComplimentary(d3 as never, { community, actorId: ADMIN_A, actorRole: "admin", userId: MEMBER } as never)
+    check("and ends it", back.ok && rowOf(d3, MEMBER).status === "expired", back)
+
+    const d4 = db()
+    const byOwner = await revokeComplimentary(d4 as never, { community, actorId: OWNER, actorRole: "owner", userId: ADMIN_B } as never)
+    check("the owner still ends an admin's complimentary access", byOwner.ok && rowOf(d4, ADMIN_B).status === "expired", byOwner)
+
+    const route = code("app/api/app/community/[id]/members/route.ts")
+    check("the members route says who is asking", (route.match(/actorRole: gate\.role/g) ?? []).length === 2)
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

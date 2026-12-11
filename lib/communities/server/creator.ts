@@ -39,7 +39,7 @@ import { peopleWithin } from "./people-search"
 import { taggedSearchPattern } from "@/lib/businesses/email-alias"
 import { priceLine } from "../format"
 import { LENGTHS, MAX_SPACES } from "../limits"
-import { allowedActions, can, meetsRole, type CommunityAction, type RolePermissions } from "../permissions"
+import { allowedActions, can, canActOn, meetsRole, type CommunityAction, type RolePermissions } from "../permissions"
 import { newSlugAllowed, slugify, slugWithSuffix, validSlug, validSpaceSlug } from "../slug"
 import { COMMUNITY_COLUMNS, COMMUNITY_VISIBILITIES, EVENT_COLUMNS, EVENT_COLUMNS_PRICED, MEMBER_COLUMNS, NOTIFY_LEVELS, PAID_SOURCES, SPACE_COLUMNS, isOneOf, type AccessRuleJson, type CommunityRow, type EventRow, type MemberRow, type MemberStatus, type Role, type SpaceRow } from "../types"
 import { accessColumnsFor, accessWords, privacyOf } from "../access-model"
@@ -1992,7 +1992,16 @@ export function membersCsv(db: Db, community: CommunityRow, query: Pick<MemberQu
  * yet (only an owner or admin sees and types emails). Taking it back ends
  * it (expired), never a paid membership.
  */
-export async function grantComplimentary(db: Db, a: { community: CommunityRow; actorId: string; userId?: unknown; email?: unknown; tierId: unknown }): Promise<Result<{ userId: string }>> {
+/**
+ * Round 91: a staff member's own access is theirs to keep from anybody ranked the same or below them
+ * (canActOn, the rule moderation keeps). Both used to ask only manage_members, so an admin could make a
+ * fellow admin's access complimentary and then end it, putting them out of the community.
+ */
+function outranks(actorRole: Role, target: { role: Role | null } | null): boolean {
+  return !target || target.role === "member" || canActOn(actorRole, target.role)
+}
+
+export async function grantComplimentary(db: Db, a: { community: CommunityRow; actorId: string; actorRole: Role; userId?: unknown; email?: unknown; tierId: unknown }): Promise<Result<{ userId: string }>> {
   let userId = isUuid(a.userId) ? a.userId : null
   if (!userId && typeof a.email === "string" && a.email.includes("@")) {
     const email = a.email.trim().toLowerCase().slice(0, 254)
@@ -2007,6 +2016,7 @@ export async function grantComplimentary(db: Db, a: { community: CommunityRow; a
   const existing = await memberOf(db, a.community.id, userId)
   if (existing && (existing.status === "banned" || existing.status === "removed")) return no(409, "They were banned or removed. Bring them back from their row first.")
   if (existing?.role === "owner") return no(409, "That is the owner.")
+  if (existing?.status === "active" && !outranks(a.actorRole, existing)) return no(403, "Only someone above them can change their access.")
   if (existing?.status === "active" && PAID_SOURCES.some((s) => s === existing.source)) return no(409, "They pay for their membership. Complimentary access would not change it.")
   let row: MemberRow | null = null
   if (existing && existing.status === "active") {
@@ -2021,11 +2031,12 @@ export async function grantComplimentary(db: Db, a: { community: CommunityRow; a
   return { ok: true, userId }
 }
 
-export async function revokeComplimentary(db: Db, a: { community: CommunityRow; actorId: string; userId: unknown }): Promise<Result> {
+export async function revokeComplimentary(db: Db, a: { community: CommunityRow; actorId: string; actorRole: Role; userId: unknown }): Promise<Result> {
   if (!isUuid(a.userId)) return no(404, "not_found")
   const m = await memberOf(db, a.community.id, a.userId)
   if (!m || m.status !== "active") return no(404, "They are not a member.")
   if (m.source !== "manual") return no(409, "Their access is not complimentary.")
+  if (!outranks(a.actorRole, m)) return no(403, "Only someone above them can change their access.")
   await revokeMembership(db, { communityId: a.community.id, userId: a.userId, status: "expired", reason: "complimentary access ended", actorId: a.actorId })
   return { ok: true }
 }
