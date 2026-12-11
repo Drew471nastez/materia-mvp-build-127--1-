@@ -27,9 +27,17 @@ type Db = any
 const missing = (e: { code?: string; message?: string } | null | undefined) => !!e && (e.code === "42P01" || e.code === "PGRST205" || /does not exist|schema cache/i.test(e.message ?? ""))
 
 export async function hasAccess(db: Db, who: { userId: string; email?: string | null }, productId: string, now: number = Date.now()): Promise<boolean> {
-  const ents = await db.from("entitlements").select("product_id").eq("buyer_id", who.userId).eq("product_id", productId).limit(1)
+  const ents = await db.from("entitlements").select("*").eq("buyer_id", who.userId).eq("product_id", productId).limit(20)
   if (ents.error && !missing(ents.error)) throw new Error(`entitlements read: ${ents.error.code ?? ""} ${ents.error.message ?? ""}`)
-  if (Array.isArray(ents.data) && ents.data.length > 0) return true
+  const rows = (Array.isArray(ents.data) ? ents.data : []) as { membership_id?: string | null }[]
+  /* A purchase stands as it is. A row a membership gave (included products) stands only while that membership gives access (lib/memberships/standing.ts, round 90). */
+  if (rows.some((r) => !r.membership_id)) return true
+  const givenBy = [...new Set(rows.map((r) => r.membership_id).filter((id): id is string => !!id))]
+  if (givenBy.length > 0) {
+    const giving = await db.from("memberships").select("id, status, current_period_end, past_due_since").in("id", givenBy)
+    if (giving.error && !missing(giving.error)) throw new Error(`memberships read: ${giving.error.code ?? ""} ${giving.error.message ?? ""}`)
+    if (((giving.data as AccessRow[] | null) ?? []).some((m) => grantsAccess(m, now))) return true
+  }
   const subs = await db.from("memberships").select("id, buyer_id, buyer_email, status, current_period_end, past_due_since").eq("product_id", productId).eq("buyer_id", who.userId).limit(20)
   if (subs.error && !missing(subs.error)) throw new Error(`memberships read: ${subs.error.code ?? ""} ${subs.error.message ?? ""}`)
   if (((subs.data as AccessRow[] | null) ?? []).some((m) => grantsAccess(m, now))) return true

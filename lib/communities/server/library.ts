@@ -38,6 +38,7 @@ import { sanitizeDescription } from "@/lib/rich-text/sanitize"
 import { readStoreCurrency } from "@/lib/store/selling-currency-read"
 import { productPriceCurrency } from "@/lib/money/product-currency"
 import { slugFrom } from "@/lib/memberships/creator"
+import { standingEntitlements } from "@/lib/memberships/standing"
 import { avoidReservedProductSlug } from "@/lib/commerce/reserved-slugs"
 import { can } from "../permissions"
 import {
@@ -214,12 +215,13 @@ async function productsById(db: Db, ids: (string | null | undefined)[]): Promise
 export async function ownedProducts(db: Db, userId: string | null, productIds: (string | null | undefined)[]): Promise<Set<string>> {
   const ids = [...new Set(productIds.filter((id): id is string => !!id))]
   if (!userId || !ids.length) return new Set()
-  const { data, error } = await db.from("entitlements").select("product_id").eq("buyer_id", userId).in("product_id", ids)
+  const { data, error } = await db.from("entitlements").select("*").eq("buyer_id", userId).in("product_id", ids)
   if (error) {
     console.error(`[communities] library owned: ${reasonOf(error)}`)
     return new Set()
   }
-  return new Set(((data as { product_id: string }[] | null) ?? []).map((e) => e.product_id))
+  /* A row a membership gave counts while that membership gives access (lib/memberships/standing.ts, round 90). Whole rows: membership_id came with a later part, and naming it would fail the read before. */
+  return new Set((await standingEntitlements(db, (data as { product_id: string; membership_id?: string | null }[] | null) ?? [])).map((e) => e.product_id))
 }
 
 /** A product's files: names and sizes for the page, never a path. */

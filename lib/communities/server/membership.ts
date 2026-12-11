@@ -34,6 +34,7 @@ import "server-only"
  * Before part 81 has run every function here answers null or 0.
  */
 import { grantsAccess } from "@/lib/memberships/state"
+import { standingEntitlements } from "@/lib/memberships/standing"
 import { ROLE_RANK } from "../permissions"
 import { MEMBER_COLUMNS, PAID_SOURCES, type MemberRow, type MemberSource, type MemberStatus, type Role, type TierKind } from "../types"
 import { audit } from "./audit"
@@ -298,12 +299,13 @@ async function ownership(db: Db, userId: string, productIds: string[], now: numb
   const ids = [...new Set(productIds.filter(Boolean))]
   if (ids.length === 0) return out
   const [ents, subs] = await Promise.all([
-    db.from("entitlements").select("product_id").eq("buyer_id", userId).in("product_id", ids),
+    db.from("entitlements").select("*").eq("buyer_id", userId).in("product_id", ids),
     db.from("memberships").select("id, product_id, status, current_period_end, past_due_since").eq("buyer_id", userId).in("product_id", ids),
   ])
   if (ents.error && !missing(ents.error)) throw new Error(`entitlements read: ${reasonOf(ents.error)}`)
   if (subs.error && !missing(subs.error)) throw new Error(`memberships read: ${reasonOf(subs.error)}`)
-  for (const e of (ents.data as { product_id: string }[] | null) ?? []) out.viaEntitlement.add(e.product_id)
+  /* A row a membership gave (its included products) counts while that membership gives access (lib/memberships/standing.ts, round 90). Whole rows: membership_id came with a later part, and naming it would fail the read before. */
+  for (const e of await standingEntitlements(db, (ents.data as { product_id: string; membership_id?: string | null }[] | null) ?? [], now)) out.viaEntitlement.add(e.product_id)
   for (const m of (subs.data as { id: string; product_id: string; status: string; current_period_end: string | null; past_due_since: string | null }[] | null) ?? []) {
     if (m.product_id && grantsAccess(m, now)) out.viaMembership.set(m.product_id, m.id)
   }
