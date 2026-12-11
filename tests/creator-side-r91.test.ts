@@ -17,12 +17,18 @@
  *    admin could give another admin (or a moderator with People switched
  *    on, an admin) complimentary access and then end it, which expires them
  *    out of the community, though nobody may act on an equal or above.
+ *
+ * 4. A module bought on its own closed again when the creator took its price
+ *    off. Its lessons were opened only while the module still had a price
+ *    (the player's openModulesFor and the lesson's own check), so a creator
+ *    who stopped selling a module alone locked everyone who had paid for it.
  */
 import { readFileSync } from "node:fs"
 import { fakeDb } from "./_fake-db"
 import { stripComments } from "./_source"
 import { checkEvent, type EventInput } from "@/components/community/creator/logic"
 import { grantComplimentary, revokeComplimentary, updateEvent } from "@/lib/communities/server/creator"
+import { openModulesFor } from "@/lib/communities/server/module-sales"
 import type { CommunityRow } from "@/lib/communities/types"
 
 let passed = 0
@@ -150,6 +156,34 @@ async function main() {
 
     const route = code("app/api/app/community/[id]/members/route.ts")
     check("the members route says who is asking", (route.match(/actorRole: gate\.role/g) ?? []).length === 2)
+  }
+
+  console.log("\n4. a module bought stays open when its price is taken off")
+  {
+    const BUYER = UID(60)
+    const COURSE = UID(70)
+    const MOD_A = UID(71)
+    const MOD_B = UID(72)
+    const db = fakeDb({
+      course_modules: [
+        { id: MOD_A, course_id: COURSE, title: "Lighting", position: 0, price_cents: null },
+        { id: MOD_B, course_id: COURSE, title: "Printing", position: 1, price_cents: 1900 },
+      ],
+      community_module_access: [
+        { user_id: BUYER, module_id: MOD_A, revoked_at: null },
+        { user_id: BUYER, module_id: MOD_B, revoked_at: null },
+      ],
+    })
+    const open = await openModulesFor(db as never, BUYER, { courseId: COURSE })
+    check("the module whose price was taken off is still open to its buyer", open.has(MOD_A), [...open])
+    check("and the one still priced", open.has(MOD_B), [...open])
+    const refunded = fakeDb({
+      course_modules: [{ id: MOD_A, course_id: COURSE, title: "Lighting", position: 0, price_cents: null }],
+      community_module_access: [{ user_id: BUYER, module_id: MOD_A, revoked_at: "2026-11-01T00:00:00+00:00" }],
+    })
+    check("a refunded module stays closed", (await openModulesFor(refunded as never, BUYER, { courseId: COURSE })).size === 0)
+    const lesson = code("lib/courses/server.ts")
+    check("a lesson opens for its module's buyer whether or not the module is priced today", /found\.level === "public" && userId\)\s*\{\s*const \{ ownedModules \}/.test(lesson))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

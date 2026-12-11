@@ -70,11 +70,16 @@ export async function modulePrices(db: Db, courseId: string | null): Promise<{ i
   return ((data ?? []) as unknown as { id: string; title: string | null; price_cents?: number | null }[]).map((m) => ({ id: m.id, title: m.title || "Module", priceCents: m.price_cents && m.price_cents > 0 ? m.price_cents : null }))
 }
 
-/** The modules of this program a viewer it is not open to has bought: the lessons the server opens for them. */
+/**
+ * The modules of this program a viewer it is not open to has bought: the lessons the server opens for them.
+ * Round 91: every module of the program is asked, not only those priced today. A module whose price the
+ * creator took off (no longer sold on its own) stays open to the people who paid for it; a refund is what
+ * closes it (revoked_at).
+ */
 export async function openModulesFor(db: Db, userId: string | null, program: Pick<ProgramRow, "courseId">): Promise<Set<string>> {
   if (!userId || !program.courseId) return new Set()
-  const priced = (await modulePrices(db, program.courseId)).filter((m) => m.priceCents)
-  return ownedModules(db, userId, priced.map((m) => m.id))
+  const modules = await modulePrices(db, program.courseId)
+  return ownedModules(db, userId, modules.map((m) => m.id))
 }
 
 /** Everything Stripe is asked for, from the server's own facts. Pure, so the tests read it. */
