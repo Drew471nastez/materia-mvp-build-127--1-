@@ -1466,8 +1466,18 @@ export async function updateEvent(db: Db, a: { community: CommunityRow; creatorI
 export async function setEventCancelled(db: Db, a: { communityId: string; eventId: string; actorId: string; cancelled: boolean }): Promise<Result> {
   const e = await eventOf(db, a.communityId, a.eventId)
   if (!e) return no(404, "That event is not in this community.")
-  const { error } = await db.from("community_events").update({ status: a.cancelled ? "cancelled" : "scheduled" }).eq("id", e.id).eq("community_id", a.communityId)
+  /* Round 91: already as asked (a second press, a second tab) is done, and tells nobody again. */
+  if ((e.status === "cancelled") === a.cancelled) return { ok: true }
+  /* Only the save that changes it goes on to tell people: two presses at once land one change. */
+  const { data: changed, error } = await db
+    .from("community_events")
+    .update({ status: a.cancelled ? "cancelled" : "scheduled" })
+    .eq("id", e.id)
+    .eq("community_id", a.communityId)
+    .eq("status", e.status)
+    .select("id")
   if (error) return no(500, "That did not save. Try again.")
+  if (!((changed as unknown[] | null) ?? []).length) return { ok: true }
   await audit(db, { communityId: a.communityId, actorId: a.actorId, actorKind: "member", action: a.cancelled ? "event.cancelled" : "event.restored", targetType: "event", targetId: e.id, targetLabel: e.title })
   if (!a.cancelled) await eventScheduled(db, { ...e, status: "scheduled" }, { announce: false })
   else await notifyEventChanged(db, { eventId: e.id, communityId: a.communityId, change: "cancelled", actorId: a.actorId })
