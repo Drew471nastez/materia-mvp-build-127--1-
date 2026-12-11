@@ -832,7 +832,7 @@ export function PhysicalCheckout({
                   {(quote.pickups ?? []).map((p) => (
                     <label key={p.id} data-option-card="" data-selected={optionId === p.id ? "" : undefined} className={optionCard(optionId === p.id, "flex min-h-14 cursor-pointer items-start gap-3 px-3.5 py-3.5")}>
                       <input type="radio" name="pickup" checked={optionId === p.id} onChange={() => setOptionId(p.id)} className="mt-1 h-4 w-4 accent-[var(--ck-accent,#2563eb)]" />
-                      <span className="min-w-0 flex-1">
+                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <span className="block text-[14px] font-medium text-[#1a1a2e]">{p.name}</span>
                         <span className="block text-[13px] leading-[19px] text-[#6b7280]">{p.address.join(", ")}</span>
                         {p.ready ? <span className="mt-0.5 block text-[13px] text-[#166534]">{p.ready}</span> : null}
@@ -915,7 +915,7 @@ export function PhysicalCheckout({
                     {quote.delivery.options.map((o) => (
                       <label key={o.id} data-option-card="" data-selected={optionId === o.id ? "" : undefined} className={optionCard(optionId === o.id, "flex min-h-14 cursor-pointer items-center gap-3 px-3.5 py-3.5")}>
                         <input type="radio" name="delivery" checked={optionId === o.id} onChange={() => setOptionId(o.id)} className="h-4 w-4 accent-[var(--ck-accent,#2563eb)]" />
-                        <span className="min-w-0 flex-1">
+                        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                           <span className="block text-[14px] font-medium text-[#1a1a2e]">{o.name}</span>
                           {o.estimate ? <span className="block text-[13px] text-[#6b7280]">{o.estimate}</span> : null}
                         </span>

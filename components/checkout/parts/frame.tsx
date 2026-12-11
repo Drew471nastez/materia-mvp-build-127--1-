@@ -87,7 +87,7 @@ export function CheckoutSplit({
   }, [])
   const shown = open || wide
   return (
-    <div data-checkout-split="" className={cn("grid flex-1 lg:grid-cols-2", className)}>
+    <div data-checkout-split="" className={cn("grid flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-2", className)}>
       {/* ── The order: first on a phone (under its bar), the right column on a computer. ── */}
       <aside
         aria-label={summaryLabel ?? ct("Order summary")}
