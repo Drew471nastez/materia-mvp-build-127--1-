@@ -56,9 +56,16 @@ export function readState(state: unknown, nonce: unknown, userId: string, now = 
   }
 }
 
-/** A path on this site only: "/library", never "//evil.com" or "https://...". */
+/**
+ * A path on this site only: "/library", never "//evil.com" or "https://...".
+ * No control character or space either (round 89): the URL parser drops a
+ * tab, so "/<tab>/evil.com" was "//evil.com" by the time backTo made it an
+ * address, and the redirect left Storelib.
+ */
 export function safeBack(path: unknown): string | null {
   if (typeof path !== "string" || path.length > 300) return null
-  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\") || /[\r\n]/.test(path)) return null
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return null
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f\s]/.test(path)) return null
   return path
 }

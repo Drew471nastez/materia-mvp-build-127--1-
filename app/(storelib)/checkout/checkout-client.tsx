@@ -41,7 +41,7 @@ import { creatorPageHref } from "@/lib/navigation/back-plan"
 import { trackFunnelStep } from "@/lib/analytics-utils"
 import { checkoutOrigin } from "@/lib/orders/checkout-origin-browser"
 import { adoptCarriedTouches } from "@/lib/attribution/browser"
-import { paidReturnUrl, returnHostLabel } from "@/lib/checkout/return-url"
+import { checkoutFromPath, paidReturnUrl, returnHostLabel } from "@/lib/checkout/return-url"
 import { EMPTY_BUSINESS, checkBusiness, type BusinessDetails } from "@/lib/checkout/business"
 import { CheckRow, CheckoutAccent, ErrorBanner, Field, PayButton, PoweredByStripe, SectionTitle, Spinner, TextInput, PayDock, useCheckoutCurrency, useMoney } from "@/components/checkout/parts/ui"
 import { BAR_CLASS, BAR_INNER, BagLink, CheckoutSplit } from "@/components/checkout/parts/frame"
@@ -332,8 +332,7 @@ export default function CheckoutPageClient({
 
   /* Back goes where the buyer came from: the creator's website page when the
      server checked one (backTo), else a product page's ?from=, else the product. */
-  const from = searchParams.get("from") || ""
-  const productUrl = backTo ?? (from.startsWith("/") && !from.startsWith("//") ? from : getProductUrl(creator.username, product.slug))
+  const productUrl = backTo ?? checkoutFromPath(searchParams.get("from")) ?? getProductUrl(creator.username, product.slug)
   const siteHost = returnHostLabel(backTo ?? returnTo)
   /* Continue shopping: the product page itself, whatever came before it (the
      creator's page when the product has no page of its own: getProductUrl

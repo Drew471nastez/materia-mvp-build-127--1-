@@ -138,3 +138,18 @@ export function returnHostLabel(target: string | null | undefined): string | nul
     return null
   }
 }
+
+/**
+ * Checkout's ?from=, the product page a buyer pressed Buy on, as a path on
+ * this site, or null. Back goes there (location.replace and the arrow's
+ * href), so it is a path and only a path: not "//host", not "/\host", and
+ * nothing with a tab, a newline or another space in it, which the URL parser
+ * drops, so "/<tab>/evil.com" is https://evil.com (round 89).
+ */
+export function checkoutFromPath(raw: string | null | undefined): string | null {
+  if (typeof raw !== "string" || raw.length > 2048) return null
+  if (!raw.startsWith("/") || raw.startsWith("//")) return null
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f\s\\]/.test(raw)) return null
+  return raw
+}
