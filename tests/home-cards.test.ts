@@ -262,8 +262,11 @@ function main() {
   check("  with depth: light on top, a hairline ring, a darker foot, a two-step shadow",
     /shadow-\[inset_0_1px_0_rgba\(255,255,255,0\.38\),inset_0_0_0_1px_rgba\(76,29,149,0\.18\),inset_0_-1\.5px_0_rgba\(76,29,149,0\.34\),0_1px_2px_rgba\(76,29,149,0\.3\),0_4px_10px_-3px_rgba\(76,29,149,0\.34\)\]/.test(bolt))
   check("  a touch deeper under the card's hover", /group-hover\/upgrade:brightness-\[0\.94\]/.test(bolt) && /group-hover\/upgrade:shadow-\[/.test(bolt))
-  check("the words are the ones from before: Unlock more benefits, in every language as they were",
-    /"nav\.unlockBenefits": "Unlock more benefits"/.test(read("lib/i18n/translations.ts")) && /"nav\.unlockBenefits": "Unlock more benefits"/.test(read("lib/i18n/dict/dashboard.ts"))
+  /* Changed on purpose (Round 91): "unlock" is a banned word in CLAUDE.md, so the line names what the card shows, the Grow plan, in every catalogue. */
+  const unlockLines = [read("lib/i18n/translations.ts"), read("lib/i18n/dict/dashboard.ts"), read("lib/i18n/dict/de.ts"), read("lib/i18n/dict/es.ts"), read("lib/i18n/dict/fr.ts"), read("lib/i18n/dict/ro/dashboard.ts")].flatMap((s) => [...s.matchAll(/"nav\.unlockBenefits": "([^"]*)"/g)].map((m) => m[1]))
+  check("the words name the plan the card shows: See what Grow adds, in every language, never unlock",
+    /"nav\.unlockBenefits": "See what Grow adds"/.test(read("lib/i18n/translations.ts")) && /"nav\.unlockBenefits": "See what Grow adds"/.test(read("lib/i18n/dict/dashboard.ts"))
+      && unlockLines.length === 12 && unlockLines.every((w) => /Grow/.test(w) && !/unlock|deblo|débloq|desbloq|freischalt/i.test(w))
       && !/Lower fees, your own domain/.test(read("lib/i18n/translations.ts") + read("lib/i18n/dict/dashboard.ts")))
   check("the card goes to the plans page the way the rows go to theirs, on a press this tab follows",
     /onClick=\{\(e\) => \{ if \(isPlainClick\(e\.nativeEvent\)\) onNavigate\?\.\(UPGRADE_HREF\) \}\}/.test(desktop) && /onPrefetch\?\.\(UPGRADE_HREF\)/.test(desktop)

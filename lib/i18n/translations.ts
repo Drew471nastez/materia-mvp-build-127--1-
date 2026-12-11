@@ -39,7 +39,7 @@ export const translations = {
     "nav.payouts": "Payouts",
     "nav.settings": "Settings",
     "nav.upgradeToPro": "Upgrade to Grow",
-    "nav.unlockBenefits": "Unlock more benefits",
+    "nav.unlockBenefits": "See what Grow adds",
 
     // Dashboard
     "dashboard.visitors": "Visitors",
@@ -432,7 +432,7 @@ export const translations = {
     "nav.payouts": "Transferencias",
     "nav.settings": "Configuración",
     "nav.upgradeToPro": "Mejorar a Grow",
-    "nav.unlockBenefits": "Desbloquea más beneficios",
+    "nav.unlockBenefits": "Mira lo que añade Grow",
 
     // Dashboard
     "dashboard.welcome": "Bienvenido de nuevo",
@@ -825,7 +825,7 @@ export const translations = {
     "nav.payouts": "Virements",
     "nav.settings": "Paramètres",
     "nav.upgradeToPro": "Passer à Grow",
-    "nav.unlockBenefits": "Débloquer plus d'avantages",
+    "nav.unlockBenefits": "Voir ce qu'ajoute Grow",
 
     // Dashboard
     "dashboard.welcome": "Bon retour",
@@ -1218,7 +1218,7 @@ export const translations = {
     "nav.payouts": "Auszahlungen",
     "nav.settings": "Einstellungen",
     "nav.upgradeToPro": "Auf Grow upgraden",
-    "nav.unlockBenefits": "Mehr Vorteile freischalten",
+    "nav.unlockBenefits": "Sieh, was Grow bietet",
 
     // Dashboard
     "dashboard.welcome": "Willkommen zurück",
@@ -1610,7 +1610,7 @@ export const translations = {
     "nav.payouts": "Repasses",
     "nav.settings": "Configurações",
     "nav.upgradeToPro": "Mudar para o Grow",
-    "nav.unlockBenefits": "Mais recursos",
+    "nav.unlockBenefits": "Veja o que o Grow traz",
     "dashboard.welcome": "Bem-vindo de volta",
     "dashboard.greeting.morning": "Bom dia",
     "dashboard.greeting.afternoon": "Boa tarde",
@@ -1950,7 +1950,7 @@ export const translations = {
     "nav.payouts": "Bonifici",
     "nav.settings": "Impostazioni",
     "nav.upgradeToPro": "Passa a Grow",
-    "nav.unlockBenefits": "Più funzioni",
+    "nav.unlockBenefits": "Scopri cosa aggiunge Grow",
     "dashboard.welcome": "Bentornato",
     "dashboard.greeting.morning": "Buongiorno",
     "dashboard.greeting.afternoon": "Buon pomeriggio",
@@ -2290,7 +2290,7 @@ export const translations = {
     "nav.payouts": "Wypłaty",
     "nav.settings": "Ustawienia",
     "nav.upgradeToPro": "Przejdź na Grow",
-    "nav.unlockBenefits": "Więcej możliwości",
+    "nav.unlockBenefits": "Zobacz, co daje Grow",
     "dashboard.welcome": "Witaj ponownie",
     "dashboard.greeting.morning": "Dzień dobry",
     "dashboard.greeting.afternoon": "Dzień dobry",

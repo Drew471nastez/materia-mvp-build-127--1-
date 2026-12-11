@@ -950,7 +950,7 @@ export function DesktopSidebarContent({
         {/*
           THE CARD AS IT WAS. "Make it how it was before": the light violet
           card the rail had until 09-25, a violet hairline, 13px title and
-          11px line, "Unlock more benefits" (the owner's words, asked back),
+          11px line, "See what Grow adds" (round 91: the owner's earlier words used a banned word),
           with the white bolt on violet at its right, a little deeper than it
           was (components/app/upgrade-bolt). The hover shifts the card's two
           tints, which are registered colours, so it fades rather than

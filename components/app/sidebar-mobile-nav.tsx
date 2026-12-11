@@ -572,7 +572,7 @@ export function MobileMenuPage({
         {setupSlot}
 
         {/* The card as this menu had it until 09-25 (white on this grey page,
-            a violet hairline, 14px and 12px words, "Unlock more benefits"),
+            a violet hairline, 14px and 12px words, "See what Grow adds"),
             with the rail's white bolt on violet at its old 32px
             (components/app/upgrade-bolt). Fetched on the press, recorded on
             the tap, like every row above. */}

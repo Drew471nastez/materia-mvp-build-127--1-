@@ -70,7 +70,7 @@ function Rail() {
         onForceNavigate={() => {}}
         settingsLabel="Settings"
         upgradeTitle="Upgrade to Pro"
-        upgradeSubtitle="Unlock more benefits"
+        upgradeSubtitle="See what Grow adds"
       />
     </aside>
   )
@@ -86,7 +86,7 @@ function Menu() {
         onToggle={() => {}}
         onClose={() => {}}
         upgradeTitle="Upgrade to Pro"
-        upgradeSubtitle="Unlock more benefits"
+        upgradeSubtitle="See what Grow adds"
       />
       <MobileNavPill
         menuOpen={false}

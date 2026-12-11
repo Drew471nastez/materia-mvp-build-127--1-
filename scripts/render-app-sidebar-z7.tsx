@@ -35,7 +35,7 @@ createRoot(document.getElementById("app")!).render(
       onForceNavigate={() => {}}
       settingsLabel="Settings"
       upgradeTitle="Upgrade to Pro"
-      upgradeSubtitle="Unlock more benefits"
+      upgradeSubtitle="See what Grow adds"
     />
   </div>,
 )

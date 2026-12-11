@@ -15,7 +15,7 @@ export const dashboardEn: Record<string, string> = {
     "nav.storeBuilder": "Store Builder",
     "nav.creatorPage": "Creator Page",
     "nav.websiteBuilder": "Website",
-    "nav.unlockBenefits": "Unlock more benefits",
+    "nav.unlockBenefits": "See what Grow adds",
     "nav.upgradeToPro": "Upgrade to Grow",
     // Settings entries surfaced in the sidebar
     "settings.billing": "Billing",

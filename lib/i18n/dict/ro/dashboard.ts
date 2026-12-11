@@ -11,7 +11,7 @@ export const dashboardRo: Record<string, string> = {
   "nav.storeBuilder": "Constructor magazin",
   "nav.creatorPage": "Pagina de creator",
   "nav.websiteBuilder": "Website",
-  "nav.unlockBenefits": "Deblochează mai multe beneficii",
+  "nav.unlockBenefits": "Vezi ce aduce Grow",
   "nav.upgradeToPro": "Treci la Grow",
   // Settings entries surfaced in the sidebar
   "settings.billing": "Facturare",

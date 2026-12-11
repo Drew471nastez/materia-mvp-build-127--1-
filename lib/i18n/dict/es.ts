@@ -781,7 +781,7 @@ export const esDict: Record<string, string> = {
   "nav.storeBuilder": "Editor de tienda",
   "nav.creatorPage": "Página de creador",
   "nav.websiteBuilder": "Sitio web",
-  "nav.unlockBenefits": "Desbloquea más ventajas",
+  "nav.unlockBenefits": "Mira lo que añade Grow",
   "nav.upgradeToPro": "Mejorar a Grow",
   "nav.wishlist": "Favoritos",
   "notifications.all": "Todo",

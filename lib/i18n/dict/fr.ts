@@ -782,7 +782,7 @@ export const frDict: Record<string, string> = {
   "nav.storeBuilder": "Éditeur de boutique",
   "nav.creatorPage": "Page créateur",
   "nav.websiteBuilder": "Site web",
-  "nav.unlockBenefits": "Débloque plus d'avantages",
+  "nav.unlockBenefits": "Vois ce qu'ajoute Grow",
   "nav.upgradeToPro": "Passer à Grow",
   "nav.wishlist": "Favoris",
   "notifications.all": "Tout",
