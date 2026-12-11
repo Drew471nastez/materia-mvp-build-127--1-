@@ -819,6 +819,10 @@ const SUITES = [
   "tests/money-path-r90.test.ts",
   /* Round 91 platform reliability: review requests reach every store and the due orders of a busy one, the physical readiness sweep reaches every store, the memberships cron ends inside its time with Discord and Telegram. */
   "tests/platform-reliability-r91.test.ts",
+  /* Round 91: booking emails to visitors in the store's language and the form's zone. */
+  "tests/booking-mails-r91.test.ts",
+  /* Round 91 creator side: lesson notes saved on close, an edit is not a move, complimentary access by rank, bought modules stay open, a new place is told. */
+  "tests/creator-side-r91.test.ts",
   /* OnePage tips on the seller's balance (part 471): a paid tip is one sale on the ledger (amount less the fee Stripe kept, in the wallet's currency), posted once whichever of the webhook and the visitor's return comes first; a refund or a dispute takes it back as an order's does; part 471 posts the tips from before once; Payouts lists them as "Tip from <name or Anonymous>". */
   "tests/tips-ledger.test.ts",
   /* Background jobs run once and stop (a Stripe event taken before it is handled, a job cut off every time ends), and run-now part 189 */
