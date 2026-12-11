@@ -34,6 +34,18 @@
  *    pick (scripts/check-about-stats-r89.mjs): 3.04 to 3.53 on the seven
  *    light ones (14 checks failed). At 70% they read 5.45 to 9.11 on every
  *    scheme (all pass).
+ *
+ * 4. The receipt dropping the discount amount on a phone. A totals row
+ *    put its label and amount side by side with nothing letting the label
+ *    break, so a code with no spaces ("Discount (SOMMERSCHLUSSVERKAUF2026
+ *    EXTRA)") pushed "-$250.00" past the card's edge, where it was cut off:
+ *    82px over at 320, 27 at 375, 12 at 390 (scripts/check-receipt.mjs with
+ *    SWEEP_CASES=long, the new "long" order in scripts/receipt-cases.tsx).
+ *    An option name with a long word was cut the same way. The label now
+ *    breaks and the amount keeps its line; nothing is cut at any width. The
+ *    file sizes and the support lines, 12px in #8a919c on white (3.18 to 1),
+ *    are now the page's muted #6b7280 (4.83). The full receipt check still
+ *    holds.
  */
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -81,10 +93,22 @@ function aboutLabels() {
   check("none left at half strength", !src.includes("`${textColor}80`"))
 }
 
+function receiptTotals() {
+  out("\n4. the receipt keeps every amount on the card")
+  const src = read("app/(storelib)/receipt/[token]/receipt-view.tsx")
+  check("a totals label breaks inside itself", src.includes('<dt className={`min-w-0 [overflow-wrap:anywhere] ${strong'))
+  check("a totals amount keeps its line", src.includes('<dd className={`shrink-0 whitespace-nowrap tabular-nums ${strong'))
+  check("a line's option name breaks inside itself", src.includes('{meta ? <p className="mt-0.5 text-[13px] text-[#6b7280] [overflow-wrap:anywhere]">{meta}</p> : null}'))
+  check("no 12px text in #8a919c", !src.includes("#8a919c"))
+  const cases = read("scripts/receipt-cases.tsx")
+  check("the probe has the long order", /long: \{/.test(cases) && cases.includes("SOMMERSCHLUSSVERKAUF2026EXTRA"))
+}
+
 function main() {
   checkoutWidth()
   heroFits()
   aboutLabels()
+  receiptTotals()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))

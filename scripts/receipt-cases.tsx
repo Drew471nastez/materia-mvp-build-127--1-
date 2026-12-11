@@ -180,6 +180,35 @@ export function receiptCases(origin: string) {
       },
       viewer: { signedIn: true, isBuyer: true, name: "Ghita Nastase", avatarUrl: null, email: "ghita.nastase@gmail.com" },
     },
+    /* Round 89: a long seller name, long titles and file names, a word with no place to break, many files. */
+    long: {
+      receipt: {
+        ...base,
+        seller: { ...seller, name: "Atelier Wunderkammer für Handgemachte Papierwaren und Buchbinderei", supportEmail: "bestellungen-und-kundenservice@atelier-wunderkammer-papierwaren.de" },
+        buyer: { ...base.buyer, firstName: "Maximiliane-Theodora", maskedEmail: "ma••••@wunderkammer-papierwerkstatt.de" },
+        items: [
+          line({
+            title: "Handgeschöpftes Büttenpapier-Notizbuch mit Fadenheftung, Lederrücken und Lesebändchen in limitierter Sonderauflage",
+            variantName: "Donaudampfschifffahrtsgesellschaftskapitänsmütze / Nachtblau / Extra groß",
+            subtotalCents: 124900,
+            tipCents: 500,
+            totalCents: 125400,
+            listCents: 149900,
+            files: Array.from({ length: 6 }, (_, i) => ({ id: `f0000000-0000-4000-8000-00000000010${i}`, name: `Donaudampfschifffahrtsgesellschaftskapitänsmützensammlung_Teil_${i + 1}_final_FINAL_v${i + 2}.pdf`, sizeBytes: 1_948_000_000 + i })),
+            refundPolicy: { label: "Rückgabe innerhalb von dreißig Tagen ohne Angabe von Gründen", finePrint: "Schreiben Sie mir innerhalb von dreißig Tagen, und ich erstatte Ihnen den vollen Betrag." },
+          }),
+          line({ orderId: "1be1ac18-0000-4000-8000-000000000002", productId: "9a9a9a9a-0000-4000-8000-000000000002", title: "Donaudampfschifffahrtsgesellschaftskapitänsmützensammlung", type: "course", subtotalCents: 4900, totalCents: 4900, courseHref: "/dashboard/courses/x", thumbnailUrl: null }),
+        ],
+        subtotalCents: 129800,
+        tipCents: 500,
+        totalCents: 105300,
+        discountCents: 25000,
+        discountCode: "SOMMERSCHLUSSVERKAUF2026EXTRA",
+        payment: { method: "card", brand: "mastercard", last4: "5100" },
+        invoice: true,
+      },
+      viewer: { signedIn: true, isBuyer: true, name: "Maximiliane-Theodora von Wunderkammer-Papierwerkstatt", avatarUrl: null, email: "maximiliane-theodora.von-wunderkammer@papierwerkstatt.de" },
+    },
   }
   return CASES
 }

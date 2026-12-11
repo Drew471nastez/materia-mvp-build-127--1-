@@ -191,7 +191,7 @@ function FileRow({ file, token }: { file: ReceiptItem["files"][number]; token: s
             </span>
             {tail ? <span className="shrink-0 whitespace-pre">{tail}</span> : null}
           </p>
-          {size ? <p className="text-[12px] leading-4 text-[#8a919c] tabular-nums">{size}</p> : null}
+          {size ? <p className="text-[12px] leading-4 text-[#6b7280] tabular-nums">{size}</p> : null}
         </div>
         <button
           type="button"
@@ -278,7 +278,7 @@ function ItemBlock({
         </div>
         <div className="min-w-0 flex-1 pt-0.5">
           <p className="text-[15px] font-semibold leading-snug text-[#1a1a2e] [overflow-wrap:anywhere]">{item.title}</p>
-          {meta ? <p className="mt-0.5 text-[13px] text-[#6b7280]">{meta}</p> : null}
+          {meta ? <p className="mt-0.5 text-[13px] text-[#6b7280] [overflow-wrap:anywhere]">{meta}</p> : null}
           {/* The buyer's own words on the line (an engraving), and the offers that saved on it, by the name the checkout showed. */}
           {item.properties?.length ? <p data-receipt-properties="" className="mt-0.5 text-[13px] text-[#6b7280] [overflow-wrap:anywhere]">{item.properties.map(([k, v]) => `${k}: ${v}`).join(" · ")}</p> : null}
           {item.offers?.length ? <p data-receipt-offers="" className="mt-0.5 text-[13px] text-[#6b7280]">{item.offers.map((o) => `${o.title} −${formatMoney(o.cents, currency, locale)}`).join(" · ")}</p> : null}
@@ -1153,7 +1153,7 @@ function ContactSeller({
             <>
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
                 <div className="min-w-0 sm:flex-1">
-                  <p className="text-[12px] text-[#8a919c]">{ct("{seller}'s support email", { seller: sellerName })}</p>
+                  <p className="text-[12px] text-[#6b7280]">{ct("{seller}'s support email", { seller: sellerName })}</p>
                   <p ref={addressRef} data-support-email="" className="text-[14px] font-medium text-[#1a1a2e] [overflow-wrap:anywhere]">
                     {supportEmail}
                   </p>
@@ -1169,7 +1169,7 @@ function ContactSeller({
                   </a>
                 </div>
               </div>
-              <p className="mt-2 text-[12px] text-[#8a919c]">
+              <p className="mt-2 text-[12px] text-[#6b7280]">
                 {copied === "failed" ? ct("Could not copy. The address is selected, copy it from there.") : ct("Mention order {number} so they can find it.", { number: orderNumber })}
               </p>
             </>
@@ -1198,7 +1198,7 @@ function ContactSeller({
                 className="block w-full resize-none rounded-[10px] border border-[#d5d9e0] bg-white px-3 py-2 text-[16px] leading-snug text-[#1a1a2e] shadow-[inset_0_1px_1px_rgba(16,24,40,0.04)] outline-none transition-[border-color,box-shadow] placeholder:text-[#9ca3af] focus:border-[#9aa1ac] focus:shadow-[0_0_0_3px_rgba(26,26,46,0.08)] sm:text-[14px]"
               />
               <div className="mt-2 flex items-center justify-between gap-3">
-                <p className="min-w-0 text-[12px] text-[#8a919c] [overflow-wrap:anywhere]">
+                <p className="min-w-0 text-[12px] text-[#6b7280] [overflow-wrap:anywhere]">
                   {replyTo ? ct("They reply to {email}", { email: replyTo }) : ct("They reply by email")}
                 </p>
                 <button type="submit" disabled={state === "sending"} className={cn(PRIMARY, SMALL, "min-w-[76px]")}>
@@ -1228,8 +1228,9 @@ function ContactSeller({
 function Row({ label, value, strong, tone }: { label: string; value: string; strong?: boolean; tone?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className={strong ? "font-semibold text-[#1a1a2e]" : "text-[#6b7280]"}>{label}</dt>
-      <dd className={`tabular-nums ${strong ? "text-[16px] font-bold text-[#1a1a2e]" : tone ?? "text-[#1a1a2e]"}`}>{value}</dd>
+      {/* Round 89: a long code ("Discount (SUMMERSALE2026EXTRA)") breaks inside the label; the amount keeps its line and is never pushed off the card. */}
+      <dt className={`min-w-0 [overflow-wrap:anywhere] ${strong ? "font-semibold text-[#1a1a2e]" : "text-[#6b7280]"}`}>{label}</dt>
+      <dd className={`shrink-0 whitespace-nowrap tabular-nums ${strong ? "text-[16px] font-bold text-[#1a1a2e]" : tone ?? "text-[#1a1a2e]"}`}>{value}</dd>
     </div>
   )
 }
