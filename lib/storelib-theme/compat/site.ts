@@ -51,6 +51,7 @@ import { templateOfPage } from "./install"
 import { assetType, binaryOf } from "./install"
 import { renderString } from "./runtime"
 import { facet } from "./facets"
+import { cardPrices } from "@/lib/products/catalog-filters"
 import { linkFactsOf, siteLink } from "./links"
 import { CLEAR_CART_PARAM } from "@/lib/checkout/basket-link"
 import { CART_ATTRIBUTES_MAX, cartAttributes, siteCheckoutHref } from "@/lib/checkout/site-checkout"
@@ -390,7 +391,8 @@ export async function answer(site: SiteData, req: SiteRequest): Promise<SiteResp
     a prefix). A language the website does not publish changes nothing.
   */
   if (method === "POST" && path === "/localization") {
-    const back = safeReturn(req.body?.return_to) ?? "/"
+    /* A form drawn before it carried return_to (a copy a cache still holds) is answered with the page it was posted from (round 90). */
+    const back = safeReturn(req.body?.return_to) ?? safeReturn(req.referer) ?? "/"
     const asked = typeof req.body?.language_code === "string" ? req.body.language_code : null
     const i18n = site.i18n
     /*
@@ -955,6 +957,7 @@ function basePage(site: SiteData, req: SiteRequest, extra: Partial<CompatPage> &
     host: site.host,
     canonicalHost: site.canonicalHost,
     query: Object.fromEntries(req.query.entries()),
+    queryPairs: [...req.query.entries()],
     products: site.products,
     pickable: site.pickable,
     ...(site.sizeCharts ? { sizeCharts: site.sizeCharts } : {}),
@@ -1131,7 +1134,7 @@ async function pageFor(site: SiteData, path: string, req: SiteRequest): Promise<
   if (collection) {
     const handle = collection[1]
     const own = site.collections.find((c) => c.handle === handle || c.id === handle)
-    const c: CollectionLike | null = own ?? (handle === "all" ? { id: "all", title: "Products", handle: "all", url: "/collections/all", products: site.products, products_count: site.products.length } : null)
+    const c: CollectionLike | null = own ?? (handle === "all" ? { id: "all", title: "Products", handle: "all", url: "/collections/all", products: site.products, products_count: site.products.length } : byVendorOrType(site, handle, req.query.get("q")))
     if (!c) return null
     /* Filtered (availability, price, options, type), then sorted, as the theme's filter and sort controls ask. */
     const { filters, products } = facet(c.products ?? [], req.query, path)
@@ -1557,9 +1560,26 @@ export function fieldMatches(products: CardLike[], terms: string): CardLike[] | 
       case "handle": return handleOf(p) === want
       case "title": return String(p.settings.title ?? "").toLowerCase().includes(want)
       case "product_type": return String(p.settings.category ?? "").toLowerCase() === want
+      /* The brand and tags a theme's search asks by (round 90): they found nothing. */
+      case "vendor": return String(p.settings.vendor ?? "").trim().toLowerCase() === want
+      case "tag": return Array.isArray(p.settings.tags) && (p.settings.tags as unknown[]).some((t) => typeof t === "string" && t.trim().toLowerCase() === want)
       default: return false
     }
   }))
+}
+
+/*
+  A BRAND'S OR A TYPE'S PRODUCTS, as Shopify answers /collections/vendors?q=
+  and /collections/types?q=: what a theme's link_to_vendor and link_to_type
+  write (./filters.ts). With the brand on product.vendor (round 90) a theme's
+  vendor link went to a 404.
+*/
+function byVendorOrType(site: SiteData, handle: string, q: string | null): CollectionLike | null {
+  if ((handle !== "vendors" && handle !== "types") || !q || !q.trim()) return null
+  const want = q.trim().toLowerCase()
+  const read = (p: CardLike) => String((handle === "vendors" ? p.settings.vendor : (p.settings.category ?? p.settings.kind)) ?? "").trim().toLowerCase()
+  const products = site.products.filter((p) => read(p) === want)
+  return { id: handle, title: q.trim(), handle, url: `/collections/${handle}?q=${encodeURIComponent(q.trim())}`, products, products_count: products.length }
 }
 
 function searchProducts(products: CardLike[], terms: string): CardLike[] {
@@ -1567,13 +1587,27 @@ function searchProducts(products: CardLike[], terms: string): CardLike[] {
   if (fields) return fields
   const words = terms.toLowerCase().split(/\s+/).filter(Boolean)
   if (!words.length) return []
+  /*
+    WHAT A SEARCH READS (round 90), as Shopify's does by default and as
+    Materia's own search asks (title, vendor, product_type, variants.title):
+    its brand, its tags and its options' values too. "Northwind", "organic"
+    or "XL" found nothing, though the filters beside the results had them.
+  */
+  const words_ = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [])
   return products.filter((p) => {
-    const hay = `${String(p.settings.title ?? "")} ${String(p.settings.category ?? "")} ${String(p.settings.description ?? "")}`.toLowerCase()
+    const options = Array.isArray(p.settings.options) ? (p.settings.options as { values?: unknown }[]).flatMap((o) => words_(o?.values)) : []
+    const hay = [p.settings.title, p.settings.category, p.settings.description, p.settings.vendor, ...words_(p.settings.tags), ...options].map((x) => (typeof x === "string" ? x : "")).join(" ").toLowerCase()
     return words.every((w) => hay.includes(w))
   })
 }
 
-const priceOf = (p: CardLike) => Number(String(p.settings.price ?? "").replace(/[^0-9.]/g, "")) || 0
+/*
+  A PRODUCT'S PRICE FOR A SORT, its lowest in minor units, as Shopify sorts
+  by a product's lowest variant price (round 90). Read from the printed
+  price, a product whose options cost different amounts ("$30.00 – $50.00")
+  was not a number, so 0: Price, low to high put it first, as if free.
+*/
+const priceOf = (p: CardLike) => Math.min(...cardPrices(p as never))
 
 /*
   THE SORT A PAGE SAYS IT IS IN, ONLY ONE THERE IS (round 78). Shopify's

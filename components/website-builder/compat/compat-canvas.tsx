@@ -83,7 +83,7 @@ import { moneyFormatFor } from "@/lib/markets/pricing"
 import { SHOP_CURRENCY } from "@/lib/store/shop-money"
 import { localizeMenus, localizeOptions, localizeSections, type TranslationMap } from "@/lib/markets/translate"
 import { localePrefix } from "@/lib/markets/locales"
-import { compatPrices, compatShop, type ThemeCountry } from "@/lib/markets/compat-prices"
+import { compatPrices, compatShop, shownCents, type ThemeCountry } from "@/lib/markets/compat-prices"
 import { minorUnits } from "@/lib/markets/money"
 import { cardOptions, withOffersShown } from "@/lib/storelib-theme/compat/offers-app-block"
 import type { Pricing } from "@/lib/markets/pricing"
@@ -648,7 +648,7 @@ export function CompatCanvas(props: CompatCanvasProps) {
     if (!map && !pricing) return null
     return (c: ProductCard): ProductCard => {
       const card = map ? inLanguage(c, map) : c
-      return pricing ? ({ ...card, settings: compatPrices(card.settings as unknown as Record<string, unknown>, pricing) } as unknown as ProductCard) : card
+      return pricing ? ({ ...card, ...("price_cents" in card ? { price_cents: shownCents(card.price_cents, pricing) } : {}), settings: compatPrices(card.settings as unknown as Record<string, unknown>, pricing) } as unknown as ProductCard) : card
     }
   }, [map, pricing])
   const products = useMemo(() => (inPreview ? props.products.map(inPreview) : props.products), [props.products, inPreview])

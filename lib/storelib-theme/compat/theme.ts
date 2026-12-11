@@ -443,6 +443,12 @@ export interface CompatPage {
   suffix?: string
   path: string
   query?: Record<string, string>
+  /**
+   * The address's query as it was asked, every value of a key (round 90):
+   * `query` keeps one value a key, so a collection filtered by Size S and M
+   * drew its page links with M only. Absent on a page drawn without one.
+   */
+  queryPairs?: [string, string][]
   /** Drawn for the builder (its canvas, a section's preview): Storelib's own sample reviews, links and site scripts go by this. */
   designMode: boolean
   /**
@@ -2281,7 +2287,14 @@ function formMarkup(ctx: Ctx, type: string, obj: unknown, args: O): { open: stri
     if (typeof shown === "string" && /^[A-Z]{2}$/.test(shown)) hidden.push(`<input type="hidden" name="storelib_country" value="${shown}">`)
   }
   if (typeof args.return_to === "string") hidden.push(`<input type="hidden" name="return_to" value="${escapeHtml(args.return_to)}">`)
+  /*
+    THE PAGE THE SELECTOR IS ON (round 90), as Shopify's localization form
+    carries it: Materia's switchers, like Dawn's, write no return_to of
+    their own, so choosing a language or a country on a product sent the
+    visitor to the home page.
+  */
   const page = ctx.registers.page as CompatPage | undefined
+  if (typeof args.return_to !== "string" && type === "localization" && page && !page.designMode) hidden.push(`<input type="hidden" name="return_to" value="${escapeHtml(pageAddress(page))}">`)
   /* The page the visitor asked for, to go back to once the password is right (checked again on the server, lib/site-password/gate passReturnPath). */
   if (type === "storefront_password" && typeof page?.query?.return === "string") hidden.push(`<input type="hidden" name="return" value="${escapeHtml(page.query.return)}">`)
   const errorText = page?.formErrors?.[SIGN_IN_FORMS.has(type) ? "customer_login" : type]
@@ -2296,12 +2309,26 @@ function formMarkup(ctx: Ctx, type: string, obj: unknown, args: O): { open: stri
 
 // ── Pagination ───────────────────────────────────────────────────────────────
 
+/** What a request carries that is not part of the page's address: a section asked alone, the shared copy's own asks, the cart's clearing flag. */
+const NOT_AN_ADDRESS = new Set(["section_id", "sections", "sl_personal", "sl_fresh", "sl_cart"])
+
+/** The page's own address in its language, with the query it was asked with (a collection's filters and sort, a product's variant). */
+export function pageAddress(page: CompatPage): string {
+  const pairs = page.queryPairs ?? Object.entries(page.query ?? {})
+  const q = new URLSearchParams(pairs.filter(([k]) => !NOT_AN_ADDRESS.has(k))).toString()
+  const root = localeRoot(page.i18n)
+  const path = root && page.path === "/" ? root : `${root}${page.path}`
+  return `${path || "/"}${q ? `?${q}` : ""}`
+}
+
 function paginateList(ctx: Ctx, list: unknown, by: number, page: CompatPage): { page: unknown; paginate: O } {
   const items = toList(list)
   const pages = Math.max(1, Math.ceil(items.length / by))
   const current = Math.min(pages, Math.max(1, Number(page.query?.page ?? 1) || 1))
   const url = (n: number) => {
-    const q = new URLSearchParams({ ...(page.query ?? {}), page: String(n) })
+    /* Round 90: every value of a filter ticked twice (Size S and M), not the last one only. */
+    const q = page.queryPairs ? new URLSearchParams(page.queryPairs.filter(([k]) => k !== "page" && !NOT_AN_ADDRESS.has(k))) : new URLSearchParams(page.query ?? {})
+    q.set("page", String(n))
     return `${page.path}?${q.toString()}`
   }
   /* One page has no parts, as on Shopify: a theme draws its page numbers `if paginate.parts.size > 0`, and a lone "1" under a short list was this. */
