@@ -9,7 +9,7 @@ import { SyncNotice, useSyncStatus, type AgentNote, type SyncConflict } from "@/
 import type { ReportFile, SyncAction } from "@/lib/github-sync/editor-status"
 import { isGitHubName } from "@/lib/agent-access/connection-mark"
 import { putJsonWithRetry } from "@/lib/website-builder/save-request"
-import { menusWithoutPage } from "@/lib/website-builder/nav-links"
+import { headerWithoutPage, menusWithoutPage } from "@/lib/website-builder/nav-links"
 import { adoptSynced, conflictOf, conflictWhat, holdRead, keepMine, laidDown, newDraftVersions, openDraftChannel, peerAction, settleRead, type DraftConflict, type HeldRead } from "@/lib/website-builder/draft-versions-client"
 import { fetchSignedIn } from "@/lib/website-builder/session-keep"
 import { createSaveQueue, retryDelayMs } from "@/lib/website-builder/save-queue"
@@ -7805,10 +7805,20 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       */
       const menus = settingsRef.current.menus
       const kept = menusWithoutPage(menus, `/${key}`)
-      if (kept !== menus) {
-        updateSettingRef.current("menus", kept)
-        showNotification("Page deleted, menu links removed")
-      } else showNotification("Page deleted")
+      if (kept !== menus) updateSettingRef.current("menus", kept)
+      /*
+        And the header's own links (round 91): a header that does not read a
+        menu draws its nav_link blocks, which the menus above never held.
+        Saved with the draft, which copies the header to every page.
+      */
+      const drawn = sectionsRef.current
+      const cleaned = drawn.map((s) => (isChromeType(s.type) ? headerWithoutPage(s, `/${key}`) : s))
+      const headerChanged = cleaned.some((s, i) => s !== drawn[i])
+      if (headerChanged) {
+        setSections(cleaned)
+        setIsDirty(true)
+      }
+      showNotification(kept !== menus || headerChanged ? "Page deleted, menu links removed" : "Page deleted")
     } catch {
       setCustomPages(before)
       showNotification("Could not delete the page. Try again.", "error")

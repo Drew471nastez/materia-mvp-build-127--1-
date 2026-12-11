@@ -13,7 +13,8 @@ import { CNAME_TARGET, apexOf, isApexHost, recordsFor, servingHost, vercelHostsF
 import { creatorDomainsTag, listCreatorDomains, purposeOf, saveRecords, syncOnepageDomain } from "@/lib/custom-domains/store"
 import { addDomainHosts, httpsAnswers, recommendedRecords, verifyProjectDomain } from "@/lib/custom-domains/vercel"
 import { fixesFor, readRecord, recordFqdn, type RecordCheck } from "@/lib/custom-domains/dns-help"
-import { syncStripePaymentDomains } from "@/lib/custom-domains/stripe-pmd"
+import { disableStripePaymentDomains, syncStripePaymentDomains } from "@/lib/custom-domains/stripe-pmd"
+import { finishReplacement } from "@/lib/custom-domains/replace"
 import { LEGACY_CNAMES, SERVING_IPS, isServingCname } from "@/lib/custom-domains/targets"
 import { communityDomainTag, communityIdOf } from "@/lib/custom-domains/community"
 import { publicPagesChanged, readPublicNames } from "@/lib/delivery/public-pages-purge"
@@ -161,7 +162,11 @@ export async function POST(request: Request) {
     const gate = siteGate(plan, "customDomain")
     if (gate) return NextResponse.json({ error: gate, upgrade: true, upgradeUrl: UPGRADE_PATH }, { status: 403 })
 
-    const { rows } = await listCreatorDomains(admin, creatorId)
+    const { rows, schema, error: listError } = await listCreatorDomains(admin, creatorId)
+    /* Round 91: a list that could not be read is not "Domain not found". */
+    if (listError && listError !== "missing_table") {
+      return NextResponse.json({ error: "Your domains could not be checked just now. Try again in a moment." }, { status: 503 })
+    }
     const domainRecord = rows.find((r) => r.id === domainId)
     if (!domainRecord) {
       return NextResponse.json({ error: "Domain not found" }, { status: 404 })
@@ -185,12 +190,26 @@ export async function POST(request: Request) {
     await saveRecords(admin, domainRecord.id, records)
     const waitingOnTxt = recommended.challenges.length > 0
 
+    /*
+      A domain that replaces others takes over once it answers (round 91,
+      lib/custom-domains/replace.ts): until then the old ones kept serving.
+    */
+    const takeOver = async () => {
+      if (schema !== "current" || communityIdOf(domainRecord)) return []
+      const replaced = await finishReplacement(admin, { creatorId, row: { id: domainRecord.id, domain, purpose }, servedAt: servingHost })
+      for (const old of replaced) await disableStripePaymentDomains(admin, old)
+      return replaced
+    }
+
+    /* The domains this one took over from, for the panel to take off its list. */
+    let replaced: string[] = []
     const markLive = async () => {
       await admin
         .from("custom_domains")
         .update({ status: "active", ssl_status: "active", verified_at: domainRecord.verified_at || new Date().toISOString() })
         .eq("id", domainId)
         .eq("creator_id", creatorId)
+      replaced = await takeOver()
       revalidateTag(creatorDomainsTag(creatorId), { expire: 0 })
       /* A community's pages name their domain once it is live (lib/custom-domains/community-server.ts). */
       const communityId = communityIdOf(domainRecord)
@@ -208,7 +227,12 @@ export async function POST(request: Request) {
       const https = await httpsAnswers(host)
       if (https.ok) {
         if (domainRecord.status !== "active") await markLive()
-        return NextResponse.json({ verified: true, status: "active", message: "Connected. The domain is live with HTTPS.", records, warnings, issues })
+        /* Live already: a take over that did not finish when it went live finishes now. */
+        else if ((replaced = await takeOver()).length) {
+          revalidateTag(creatorDomainsTag(creatorId), { expire: 0 })
+          await publicPagesChanged(await readPublicNames({ creatorId, userId }))
+        }
+        return NextResponse.json({ verified: true, status: "active", message: "Connected. The domain is live with HTTPS.", records, warnings, issues, replaced })
       }
 
       await runDiagnostics(domain, warnings, issues)
@@ -345,7 +369,7 @@ export async function POST(request: Request) {
     const https = await httpsAnswers(host)
     if (https.ok) {
       await markLive()
-      return NextResponse.json({ verified: true, status: "active", message: "Connected. The domain is live with HTTPS.", records, warnings, issues, checks, fixes })
+      return NextResponse.json({ verified: true, status: "active", message: "Connected. The domain is live with HTTPS.", records, warnings, issues, checks, fixes, replaced })
     }
 
     await admin

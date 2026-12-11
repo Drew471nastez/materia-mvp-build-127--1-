@@ -314,3 +314,27 @@ export function menusWithoutPage<T>(menus: T, path: string): T {
   }
   return changed ? (out as T) : menus
 }
+
+/**
+ * A header without its own links to a page that was deleted (round 91). A
+ * header that does not read a menu draws its nav_link blocks, which
+ * menusWithoutPage never sees. The same rules: a link to the page goes, and
+ * one that also holds sub-links keeps them, as one that opens them ("#").
+ * The same header back when nothing links to the page.
+ */
+export function headerWithoutPage<T extends { blocks?: NavBlock[] }>(header: T, path: string): T {
+  const blocks = header.blocks ?? []
+  const hits = new Set(blocks.filter((b) => isNav(b) && linksToPage(navBlockHref(b.settings), path)).map((b) => b.id))
+  if (hits.size === 0) return header
+  /* Deepest first: a link whose only sub-links went goes with them. */
+  const gone = new Set<string>()
+  for (let pass = 0; pass <= NAV_MAX_DEPTH; pass++) {
+    for (const id of hits) {
+      if (!blocks.some((k) => isNav(k) && parentOf(k) === id && !gone.has(k.id))) gone.add(id)
+    }
+  }
+  const next = blocks
+    .filter((b) => !gone.has(b.id))
+    .map((b) => (hits.has(b.id) ? { ...b, settings: { ...b.settings, link_type: "custom", target_id: "", url: "#" } } : b))
+  return { ...header, blocks: next }
+}
