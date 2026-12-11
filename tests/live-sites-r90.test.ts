@@ -30,6 +30,9 @@
  *    only, so "Northwind" (its brand), "organic" (a tag) or "XL" (one of
  *    its sizes, which Materia's own search asks for: variants.title)
  *    found nothing.
+ * 6. With the brand now on product.vendor, a theme's {{ product.vendor |
+ *    link_to_vendor }} (and link_to_type) led to /collections/vendors?q=...
+ *    which answered 404, and a search for vendor:"X" or tag:x found nothing.
  *
  *   node <run-some> tests/live-sites-r90.test.ts
  */
@@ -178,6 +181,34 @@ async function main() {
     const page = await get(s, "/search?q=northwind")
     const said = /(\d+) results? found/.exec(page.replace(/<[^>]+>/g, " "))?.[1] ?? null
     check("  the search page finds it by its brand too", said === "1" && /Plain hoodie/i.test(page), said)
+  }
+
+  console.log("\n6. a brand or a type a theme links to opens its products\n")
+  {
+    const p = clone(first)
+    Object.assign(p.settings, { title: "Plain hoodie", slug: "plain-hoodie", url: "/products/plain-hoodie", vendor: "Northwind", category: "Hoodies", tags: ["organic"] })
+    const other = clone(first)
+    other.id = "00000000-0000-4000-8000-000000992999"
+    Object.assign(other.settings, { title: "Linen shirt", slug: "linen-shirt", url: "/products/linen-shirt", vendor: "Southwind", category: "Shirts", tags: [] })
+    const s: SiteData = { ...site, products: [p, other], collections: [] }
+    /* What a theme's {{ product.vendor | link_to_vendor }} and {{ product.type | link_to_type }} write (./filters.ts). */
+    const vendor = await answer(s, request("/collections/vendors?q=Northwind"))
+    const vendorHtml = String(vendor.body ?? "")
+    check("/collections/vendors?q=Northwind opens a page, not a 404", vendor.status === 200, vendor.status)
+    /* The collection's own count: a section below it (Materia's "you may also like") draws other products. */
+    const said = (h: string) => /(\d+) products?/.exec(h.replace(/<[^>]+>/g, " "))?.[1] ?? null
+    check("  with the Northwind product alone", /Plain hoodie/.test(vendorHtml) && said(vendorHtml) === "1", said(vendorHtml))
+    const type = await answer(s, request("/collections/types?q=hoodies"))
+    const typeHtml = String(type.body ?? "")
+    check("/collections/types?q=hoodies lists the hoodie only", type.status === 200 && /Plain hoodie/.test(typeHtml) && said(typeHtml) === "1", { status: type.status, said: said(typeHtml) })
+    const found = async (q: string) => {
+      const r = await answer(s, request(`/search/suggest.json?q=${encodeURIComponent(q)}&resources[limit]=10`))
+      return ((JSON.parse(String(r.body)).resources.results.products ?? []) as { title: string }[]).map((x) => x.title)
+    }
+    const byVendor = await found('vendor:"Northwind"')
+    check("  a search for vendor:\"Northwind\" finds it", byVendor.length === 1 && byVendor[0] === "Plain hoodie", byVendor)
+    const byTag = await found("tag:organic")
+    check("  and tag:organic", byTag.length === 1 && byTag[0] === "Plain hoodie", byTag)
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

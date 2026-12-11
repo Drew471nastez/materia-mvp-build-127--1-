@@ -1134,7 +1134,7 @@ async function pageFor(site: SiteData, path: string, req: SiteRequest): Promise<
   if (collection) {
     const handle = collection[1]
     const own = site.collections.find((c) => c.handle === handle || c.id === handle)
-    const c: CollectionLike | null = own ?? (handle === "all" ? { id: "all", title: "Products", handle: "all", url: "/collections/all", products: site.products, products_count: site.products.length } : null)
+    const c: CollectionLike | null = own ?? (handle === "all" ? { id: "all", title: "Products", handle: "all", url: "/collections/all", products: site.products, products_count: site.products.length } : byVendorOrType(site, handle, req.query.get("q")))
     if (!c) return null
     /* Filtered (availability, price, options, type), then sorted, as the theme's filter and sort controls ask. */
     const { filters, products } = facet(c.products ?? [], req.query, path)
@@ -1560,9 +1560,26 @@ export function fieldMatches(products: CardLike[], terms: string): CardLike[] | 
       case "handle": return handleOf(p) === want
       case "title": return String(p.settings.title ?? "").toLowerCase().includes(want)
       case "product_type": return String(p.settings.category ?? "").toLowerCase() === want
+      /* The brand and tags a theme's search asks by (round 90): they found nothing. */
+      case "vendor": return String(p.settings.vendor ?? "").trim().toLowerCase() === want
+      case "tag": return Array.isArray(p.settings.tags) && (p.settings.tags as unknown[]).some((t) => typeof t === "string" && t.trim().toLowerCase() === want)
       default: return false
     }
   }))
+}
+
+/*
+  A BRAND'S OR A TYPE'S PRODUCTS, as Shopify answers /collections/vendors?q=
+  and /collections/types?q=: what a theme's link_to_vendor and link_to_type
+  write (./filters.ts). With the brand on product.vendor (round 90) a theme's
+  vendor link went to a 404.
+*/
+function byVendorOrType(site: SiteData, handle: string, q: string | null): CollectionLike | null {
+  if ((handle !== "vendors" && handle !== "types") || !q || !q.trim()) return null
+  const want = q.trim().toLowerCase()
+  const read = (p: CardLike) => String((handle === "vendors" ? p.settings.vendor : (p.settings.category ?? p.settings.kind)) ?? "").trim().toLowerCase()
+  const products = site.products.filter((p) => read(p) === want)
+  return { id: handle, title: q.trim(), handle, url: `/collections/${handle}?q=${encodeURIComponent(q.trim())}`, products, products_count: products.length }
 }
 
 function searchProducts(products: CardLike[], terms: string): CardLike[] {
