@@ -1,6 +1,7 @@
 import "server-only"
 import { sendEmail, buildFromHeader } from "@/lib/mail"
 import { resolveCreatorIdentityForUser } from "@/lib/email"
+import { emailLanguageFor } from "@/lib/emails/words-server"
 import { loginEmailFrom, provenInboxForUser } from "@/lib/seller-inbox"
 import { notifyUser } from "@/lib/notifications/user-inbox"
 import { platformOrigin } from "@/lib/onepage/return-address"
@@ -36,6 +37,13 @@ export function liveDeps(db: Db): AnnounceDeps {
          read does not find, so its seller address was Storelib's own support inbox. */
       const inbox = await provenInboxForUser(db as never, ownerId, loginEmailFrom(db)).catch(() => null)
       return { fromName: id?.fromName || "", sellerEmail: inbox?.to || null, replyTo: id?.replyTo || null }
+    },
+    /* Round 91: the visitor's emails in the store's language (its website's default, lib/emails/words-server.ts). */
+    language: async (ownerId) => {
+      const id = await resolveCreatorIdentityForUser(db, ownerId).catch(() => null)
+      if (!id?.creatorId) return null
+      const l = await emailLanguageFor(id.creatorId, null)
+      return { lang: l.lang, words: l.words }
     },
     manageUrl: (bookingId) => {
       try {

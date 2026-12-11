@@ -34,6 +34,7 @@ import { sweepReviewRequests } from "../lib/reviews/requests-server"
 import { sweepPhysicalReadiness } from "../lib/physical/readiness-server"
 import { runCommunityRoleCron } from "../lib/community-roles/engine"
 import { readFileSync } from "node:fs"
+import { sweepPayoutReminders } from "../lib/notify/payout-weekly"
 
 let passed = 0
 let failed = 0
@@ -171,12 +172,40 @@ async function communityRoles() {
   check("the memberships cron gives it a time within its 60 s", /runCommunityRoleCron\(realDeps\(admin\), \{ until: started \+ ROLES_UNTIL_MS \}\)/.test(route) && /const ROLES_UNTIL_MS = 43_000/.test(route))
 }
 
+async function payoutWeekly() {
+  console.log("\n5. The weekly payout setup email reaches creators at the end of the id order too")
+  const N = 5000
+  const creators = Array.from({ length: N }, (_, i) => ({ id: id(i), user_id: id(i, "e"), stripe_account_id: null, charges_enabled: false, payouts_enabled: false, details_submitted: false, deleted_at: null }))
+  const start = Date.UTC(2026, 11, 1, 15, 25)
+  const w = world({ creators, notification_jobs: [], notification_events: [] }, { stepMs: 20, start })
+  const reached = new Set<string>()
+  let firstDay = 0
+  for (let day = 0; day < 21; day++) {
+    const at = start + day * DAY
+    w.setClock(at)
+    const before = w.tables.notification_events.length
+    const log = console.log
+    console.log = () => {}
+    const r = await sweepPayoutReminders(w.db as never, { now: at, budgetMs: 8_000 }).finally(() => (console.log = log))
+    if (day === 0) firstDay = r.emitted
+    /* What the worker does with each: a PAYOUT_SETUP_WEEKLY job, sent, which counts as told for the week. */
+    for (const e of w.tables.notification_events.slice(before)) {
+      reached.add(String(e.creator_id))
+      w.tables.notification_jobs.push({ creator_id: e.creator_id, type: "PAYOUT_SETUP_WEEKLY", state: "sent", created_at: new Date(at).toISOString() })
+    }
+  }
+  check("one day's sweep fits only part of the creators", firstDay > 0 && firstDay < N / 7, { firstDay })
+  check(`every one of ${N} creators without payouts is emailed within three weeks of daily sweeps`, reached.size === N, { reached: reached.size })
+  check("the last creators by id are reached at all", [N - 1, N - 100, N - 400].every((i) => reached.has(id(i))))
+}
+
 async function main() {
   try {
     await reviewStores()
     await reviewBusyStore()
     await physicalStores()
     await communityRoles()
+    await payoutWeekly()
   } finally {
     Date.now = realNow
   }

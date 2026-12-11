@@ -9,6 +9,8 @@
  * checks it), so a Romanian checkout never falls back to a machine
  * translation. Keep the {placeholders} exactly as the English has them.
  */
+import { BOOKING_RO } from "./booking"
+
 const ro: Record<string, string> = {
   /* ── The page: header, contact, delivery, payment ───────────────────── */
   "Pay {shop}": "Plătește {shop}",
@@ -986,6 +988,8 @@ const ro: Record<string, string> = {
   "Refund of invoice {number}.": "Rambursarea facturii {number}.",
   "Refund of receipt {number}.": "Rambursarea chitanței {number}.",
   "Download the credit note": "Descarcă factura de stornare",
+  /* A visitor's booking emails (round 91, ./booking.ts). */
+  ...BOOKING_RO,
 }
 
 export default ro

@@ -4,6 +4,7 @@ import { ownerChangeMail, visitorBookingMail, when } from "./emails"
 import { locationWords } from "./calendar-file"
 import type { EventInput } from "@/lib/google-calendar/api"
 import { answerText } from "@/lib/forms/definition"
+import { inEmailLanguage } from "@/lib/emails/words"
 
 /*
   WHO HEARS ABOUT A BOOKING, AND HOW (round AR).
@@ -40,6 +41,8 @@ export interface AnnounceDeps {
   identity: (ownerId: string) => Promise<{ fromName: string; sellerEmail: string | null; replyTo: string | null }>
   manageUrl: (bookingId: string) => string | null
   origin: string
+  /** The store's language for the visitor's emails, and its words (round 91); English when absent or unread. */
+  language?: (ownerId: string) => Promise<{ lang: string; words: Record<string, string> } | null>
 }
 
 export interface Announced {
@@ -119,16 +122,18 @@ export async function announceBooking(deps: AnnounceDeps, ctx: BookingContext, c
   }
 
   if ((change === "moved" || change === "cancelled") && ctx.contact.email) {
-    const mail = visitorBookingMail({
+    const language = deps.language ? await deps.language(b.owner_id).catch(() => null) : null
+    const visitorEmail = ctx.contact.email
+    const mail = inEmailLanguage(language?.lang, language?.words, () => visitorBookingMail({
       kind: change,
       title: ctx.formTitle,
       booking: mailBooking,
       hostName,
       hostEmail: identity.replyTo || identity.sellerEmail,
-      visitorEmail: ctx.contact.email,
+      visitorEmail,
       manageUrl: change === "cancelled" ? null : deps.manageUrl(b.id),
       by,
-    })
+    }))
     out.visitorEmail = await safely(async () => {
       const sent = await deps.email({ ...mail, to: ctx.contact.email!, fromName: hostName, replyTo: identity.replyTo || identity.sellerEmail })
       if (!sent.success) throw new Error("not sent")

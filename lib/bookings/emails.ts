@@ -1,4 +1,5 @@
 import { platformEmail } from "@/lib/emails/layout"
+import { emailLanguage, et } from "@/lib/emails/words"
 import { bookingIcs, googleAddUrl, locationWords, type StoredLocation } from "./calendar-file"
 
 /*
@@ -17,12 +18,43 @@ import { bookingIcs, googleAddUrl, locationWords, type StoredLocation } from "./
 
 export type VisitorMailKind = "confirmed" | "requested" | "moved" | "cancelled"
 
+/*
+  IN THE STORE'S LANGUAGE (round 91). The visitor's emails were English
+  whatever the store's website is written in. Each sentence goes through
+  et("…") as a buyer's order emails do (lib/emails/words.ts), so a caller
+  that builds it inside inEmailLanguage gets the store's language: its own
+  approved translations, then Storelib's curated words
+  (lib/checkout-text/dict/booking.ts), then English. The date is written in
+  that language too. The owner's emails stay in English.
+*/
+
+/** The time, in the email's language ("Montag, 3. März 2026 um 14:00 MEZ"); British English for English, as before. */
 export function when(iso: string, tz: string | null | undefined): string {
+  const lang = emailLanguage()
+  const locale = /^en(-|$)/i.test(lang) ? "en-GB" : lang
   try {
-    return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: tz || "UTC", timeZoneName: "short" }).format(new Date(iso))
+    return new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: tz || "UTC", timeZoneName: "short" }).format(new Date(iso))
   } catch {
     return new Date(iso).toUTCString()
   }
+}
+
+/** Where it happens, its label and its standing sentence in the email's language; the link or address as given. */
+function whereIn(location: StoredLocation | null | undefined): { label: string; text: string; url: string | null; meet: boolean } | null {
+  const w = locationWords(location)
+  if (!w) return null
+  const label = w.label === "Video call" ? et("Video call") : w.label === "Phone call" ? et("Phone call") : w.label === "In person" ? et("In person") : w.label
+  const text =
+    w.text === "The Meet link is sent before the call."
+      ? et("The Meet link is sent before the call.")
+      : w.text === "The link is sent before the call."
+        ? et("The link is sent before the call.")
+        : w.text === "You will be called on the number you gave."
+          ? et("You will be called on the number you gave.")
+          : w.text === "The address is sent before the meeting."
+            ? et("The address is sent before the meeting.")
+            : w.text
+  return { label, text, url: w.url, meet: w.label === "Google Meet" }
 }
 
 export interface MailBooking {
@@ -54,11 +86,13 @@ export function visitorBookingMail(input: {
   by?: "owner" | "visitor" | "system"
 }): MailParts {
   const { kind, booking: b } = input
-  const at = when(b.startsAt, b.visitorTimezone)
-  const where = kind === "cancelled" ? null : locationWords(b.location)
+  /* Round 91: a visitor whose browser gave no zone reads the time in the booking form's own zone (the host's), never UTC. */
+  const at = when(b.startsAt, b.visitorTimezone || b.ownerTimezone)
+  const where = kind === "cancelled" ? null : whereIn(b.location)
+  const vars = { title: input.title, host: input.hostName, when: at }
   const entry = {
     bookingId: b.id,
-    title: `${input.title} with ${input.hostName}`,
+    title: et("{title} with {host}", vars),
     startsAt: b.startsAt,
     endsAt: b.endsAt,
     location: b.location,
@@ -70,30 +104,35 @@ export function visitorBookingMail(input: {
     manageUrl: input.manageUrl || undefined,
   }
   const subject = (
-    kind === "confirmed" ? `Confirmed: ${input.title}, ${at}` : kind === "requested" ? `Request received: ${input.title}` : kind === "moved" ? `New time: ${input.title}, ${at}` : `Cancelled: ${input.title}`
+    kind === "confirmed" ? et("Confirmed: {title}, {when}", vars) : kind === "requested" ? et("Request received: {title}", vars) : kind === "moved" ? et("New time: {title}, {when}", vars) : et("Cancelled: {title}", vars)
   ).slice(0, 200)
-  const heading = kind === "confirmed" ? "Your booking is confirmed" : kind === "requested" ? "Your request is in" : kind === "moved" ? "Your booking has a new time" : "Your booking is cancelled"
+  const heading = kind === "confirmed" ? et("Your booking is confirmed") : kind === "requested" ? et("Your request is in") : kind === "moved" ? et("Your booking has a new time") : et("Your booking is cancelled")
   const paragraphs =
     kind === "confirmed"
-      ? [`${input.title} with ${input.hostName}, ${at}.`]
+      ? [et("{title} with {host}, {when}.", vars)]
       : kind === "requested"
-        ? [`You asked for ${input.title} with ${input.hostName}, ${at}.`, `${input.hostName} confirms each request. You will get an email either way.`]
+        ? [et("You asked for {title} with {host}, {when}.", vars), et("{host} confirms each request. You will get an email either way.", vars)]
         : kind === "moved"
-          ? [`${input.title} with ${input.hostName} is now ${at}.`]
-          : [`${input.title} with ${input.hostName}, ${at}, is cancelled${input.by === "visitor" ? " as you asked" : ""}.`, ...(input.by === "owner" && b.cancelReason ? [`${input.hostName} wrote: ${b.cancelReason}`] : [])]
+          ? [et("{title} with {host} is now {when}.", vars)]
+          : [
+              input.by === "visitor" ? et("{title} with {host}, {when}, is cancelled as you asked.", vars) : et("{title} with {host}, {when}, is cancelled.", vars),
+              ...(input.by === "owner" && b.cancelReason ? [et("{host} wrote: {reason}", { host: input.hostName, reason: b.cancelReason })] : []),
+            ]
   const facts = [
-    { label: "When", value: at },
+    { label: et("When"), value: at },
     ...(where ? [{ label: where.label, value: where.text }] : []),
   ]
   const calendar = kind === "confirmed" || kind === "moved"
+  const joinable = !!where?.url && /^https:\/\//.test(where.url)
+  const addLabel = et("Add to Google Calendar")
   const mail = platformEmail({
     subject,
     heading,
     paragraphs,
     facts: kind === "cancelled" ? null : facts,
-    action: where?.url && /^https:\/\//.test(where.url) && kind !== "requested" ? { label: where.label === "Google Meet" ? "Join with Google Meet" : "Join the call", url: where.url } : calendar ? { label: "Add to Google Calendar", url: googleAddUrl(entry) } : null,
-    secondary: input.manageUrl && kind !== "cancelled" ? { label: "Change or cancel", url: input.manageUrl } : null,
-    closing: calendar && where?.url && /^https:\/\//.test(where.url) ? [{ html: `<a href="${googleAddUrl(entry).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">Add to Google Calendar</a>. The attached file adds it to any other calendar.`, text: `Add to Google Calendar: ${googleAddUrl(entry)}` }] : calendar ? ["The attached file adds it to Apple Calendar, Outlook or any other calendar."] : undefined,
+    action: joinable && kind !== "requested" ? { label: where!.meet ? et("Join with Google Meet") : et("Join the call"), url: where!.url! } : calendar ? { label: addLabel, url: googleAddUrl(entry) } : null,
+    secondary: input.manageUrl && kind !== "cancelled" ? { label: et("Change or cancel"), url: input.manageUrl } : null,
+    closing: calendar && joinable ? [{ html: `<a href="${googleAddUrl(entry).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">${escapeHtml(addLabel)}</a>. ${escapeHtml(et("The attached file adds it to any other calendar."))}`, text: `${addLabel}: ${googleAddUrl(entry)}` }] : calendar ? [et("The attached file adds it to Apple Calendar, Outlook or any other calendar.")] : undefined,
     fallback: false,
     sender: { kind: "store", name: input.hostName },
   })
@@ -102,6 +141,10 @@ export function visitorBookingMail(input: {
       ? [{ filename: kind === "cancelled" ? "cancelled.ics" : "booking.ics", content: new TextEncoder().encode(bookingIcs(entry)), contentType: kind === "cancelled" ? "text/calendar; method=CANCEL; charset=utf-8" : "text/calendar; charset=utf-8" }]
       : []
   return { subject, html: mail.html, text: mail.text, attachments }
+}
+
+function escapeHtml(v: string): string {
+  return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 }
 
 export function ownerChangeMail(input: { kind: "moved" | "cancelled"; title: string; who: string; booking: MailBooking; previousStart?: string | null; link: string }): MailParts {
