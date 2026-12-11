@@ -1,4 +1,5 @@
 import "server-only"
+import { createHash } from "node:crypto"
 import { displayEmail } from "@/lib/businesses/email-alias"
 import { welcomeVideoSrc } from "@/lib/communities/post-media"
 
@@ -39,7 +40,7 @@ import { peopleWithin } from "./people-search"
 import { taggedSearchPattern } from "@/lib/businesses/email-alias"
 import { priceLine } from "../format"
 import { LENGTHS, MAX_SPACES } from "../limits"
-import { allowedActions, can, meetsRole, type CommunityAction, type RolePermissions } from "../permissions"
+import { allowedActions, can, canActOn, meetsRole, type CommunityAction, type RolePermissions } from "../permissions"
 import { newSlugAllowed, slugify, slugWithSuffix, validSlug, validSpaceSlug } from "../slug"
 import { COMMUNITY_COLUMNS, COMMUNITY_VISIBILITIES, EVENT_COLUMNS, EVENT_COLUMNS_PRICED, MEMBER_COLUMNS, NOTIFY_LEVELS, PAID_SOURCES, SPACE_COLUMNS, isOneOf, type AccessRuleJson, type CommunityRow, type EventRow, type MemberRow, type MemberStatus, type Role, type SpaceRow } from "../types"
 import { accessColumnsFor, accessWords, privacyOf } from "../access-model"
@@ -1429,17 +1430,36 @@ export async function updateEvent(db: Db, a: { community: CommunityRow; creatorI
     if (replay === false) return no(400, "No video with that id in your Storelib videos.", "replay")
     patch.replay_video_id = replay
   }
-  /* A new time means the reminders are due again. */
-  if (patch.starts_at !== e.starts_at) {
+  /*
+    A new time means the reminders are due again. Round 91: compared as instants. The editor's start is
+    "...T17:00:00.000Z" and the database answers "...T17:00:00+00:00", so as text every save was a move:
+    a fixed typo told everybody going that the event had moved, and cleared the reminders already sent.
+  */
+  const moved = Date.parse(String(patch.starts_at)) !== Date.parse(e.starts_at)
+  if (moved) {
     patch.reminder_24h_at = null
     patch.reminder_1h_at = null
   }
   const { data, error } = await db.from("community_events").update(patch).eq("id", e.id).eq("community_id", a.community.id).select(await eventReadColumns(db)).single()
   if (error || !data) return no(500, "The event could not be saved. Try again.")
-  await audit(db, { communityId: a.community.id, actorId: a.actorId, actorKind: "member", action: "event.updated", targetType: "event", targetId: e.id, targetLabel: a.input.title, detail: { moved: patch.starts_at !== e.starts_at } })
-  if (patch.starts_at !== e.starts_at) await eventScheduled(db, data as EventRow, { announce: false })
+  await audit(db, { communityId: a.community.id, actorId: a.actorId, actorKind: "member", action: "event.updated", targetType: "event", targetId: e.id, targetLabel: a.input.title, detail: { moved } })
+  if (moved) await eventScheduled(db, data as EventRow, { announce: false })
   /* Members who are going hear that it moved (worker N2's fan out, lib/communities/server/notify.ts). */
-  if (patch.starts_at !== e.starts_at) await notifyEventChanged(db, { eventId: e.id, communityId: a.community.id, change: "moved", startsAt: (data as EventRow).starts_at, actorId: a.actorId })
+  if (moved) await notifyEventChanged(db, { eventId: e.id, communityId: a.community.id, change: "moved", startsAt: (data as EventRow).starts_at, actorId: a.actorId })
+  /*
+    Round 91: a new address or link is told to them too ("Event updated", which notify.ts and the fan out
+    already carry but nothing queued). Only a save that changes the place tells them, so saving it again tells nobody
+    twice; the key is the new place and the moment, so going back to an earlier place is news again.
+  */
+  else {
+    const saved = data as EventRow
+    const placeOf = (r: Pick<EventRow, "location" | "meeting_url" | "livestream_url">) => [r.location, r.meeting_url, r.livestream_url].map((v) => (v ?? "").trim()).join("\n")
+    const place = placeOf(saved)
+    if (place !== placeOf(e)) {
+      const stamp = `${createHash("sha256").update(place, "utf8").digest("hex").slice(0, 12)}:${new Date().toISOString()}`
+      await notifyEventChanged(db, { eventId: e.id, communityId: a.community.id, change: "updated", stamp, actorId: a.actorId })
+    }
+  }
   return { ok: true, event: eventView(data as EventRow) }
 }
 
@@ -1987,7 +2007,16 @@ export function membersCsv(db: Db, community: CommunityRow, query: Pick<MemberQu
  * yet (only an owner or admin sees and types emails). Taking it back ends
  * it (expired), never a paid membership.
  */
-export async function grantComplimentary(db: Db, a: { community: CommunityRow; actorId: string; userId?: unknown; email?: unknown; tierId: unknown }): Promise<Result<{ userId: string }>> {
+/**
+ * Round 91: a staff member's own access is theirs to keep from anybody ranked the same or below them
+ * (canActOn, the rule moderation keeps). Both used to ask only manage_members, so an admin could make a
+ * fellow admin's access complimentary and then end it, putting them out of the community.
+ */
+function outranks(actorRole: Role, target: { role: Role | null } | null): boolean {
+  return !target || target.role === "member" || canActOn(actorRole, target.role)
+}
+
+export async function grantComplimentary(db: Db, a: { community: CommunityRow; actorId: string; actorRole: Role; userId?: unknown; email?: unknown; tierId: unknown }): Promise<Result<{ userId: string }>> {
   let userId = isUuid(a.userId) ? a.userId : null
   if (!userId && typeof a.email === "string" && a.email.includes("@")) {
     const email = a.email.trim().toLowerCase().slice(0, 254)
@@ -2002,6 +2031,7 @@ export async function grantComplimentary(db: Db, a: { community: CommunityRow; a
   const existing = await memberOf(db, a.community.id, userId)
   if (existing && (existing.status === "banned" || existing.status === "removed")) return no(409, "They were banned or removed. Bring them back from their row first.")
   if (existing?.role === "owner") return no(409, "That is the owner.")
+  if (existing?.status === "active" && !outranks(a.actorRole, existing)) return no(403, "Only someone above them can change their access.")
   if (existing?.status === "active" && PAID_SOURCES.some((s) => s === existing.source)) return no(409, "They pay for their membership. Complimentary access would not change it.")
   let row: MemberRow | null = null
   if (existing && existing.status === "active") {
@@ -2016,11 +2046,12 @@ export async function grantComplimentary(db: Db, a: { community: CommunityRow; a
   return { ok: true, userId }
 }
 
-export async function revokeComplimentary(db: Db, a: { community: CommunityRow; actorId: string; userId: unknown }): Promise<Result> {
+export async function revokeComplimentary(db: Db, a: { community: CommunityRow; actorId: string; actorRole: Role; userId: unknown }): Promise<Result> {
   if (!isUuid(a.userId)) return no(404, "not_found")
   const m = await memberOf(db, a.community.id, a.userId)
   if (!m || m.status !== "active") return no(404, "They are not a member.")
   if (m.source !== "manual") return no(409, "Their access is not complimentary.")
+  if (!outranks(a.actorRole, m)) return no(403, "Only someone above them can change their access.")
   await revokeMembership(db, { communityId: a.community.id, userId: a.userId, status: "expired", reason: "complimentary access ended", actorId: a.actorId })
   return { ok: true }
 }

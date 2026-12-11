@@ -392,8 +392,11 @@ async function programLessonContext(db: Db, userId: string | null, lesson: Lesso
     const found = await programLessonLevel(db, userId, course.id)
     if (!found) return null
     let access = lessonAccess(found.level, !!lesson.is_preview)
-    /* Round AG: a module this member bought on its own opens its lessons, on the server, whatever the program's own lock. */
-    if (found.level === "public" && userId && (mod as { price_cents?: number | null }).price_cents) {
+    /*
+      Round AG: a module this member bought on its own opens its lessons, on the server, whatever the program's own lock.
+      Round 91: whether or not the module still has a price; taking it off sale does not take it from its buyers.
+    */
+    if (found.level === "public" && userId) {
       const { ownedModules } = await import("@/lib/communities/server/module-sales")
       if ((await ownedModules(db, userId, [mod.id])).has(mod.id)) access = "owner"
     }

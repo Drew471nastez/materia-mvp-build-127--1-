@@ -46,12 +46,12 @@ export async function POST(request: Request, { params }: Params) {
   const body = await readJson(request)
   const db = gate.ctx.admin
   if (body.action === "complimentary") {
-    const done = await grantComplimentary(db, { community: gate.community, actorId: gate.ctx.userId, userId: body.userId, email: body.email, tierId: body.tierId })
+    const done = await grantComplimentary(db, { community: gate.community, actorId: gate.ctx.userId, actorRole: gate.role, userId: body.userId, email: body.email, tierId: body.tierId })
     if (!done.ok) return NextResponse.json({ error: done.error, field: done.field }, { status: done.status, headers: noStore })
     return NextResponse.json({ userId: done.userId }, { headers: noStore })
   }
   if (body.action === "end_complimentary") {
-    const done = await revokeComplimentary(db, { community: gate.community, actorId: gate.ctx.userId, userId: body.userId })
+    const done = await revokeComplimentary(db, { community: gate.community, actorId: gate.ctx.userId, actorRole: gate.role, userId: body.userId })
     if (!done.ok) return NextResponse.json({ error: done.error }, { status: done.status, headers: noStore })
     return NextResponse.json({ ok: true }, { headers: noStore })
   }
