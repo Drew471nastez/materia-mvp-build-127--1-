@@ -284,6 +284,10 @@ async function main() {
     const heldTip = ron.tables.ledger_events.find((e: Row) => e.idempotency_key === "awaiting-rate:tip:" + SESSION) ?? {}
     check("with no rate it keeps its own currency, never a number in the wrong one", heldTip.currency === "ron" && heldTip.amount_cents === 2500 && heldTip.net_seller_cents === 2300 && !k.idempotency_key, heldTip)
     check("  and is held off the balance: nothing added in lei", (balance(ron).pending_amount || 0) === 0 && (balance(ron).lifetime_earnings || 0) === 0, balance(ron))
+    /* Round 91: its refund, with no rate either, is held too, less its share of the fee as read from the held tip (200 of 2500 is 80 of 1000). */
+    await syncTipRefunds(ron, noList, charge([{ id: "re_ron", amount: 1000 }], { currency: "ron" }), deps({ stripeFee: 200 }))
+    const heldRefund = ron.tables.ledger_events.find((e: Row) => e.idempotency_key === "awaiting-rate:refund:re_ron:tip:" + SESSION) ?? {}
+    check("  its refund with no rate is held too, less the fee's share, and takes nothing off", heldRefund.currency === "ron" && heldRefund.amount_cents === 1000 && heldRefund.fee_cents === 80 && heldRefund.net_seller_cents === 920 && (balance(ron).pending_amount || 0) === 0 && (balance(ron).negative_balance || 0) === 0, { heldRefund, b: balance(ron) })
   }
 
   console.log("\nPart 471: the tips from before, posted once")

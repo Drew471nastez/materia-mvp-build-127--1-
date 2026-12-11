@@ -173,6 +173,22 @@ async function main() {
     check("  the exchange rate job posts them: the sale on, taken back, given back", events().filter((e) => String(e.idempotency_key).startsWith("awaiting-rate:")).length === 0 && was(after) === start + net3, { start, now: was(after), net3, left: events().filter((e) => String(e.idempotency_key).startsWith("awaiting-rate:")).map((e) => e.idempotency_key) })
   }
 
+  section("6b. With a rate: a lei sale refunded in two parts is refunded in full")
+  {
+    if (j.db.tables.fx_rates.length === 0) j.db.insert("fx_rates", { as_of: today, base: "EUR", rates: { RON: RON_PER_EUR, USD: USD_PER_EUR, GBP: 0.85, PLN: 4.3, BRL: 6 }, source: "ecb", fetched_at: new Date().toISOString() }, {})
+    const four = await buy("di-r91@example.com", pack)
+    const buyerId = four.order()?.buyer_id
+    const owns = () => j.rows("entitlements").some((e) => e.buyer_id === buyerId && e.product_id === pack)
+    check("a 100 lei sale, in the buyer's library", four.order()?.status === "completed" && owns(), four.order()?.status)
+    j.world.refund({ payment_intent: four.piId, amount: 6_000, reverse_transfer: true })
+    await j.webhook("charge.refunded", j.world.charges.get(four.paid.charge!.id)!)
+    check("  60 lei refunded: still in the library", owns() && four.order()?.refund_amount_cents === 6_000, four.order()?.refund_amount_cents)
+    j.world.refund({ payment_intent: four.piId, amount: 4_000, reverse_transfer: true })
+    await j.webhook("charge.refunded", j.world.charges.get(four.paid.charge!.id)!)
+    check("  then the other 40 lei: the order reads 100 lei refunded, not 13.20 + 40", four.order()?.refund_amount_cents === 10_000, four.order()?.refund_amount_cents)
+    check("  and the product leaves the library, as a full refund does", !owns())
+  }
+
   section("7. Payouts lists a tip held for a rate as not converted yet, never as missing")
   {
     const { payoutTips } = await import("@/lib/onepage/tips-ledger")

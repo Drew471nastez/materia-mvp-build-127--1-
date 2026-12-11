@@ -144,9 +144,13 @@ export type TipPost = "posted" | "already" | "unavailable" | "skipped"
 /** Whether the tip's sale is on the ledger already (one row under its key). A failed read is "no": the key still holds. */
 async function tipSaleRow(db: Db, sessionId: string): Promise<{ amount_cents: number | null; fee_cents: number | null; released_at: string | null; currency: string | null } | null> {
   try {
+    type Sale = { amount_cents: number | null; fee_cents: number | null; released_at: string | null; currency: string | null }
     const { data, error } = await db.from("ledger_events").select("amount_cents, fee_cents, released_at, currency").eq("idempotency_key", tipLedgerKey(sessionId)).limit(1).maybeSingle()
     if (error) return null
-    return (data as { amount_cents: number | null; fee_cents: number | null; released_at: string | null; currency: string | null } | null) ?? null
+    if (data) return data as Sale
+    /* Held for an exchange rate (lib/payments/awaiting-rate): its amount and fee in its own currency still give a refund its share of the fee. */
+    const held = await db.from("ledger_events").select("amount_cents, fee_cents, released_at, currency").eq("idempotency_key", `${AWAITING_PREFIX}${tipLedgerKey(sessionId)}`).limit(1).maybeSingle()
+    return held.error ? null : ((held.data as Sale | null) ?? null)
   } catch {
     return null
   }
