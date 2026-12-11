@@ -219,6 +219,8 @@ export interface ProductRow {
   /** Round 12: a shipped product's tags and brand (Products), for the shop's filters. */
   tags?: unknown
   vendor?: string | null
+  /** When the product was made: what Date, new to old sorts by. */
+  created_at?: string | null
 }
 
 export interface VariantRow {
@@ -374,6 +376,7 @@ export function toCard(row: ProductRow, variants: VariantRow[] = [], optionRows:
         .filter((o) => o.name && o.values.length > 0),
       ...(Array.isArray(row.tags) ? { tags: [...new Set((row.tags as unknown[]).filter((t): t is string => typeof t === "string" && t.trim() !== "").map((t) => t.trim()))] } : {}),
       ...(typeof row.vendor === "string" && row.vendor.trim() ? { vendor: row.vendor.trim() } : {}),
+      ...(typeof row.created_at === "string" && row.created_at ? { created_at: row.created_at } : {}),
     },
   }
 }
@@ -476,7 +479,8 @@ export async function productVariants(db: Db, productIds: string[]): Promise<Var
  * the shop's newest products and for the ones a section picked, so a product
  * reached either way is the same card: its gallery, its kind, its options.
  */
-export const PRODUCT_COLUMN_SETS = [PRODUCT_COLUMNS_WITH_TAGS, PRODUCT_COLUMNS_WITH_STOCK, PRODUCT_COLUMNS_WITH_CATEGORY, PRODUCT_COLUMNS_WITH_COMMUNITY, PRODUCT_COLUMNS, PRODUCT_COLUMNS_MINIMAL] as const
+/* Each with when the product was made (round 90), the column every read is already ordered by: a theme's Date, new to old sorts by it. */
+export const PRODUCT_COLUMN_SETS = [PRODUCT_COLUMNS_WITH_TAGS, PRODUCT_COLUMNS_WITH_STOCK, PRODUCT_COLUMNS_WITH_CATEGORY, PRODUCT_COLUMNS_WITH_COMMUNITY, PRODUCT_COLUMNS, PRODUCT_COLUMNS_MINIMAL].map((cols) => `${cols}, created_at`)
 
 /**
  * Rows to cards, with their options (variants) and a shipped product's Size and Colour. Never throws.

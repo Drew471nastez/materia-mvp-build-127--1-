@@ -345,11 +345,16 @@ function passes(card: FilterableCard, query: CatalogQuery, skip?: string): boole
 export function applyCatalogQuery<T extends FilterableCard>(cards: readonly T[], query: CatalogQuery, opts: { matchWords?: boolean } = {}): T[] {
   const kept = cards.filter((c) => (opts.matchWords === false || matchesWords(c, query.q)) && passes(c, query))
   const title = (c: T) => (typeof c.settings.title === "string" ? c.settings.title : "")
+  const made = (c: T) => {
+    const t = Date.parse(String((c.settings as { created_at?: unknown }).created_at ?? ""))
+    return Number.isFinite(t) ? t : 0
+  }
+  const dated = kept.length > 0 && kept.every((c) => made(c) > 0)
   const indexed = kept.map((c, i) => ({ c, i }))
   const by: Record<CatalogSort, (a: { c: T; i: number }, b: { c: T; i: number }) => number> = {
     featured: (a, b) => a.i - b.i,
-    /* Cards arrive newest first, so newest is the order they came in. */
-    newest: (a, b) => a.i - b.i,
+    /* By when each was made (round 90): a collection's cards come in the creator's order. A list with a card whose date is unknown keeps the order it came in (newest first). */
+    newest: (a, b) => (dated ? made(b.c) - made(a.c) : 0) || a.i - b.i,
     "price-asc": (a, b) => cardPriceCents(a.c) - cardPriceCents(b.c) || a.i - b.i,
     "price-desc": (a, b) => cardPriceCents(b.c) - cardPriceCents(a.c) || a.i - b.i,
     "title-asc": (a, b) => title(a.c).localeCompare(title(b.c)) || a.i - b.i,

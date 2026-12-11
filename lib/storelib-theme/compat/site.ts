@@ -1631,7 +1631,18 @@ function sortProducts(list: CardLike[], sort: string | null): CardLike[] {
     case "price-descending": return out.sort((a, b) => priceOf(b) - priceOf(a))
     case "title-ascending": return out.sort((a, b) => String(a.settings.title).localeCompare(String(b.settings.title)))
     case "title-descending": return out.sort((a, b) => String(b.settings.title).localeCompare(String(a.settings.title)))
-    case "created-ascending": return out.reverse()
+    /*
+      By when each product was made (round 90). The list came in newest first
+      only for All products: a collection is in the creator's own order, so
+      new to old kept that order and old to new reversed it. A list with a
+      product whose date is unknown keeps the old rule.
+    */
+    case "created-descending":
+    case "created-ascending": {
+      const at = (c: CardLike) => Date.parse(String(c.settings.created_at ?? ""))
+      if (!out.every((c) => Number.isFinite(at(c)))) return sort === "created-ascending" ? out.reverse() : out
+      return sort === "created-ascending" ? out.sort((a, b) => at(a) - at(b)) : out.sort((a, b) => at(b) - at(a))
+    }
     default: return out
   }
 }
