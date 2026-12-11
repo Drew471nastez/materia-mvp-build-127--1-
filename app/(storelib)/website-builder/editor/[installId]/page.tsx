@@ -5249,6 +5249,13 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       /* Taken when what this read laid down is what is on screen, and not if an edit drawn from the older copy got there first (round 82). */
       const read = holdRead(currentPage, pageRead?.version, settingsRead)
       heldRead.current = read
+      /*
+        ANOTHER TAB'S SAVE ENDS THIS TAB'S HISTORY (round 91, scripts/check-editor-hunt-r91.mjs
+        peer-save-then-undo). Each step is the whole page as this tab had it, before the other tab's
+        work: Undo put that back, autosave wrote it at the version just read, and the other tab's
+        saved section was gone from the server without a word. Undo starts again from what is read here.
+      */
+      if (opts.peer) clearHistory()
       startTransition(() => {
         /* Laid over what is on screen: only the sections and values that differ are new objects, so only they draw again (incoming-diff.ts). */
         setSettingsDraft((prev) => { const next = shareSettings(prev, loadedSettings); laidDown(draftVersions.current, read, "settings", prev, next); return next })
@@ -5280,7 +5287,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
         if (!quiet) setOpenSettled(true)
       }
     }
-  }, [installId, currentPage, fetchPageSections, fetchHomeHeaderFooter])
+  }, [installId, currentPage, fetchPageSections, fetchHomeHeaderFooter, clearHistory])
 
   /*
     NEVER A LOADER WITH NOTHING TO PRESS FOR LONG (round 51). An open still
@@ -6882,6 +6889,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     setIsDirty(true)
   }
 
+  /** The header and the footer: one of each on a site, so never duplicated (duplicateSection). */
+  const oneOfASite = (s: SectionInstance) => isChromeType(s.type) || !!kindOfType(s.type)
   /* Round BC: the page's own sections (its main, the header, the footer) are hidden, never deleted (lib/website-builder/pinned-sections.ts). */
   const pinnedSection = (s: SectionInstance) =>
     isPinnedSection(s, sectionsRef.current, { page: currentPage, compat: compatInstall, kindOfType, schemaOf: (t) => librarySchemas[t] })
@@ -6916,10 +6925,18 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
    * is revealed, and only if none of it is on screen.
    */
   const duplicateSection = (sectionId: string, fromCanvas = false) => {
-    pushUndo()
     const idx = sections.findIndex(s => s.id === sectionId)
     if (idx === -1) return
     const orig = sections[idx]
+    /*
+      A SITE HAS ONE HEADER AND ONE FOOTER (round 91, scripts/check-editor-hunt-r91.mjs
+      footer-panel-duplicate). The layer list, the canvas toolbar and the panel's menu never
+      offered Duplicate for them; the row of actions under the footer's settings did, and
+      the copy was a second footer, copied to every page by the next save. Refused here
+      for every caller, as Paste refuses them.
+    */
+    if (oneOfASite(orig)) return
+    pushUndo()
     /**
      * ITS BLOCKS ARE COPIED, NOT SHARED. A spread copies the reference to the
      * blocks array and every block object inside it, so the duplicate and the
@@ -10399,13 +10416,16 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
             >
               <span className="truncate">{section.hidden ? "Show" : "Hide"}</span>
             </button>
-            <button
-              type="button"
-              className="flex-auto min-w-0 h-10 md:h-9 px-1.5 flex items-center justify-center rounded-lg bg-[#f3f4f6] text-[13px] font-semibold text-[#1a1a2e] transition-colors duration-150 hover:bg-[#e9eaee] active:bg-[#e3e4e9]"
-              onClick={() => duplicateSection(section.id)}
-            >
-              <span className="truncate">Duplicate</span>
-            </button>
+            {/* Not for the header or the footer: a site has one of each (duplicateSection). */}
+            {!oneOfASite(section) && (
+              <button
+                type="button"
+                className="flex-auto min-w-0 h-10 md:h-9 px-1.5 flex items-center justify-center rounded-lg bg-[#f3f4f6] text-[13px] font-semibold text-[#1a1a2e] transition-colors duration-150 hover:bg-[#e9eaee] active:bg-[#e3e4e9]"
+                onClick={() => duplicateSection(section.id)}
+              >
+                <span className="truncate">Duplicate</span>
+              </button>
+            )}
             {/* The page's own section: Delete says why it is not, and Hide beside it is the way (removeSection, PINNED_NOTE). */}
             <button
               type="button"
