@@ -815,6 +815,8 @@ const SUITES = [
   "tests/account-codes-r90.test.ts",
   /* Round 90: a lesson's length comes from the creator's own play only. */
   "tests/lesson-length-r90.test.ts",
+  /* Round 90 money path: revenue chart past 1,000 sales, payout status never goes back, a late dispute event after a win takes nothing, membership and plan change fees not on added tax, the refund on Payouts takes off the seller's share. */
+  "tests/money-path-r90.test.ts",
   /* OnePage tips on the seller's balance (part 471): a paid tip is one sale on the ledger (amount less the fee Stripe kept, in the wallet's currency), posted once whichever of the webhook and the visitor's return comes first; a refund or a dispute takes it back as an order's does; part 471 posts the tips from before once; Payouts lists them as "Tip from <name or Anonymous>". */
   "tests/tips-ledger.test.ts",
   /* Background jobs run once and stop (a Stripe event taken before it is handled, a job cut off every time ends), and run-now part 189 */
