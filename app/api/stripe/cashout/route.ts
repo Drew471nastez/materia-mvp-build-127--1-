@@ -7,6 +7,7 @@ import { stripe } from "@/lib/stripe"
 import { emit } from "@/lib/notify/outbox"
 import { ledgerCurrency, toLedger } from "@/lib/payments/ledger-currency"
 import { formatMinor } from "@/lib/markets/money"
+import { payableMinor } from "@/lib/payments/money"
 import { cashoutIdempotencyKey } from "@/lib/stripe/resilience"
 
 /**
@@ -36,14 +37,20 @@ import { cashoutIdempotencyKey } from "@/lib/stripe/resilience"
   setting (USD unless changed), so a balance shown in one currency could be
   paid out in another. Changed on purpose (r35).
 */
+/*
+  A FORINT PAYOUT IS WHOLE FORINTS. Stripe pays HUF, TWD, ISK and UGX out only in whole units (an amount that is a
+  multiple of 100, lib/payments/money payableMinor), and refused the whole balance when it had a fraction, which a
+  forint balance after fees nearly always has. The amount paid is the whole part; the fraction stays on the balance.
+*/
 function payoutEntry<T extends { currency: string; amount: number }>(available: T[], preferred: Array<string | null | undefined>): T | null {
+  const payable = (b: T) => payableMinor(b.amount, b.currency) > 0
   for (const want of preferred) {
     const c = (want || "").toLowerCase()
     if (!c) continue
-    const hit = available.find((b) => b.currency === c && b.amount > 0)
+    const hit = available.find((b) => b.currency === c && payable(b))
     if (hit) return hit
   }
-  return available.find((b) => b.amount > 0) ?? null
+  return available.find(payable) ?? null
 }
 
 export async function POST(request: Request) {
@@ -245,7 +252,7 @@ export async function POST(request: Request) {
     }
 
     const payoutCurrency = selectedEntry.currency
-    const payoutAmountNative = selectedEntry.amount
+    const payoutAmountNative = payableMinor(selectedEntry.amount, payoutCurrency)
 
     const rollback = () =>
       adminSupabase

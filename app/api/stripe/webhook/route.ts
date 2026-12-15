@@ -19,7 +19,7 @@ import { closeAccessForDispute, disputedProductName, markPaymentDisputed, reopen
 import { communityAccessAfterEntitlement } from "@/lib/communities/server/payment-hooks"
 import { disputeFeeMinor, isClosed, isInquiry, outcomeOf } from "@/lib/stripe/dispute-facts"
 import { closedForSeller, disputeContext, disputeCreator, disputeStatusNow, giveBackAfterWon, readDispute, reversedFor, saveDispute, takeBackForDispute } from "@/lib/stripe/disputes"
-import { decimalsOf } from "@/lib/payments/money"
+import { plainStripeMinor } from "@/lib/payments/money"
 import { toLedger } from "@/lib/payments/ledger-currency"
 import { emit, type EmitInput } from "@/lib/notify/outbox"
 import { raiseSaleEvents } from "@/lib/orders/sale-events"
@@ -2117,8 +2117,7 @@ async function handleStripeEvent(request: Request, held: { claimed: boolean } = 
 
 /** An amount for a ledger line, in its own currency: 12.50 RON, not $12.50. */
 function amountText(minor: number, currency: string): string {
-  const d = decimalsOf(currency)
-  return `${(minor / 10 ** d).toFixed(d)} ${currency.toUpperCase()}`
+  return `${plainStripeMinor(minor, currency)} ${currency.toUpperCase()}`
 }
 
 /* Timed on the server for /admin/performance (lib/perf/server-timing.ts). */

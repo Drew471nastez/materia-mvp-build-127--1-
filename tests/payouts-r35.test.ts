@@ -17,6 +17,7 @@
  */
 import { transformSync } from "esbuild"
 import { readCode } from "./_source"
+import { payableMinor } from "../lib/payments/money"
 import { CATALOG, Data } from "../lib/notify/templates/catalog"
 
 let passed = 0
@@ -44,7 +45,8 @@ function fnFrom(src: string, name: string): any {
     else if (src[end] === "}" && --depth === 0) break
   }
   const js = transformSync(src.slice(start, end + 1), { loader: "ts" }).code
-  return new Function(`${js}\nreturn ${name}`)()
+  /* Round 36: payoutEntry asks lib/payments/money what a currency can pay out; it is handed in. */
+  return new Function("payableMinor", `${js}\nreturn ${name}`)(payableMinor)
 }
 
 const client = readCode("app/(storelib)/app/payouts/payouts-client.tsx")

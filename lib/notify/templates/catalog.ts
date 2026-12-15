@@ -21,7 +21,7 @@ import { displayEmail } from "@/lib/businesses/email-alias"
 import { eventIcs } from "@/components/community/events/model"
 import type { NotificationType, TemplateContext, TemplateFamily } from "../types"
 import { actionUrl, cleanText, segment } from "./escape"
-import { formatCurrency } from "@/lib/markets/money"
+import { formatStripeMinor } from "@/lib/payments/money"
 import { fillCommunityValues } from "@/lib/emails/community-words"
 import { fillPlaceholders } from "@/lib/emails/customer-custom"
 import type { Fact, OrderSummary, SummaryRow } from "./layout"
@@ -209,8 +209,6 @@ export const PATHS = {
 
 /* ── Reading data ──────────────────────────────────────────────────────── */
 
-const ZERO_DECIMAL = new Set(["bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "mga", "pyg", "rwf", "ugx", "vnd", "vuv", "xaf", "xof", "xpf"])
-
 /** An amount in the smallest unit (cents) as money, or "" when it is not a number. */
 export function formatMoney(amount: unknown, currency: unknown): string {
   const n = typeof amount === "number" ? amount : typeof amount === "string" && /^-?\d+(\.\d+)?$/.test(amount.trim()) ? Number(amount) : NaN
@@ -218,14 +216,17 @@ export function formatMoney(amount: unknown, currency: unknown): string {
   /* An amount is only ever written in the currency it was paid in. With no currency, or one Intl does not know, no amount is written: never dollars as a guess. */
   const code = typeof currency === "string" && /^[a-z]{3}$/i.test(currency.trim()) ? currency.trim().toUpperCase() : null
   if (!code) return ""
-  const value = ZERO_DECIMAL.has(code.toLowerCase()) ? n : n / 100
   try {
     new Intl.NumberFormat("en-US", { style: "currency", currency: code })
   } catch {
     return ""
   }
-  /* The app's one money writer (lib/markets/money): "25.00 lei", as the order and the receipt say it. */
-  return formatCurrency(value, code, "en-US", ZERO_DECIMAL.has(code.toLowerCase()) ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {})
+  /*
+    The app's one money writer (lib/markets/money): "25.00 lei", as the order and the receipt say it. Counted as
+    Stripe counts it (lib/payments/money): a payout of 500 ISK is 5 kr, 1250 KWD fils is 1.250 dinars. This kept a
+    list of its own that read UGX as whole and dinars as hundredths, so a dinar payout email said ten times too much.
+  */
+  return formatStripeMinor(n, code, "en-US")
 }
 
 /** A date from an ISO string or a timestamp, as "September 30, 2026" (or "Sep 30" short). "" when it is not a date. */
