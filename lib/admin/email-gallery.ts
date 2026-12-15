@@ -149,6 +149,16 @@ function sampleFor(type: NotificationType): Record<string, unknown> {
     if (data[k] !== undefined) continue
     /* A community's own words (round AG) are left out: the gallery shows Storelib's. */
     if (k.startsWith("tpl")) continue
+    /* Who a member's email is from: the community, or the creator selling a membership, by name with no picture (its initial). Left to the guesses below it read "Sam Rivera" with a logo at https://storelib.com, a broken picture. */
+    if (k === "brandName") {
+      data[k] = type.startsWith("COMMUNITY_") ? "Makers Club" : "Ana Lopez"
+      continue
+    }
+    if (k === "brandKind") {
+      data[k] = type.startsWith("COMMUNITY_") ? "community" : "creator"
+      continue
+    }
+    if (k.startsWith("brand")) continue
     if (k === "subject") {
       data[k] = "New lessons are up"
       continue
