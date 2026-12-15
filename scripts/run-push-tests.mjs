@@ -1914,6 +1914,8 @@ const SUITES = [
   "tests/materia-export-r79-sections.test.ts",
   /* A live website's cold read: the theme's 64 file groups asked of the data cache at once (one round trip, not eight), the database still eight at a time (lib/net/gate.ts), and the sold counts, shop facts and taxes started beside the files. */
   "tests/site-cold-read.test.ts",
+  /* Round 36: Explore mixes its creators (lib/explore/feed-mix): no creator twice in six cards while six have products left, nothing dropped, the default order seeded by the server's day and the same across pages, ordered lists and searches keep their order, price orders untouched, Most popular and the category pages too. Catalogue: one creator with forty products, fourteen with one to three. */
+  "tests/explore-mix-r36.test.ts",
 ]
 
 /**

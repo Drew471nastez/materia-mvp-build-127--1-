@@ -13,10 +13,14 @@
  * ids: the products themselves are the array the grid already has, so the
  * page's payload carries each one once.
  */
+import { mixFor } from "./feed-mix"
+
 export const MOST_POPULAR_COUNT = 12
 
 type Rankable = {
   id?: string
+  creator_id?: string | null
+  creator?: { id?: string | null } | null
   thumbnail_url?: string | null
   created_at?: string | null
   sales_count?: number | null
@@ -40,13 +44,14 @@ export function mostPopularScore(p: Rankable, now: number): number {
 }
 
 export function mostPopular<T extends Rankable>(products: readonly T[], now: number, count = MOST_POPULAR_COUNT): T[] {
-  return products
+  const ranked = products
     .filter((p) => p.thumbnail_url)
     .map((p, i) => ({ p, i, score: mostPopularScore(p, now) }))
     /* Equal scores keep the catalogue's own order, the same on every server. */
     .sort((a, b) => b.score - a.score || a.i - b.i)
-    .slice(0, count)
     .map((x) => x.p)
+  /* Creators take turns, in the ranking's order and with no jitter, so one shop's best sellers do not fill the section (lib/explore/feed-mix). */
+  return mixFor(ranked, "ordered", "").slice(0, count)
 }
 
 /** The ids of mostPopular, in order, for components/explore/most-popular-section. */

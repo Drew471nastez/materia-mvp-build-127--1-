@@ -15,6 +15,7 @@ import { MostPopularSection } from "@/components/explore/most-popular-section"
 import { cardCreator } from "@/lib/explore/card-creator"
 import { cardDescription } from "@/lib/explore/card-description"
 import { mostPopularIds } from "@/lib/explore/most-popular"
+import { mixSeed } from "@/lib/explore/feed-mix"
 import { jsonLdScript } from "@/lib/seo/json-ld"
 import { STORELIB_OG_IMAGE, storelibAssetUrl } from "@/lib/brand/logo"
 import { planIntervals } from "@/lib/memberships/intervals"
@@ -380,6 +381,8 @@ export default async function ExplorePage({
         <ExplorePageClient
           initialProducts={filteredProducts}
           catalogueUnavailable={catalogueUnavailable}
+          /* The day the list's creators are mixed for, from the server's clock (lib/explore/feed-mix). */
+          mixSeed={mixSeed(Date.now())}
           initialCategory={category}
           interests={EMPTY_INTERESTS}
           searchQuery={searchQuery}

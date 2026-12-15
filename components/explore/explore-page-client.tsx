@@ -32,6 +32,7 @@ import { exploreCategoryFrom } from "@/lib/explore/explore-address"
 import { useProgressiveCount } from "@/lib/explore/use-progressive-count"
 import { PULL_REFRESH_EVENT, type PullRefreshDetail } from "@/components/ui/pull-to-refresh"
 import { EXPLORE_REFRESH_SCOPE } from "@/lib/explore/refresh-scope"
+import { mixFor, type MixKind } from "@/lib/explore/feed-mix"
 
 // Categories with icons and subcategories - Extended list
 const CATEGORIES = [
@@ -381,6 +382,8 @@ interface ExplorePageClientProps {
   initialCommunities?: CommunitiesFirstPage | null
   /** The server had no catalogue to give, not even a last good one (lib/explore/catalogue-cache.ts): the browser asks again. */
   catalogueUnavailable?: boolean
+  /** The day's seed the list's creators are mixed with (lib/explore/feed-mix), chosen on the server so the HTML and the hydrated page agree. */
+  mixSeed?: string
 }
 
 export function ExplorePageClient({
@@ -394,7 +397,10 @@ export function ExplorePageClient({
   communityResults = [],
   initialCommunities = null,
   catalogueUnavailable = false,
+  mixSeed: serverMixSeed = "",
 }: ExplorePageClientProps) {
+  /* Held for the life of the page: a refresh that lands after midnight does not reorder the list under a visitor on page two. */
+  const [mixSeed] = useState(serverMixSeed)
   const router = useRouter()
   const catalogueRetry = useCatalogueRetry(catalogueUnavailable && initialProducts.length === 0)
   const searchParams = useSearchParams()
@@ -847,8 +853,24 @@ export function ExplorePageClient({
         break
     }
 
-    return products
-  }, [initialProducts, gridCategory, gridSub, recommendationFilter, deferredPrice, deferredSort, localSearchQuery, interests, pullGen])
+    /*
+      CREATORS TAKE TURNS (lib/explore/feed-mix). One shop with forty new
+      products filled whole rows. The default order is mixed with the day's
+      seed; For you, Newest and Popular keep their order with creators spread
+      through it; a search keeps its order with a short window; a price order
+      is left exactly as it is. Mixed once here, before the pages are cut, so
+      page two is the rest of the same list.
+    */
+    const priceOrder = deferredSort === "price-low" || deferredSort === "price-high"
+    const mixKind: MixKind = priceOrder
+      ? "none"
+      : searching || urlSearchQuery.trim()
+        ? "search"
+        : ranking === "for-you" || deferredSort !== DEFAULT_SORT
+          ? "ordered"
+          : "feed"
+    return mixFor(products, mixKind, mixSeed)
+  }, [initialProducts, gridCategory, gridSub, recommendationFilter, deferredPrice, deferredSort, localSearchQuery, urlSearchQuery, interests, pullGen, mixSeed])
 
   // Paginated products
   const paginatedProducts = useMemo(() => {

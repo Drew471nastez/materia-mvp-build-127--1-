@@ -14,6 +14,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { marketplacePricer } from "@/lib/money/marketplace-server"
 import { offChannelAmong } from "@/lib/store/channel-filter"
 import { cachedExploreCatalogue } from "@/lib/explore/catalogue-cache"
+import { mixSeed } from "@/lib/explore/feed-mix"
 import { createPublicReadClient } from "@/lib/supabase/public-read"
 import { cardCreator } from "@/lib/explore/card-creator"
 import { cardDescription } from "@/lib/explore/card-description"
@@ -288,6 +289,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         <CategoryPageClient
           initialProducts={productsWithCreators}
           catalogueUnavailable={catalogueUnavailable}
+          /* The day the list's creators are mixed for, from the server's clock (lib/explore/feed-mix). */
+          mixSeed={mixSeed(Date.now())}
           category={category}
           categoryLabel={categoryLabel}
           initialSubcategory={initialSub}

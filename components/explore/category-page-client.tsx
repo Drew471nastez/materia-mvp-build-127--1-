@@ -35,6 +35,7 @@
  */
 
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { mixFor, type MixKind } from "@/lib/explore/feed-mix"
 import { useRouter, useSearchParams } from "next/navigation"
 import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react"
 import { categoryPath, normalizeCategoryToId } from "@/lib/marketplace/categories"
@@ -103,6 +104,8 @@ interface CategoryPageClientProps {
   initialSubcategory?: string
   /** The server had no catalogue to give, not even a last good one (lib/explore/catalogue-cache.ts): the browser asks again. */
   catalogueUnavailable?: boolean
+  /** The day's seed the list's creators are mixed with (lib/explore/feed-mix), chosen on the server so the HTML and the hydrated page agree. */
+  mixSeed?: string
 }
 
 export function CategoryPageClient({
@@ -111,7 +114,10 @@ export function CategoryPageClient({
   categoryLabel,
   initialSubcategory,
   catalogueUnavailable = false,
+  mixSeed: serverMixSeed = "",
 }: CategoryPageClientProps) {
+  /* Held for the life of the page, so the pages of the list are cut from one order. */
+  const [mixSeed] = useState(serverMixSeed)
   const router = useRouter()
   const catalogueRetry = useCatalogueRetry(catalogueUnavailable && initialProducts.length === 0)
   const searchParams = useSearchParams()
@@ -257,8 +263,17 @@ export function CategoryPageClient({
         break
     }
 
-    return products
-  }, [initialProducts, category, subTerms, query, deferredPrice, deferredSort])
+    /*
+      CREATORS TAKE TURNS (lib/explore/feed-mix): one shop's batch of new
+      products filled whole rows of its category. Newest, this page's default,
+      is mixed with the day's seed; Popular keeps its order with creators
+      spread through it; words typed here keep their order with a short
+      window; a price order is left as it is. Mixed before the pages are cut.
+    */
+    const mixKind: MixKind =
+      deferredSort === "price-low" || deferredSort === "price-high" ? "none" : q ? "search" : deferredSort === "popular" ? "ordered" : "feed"
+    return mixFor(products, mixKind, mixSeed)
+  }, [initialProducts, category, subTerms, query, deferredPrice, deferredSort, mixSeed])
 
   const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE)
   /* A page kept from before that the list no longer reaches (fewer products now) is its last page, never an empty one. */
