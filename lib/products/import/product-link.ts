@@ -19,6 +19,8 @@ export type LinkSource = "shopify" | "gumroad" | "payhip"
 export interface LinkVariant {
   name: string; priceCents: number; payWhatYouWant: boolean
   options?: string[]; sku?: string; compareAtCents?: number | null; image?: string | null
+  /* What a Shopify variant says about itself beyond its price; each is left out when the store does not say it. */
+  barcode?: string; weightGrams?: number | null; requiresShipping?: boolean; taxable?: boolean
 }
 export interface LinkProduct {
   source: LinkSource
@@ -27,6 +29,8 @@ export interface LinkProduct {
   title: string
   descriptionHtml: string
   priceCents: number
+  /** The price it was before, above priceCents, or null. On a product with variants, its cheapest variant's. */
+  compareAtCents: number | null
   currency: string
   payWhatYouWant: boolean
   images: string[]
@@ -36,6 +40,10 @@ export interface LinkProduct {
   tags: string[]
   vendor: string | null
   type: "digital" | "physical" | "course"
+  /** The search engine description the page itself carries (its meta description), or null. */
+  seoDescription: string | null
+  /** A product without variants: its own weight, from its one Shopify variant. */
+  weightGrams: number | null
   warnings: string[]
 }
 
@@ -59,6 +67,21 @@ const amount = (v: unknown, factor = 100): number | null => {
   const s = typeof v === "string" ? v.trim().replace(/^(\d{1,3}(?:,\d{3})+)(\.\d+)?$/, (_m: string, whole: string, frac?: string) => whole.replace(/,/g, "") + (frac ?? "")) : v
   const n = typeof s === "number" || (typeof s === "string" && /^\d+(\.\d+)?$/.test(s)) ? Number(s) : NaN
   return Number.isFinite(n) && n >= 0 && n * factor <= 100_000_000 ? Math.round(n * factor) : null
+}
+
+/** A compare-at price only when it is above the price: Shopify stores often send it equal to the price, or 0. */
+export const compareAbove = (compare: number | null | undefined, price: number | null | undefined): number | null =>
+  typeof compare === "number" && typeof price === "number" && compare > price ? compare : null
+/** A SKU or barcode as product_variants keeps it: trimmed, 1 to 64 characters, else none (an empty one fails its check). */
+const code = (v: unknown): string | undefined => {
+  const s = (typeof v === "number" ? String(v) : text(v)).trim()
+  return s ? s.slice(0, 64) : undefined
+}
+const grams = (v: unknown): number | null => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1_000_000 ? Math.round(v) : null
+/** A page's own search engine description: meta description, then og:description. Plain text, at most 320 characters. */
+export function pageSeoDescription(html: string): string | null {
+  const raw = (metaContent(html, "description") || metaContent(html, "og:description")).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+  return raw ? raw.slice(0, 320) : null
 }
 
 const LOCAL_NAME = /(^|\.)(localhost|local|localdomain|internal|intranet|lan|home\.arpa)$/i
@@ -202,7 +225,7 @@ export function shopifyJsonProduct(raw: unknown): Raw | null {
   const variants = array(p.variants).map((v) => {
     const r = record(v)
     const image = r.featured_image ? text(record(r.featured_image).src) : imageById.get(String(r.image_id)) ?? ""
-    return { id: r.id, title: text(r.title), price: amount(r.price), compare_at_price: amount(r.compare_at_price), sku: text(r.sku), requires_shipping: r.requires_shipping === true, available: r.available !== false, options: [r.option1, r.option2, r.option3].filter((o): o is string => typeof o === "string" && !!o), featured_image: image ? { src: image } : null }
+    return { id: r.id, title: text(r.title), price: amount(r.price), compare_at_price: amount(r.compare_at_price), sku: text(r.sku), barcode: text(r.barcode), weight: typeof r.grams === "number" ? r.grams : r.weight, taxable: r.taxable, requires_shipping: r.requires_shipping === true, available: r.available !== false, options: [r.option1, r.option2, r.option3].filter((o): o is string => typeof o === "string" && !!o), featured_image: image ? { src: image } : null }
   })
   const prices = variants.map((v) => v.price).filter((n): n is number => n !== null)
   return {
@@ -228,7 +251,9 @@ export function parseShopifyProduct(raw: unknown, html: string, url: string): Li
   const mapped = variants.map((v): LinkVariant => {
     const r = record(v); const price = amount(r.price, 1)
     if (price === null) throw new Error("A variant's price is unavailable. Try another public product link.")
-    return { name: (text(r.title) || "Standard").slice(0, 200), priceCents: price, payWhatYouWant: false, options: array(r.options).map(text), sku: text(r.sku).slice(0, 100), compareAtCents: amount(r.compare_at_price, 1), image: importImageUrl(text(record(r.featured_image).src), url) }
+    const variant: LinkVariant = { name: (text(r.title) || "Standard").slice(0, 200), priceCents: price, payWhatYouWant: false, options: array(r.options).map((o) => text(o).slice(0, 100)), sku: code(r.sku), compareAtCents: compareAbove(amount(r.compare_at_price, 1), price), image: importImageUrl(text(record(r.featured_image).src), url), barcode: code(r.barcode), weightGrams: grams(r.weight), requiresShipping: r.requires_shipping === true }
+    if (typeof r.taxable === "boolean") variant.taxable = r.taxable
+    return variant
   })
   /* No product price at all (a .json read): the lowest variant's. A price that is there but wrong is an error. */
   const price = p.price === null || p.price === undefined ? (mapped.length ? Math.min(...mapped.map((v) => v.priceCents)) : null) : amount(p.price, 1)
@@ -245,7 +270,10 @@ export function parseShopifyProduct(raw: unknown, html: string, url: string): Li
   if (options.length > 3) throw new Error("Products can have at most three option groups.")
   /* A product with no options is one "Default Title" variant on Shopify. Here it is the product itself, not a variant. */
   const single = !options.length && mapped.length === 1
-  return { source: "shopify", externalId: `${new URL(url).hostname}:${String(p.id)}`, url, title: entities(text(p.title)).slice(0, 200), descriptionHtml: text(p.description), priceCents: price, currency, payWhatYouWant: false, images: images.slice(0, 20), variants: single ? [] : mapped, options, category: (text(schema.category) || text(p.type)).slice(0, 150) || null, vendor: text(p.vendor).slice(0, 150) || null, tags: array(p.tags).map(text).filter(Boolean).slice(0, 50), type: physical ? "physical" : "digital", warnings: [...(array(p.images).some((v) => !imageList([v], url).length) ? ["Some images use unsupported hosts. Add them in the editor before publishing."] : []), "Review stock, shipping and taxes before publishing. Public links do not expose private inventory or downloadable files.", ...(images.length > 20 ? ["Only the first 20 gallery images will be copied."] : [])] }
+  /* The product's own compare-at: its one variant's, or the cheapest variant's (how a product card shows a sale, lib/pricing/variant-price). */
+  const cheapest = mapped.reduce((a, b) => (b.priceCents < a.priceCents ? b : a), mapped[0])
+  const compareAtCents = compareAbove(single ? mapped[0].compareAtCents : cheapest.compareAtCents, price)
+  return { source: "shopify", externalId: `${new URL(url).hostname}:${String(p.id)}`, url, title: entities(text(p.title)).slice(0, 200), descriptionHtml: text(p.description), priceCents: price, compareAtCents, seoDescription: pageSeoDescription(html), weightGrams: single ? mapped[0].weightGrams ?? null : null, currency, payWhatYouWant: false, images: images.slice(0, 20), variants: single ? [] : mapped, options, category: (text(schema.category) || text(p.type)).slice(0, 150) || null, vendor: text(p.vendor).slice(0, 150) || null, tags: array(p.tags).map(text).filter(Boolean).slice(0, 50), type: physical ? "physical" : "digital", warnings: [...(array(p.images).some((v) => !imageList([v], url).length) ? ["Some images use unsupported hosts. Add them in the editor before publishing."] : []), "Review stock, shipping and taxes before publishing. Public links do not expose private inventory or downloadable files.", ...(images.length > 20 ? ["Only the first 20 gallery images will be copied."] : [])] }
 }
 
 /** A Shopify store's /products.json pages as the list to pick from. Products without a price are left out. */
@@ -333,7 +361,7 @@ export function parseGumroadProduct(html: string, url: string, json?: unknown): 
   /* No cover: the product's thumbnail, its square card picture, as the account importer does (./gumroad mapGumroadProduct). */
   const images = covers.length ? covers : imageList([text(embedded.thumbnail_url)].filter(Boolean))
   const description = text(embedded.description_html) || text(embedded.description) || text(schema?.description)
-  return { source: "gumroad", externalId: text(embedded.id) || text(schema?.productID) || new URL(url).hostname + new URL(url).pathname, url, title: entities(title).slice(0, 200), descriptionHtml: description, priceCents: price, currency, payWhatYouWant: productPwyw, images: images.slice(0, 20), variants, options: [], category: (text(embedded.category) || text(schema?.category)).slice(0, 150) || null, vendor: null, tags: array(embedded.tags).map(text).filter(Boolean).slice(0, 50), type: embedded.is_physical || embedded.require_shipping ? "physical" : embedded.native_type === "course" ? "course" : "digital", warnings: ["Downloadable files and private course lessons cannot be fetched from a public link. Upload your files in the editor before publishing.", ...(!variants.length ? ["Only versions exposed by Gumroad's public page can be imported."] : []), ...(images.length > 20 ? ["Only the first 20 gallery images will be copied."] : [])] }
+  return { source: "gumroad", externalId: text(embedded.id) || text(schema?.productID) || new URL(url).hostname + new URL(url).pathname, url, title: entities(title).slice(0, 200), descriptionHtml: description, priceCents: price, compareAtCents: null, seoDescription: pageSeoDescription(html), weightGrams: null, currency, payWhatYouWant: productPwyw, images: images.slice(0, 20), variants, options: [], category: (text(embedded.category) || text(schema?.category)).slice(0, 150) || null, vendor: null, tags: array(embedded.tags).map(text).filter(Boolean).slice(0, 50), type: embedded.is_physical || embedded.require_shipping ? "physical" : embedded.native_type === "course" ? "course" : "digital", warnings: ["Downloadable files and private course lessons cannot be fetched from a public link. Upload your files in the editor before publishing.", ...(!variants.length ? ["Only versions exposed by Gumroad's public page can be imported."] : []), ...(images.length > 20 ? ["Only the first 20 gallery images will be copied."] : [])] }
 }
 
 /**
@@ -362,7 +390,7 @@ export function parsePayhipProduct(html: string, url: string): LinkProduct {
   const description = textToHtml(entities(text(schema.description) || metaContent(html, "og:description")))
   const category = text(schema.category).slice(0, 150) || null
   return {
-    source: "payhip", externalId: `payhip:${key}`, url, title: title.slice(0, 200), descriptionHtml: description, priceCents: price, currency,
+    source: "payhip", externalId: `payhip:${key}`, url, title: title.slice(0, 200), descriptionHtml: description, priceCents: price, compareAtCents: null, seoDescription: pageSeoDescription(html), weightGrams: null, currency,
     payWhatYouWant: false, images: images.slice(0, 20), variants, options: [], category, vendor: text(record(schema.brand).name).slice(0, 150) || null, tags: [],
     type: /course/i.test(category ?? "") ? "course" : "digital",
     warnings: [

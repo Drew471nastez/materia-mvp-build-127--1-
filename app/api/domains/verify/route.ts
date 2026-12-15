@@ -12,7 +12,7 @@ import { storeUnavailableResponse } from "@/lib/team/server"
 import { CNAME_TARGET, apexOf, isApexHost, recordsFor, servingHost, vercelHostsFor } from "@/lib/custom-domains/hostname"
 import { creatorDomainsTag, listCreatorDomains, purposeOf, saveRecords, syncOnepageDomain } from "@/lib/custom-domains/store"
 import { addDomainHosts, httpsAnswers, recommendedRecords, verifyProjectDomain } from "@/lib/custom-domains/vercel"
-import { fixesFor, readRecord, recordFqdn, type RecordCheck } from "@/lib/custom-domains/dns-help"
+import { fixesFor, pendingMessage, readRecord, recordFqdn, registrarFromNameservers, type RecordCheck } from "@/lib/custom-domains/dns-help"
 import { disableStripePaymentDomains, syncStripePaymentDomains } from "@/lib/custom-domains/stripe-pmd"
 import { finishReplacement } from "@/lib/custom-domains/replace"
 import { LEGACY_CNAMES, SERVING_IPS, isServingCname } from "@/lib/custom-domains/targets"
@@ -51,6 +51,7 @@ const resolveTxt = promisify(dns.resolveTxt)
 const resolveCname = promisify(dns.resolveCname)
 const resolve4 = promisify(dns.resolve4)
 const resolve6 = promisify(dns.resolve6)
+const resolveNs = promisify(dns.resolveNs)
 
 // dns.resolveCaa may not exist in older Node versions — wrap safely
 let resolveCaa: ((domain: string) => Promise<any[]>) | null = null
@@ -99,6 +100,15 @@ function isCloudflareIP(ip: string): boolean {
   if (a === 131 && b === 0 && c >= 72 && c <= 75) return true
 
   return false
+}
+
+/**
+ * Where the domain's records are kept, from its nameservers (lib/custom-domains/dns-help registrarFromNameservers),
+ * so the screen opens on that provider's steps. Null when they name nobody we know or do not answer in time.
+ */
+async function dnsHostOf(domain: string): Promise<string | null> {
+  const ns = await Promise.race([orEmpty(resolveNs(apexOf(domain))), new Promise<string[]>((done) => setTimeout(() => done([]), 2500))])
+  return registrarFromNameservers(ns)
 }
 
 /** A person pressing Check again, and the page polling while a certificate is issued. */
@@ -179,6 +189,9 @@ export async function POST(request: Request) {
     const warnings: string[] = []
     const issues: string[] = []
 
+    /* Asked beside the rest; every answer below carries it (`dnsHost`). */
+    const dnsHostRead = dnsHostOf(domain).catch(() => null)
+
     /* 1 and 2: on the project, and what the host recommends now. Creators are shown domains.storelib.com either way. */
     const registered = await addDomainHosts(domain)
     const challenged = registered.challenges.length > 0
@@ -235,7 +248,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ verified: true, status: "active", message: "Connected. The domain is live with HTTPS.", records, warnings, issues, replaced })
       }
 
-      await runDiagnostics(domain, warnings, issues)
+      await runDiagnostics(domain, warnings, issues, await servingIps(recommended.ipv4))
       const since = domainRecord.verified_at ? Date.now() - new Date(domainRecord.verified_at).getTime() : 0
       const minutes = Math.round(since / 60000)
       const message =
@@ -247,9 +260,9 @@ export async function POST(request: Request) {
       const fixes = fixesFor(records, null, { issues, warnings })
       if (domainRecord.status === "active") {
         /* It answered before and does not now: say so, but do not take a live domain down on one failed probe. */
-        return NextResponse.json({ verified: true, status: "active", message: "Connected. HTTPS did not answer just now; if that lasts, check the records below.", records, warnings, issues, fixes })
+        return NextResponse.json({ verified: true, status: "active", message: "Connected. HTTPS did not answer just now; if that lasts, check the records below.", records, warnings, issues, fixes, dnsHost: await dnsHostRead })
       }
-      return NextResponse.json({ verified: true, sslPending: true, status: "ssl_provisioning", message, records, warnings, issues, fixes })
+      return NextResponse.json({ verified: true, sslPending: true, status: "ssl_provisioning", message, records, warnings, issues, fixes, dnsHost: await dnsHostRead })
     }
 
     // ============================================================
@@ -354,7 +367,7 @@ export async function POST(request: Request) {
         status: "pending",
         message: waitingOnTxt && dnsVerified
           ? "The address records are right. The TXT record is not showing yet."
-          : "The records are not showing yet. DNS changes can take from a few minutes to a day to reach everyone.",
+          : pendingMessage(checks),
         hints,
         records,
         found: { aRecord: aRecordVerified, cname: cnameVerified, txt: txtVerified },
@@ -362,6 +375,7 @@ export async function POST(request: Request) {
         issues,
         checks,
         fixes,
+        dnsHost: await dnsHostRead,
       })
     }
 
@@ -389,6 +403,7 @@ export async function POST(request: Request) {
       issues,
       checks,
       fixes,
+      dnsHost: await dnsHostRead,
     })
   } catch (error) {
     console.error("Domain verify error:", error)
@@ -400,7 +415,7 @@ export async function POST(request: Request) {
  * Run quick diagnostics to detect why SSL might be failing.
  * Used during polling for ssl_provisioning domains.
  */
-async function runDiagnostics(domain: string, warnings: string[], issues: string[]): Promise<void> {
+async function runDiagnostics(domain: string, warnings: string[], issues: string[], expectedIps: readonly string[] = SERVING_IPS): Promise<void> {
   // Check for AAAA (IPv6) records on apex
   try {
     const aaaaRecords = await resolve6(domain)
@@ -416,14 +431,15 @@ async function runDiagnostics(domain: string, warnings: string[], issues: string
   // Check for Cloudflare proxy on apex
   try {
     const aRecords = await resolve4(domain)
-    if (aRecords.some((ip) => isCloudflareIP(ip)) && !aRecords.some((ip) => SERVING_IPS.includes(ip))) {
+    if (aRecords.some((ip) => isCloudflareIP(ip)) && !aRecords.some((ip) => expectedIps.includes(ip))) {
       issues.push(
         "Your domain is proxied through Cloudflare (orange cloud). Switch to DNS-only mode (grey cloud) in Cloudflare to allow SSL certificate provisioning."
       )
     }
     // Check for conflicting records
     if (aRecords.length > 1) {
-      const others = aRecords.filter((ip) => !SERVING_IPS.includes(ip))
+      /* Ours are the addresses the full check accepts too (servingIps): the one recommended for this project, not only the fixed two. */
+      const others = aRecords.filter((ip) => !expectedIps.includes(ip))
       if (others.length > 0) {
         warnings.push(
           `Conflicting A records detected (${others.join(", ")}). Keep only the A record from the list and remove the others.`

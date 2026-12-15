@@ -30,7 +30,7 @@ import * as React from "react"
 import { AlertTriangle, Check, CheckCircle2, Copy, ExternalLink, Loader2 } from "lucide-react"
 import { copyText } from "@/lib/platform/copy-text"
 import { apexOf, type DnsRecord } from "@/lib/custom-domains/hostname"
-import { REGISTRARS, hostFor, registrarById, type RecordCheck, type RegistrarId } from "@/lib/custom-domains/dns-help"
+import { REGISTRARS, hostFor, recordFqdn, registrarById, type RecordCheck, type RegistrarId } from "@/lib/custom-domains/dns-help"
 import { cn } from "@/lib/utils"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { RegistrarMark } from "@/components/app/settings/registrar-mark"
@@ -88,9 +88,14 @@ const COLUMNS = "@xl:grid-cols-[48px_minmax(56px,96px)_minmax(0,1fr)_72px_minmax
 
 const REGISTRAR_KEY = "storelib:domain-registrar"
 
-/** The provider last picked on this device, so a return visit is already in its words. */
-function useRegistrar(): [RegistrarId, (id: RegistrarId) => void] {
+/**
+ * The provider to show: one picked here, else the one the domain's nameservers name (the check's `dnsHost`), else
+ * the one last picked on this device, so a return visit is already in its words. The second value says the shown
+ * one came from the nameservers.
+ */
+function useRegistrar(detected?: RegistrarId | null): [RegistrarId, (id: RegistrarId) => void, boolean] {
   const [id, setId] = React.useState<RegistrarId>("godaddy")
+  const [picked, setPicked] = React.useState(false)
   React.useEffect(() => {
     try {
       const saved = window.localStorage.getItem(REGISTRAR_KEY)
@@ -99,7 +104,9 @@ function useRegistrar(): [RegistrarId, (id: RegistrarId) => void] {
       /* Storage refused: the first provider stands. */
     }
   }, [])
+  const fromNameservers = !picked && !!detected && REGISTRARS.some((r) => r.id === detected)
   const choose = React.useCallback((next: RegistrarId) => {
+    setPicked(true)
     setId(next)
     try {
       window.localStorage.setItem(REGISTRAR_KEY, next)
@@ -107,7 +114,7 @@ function useRegistrar(): [RegistrarId, (id: RegistrarId) => void] {
       /* Nothing to keep it in. */
     }
   }, [])
-  return [id, choose]
+  return [fromNameservers ? (detected as RegistrarId) : id, choose, fromNameservers]
 }
 
 function CopyButton({ value, label, tone }: { value: string; label: string; tone: DomainTone }) {
@@ -195,11 +202,15 @@ export interface DnsSetupProps {
    * Connect beside it, in the light and the dark; elsewhere the tone's button.
    */
   checkClassName?: string
+  /** Where the records are kept, read from the domain's nameservers by the last check (app/api/domains/verify `dnsHost`). */
+  detectedRegistrar?: RegistrarId | null
+  /** The page checks again on its own while the domain waits; said under Wait. */
+  autoCheck?: boolean
 }
 
-export function DnsSetup({ domain, records, checks, status, checking, onCheck, checkLabel = "Check DNS", disabled, result, fixes = [], aside, tone, checkClassName }: DnsSetupProps) {
+export function DnsSetup({ domain, records, checks, status, checking, onCheck, checkLabel = "Check DNS", disabled, result, fixes = [], aside, tone, checkClassName, detectedRegistrar, autoCheck }: DnsSetupProps) {
   const t = TONES[tone]
-  const [registrarId, setRegistrarId] = useRegistrar()
+  const [registrarId, setRegistrarId, fromNameservers] = useRegistrar(detectedRegistrar)
   const registrar = registrarById(registrarId)
   const apex = apexOf(domain)
   const passed = status === "ssl_provisioning" || status === "active"
@@ -221,7 +232,7 @@ export function DnsSetup({ domain, records, checks, status, checking, onCheck, c
           <div className={cn("mt-3 min-w-0", stepBody)}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <label htmlFor={selectId} className={cn("text-[13px]", t.muted)}>
-                Bought at
+                {fromNameservers ? "Your DNS is at" : "Bought at"}
               </label>
               {/* A real list rather than the system's, so each provider shows its own mark beside its name, as in Settings › Domains. */}
               <Select value={registrar.id} onValueChange={(v) => setRegistrarId(v as RegistrarId)}>
@@ -305,15 +316,23 @@ export function DnsSetup({ domain, records, checks, status, checking, onCheck, c
                     </div>
                     <div role="cell" className="mt-1 flex min-w-0 items-center gap-2 @xl:mt-0">
                       <span className={cn("w-12 shrink-0 text-[12px] @xl:hidden", t.muted)}>Name</span>
-                      {host ? (
-                        <span data-dns-name="" className={cn("min-w-0 font-mono text-[13px] [overflow-wrap:anywhere]", t.text)}>
-                          {host}
-                        </span>
-                      ) : (
-                        <span data-dns-name="" className={cn("text-[13px] italic", t.muted)}>
-                          Leave empty
-                        </span>
-                      )}
+                      <span className="flex min-w-0 flex-col">
+                        {host ? (
+                          <span data-dns-name="" className={cn("min-w-0 font-mono text-[13px] [overflow-wrap:anywhere]", t.text)}>
+                            {host}
+                          </span>
+                        ) : (
+                          <span data-dns-name="" className={cn("text-[13px] italic", t.muted)}>
+                            Leave empty
+                          </span>
+                        )}
+                        {/* Which address the record is for: @ is the domain itself, www its www. */}
+                        {r.type !== "TXT" && (
+                          <span data-dns-for="" className={cn("text-[12px] [overflow-wrap:anywhere]", t.faint)}>
+                            {recordFqdn(r.name, apex)}
+                          </span>
+                        )}
+                      </span>
                     </div>
                     <div role="cell" className="flex min-w-0 items-center gap-2 @xl:gap-1">
                       <span className={cn("w-12 shrink-0 text-[12px] @xl:hidden", t.muted)}>Value</span>
@@ -346,7 +365,9 @@ export function DnsSetup({ domain, records, checks, status, checking, onCheck, c
           <StepHead n={2} tone={tone}>
             Wait for them to show
           </StepHead>
-          <p className={cn("mt-1 pl-[30px] text-[13px] leading-snug", t.muted)}>Usually a few minutes, sometimes up to 48 hours.</p>
+          <p className={cn("mt-1 pl-[30px] text-[13px] leading-snug", t.muted)}>
+            Usually a few minutes, sometimes up to 48 hours.{autoCheck ? " This page checks again on its own." : ""}
+          </p>
         </li>
 
         {/* ── 3. Check ──────────────────────────────────────────────── */}

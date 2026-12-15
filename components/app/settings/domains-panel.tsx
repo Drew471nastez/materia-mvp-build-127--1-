@@ -53,7 +53,7 @@ import { AlertCircle, Check, CheckCircle, ChevronDown, Clock, Copy, ExternalLink
 import { toast } from "@/hooks/use-toast"
 import { copyText } from "@/lib/platform/copy-text"
 import { HOSTNAME_PROBLEM_TEXT, apexOf, cleanHostname, hostnameProblem, isApexHost, recordsFor, servingHost, type DnsRecord, type DomainPurpose } from "@/lib/custom-domains/hostname"
-import { REGISTRARS, hostFor, registrarById, type RecordCheck, type Registrar, type RegistrarId } from "@/lib/custom-domains/dns-help"
+import { REGISTRARS, hostFor, isWaitingForDns, recordFqdn, registrarById, type RecordCheck, type Registrar, type RegistrarId } from "@/lib/custom-domains/dns-help"
 import { cn } from "@/lib/utils"
 import { getMainDomain } from "@/lib/url-helpers"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -247,9 +247,10 @@ const SHOPS: { name: string; href: string; mark: ReactNode }[] = [
 
 const REGISTRAR_KEY = "storelib:domain-registrar"
 
-/** The provider last picked on this device, as the builder's DNS set up keeps it (the same key). */
-function useRegistrar(): [RegistrarId, (id: RegistrarId) => void] {
+/** The provider last picked on this device, as the builder's DNS set up keeps it (the same key), and whether it was picked on this visit. */
+function useRegistrar(): [RegistrarId, (id: RegistrarId) => void, boolean] {
   const [id, setId] = useState<RegistrarId>("godaddy")
+  const [picked, setPicked] = useState(false)
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(REGISTRAR_KEY)
@@ -259,6 +260,7 @@ function useRegistrar(): [RegistrarId, (id: RegistrarId) => void] {
     }
   }, [])
   const choose = useCallback((next: RegistrarId) => {
+    setPicked(true)
     setId(next)
     try {
       window.localStorage.setItem(REGISTRAR_KEY, next)
@@ -266,7 +268,7 @@ function useRegistrar(): [RegistrarId, (id: RegistrarId) => void] {
       /* Nothing to keep it in. */
     }
   }, [])
-  return [id, choose]
+  return [id, choose, picked]
 }
 
 /** Copy, as an icon: 44px square on a phone, 32px from 640 up with its reach still 44px. */
@@ -288,19 +290,23 @@ function CopyButton({ value, what, copied, onCopy }: { value: string; what: stri
 }
 
 /** One cell of the records table: a label on a phone, the value wrapping inside the cell, and Copy. */
-function RecordCell({ label, value, kind, copied, onCopy }: { label: string; value: string; kind: "name" | "value"; copied: string | null; onCopy: (v: string) => void }) {
+function RecordCell({ label, value, kind, copied, onCopy, address }: { label: string; value: string; kind: "name" | "value"; copied: string | null; onCopy: (v: string) => void; address?: string }) {
   return (
     <div role="cell" className="flex min-w-0 items-center gap-2">
       <span className="w-12 shrink-0 text-[12px] text-[#9ca3af] sm:hidden">{label}</span>
-      {value ? (
-        <span className="min-w-0 flex-1 font-mono text-[13px] sm:flex-none font-medium text-[#1a1a2e] [overflow-wrap:anywhere]" {...(kind === "name" ? { "data-dns-name": "" } : { "data-dns-value": "" })}>
-          {value}
-        </span>
-      ) : (
-        <span className="min-w-0 flex-1 text-[13px] italic sm:flex-none text-[#6b7280]" data-dns-name="">
-          {tt("Leave empty")}
-        </span>
-      )}
+      <span className="flex min-w-0 flex-1 flex-col sm:flex-none">
+        {value ? (
+          <span className="min-w-0 flex-1 font-mono text-[13px] font-medium text-[#1a1a2e] [overflow-wrap:anywhere]" {...(kind === "name" ? { "data-dns-name": "" } : { "data-dns-value": "" })}>
+            {value}
+          </span>
+        ) : (
+          <span className="min-w-0 text-[13px] italic text-[#6b7280]" data-dns-name="">
+            {tt("Leave empty")}
+          </span>
+        )}
+        {/* Which address the record is for: @ is the domain itself, www its www. */}
+        {address ? <span className="text-[12px] text-[#9ca3af] [overflow-wrap:anywhere]" data-dns-for="">{address}</span> : null}
+      </span>
       {value ? <CopyButton value={value} what={`${label.toLowerCase()} ${value}`} copied={copied === value} onCopy={onCopy} /> : null}
     </div>
   )
@@ -356,7 +362,7 @@ function RecordsTable({
                 </span>
               ) : null}
             </div>
-            <RecordCell label={tt("Name")} value={hostFor(registrar, r)} kind="name" copied={copied} onCopy={onCopy} />
+            <RecordCell label={tt("Name")} value={hostFor(registrar, r)} kind="name" copied={copied} onCopy={onCopy} address={r.type === "TXT" ? undefined : recordFqdn(r.name, apexOf(d.domain))} />
             <RecordCell label={tt("Value")} value={r.value} kind="value" copied={copied} onCopy={onCopy} />
             {c?.state === "conflict" && c.seen.length > 0 ? (
               <p className="text-[12px] text-amber-700 sm:col-span-3 [overflow-wrap:anywhere]" data-dns-seen="">
@@ -460,6 +466,8 @@ export function DomainsPanel({
   /* ── Checking ───────────────────────────────────────────────────────── */
   const [checking, setChecking] = useState<string | null>(null)
   const [results, setResults] = useState<Record<string, CheckResult>>({})
+  /* Where each domain's records are kept, from its nameservers (the verify route's dnsHost). */
+  const [dnsHosts, setDnsHosts] = useState<Record<string, RegistrarId | null>>({})
 
   const check = useCallback(
     async (d: DomainItem, quiet = false) => {
@@ -481,8 +489,10 @@ export function DomainsPanel({
           warnings?: string[]
           checks?: RecordCheck[]
           fixes?: string[]
+          dnsHost?: RegistrarId | null
         }
         if (!res.ok) throw new Error(r.error || tt("Could not check the records just now."))
+        if (r.dnsHost !== undefined) setDnsHosts((all) => ({ ...all, [d.id]: r.dnsHost ?? null }))
         const status = r.status || (r.verified ? (r.sslPending ? "ssl_provisioning" : "active") : "pending")
         setTouched(true)
         replaceDomain(d.id, {
@@ -492,7 +502,10 @@ export function DomainsPanel({
           ...(status === "active" ? { ssl_status: "active", verified_at: d.verified_at || new Date().toISOString() } : {}),
         })
         const tone: CheckResult["tone"] = status === "active" ? "ok" : r.verified ? "wait" : "bad"
-        setResults((all) => ({
+        /* Asked by itself and still waiting: each record's status is the new one, the line and fixes stay as the last press left them. */
+        if (quiet && status !== "active" && !r.verified) {
+          setResults((all) => ({ ...all, [d.id]: { tone: all[d.id]?.tone ?? "wait", message: all[d.id]?.message ?? "", fixes: all[d.id]?.fixes ?? [], checks: Array.isArray(r.checks) ? r.checks : all[d.id]?.checks ?? null } }))
+        } else setResults((all) => ({
           ...all,
           [d.id]: {
             tone,
@@ -527,6 +540,18 @@ export function DomainsPanel({
     /* Slower the longer it waits (round 54, lib/ui/slowing-poll.ts): a certificate that never comes is not asked about every 12 seconds all day. */
     return slowingPoll(tick, 12000)
   }, [securing, check])
+
+  /* A domain still waiting for its records: asked once as the page opens (which also says where its DNS is kept), then on the same slowing pace, so each record turns Found by itself (round 36). */
+  const waitingDns = domains.filter((d) => isWaitingForDns(d.status)).map((d) => d.id).join(",")
+  useEffect(() => {
+    if (!waitingDns) return
+    const tick = () => {
+      if (document.visibilityState !== "visible") return
+      for (const d of dataRef.current?.domains ?? []) if (isWaitingForDns(d.status)) void check(d, true)
+    }
+    tick()
+    return slowingPoll(tick, 20000)
+  }, [waitingDns, check])
 
   /* ── What it connects to, primary, remove ───────────────────────────── */
   const [busy, setBusy] = useState<string | null>(null)
@@ -623,8 +648,7 @@ export function DomainsPanel({
       window.setTimeout(() => setCopied((c) => (c === value ? null : c)), 2000)
     })
   }
-  const [registrarId, setRegistrarId] = useRegistrar()
-  const registrar = registrarById(registrarId)
+  const [registrarId, setRegistrarId, registrarPicked] = useRegistrar()
   /* A connected domain's records, opened for reference. */
   const [openRecords, setOpenRecords] = useState<Record<string, boolean>>({})
   const [helpOpen, setHelpOpen] = useState(false)
@@ -810,6 +834,9 @@ export function DomainsPanel({
     const checkOf = (r: DnsRecord): RecordCheck | null =>
       passed ? { type: r.type, name: r.name, state: "found", seen: [] } : (result?.checks?.find((c) => c.type === r.type && c.name === r.name) ?? null)
     const apex = apexOf(d.domain)
+    /* The provider its nameservers name, until one is picked here. */
+    const detected = registrarPicked ? null : dnsHosts[d.id] ?? null
+    const registrar = registrarById(detected ?? registrarId)
     return (
       <div className={cn("space-y-3", waiting ? "pt-3" : "pt-1")} data-dns-domain={d.domain}>
         {waiting ? (
@@ -821,7 +848,7 @@ export function DomainsPanel({
           */
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center" data-dns-where="">
             <label htmlFor={`domains-registrar-${d.id}`} className="text-[13px] text-[#4b5563] sm:shrink-0">
-              {tt("Add these records at")}
+              {detected ? tt("Your DNS is at") : tt("Add these records at")}
             </label>
             <div className="flex min-w-0 items-center gap-2 sm:flex-1">
               {/* A real list rather than the system's, so each provider shows its own mark beside its name. */}

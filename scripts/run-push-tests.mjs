@@ -831,6 +831,8 @@ const SUITES = [
   "tests/editor-hunt-r91.test.ts",
   /* Round 91: a replaced domain keeps serving until the new one verifies, then redirects for 30 days. */
   "tests/domains-replace-r91.test.ts",
+  /* Round 36: connecting a domain. The provider read from the nameservers opens its own steps, each record says which address it is for, a domain waiting for its records is checked again by itself on the slowing pace without a red box over the page, a failed check says whether something is in the way or it is only waiting, and the recommended address counts as ours while a certificate is issued. */
+  "tests/domain-connect-r36.test.ts",
   "tests/ledger-awaiting-rate-r91.test.ts",
   /* OnePage tips on the seller's balance (part 471): a paid tip is one sale on the ledger (amount less the fee Stripe kept, in the wallet's currency), posted once whichever of the webhook and the visitor's return comes first; a refund or a dispute takes it back as an order's does; part 471 posts the tips from before once; Payouts lists them as "Tip from <name or Anonymous>". */
   "tests/tips-ledger.test.ts",
@@ -1601,6 +1603,8 @@ const SUITES = [
   "tests/product-link-import.test.ts",
   /* Products › Import from a link: Shopify (.js, .json and a store's /products.json), Gumroad (ProductPage props, Inertia) and Payhip pages read from realistic fixtures, the server half with a stand-in fetcher (the .json fallback, a moved store, a password page), and a Payhip draft end to end (SQL part 470). Also tests/fixtures/product-imports, written key for key from Gumroad's own source (ProductProps, as_json_for_api) and Shopify's Ajax product: covers, a null option difference, the thumbnail when there is no cover, bundles refused, a store's 429 said as that, imported addresses (scripts/check-product-imports.mjs reads the same files and live pages). */
   "tests/product-import-sources.test.ts",
+  /* Round 36: a link import brings every field the page gives, in the shape the tables accept: a blank Shopify SKU is no SKU (it used to fail the variants' check and the whole draft), barcode, weight, shipping and tax per variant, a compare-at only above the price, the product's own compare-at, search description and weight; a second import makes no second product. */
+  "tests/import-fields-r36.test.ts",
   /* Onboarding round 4: the socials step shows the picture of the account typed in (lib/onboarding/social-preview, app/api/onboarding/social-preview). */
   "tests/onboarding-social-preview.test.ts",
   /* Products round 15: an import says which products are already in the store (by platform id, address, then title), skips them unless a copy is asked for, and both import routes refuse a duplicate on their own. */
