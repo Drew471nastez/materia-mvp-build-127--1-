@@ -71,12 +71,13 @@ console.log("\nThe gallery: the providers' own thumbnails, loaded from YouTube's
   const printful = integrationById("printful")!
   const html = renderToStaticMarkup(React.createElement(AppMediaGallery, { item: printful, media: mediaFor(printful), color: "#2c2c2c" }))
   const thumbs = (html.match(/<img[^>]*src="https:\/\/i\.ytimg[^>]*>/g) ?? [])
-  check("Printful: one video and two pictures, the video's cover lazy, 1280 by 720, with its title as alt text", slidesOf(printful, mediaFor(printful)).map((x) => x.kind).join() === "video,image,image" && thumbs.length > 0 && thumbs.every((t) => /loading="lazy"/.test(t) && /width="1280"/.test(t) && /height="720"/.test(t) && /alt="[^"]{8,}"/.test(t) && /maxresdefault\.jpg/.test(t)) && new Set(thumbs.map((t) => t.match(/vi\/([\w-]{11})\//)![1])).size === 1, thumbs.slice(0, 2))
+/* Changed on purpose (round 36, the owner: "it loads the page and then it loads the media or the YouTube video"): the thumbnail is asked for with the page, YouTube's own play button over it, and YouTube's player comes in its place on the press, playing. */
+  check("Printful: one video and two pictures, the video's cover with the page (eager), 1280 by 720, with its title as alt text", slidesOf(printful, mediaFor(printful)).map((x) => x.kind).join() === "video,image,image" && thumbs.length > 0 && thumbs.every((t) => /loading="eager"/.test(t) && /width="1280"/.test(t) && /height="720"/.test(t) && /alt="[^"]{8,}"/.test(t) && /maxresdefault\.jpg/.test(t)) && new Set(thumbs.map((t) => t.match(/vi\/([\w-]{11})\//)![1])).size === 1, thumbs.slice(0, 2))
   check("  every frame has its shape before the picture comes (16:9, as the cover and the pictures are)", /aspect-video/.test(html) && !/aspect-\[16\/10\]/.test(html))
   check("  three frames, nothing counted past them", !/data-app-gallery-more/.test(html))
   check("  a tile is a button: the pictures open in the large frame", (html.match(/data-app-gallery-thumb=/g) ?? []).length === 2)
-  /* Changed on purpose (r25, the owner): YouTube's own player in the page, lazy (the browser fetches it near the screen), from youtube-nocookie only. */
-  check("  YouTube's own player, lazy, from youtube-nocookie and nowhere else on youtube.com", /<iframe[^>]*youtube-nocookie\.com\/embed\/u04owj7jiM4[^>]*loading="lazy"/.test(html) && !/www\.youtube\.com/.test(html))
+/* Changed on purpose (round 36, the owner: "it loads the page and then it loads the media or the YouTube video"): the thumbnail is asked for with the page, YouTube's own play button over it, and YouTube's player comes in its place on the press, playing. */
+  check("  no player in the page until Play is pressed, nothing from youtube.com; the first frame's cover asked for first", !/<iframe/.test(html) && /data-app-video-play=""/.test(html) && /aria-label="Play [^"]{8,}"/.test(html) && !/www\.youtube\.com/.test(html) && /<img[^>]*fetchpriority="high"[^>]*maxresdefault|<img[^>]*maxresdefault[^>]*fetchpriority="high"/i.test(html))
   const pin = integrationById("pinterest-tag")!
   const pinSlides = slidesOf(pin, mediaFor(pin))
   check("Pinterest Tag: its video and two pictures of its tag events", pinSlides.map((s) => s.kind).join() === "video,image,image")
@@ -84,10 +85,10 @@ console.log("\nThe gallery: the providers' own thumbnails, loaded from YouTube's
   const tgHtml = renderToStaticMarkup(React.createElement(AppMediaGallery, { item: tg, media: mediaFor(tg), color: "#2c2c2c" }))
   check("Telegram, with none found: Storelib's drawn scenes, no picture from YouTube", slidesOf(tg, mediaFor(tg)).every((s) => s.kind === "scene") && !/ytimg/.test(tgHtml) && /aspect-\[16\/10\]/.test(tgHtml))
   const media = read("components/app/integrations/app-media.tsx")
-  /* Changed on purpose (r25, the owner): the player is in the page from the start (lazy), not after a press on a drawn button; it overhangs its box by 1px so no edge line shows. */
-  check("the embed is still youtube-nocookie, lazy, in the frame's own box", /youtubeEmbedUrl\(id, autoplay\)/.test(media) && /<iframe src=\{src\} title=\{title\} loading="lazy"/.test(media) && /className="absolute -inset-px h-\[calc\(100%\+2px\)\] w-\[calc\(100%\+2px\)\] max-w-none border-0"/.test(media) && !/data-app-video-poster/.test(media))
+/* Changed on purpose (round 36, the owner: "it loads the page and then it loads the media or the YouTube video"): the thumbnail is asked for with the page, YouTube's own play button over it, and YouTube's player comes in its place on the press, playing. */
+  check("the embed is still youtube-nocookie, playing once pressed, in the frame's own box", /youtubeEmbedUrl\(id, true\)/.test(media) && /\{playing \? \(\s*<iframe src=\{src\} title=\{title\}/.test(media) && /className="absolute -inset-px h-\[calc\(100%\+2px\)\] w-\[calc\(100%\+2px\)\] max-w-none border-0"/.test(media) && !/data-app-video-poster/.test(media))
   /* Changed on purpose (r25, the owner): showing another slide takes the player away (it stops); pressing the video's tile brings it back playing. */
-  check("  showing another slide stops it; its tile brings it back playing", /i === at \? <VideoSlide item=\{item\} id=\{s\.id\} title=\{s\.title\} color=\{color\} autoplay=\{chosen\} \/> : null/.test(media) && /setChosen\(slides\[i\]\?\.kind === "video"\)/.test(media))
+  check("  showing another slide stops it; its tile brings it back playing", /i === at \? <VideoSlide item=\{item\} id=\{s\.id\} title=\{s\.title\} color=\{color\} autoplay=\{chosen\} priority=\{i === 0\} \/> : null/.test(media) && /setChosen\(slides\[i\]\?\.kind === "video"\)/.test(media))
   check("  a thumbnail that does not come leaves the tint and the mark, never a hole", /onError=\{\(\) => setState\("failed"\)\}/.test(media) && /state === "failed" \|\| !src/.test(media))
   check("  it fades in on opacity alone", /transition-opacity duration-200[^"]*", state === "ready" \? "opacity-100" : "opacity-0"/.test(media))
 }

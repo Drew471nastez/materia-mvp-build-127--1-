@@ -9,17 +9,22 @@
  *
  *   VIDEO     exactly one (r24, the owner): the provider's demo, checked
  *             against its own YouTube channel (lib/integrations/videos.ts).
- *             YouTube's own player (r25, the owner): a youtube-nocookie
- *             frame with YouTube's play button and controls, loading="lazy"
- *             so the browser fetches it only once it is near the screen,
- *             and a layout that is not shown (display: none) never fetches
- *             it. Its own YouTube thumbnail sits under it while it loads.
+ *             With the page (round 36, the owner: "it loads the page and
+ *             then it loads the media or the YouTube video"): the video's
+ *             own YouTube thumbnail is asked for with the page, first in
+ *             line, and YouTube's play button over it. YouTube's own player
+ *             (r25) is a youtube-nocookie frame put in its place on the
+ *             press, playing, so its half a megabyte of script no longer
+ *             holds up the pictures and the page while nobody watches.
  *             The frame is 1px larger than its box on every side and the
  *             box has no border of its own (the border is drawn over it), so
  *             the player's black never shows as a line at an edge.
  *   PICTURES  Storelib's own pictures of the app connected to a store
  *             (lib/integrations/shots.ts): WebP at three widths with a
- *             srcset, lazy, 16:9, their size written on the tag.
+ *             srcset, 16:9, their size written on the tag. The one in the
+ *             first frame is preloaded with the page at the width either
+ *             layout draws it (round 36); the rest stay lazy, and a layout
+ *             that is not shown (display: none) fetches none of its own.
  *   SCENES    otherwise (and to fill the frames when there are fewer than
  *             three videos), Storelib's own UI drawn small: what the
  *             integration does here, in the page's own type and colours.
@@ -28,6 +33,7 @@
  * page never shifts.
  */
 import * as React from "react"
+import { preconnect, preload } from "react-dom"
 import { Check, Play } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { tt } from "@/lib/i18n/text"
@@ -164,12 +170,69 @@ export function slidesOf(item: Pick<Integration, "name">, media: AppMedia): Slid
 const tint = (color: string) => ({ backgroundImage: `linear-gradient(160deg, color-mix(in srgb, ${color} 26%, #f6f7f9), #eef0f3 70%)` })
 
 /**
- * A VIDEO'S THUMBNAIL, from YouTube's image host. Lazy, with its own size
- * (1280x720) and in a box that already has its shape, so nothing moves when
- * it arrives; it fades in over the tint on opacity alone. If it does not
- * come, the tint and the mark stay.
+ * THE SIZES THE FIRST FRAME IS DRAWN AT, in either layout: the large frame
+ * from 1024px, the row's first frame under it. A preload made with these
+ * picks the same width from the srcset as the picture on the page does, so
+ * it is fetched once, early, and never twice.
  */
-function Thumb({ item, id, title, color, small }: { item: Pick<Integration, "id" | "name" | "logo">; id: string; title: string; color: string; small?: boolean }) {
+export const FIRST_FRAME_SIZES = "(min-width: 1440px) 720px, (min-width: 1024px) 56vw, (min-width: 640px) 520px, 86vw"
+const YOUTUBE_IMAGES = "https://i.ytimg.com"
+const YOUTUBE_PLAYER = "https://www.youtube-nocookie.com"
+
+/**
+ * WHAT THE PAGE SHOWS FIRST, ASKED FOR AHEAD (round 36). The first frame's
+ * picture or the video's thumbnail, at high priority: with the page when it
+ * is drawn, and already on a hover or a press on its card in the list
+ * (integrations-directory), so it is in the cache by the time the page
+ * opens. React puts one link in the head per address, however often this
+ * runs.
+ */
+export function warmAppMedia(item: Pick<Integration, "name">, media: AppMedia, priority: "high" | "low" = "high") {
+  const first = slidesOf(item, media)[0]
+  if (!first) return
+  if (first.kind === "video") {
+    const src = youtubeThumbUrl(first.id)
+    if (!src) return
+    preconnect(YOUTUBE_IMAGES)
+    preload(src, { as: "image", fetchPriority: priority, referrerPolicy: "no-referrer" })
+  } else if (first.kind === "image") {
+    preload(first.src, { as: "image", fetchPriority: priority, ...(first.srcSet ? { imageSrcSet: first.srcSet, imageSizes: FIRST_FRAME_SIZES } : {}) })
+  }
+}
+
+/**
+ * THE SAME, ONE STEP EARLIER: a hover, a focus or a finger on an app's card
+ * in the list fetches its first frame into the cache, quietly (an image
+ * that is never added to the page, so no preload is left unused when the
+ * card is not opened). Once per address.
+ */
+const fetchedAhead = new Set<string>()
+export function fetchAppMediaAhead(item: Pick<Integration, "name">, media: AppMedia) {
+  if (typeof window === "undefined" || typeof Image === "undefined") return
+  const first = slidesOf(item, media)[0]
+  if (!first || first.kind === "scene") return
+  const src = first.kind === "video" ? youtubeThumbUrl(first.id) : first.src
+  if (!src || fetchedAhead.has(src)) return
+  fetchedAhead.add(src)
+  const img = new Image()
+  img.decoding = "async"
+  if (first.kind === "video") img.referrerPolicy = "no-referrer"
+  if (first.kind === "image" && first.srcSet) {
+    img.sizes = FIRST_FRAME_SIZES
+    img.srcset = first.srcSet
+  }
+  img.src = src
+}
+
+/**
+ * A VIDEO'S THUMBNAIL, from YouTube's image host, with its own size
+ * (1280x720) and in a box that already has its shape, so nothing moves when
+ * it arrives. Asked for with the page (eager; the first frame's is
+ * preloaded too), so it is there with the page rather than after it; it
+ * fades in over the tint on opacity alone if it is not in yet. If it does
+ * not come, the tint and the mark stay.
+ */
+function Thumb({ item, id, title, color, small, priority = false }: { item: Pick<Integration, "id" | "name" | "logo">; id: string; title: string; color: string; small?: boolean; priority?: boolean }) {
   const src = youtubeThumbUrl(id)
   const [state, setState] = React.useState<"loading" | "ready" | "failed">("loading")
   const ref = React.useRef<HTMLImageElement>(null)
@@ -192,7 +255,8 @@ function Thumb({ item, id, title, color, small }: { item: Pick<Integration, "id"
           alt={title}
           width={1280}
           height={720}
-          loading="lazy"
+          loading="eager"
+          fetchPriority={priority ? "high" : "auto"}
           decoding="async"
           referrerPolicy="no-referrer"
           onLoad={() => setState("ready")}
@@ -209,32 +273,66 @@ function Thumb({ item, id, title, color, small }: { item: Pick<Integration, "id"
 const PLAY = "flex items-center justify-center rounded-full bg-[#1a1a2e]/90 text-white shadow-[0_8px_24px_-8px_rgba(16,24,40,0.5)]"
 
 /**
- * A VIDEO IN A LARGE FRAME: YouTube's own player, lazy. Its thumbnail under
- * it holds the box while the player loads. The frame overhangs its box by
- * 1px each side (the box clips it), so a fraction of a pixel of the player's
- * black can never show along an edge.
+ * A VIDEO IN A LARGE FRAME (round 36): its YouTube thumbnail with YouTube's
+ * play button over it, there with the page. The press puts YouTube's own
+ * player in its place, playing; the thumbnail stays under it while the
+ * player loads, so the frame never empties. A pointer over it, a focus or a
+ * finger down opens the way to the player ahead of the press. The frame
+ * overhangs its box by 1px each side (the box clips it), so a fraction of a
+ * pixel of the player's black can never show along an edge.
  */
-function VideoSlide({ item, id, title, color, autoplay = false }: { item: Pick<Integration, "id" | "name" | "logo">; id: string; title: string; color: string; autoplay?: boolean }) {
-  const src = youtubeEmbedUrl(id, autoplay)
+function VideoSlide({ item, id, title, color, autoplay = false, priority = false }: { item: Pick<Integration, "id" | "name" | "logo">; id: string; title: string; color: string; autoplay?: boolean; priority?: boolean }) {
+  const [playing, setPlaying] = React.useState(autoplay)
+  React.useEffect(() => {
+    if (autoplay) setPlaying(true)
+  }, [autoplay])
+  const src = youtubeEmbedUrl(id, true)
   if (!src) return null
+  const warm = () => preconnect(YOUTUBE_PLAYER)
   return (
-    <div className="absolute inset-0" data-app-video="player">
-      <Thumb item={item} id={id} title={title} color={color} />
-      <iframe src={src} title={title} loading="lazy" className="absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)] max-w-none border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" data-app-video-player="" />
+    <div className="absolute inset-0" data-app-video={playing ? "player" : "cover"}>
+      <Thumb item={item} id={id} title={title} color={color} priority={priority} />
+      {playing ? (
+        <iframe src={src} title={title} className="absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)] max-w-none border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" data-app-video-player="" />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setPlaying(true)}
+          onPointerEnter={warm}
+          onFocus={warm}
+          onTouchStart={warm}
+          aria-label={tt("Play {title}", { title })}
+          className="group absolute inset-0 z-[2] flex items-center justify-center outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80"
+          data-app-video-play=""
+        >
+          {/* YouTube's own play button, as its player draws it: the red rounded tab with the white triangle. */}
+          <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)] transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)] group-active:scale-95 motion-reduce:transition-none">
+            <path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" className="fill-[#212121]/80 transition-colors duration-150 group-hover:fill-[#ff0033] group-focus-visible:fill-[#ff0033]" />
+            <path d="M45 24 27 14v20" fill="#fff" />
+          </svg>
+        </button>
+      )}
     </div>
   )
 }
 
-/** One of Storelib's pictures: lazy, its widths offered, its size on the tag so the box never waits for it. */
-function Shot({ s, sizes, tile = false }: { s: Extract<Slide, { kind: "image" }>; sizes: string; tile?: boolean }) {
+/**
+ * One of Storelib's pictures: its widths offered, its size on the tag so the
+ * box never waits for it. Lazy, so the layout that is not shown fetches
+ * none; the first frame's is preloaded with the page (warmAppMedia), and is
+ * asked for first (fetchPriority) where it is drawn.
+ */
+function Shot({ s, sizes, tile = false, priority = false }: { s: Extract<Slide, { kind: "image" }>; sizes: string; tile?: boolean; priority?: boolean }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={s.src} srcSet={s.srcSet} sizes={s.srcSet ? sizes : undefined} width={s.width} height={s.height} alt={s.alt} className={cn("h-full w-full object-cover", tile && "object-left-top")} loading="lazy" decoding="async" data-app-photo="" data-app-shot="" />
+    <img src={s.src} srcSet={s.srcSet} sizes={s.srcSet ? sizes : undefined} width={s.width} height={s.height} alt={s.alt} className={cn("h-full w-full object-cover", tile && "object-left-top")} loading="lazy" fetchPriority={priority ? "high" : "auto"} decoding="async" data-app-photo="" data-app-shot="" />
   )
 }
 
 export function AppMediaGallery({ item, media, color }: { item: Pick<Integration, "id" | "name" | "logo">; media: AppMedia; color: string }) {
   const slides = slidesOf(item, media)
+  /* The first frame's picture or thumbnail is asked for with the page, not once the page is laid out (round 36). */
+  warmAppMedia(item, media)
   const [at, setAt] = React.useState(0)
   /* The video's tile was pressed: the player that comes back plays at once. */
   const [chosen, setChosen] = React.useState(false)
@@ -243,9 +341,9 @@ export function AppMediaGallery({ item, media, color }: { item: Pick<Integration
   const shape = slides[0]?.kind === "scene" ? "aspect-[16/10]" : "aspect-video"
   const large = (s: Slide, i: number) =>
     s.kind === "video" ? (
-      <VideoSlide item={item} id={s.id} title={s.title} color={color} />
+      <VideoSlide item={item} id={s.id} title={s.title} color={color} priority={i === 0} />
     ) : s.kind === "image" ? (
-      <Shot s={s} sizes="(min-width: 640px) 520px, 86vw" />
+      <Shot s={s} sizes="(min-width: 640px) 520px, 86vw" priority={i === 0} />
     ) : (
       <SceneFrame item={item} frame={s.frame} large />
     )
@@ -282,9 +380,9 @@ export function AppMediaGallery({ item, media, color }: { item: Pick<Integration
             <div key={i} className={cn("absolute inset-0 transition-opacity duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none", i === at ? "opacity-100" : "pointer-events-none opacity-0")} inert={i !== at} aria-hidden={i !== at}>
               {/* The player is there only while its slide is shown: another slide stops it. */}
               {s.kind === "video" ? (
-                i === at ? <VideoSlide item={item} id={s.id} title={s.title} color={color} autoplay={chosen} /> : null
+                i === at ? <VideoSlide item={item} id={s.id} title={s.title} color={color} autoplay={chosen} priority={i === 0} /> : null
               ) : s.kind === "image" ? (
-                <Shot s={s} sizes="(min-width: 1440px) 720px, 56vw" />
+                <Shot s={s} sizes="(min-width: 1440px) 720px, 56vw" priority={i === 0} />
               ) : (
                 large(s, i)
               )}

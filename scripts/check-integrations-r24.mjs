@@ -18,10 +18,12 @@
  *   B   the floating Back is hidden at the top, comes in once the page's own
  *       Back has scrolled away, and goes back to the list.
  *   G   the gallery is one YouTube video and Storelib's pictures of the app:
- *       the pictures lazy with a srcset; the video is YouTube's own player
- *       (r25), a lazy youtube-nocookie frame, fetched once (only the layout
- *       that is shown), never from www.youtube.com, overhanging a box with
- *       no border of its own so no line of the player's black shows.
+ *       the pictures lazy with a srcset; the video is its thumbnail with
+ *       YouTube's play button (round 36), and Play puts YouTube's own player
+ *       (r25), a youtube-nocookie frame, in its place, playing, fetched once
+ *       (only the layout that is shown), never from www.youtube.com,
+ *       overhanging a box with no border of its own so no line of the
+ *       player's black shows.
  *   V   another slide takes the player away; the video's tile brings it
  *       back, playing.
  *
@@ -210,9 +212,13 @@ export const isNativePlatform = () => false
       results[key].gallery = g
       expect(!!g && g.videos === 1, "G exactly one video in the gallery", g && g.videos)
       expect(!!g && g.pictures.length >= 2 && g.pictures.length <= 3 && g.pictures.every((x) => x.lazy === "lazy" && x.srcset >= 2 && x.alt > 10 && x.w && x.h), "G two or three pictures of the app, lazy, with a srcset, sized and described", g && g.pictures)
-      /* Changed on purpose (r25, the owner): YouTube's own player, lazy, in the layout that is shown only. */
+      /* Changed on purpose (round 36, the owner: the media with the page): no player is fetched with the page; Play, in the layout that is shown, puts youtube-nocookie's in, playing (scripts/check-integrations-r36.mjs measures the rest). */
+      const yt0 = external.filter((u) => /youtube/.test(u))
+      expect(yt0.length === 0, "G no YouTube player fetched with the page", yt0)
+      await p.click(vp.width < 1024 ? "[data-app-gallery-row] [data-app-video-play]" : "[data-app-gallery-main] [data-app-video-play]")
+      await sleep(400)
       const yt = external.filter((u) => /youtube/.test(u))
-      expect(yt.length === 1 && yt[0].startsWith("https://www.youtube-nocookie.com/embed/") && !/autoplay=1/.test(yt[0]), "G one youtube-nocookie player fetched, not autoplaying, nothing from www.youtube.com", yt)
+      expect(yt.length === 1 && yt[0].startsWith("https://www.youtube-nocookie.com/embed/") && /autoplay=1/.test(yt[0]), "G Play fetches one youtube-nocookie player, playing, nothing from www.youtube.com", yt)
       const edge = await p.evaluate(() => {
         const f = document.querySelector(innerWidth < 1024 ? "[data-app-gallery-row] [data-app-video-player]" : "[data-app-gallery-main] [data-app-video-player]")
         if (!f) return null
