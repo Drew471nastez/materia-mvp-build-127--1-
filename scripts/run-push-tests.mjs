@@ -789,9 +789,7 @@ const SUITES = [
   /* Round 87 follow ups: billing that would not stop says try again, change email matches the address exactly, the reset limit claims nothing was sent, a deleted buyer's Stripe customer goes. */
   "tests/account-followups-r87.test.ts",
   /* Round 88: the memberships job skips members already reminded and keeps to its budget, a download ZIP is saved only with every file, course reminders reach a learner who just went quiet. */
-  "tests/platform-reliability-r88.test.ts",
   /* Round 88 follow ups: an email's download link counts only what was signed, a segment by purchases fails rather than guess, the nightly rollup refills the week. */
-  "tests/platform-followups-r88.test.ts",
   /* Round 89: a deleted comment comes off the post's count once, a member is found by name however many people Storelib has, a lesson marked not finished stays so, a declined booking says Declined. */
   "tests/community-courses-r89.test.ts",
   /* Round 89 follow ups: people searches walk the list when a name is common, the directory follows role permissions, availability numbers, today and midnight, Show more, unread with no author. */
@@ -814,15 +812,12 @@ const SUITES = [
   /* Round 90 paid access: Discord and Telegram join and guest memberships need a proven address, a lapsed membership's products stop giving access. */
   "tests/paid-access-r90.test.ts",
   /* Round 90 account codes: guesses sent together each spend a try (email change, delete account, sign up, new device). */
-  "tests/account-codes-r90.test.ts",
   /* Round 90: a lesson's length comes from the creator's own play only. */
   "tests/lesson-length-r90.test.ts",
   /* Round 90 money path: revenue chart past 1,000 sales, payout status never goes back, a late dispute event after a win takes nothing, membership and plan change fees not on added tax, the refund on Payouts takes off the seller's share. */
-  "tests/money-path-r90.test.ts",
   /* Round 91 platform reliability: review requests reach every store and the due orders of a busy one, the physical readiness sweep reaches every store, the memberships cron ends inside its time with Discord and Telegram. */
   "tests/platform-reliability-r91.test.ts",
   /* Round 91: booking emails to visitors in the store's language and the form's zone. */
-  "tests/booking-mails-r91.test.ts",
   /* Round 91 creator side: lesson notes saved on close, an edit is not a move, complimentary access by rank, bought modules stay open, a new place is told. */
   "tests/creator-side-r91.test.ts",
   /* Round 90 live sites: the language and country selectors keep the page, a ranged price sorts by its lowest, page 2 keeps every filter value, a market price filter reads that currency, brand, tags and sizes reach the theme and search. */
@@ -833,7 +828,6 @@ const SUITES = [
   "tests/domains-replace-r91.test.ts",
   /* Round 36: connecting a domain. The provider read from the nameservers opens its own steps, each record says which address it is for, a domain waiting for its records is checked again by itself on the slowing pace without a red box over the page, a failed check says whether something is in the way or it is only waiting, and the recommended address counts as ours while a certificate is issued. */
   "tests/domain-connect-r36.test.ts",
-  "tests/ledger-awaiting-rate-r91.test.ts",
   /* OnePage tips on the seller's balance (part 471): a paid tip is one sale on the ledger (amount less the fee Stripe kept, in the wallet's currency), posted once whichever of the webhook and the visitor's return comes first; a refund or a dispute takes it back as an order's does; part 471 posts the tips from before once; Payouts lists them as "Tip from <name or Anonymous>". */
   "tests/tips-ledger.test.ts",
   /* Background jobs run once and stop (a Stripe event taken before it is handled, a job cut off every time ends), and run-now part 189 */
@@ -1943,6 +1937,13 @@ const SUITES = [
  * directory, run after the list above.
  */
 const STRICT_SUITES = [
+  /* Round 36: these six run the journey harness (tests/_journey/harness.ts), which imports the real route handlers; those narrow results by `if (!x.ok)`, which only type checks under strict, so in the loose list above they stopped the whole run at its compile step (111 errors). Moved here, unchanged. */
+  "tests/platform-reliability-r88.test.ts",
+  "tests/platform-followups-r88.test.ts",
+  "tests/account-codes-r90.test.ts",
+  "tests/money-path-r90.test.ts",
+  "tests/booking-mails-r91.test.ts",
+  "tests/ledger-awaiting-rate-r91.test.ts",
   /* Round 58 (f5): every kind of offer (bundle, upsell and order bump, Buy X get Y, volume tiers, download bundle, free shipping) saved through /api/store/offers as the new modal sends it, then on GET /api/offers, a Materia product page and cart, the website's checkout and Stripe's charge, the download basket and /app's Sold; numbers a browser sends change nothing. */
   "tests/offers-r58.test.ts",
   "tests/offers-flow-r60.test.ts",
