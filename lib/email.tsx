@@ -1973,7 +1973,7 @@ export async function sendRefundEmails(params: SendRefundEmailsParams): Promise<
   )
   const escapedStoreName = signedName
   const facts = { storeName: safeText(storeName || "Store"), productTitle: escapedProduct, amount: formattedAmount, orderDate: orderDateFormatted, refundDate: refundDateFormatted, reason, orderRef: shortOrderId }
-  const sellerMail = sellerRefundEmail({ ...facts, buyerEmail: buyerEmail ?? null, payoutsUrl: `${baseUrl}/dashboard/payouts` })
+  const sellerMail = sellerRefundEmail({ ...facts, buyerEmail: buyerEmail ?? null, payoutsUrl: buildUrl("/app/payouts", baseUrl) })
 
   // Send buyer refund confirmation
   if (buyerEmail) {
