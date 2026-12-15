@@ -223,10 +223,16 @@ export function ReportPicker({
 }) {
   const phone = usePhoneWidth()
   const [picked, setPicked] = React.useState<Set<ReportId>>(() => new Set(added))
-  React.useEffect(() => {
+  /*
+    RESET AS IT OPENS, IN THE SAME RENDER (round 92). It was an effect, so a picker cancelled with rows ticked
+    opened again on its first frame with those ticks, and only then took them off: a flicker in the boxes before
+    anything was pressed. Now the opening render already starts from what is added.
+  */
+  const [wasOpen, setWasOpen] = React.useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
     if (open) setPicked(new Set(added))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
+  }
   const toggle = (id: ReportId) =>
     setPicked((s) => {
       const next = new Set(s)
@@ -234,9 +240,12 @@ export function ReportPicker({
       else next.add(id)
       return next
     })
+  const next = applyPicked(added, picked)
+  const changed = next.length !== added.length || next.some((id, i) => id !== added[i])
   const save = () => {
     onOpenChange(false)
-    onSave(applyPicked(added, picked))
+    /* Nothing changed: nothing to write, and no card to bring into view. */
+    if (changed) onSave(next)
   }
   const footer = (
     <div className="flex items-center justify-end gap-2">
