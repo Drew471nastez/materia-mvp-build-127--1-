@@ -1461,6 +1461,8 @@ const words: Record<string, string> = {
  "Bigger": "Większy",
  "Bigger orders pay a different price. Set the steps.": "Większe zamówienia mają inną cenę. Ustaw progi.",
  "Biggest drop: {step}, {share} lost": "Największy spadek: {step}, utracono {share}",
+ "Too few visitors yet to name a drop": "Za mało odwiedzających, by wskazać spadek",
+ "{count} before": "{count} wcześniej",
  "Billed by Storelib (storelib.com). Charges appear as \"STORELIB\" on your statement.": "Rozliczane przez Storelib (storelib.com). Obciążenia widnieją na wyciągu jako „STORELIB”.",
  "Billed monthly. Cancel anytime.": "Płatność miesięczna. Anuluj w dowolnym momencie.",
  "Billing": "Rozliczenia",

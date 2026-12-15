@@ -62,3 +62,15 @@ export function percentText(f: number | null | undefined): string {
   const p = f * 100
   return `${(p > 0 && p < 10 ? p.toFixed(1) : Math.round(p).toString()).replace(/\.0$/, "")}%`
 }
+
+/**
+ * Counts this small move by a large share from a single person: 6 visitors to 1 is -83%. A row's change between
+ * counts under this is still written, in grey, not in the red or green that says something happened (round 92,
+ * the owner's screenshot: "iOS 100% 1 -83%" in red).
+ */
+export const MIN_CHANGE_BASE = 10
+
+/** Whether a change from `before` to `now` is between counts too small to colour. */
+export function smallChange(now: number, before: number): boolean {
+  return Math.max(Math.abs(Number(now) || 0), Math.abs(Number(before) || 0)) < MIN_CHANGE_BASE
+}
