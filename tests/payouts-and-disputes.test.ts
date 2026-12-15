@@ -77,7 +77,7 @@ console.log("\nPayouts draws what it was given")
   const chart = read("app/api/stripe/revenue-chart/route.ts")
   check("no conversion left in the page, the client or the payouts answer", ![client, page, api].some((s) => /toUsd|exchangeRate|getMarketExchangeRate/.test(s)))
   check("  each sale in its own currency, each payout in its own", /fmt\(order\.amount_cents, order\.currency \|\| salesCurrency\)/.test(client) && /fmt\(p\.amount, p\.currency\)/.test(client))
-  check("  and amounts use that currency's decimals, so yen is not drawn with cents", /const d = decimalsOf\(code\)/.test(client))
+  check("  and amounts use that currency's decimals, so yen is not drawn with cents", (/const d = decimalsOf\(code\)/.test(client) || /return formatStripeMinor\(minor, currency \|\| "usd", appLocale\(\)\)/.test(client))) /* Changed on purpose (round 36): Stripe's own decimals for ISK, UGX, HUF and TWD, in lib/payments/money */
   /* Changed on purpose (currency round AM): one currency, the store's, every sale converted at its own day's rate; one no rate converts is counted apart, never added in. */
   check("the chart is one currency, and another is reported beside it rather than added in", /inStoreCurrency\(adminSupabase, creator\.id/.test(chart) && /unconverted/.test(chart) && /otherCurrencies/.test(chart) && !/currency: "usd",/.test(chart))
   check("the heading lost its subtitle", !/Your balance, sales and cash outs/.test(page))

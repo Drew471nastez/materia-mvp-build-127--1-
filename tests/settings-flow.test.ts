@@ -264,7 +264,10 @@ section("Upgrade opens and closes")
     /* Changed on purpose (the owner, 2026-12): Back goes back only when Settings is the page behind, and is Billing in place of the plans otherwise, so a later close of Settings never lands on the plans. */
     /<Link\s+href=\{BILLING_HREF\}\s+onClick=\{goBack\}/.test(upgrade) &&
       /const BILLING_HREF = "\/app\/settings\?tab=billing"/.test(upgrade) &&
-      /if \(previousPath\(\) === "\/app\/settings"\) moveLayer\("leave", \(\) => backThen\(\(\) => router\.replace\(BILLING_HREF\)\), false\)\s+else moveLayer\("leave", \(\) => router\.replace\(BILLING_HREF\), false\)/.test(upgrade),
+      /* Changed on purpose (round 36, the owner): another app page behind is gone back to and Billing opens over it, never a sheet over the plans (lib/billing/plans-exit.ts). */
+      /const way = billingFromPlans\(previousPath\(\), stepsOut, stepsOut \? pathStepsBack\(stepsOut\) : null\)/.test(upgrade) &&
+      /if \(way\.kind === "back"\) moveLayer\("leave", \(\) => backThen\(\(\) => router\.replace\(BILLING_HREF\)\), false\)/.test(upgrade) &&
+      /\} else moveLayer\("leave", \(\) => router\.replace\(BILLING_HREF\), false\)/.test(upgrade),
   )
   check(
     "X closes the plans and Settings with them: back past every Settings and plans entry to the page they were opened from, or that page in place (the owner, 2026-12)",

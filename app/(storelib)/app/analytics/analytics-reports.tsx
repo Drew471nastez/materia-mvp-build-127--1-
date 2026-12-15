@@ -357,7 +357,7 @@ function RowChange({ value, previous }: { value: number; previous: number | unde
   if (previous <= 0) return <span className="text-[12px] text-[#c4c7cf]">{value > 0 ? tt("New") : ""}</span>
   const pct = Math.round(((value - previous) / previous) * 100)
   if (pct === 0) return <span className="text-[12px] text-[#9ca3af]">0%</span>
-  /* A few people either side: written, in grey, with the count before it on hover; not coloured as a finding. */
+  // A few people either side: written, in grey, with the count before it on hover; not coloured as a finding.
   const quiet = smallChange(value, previous)
   return (
     <span

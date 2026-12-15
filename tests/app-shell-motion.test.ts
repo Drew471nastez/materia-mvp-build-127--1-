@@ -297,7 +297,7 @@ section("No page draws a picture of itself while it loads, inside or out")
      one Details panel, so its holds are drawn once, and its bank line too. */
   check("Payouts' chart, bank lines, holds, timeline and payout list draw their shapes, and its figures wait blurred, not the spinner",
     !/WaitingArea/.test(payouts) && !/animate-pulse/.test(payouts) && !/\[1, 2, 3\]\.map/.test(payouts)
-      && /<ShimmerChart height=\{192\} \/>/.test(payouts) && (payouts.match(/<ShimmerRows /g) ?? []).length === 3
+      && /<ShimmerChart height=\{192\} \/>/.test(payouts) && (payouts.match(/<ShimmerRows /g) ?? []).length === 4 /* Changed on purpose (round 36): a page of older payouts on its way from Stripe */
       && (payouts.match(/<Shimmer className=/g) ?? []).length === 2
       && (payouts.match(/loading \? "blur-\[2px\]" : "blur-0"/g) ?? []).length === 2)
   check("no grey bar pulses in Settings either", !/animate-pulse/.test(code("components/app/settings-form-new.tsx")))
