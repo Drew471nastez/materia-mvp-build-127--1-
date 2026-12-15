@@ -1914,6 +1914,8 @@ const SUITES = [
   "tests/materia-export-r79-sections.test.ts",
   /* A live website's cold read: the theme's 64 file groups asked of the data cache at once (one round trip, not eight), the database still eight at a time (lib/net/gate.ts), and the sold counts, shop facts and taxes started beside the files. */
   "tests/site-cold-read.test.ts",
+  /* Round 36: payouts in any currency. ISK and UGX counted as Stripe counts them (5 kr, never 500), forints written and paid out whole, the wallet converting Stripe's count, payout emails on the same writer, every payout in the list and the CSV past the first 100, the payout method read without changing the account for a view-only member, a refused payout currency said. Stripe is a stub. */
+  "tests/payouts-money-r36.test.ts",
 ]
 
 /**
