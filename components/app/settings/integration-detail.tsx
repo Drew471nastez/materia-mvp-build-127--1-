@@ -651,7 +651,7 @@ export function IntegrationDetail({ item, status, installed, tracking, trackingR
     place on the same flag (barShown); the bar is drawn only where there is
     none, and comes with the header's action (actionOut).
   */
-  const { bar: barShown, action: actionOut } = usePageBar(onBack ? backMark : null, actionsRef, barOn, listing)
+  const { bar: barShown, action: actionOut } = usePageBar(onBack ? backMark : null, actionsRef, barOn, listing ? mode.kind : "page")
   const pinned = actionOut
   const barAction = notifyOnly || !!verb ? "primary" : plan || installed ? "settings" : null
   const actions = (
@@ -1047,16 +1047,25 @@ const PIN_ROOM = 64
  * Both are read in the same callback and set in one update, so the link and
  * the bar's arrow change in the same frame.
  */
-function usePageBar(back: React.RefObject<HTMLElement | null> | null, actions: React.RefObject<HTMLElement | null>, on: boolean, /** Round 58: the listing and the installed page draw different actions; observed again when one gives way to the other. */ drawn = false): { bar: boolean; action: boolean } {
+function usePageBar(back: React.RefObject<HTMLElement | null> | null, actions: React.RefObject<HTMLElement | null>, on: boolean, /** Round 58: the listing and the installed page draw different actions; observed again when one gives way to the other, or when the listing's own action comes or goes (round 36). */ drawn: string = "page"): { bar: boolean; action: boolean } {
   const [state, setState] = React.useState({ bar: false, action: false })
   React.useEffect(() => {
     const act = actions.current
     const mark = back?.current ?? null
-    if (!on || !act || typeof IntersectionObserver === "undefined") {
+    /*
+      THE BACK NEEDS ONLY ITS OWN MARK (round 36, the owner: "as I scroll
+      down in an integration's page, the Back to integrations bar as it was
+      before"). This used to give up when the page had no header action to
+      watch, so a page with nothing to install (Courier tracking already on,
+      a listing with no Install) never brought its floating Back in at all.
+      Either one is enough to observe; the action simply stays false.
+    */
+    const first = mark ?? act
+    if (!on || !first || typeof IntersectionObserver === "undefined") {
       setState({ bar: false, action: false })
       return
     }
-    const root = act.closest<HTMLElement>("[data-integrations-scroll], [data-settings-sheet-scroll], .app-content-scroll")
+    const root = first.closest<HTMLElement>("[data-integrations-scroll], [data-settings-sheet-scroll], .app-content-scroll")
     const out = new Map<Element, boolean>()
     const io = new IntersectionObserver(
       (entries) => {
@@ -1064,13 +1073,13 @@ function usePageBar(back: React.RefObject<HTMLElement | null> | null, actions: R
           const top = e.rootBounds?.top ?? 0
           out.set(e.target, !e.isIntersecting && e.boundingClientRect.bottom <= top + 0.5)
         }
-        const action = out.get(act) ?? false
+        const action = act ? (out.get(act) ?? false) : false
         const bar = mark ? (out.get(mark) ?? false) : action
         setState((s) => (s.bar === bar && s.action === action ? s : { bar, action }))
       },
       { root, threshold: 0, rootMargin: `-${PIN_ROOM}px 0px 0px 0px` },
     )
-    io.observe(act)
+    if (act) io.observe(act)
     if (mark) io.observe(mark)
     return () => io.disconnect()
   }, [back, actions, on, drawn])
