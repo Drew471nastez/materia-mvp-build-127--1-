@@ -8,6 +8,7 @@ import { disputedInStore, taxYearsInUsd, type TaxYear } from "@/lib/money/payout
 import { getStorelibPaymentsStatus, statusFactsOf } from "@/lib/payments/stripe/status"
 import { payoutsReadKey, readPayoutsKept } from "@/lib/payments/payouts-read-cache"
 import { allPages } from "@/lib/payments/paged-read"
+import { payoutCursor, payoutRowOf } from "@/lib/payments/payout-pages"
 
 /*
   ONE READ PER PERSON EVERY HALF MINUTE, AND "UNAVAILABLE" IS NOT "NOTHING".
@@ -37,8 +38,17 @@ export async function GET(request?: Request) {
       return NextResponse.json({ payouts: [], balance: null, balanceCurrency: null, upcoming: [] })
     }
 
+    /* The page after a payout (lib/payments/payout-pages): only the list, read straight from Stripe, never kept. */
+    const params = request ? new URL(request.url).searchParams : null
+    if (params?.has("after")) {
+      const after = payoutCursor(params.get("after"))
+      if (!after) return NextResponse.json({ error: "Not a payout." }, { status: 400 })
+      const page = await stripe.payouts.list({ limit: 100, starting_after: after, expand: ["data.destination"] }, { stripeAccount: stripeAccountId })
+      return NextResponse.json({ payouts: page.data.map(payoutRowOf), hasMore: page.has_more === true }, { headers: { "Cache-Control": "no-store" } })
+    }
+
     /* Per person, per store, per account: a team member's answer is theirs, and a new account is a new key. */
-    const fresh = request ? new URL(request.url).searchParams.get("fresh") === "1" : false
+    const fresh = params?.get("fresh") === "1"
     const { body, cached } = await readPayoutsKept(payoutsReadKey(who.userId, creator.id, stripeAccountId), () => readPayouts(adminSupabase, creator), { fresh })
     if (cached) return NextResponse.json({ ...body, cached: true })
     return NextResponse.json(body)
@@ -100,33 +110,9 @@ async function readPayouts(
   const balanceCurrency = picked?.currency ?? ((accountResult as any)?.default_currency || null)
   const upcoming = balanceCurrency ? upcomingByDay(pendingResult.data as any[], balanceCurrency) : []
 
-  const payouts = payoutsResult.data.map((p) => {
-    // Extract readable destination string
-    let destination: string | null = null
-    const dest = p.destination as any
-    if (dest) {
-      if (typeof dest === "string") {
-        destination = null
-      } else if (dest.last4) {
-        const bankName = dest.bank_name || dest.institution_name || null
-        destination = bankName ? `${bankName} ••••${dest.last4}` : `Bank account ••••${dest.last4}`
-      }
-    }
-
-    return {
-      id: p.id,
-      amount: p.amount,
-      currency: p.currency,
-      status: p.status,
-      // arrival_date is a Unix timestamp (seconds)
-      arrival_date: p.arrival_date ?? null,
-      created: p.created,
-      method: p.method,
-      type: p.type,
-      description: p.description ?? null,
-      destination,
-    }
-  })
+  const payouts = payoutsResult.data.map(payoutRowOf)
+  /* More than one page: the list fetches the rest as it is paged, the file reads them all (lib/payments/payout-pages). */
+  const payoutsHasMore = (payoutsResult as { has_more?: boolean }).has_more === true
 
   const balance = balanceResult
     ? {
@@ -167,7 +153,7 @@ async function readPayouts(
 
   /* Only present when a Stripe read fell back: which parts the page should keep from before rather than show as empty. */
   const unavailable = Object.keys(missed).length ? missed : undefined
-  return { payouts, balance, balanceCurrency, upcoming, payoutScheduleInterval, payoutScheduleDelay, accountStatus, paymentsStatus, disputeData, taxData, ...(unavailable ? { unavailable } : {}) }
+  return { payouts, payoutsHasMore, balance, balanceCurrency, upcoming, payoutScheduleInterval, payoutScheduleDelay, accountStatus, paymentsStatus, disputeData, taxData, ...(unavailable ? { unavailable } : {}) }
 }
 
 /** The longest one Stripe read may hold this answer. */

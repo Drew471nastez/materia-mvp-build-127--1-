@@ -67,7 +67,6 @@ import { StorelibPaymentsInline } from "@/components/app/settings/storelib-payme
   routes refuse those for them anyway.
 */
 const PayoutsManage = createContext(true);
-import { formatCurrency } from "@/lib/markets/money";
 import { createPortal } from "react-dom";
 import {
   AreaChart,
@@ -105,7 +104,8 @@ import { DateRangePicker } from "@/components/app/date-range-picker";
 import { HelpLabel } from "@/components/app/help-label";
 import { ResponsiveActionMenu, type ActionMenuItem } from "@/components/ui/responsive-action-menu";
 import { accentDepth, criticalDepth, primaryDepth, secondaryDepth } from "@/components/ui/depth-button";
-import { decimalsOf } from "@/lib/payments/money";
+import { decimalsOf, formatStripeMinor, plainStripeMinor } from "@/lib/payments/money";
+import { allPayoutPages, mergePayoutPages } from "@/lib/payments/payout-pages";
 import { pickBalance } from "@/lib/payments/display-currency";
 import { forgetOverview, warmOverview } from "@/lib/payments/overview-cache";
 import { RowMenuButton, StatusBadge, card, iconButton } from "@/app/(storelib)/app/orders/order-parts";
@@ -200,12 +200,13 @@ interface ChartPoint {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/** An amount in its own currency, with that currency's decimals (0 for yen, 2 for lei and dollars). */
+/**
+ * An amount in its own currency, with that currency's decimals (0 for yen, 2 for lei and dollars), counted as
+ * Stripe counts it: 500 ISK from Stripe is 5 kr, and forints are written whole (lib/payments/money).
+ * "25.00 lei" as Orders and the receipt write it, never "RON 25.00" (lib/markets/money formatCurrency).
+ */
 function fmt(minor: number, currency = "usd") {
-  const code = (currency || "usd").toUpperCase();
-  const d = decimalsOf(code);
-  /* "25.00 lei" as Orders and the receipt write it, never "RON 25.00" (lib/markets/money formatCurrency). */
-  return formatCurrency(minor / 10 ** d, code, appLocale(), { minimumFractionDigits: d, maximumFractionDigits: d });
+  return formatStripeMinor(minor, currency || "usd", appLocale());
 }
 
 /**
@@ -233,17 +234,21 @@ function feeRuleOf(amountMinor: number, feeMinor: number, currency: string, prod
   return null
 }
 
+/** A chart axis figure in the page's language, with the currency's mark: "$1.2K", "1,2 k €". */
 function fmtCompact(minor: number, currency = "usd") {
-  const val = minor / 10 ** decimalsOf(currency);
-  if (val >= 1_000_000)
-    return `${(val / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
-  if (val >= 1_000) return `${(val / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
-  return new Intl.NumberFormat(appLocale(), {
-    style: "currency",
-    currency: currency.toUpperCase(),
-    minimumFractionDigits: 0,
-    maximumFractionDigits: val % 1 === 0 ? 0 : 2,
-  }).format(val);
+  const code = (currency || "usd").toUpperCase();
+  const val = minor / 10 ** decimalsOf(code);
+  try {
+    return new Intl.NumberFormat(appLocale(), {
+      style: "currency",
+      currency: code,
+      notation: "compact",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: Math.abs(val) >= 1_000 || val % 1 === 0 ? 1 : 2,
+    }).format(val);
+  } catch {
+    return fmt(minor, code);
+  }
 }
 
 /** A day from Stripe (YYYY-MM-DD) as people read it: "Oct 12". */
@@ -2326,7 +2331,7 @@ function downloadCsv(filename: string, rows: string[][]): void {
 
 function exportOrdersCsv(orders: OrderPayment[], currency: string): void {
   /* Each sale in the currency it was charged in, with that currency's decimals, and the currency in its own column. */
-  const plain = (minor: number, c: string) => (minor / 10 ** decimalsOf(c)).toFixed(decimalsOf(c));
+  const plain = (minor: number, c: string) => plainStripeMinor(minor, c);
   const rows: string[][] = [
     [tt("Date"), tt("Order ID"), tt("Product"), tt("Customer Email"), tt("Amount"), tt("Currency"), tt("Status"), tt("Refunded Amount")],
     ...orders.map((o) => {
@@ -2346,16 +2351,23 @@ function exportOrdersCsv(orders: OrderPayment[], currency: string): void {
   downloadCsv(`earnings-${new Date().toISOString().split("T")[0]}.csv`, rows);
 }
 
-/** The payouts file. False when there was nothing to put in it. */
-async function exportPayoutsCsv(): Promise<boolean> {
-  const r = await fetch("/api/stripe/payouts");
+/** One page of payouts from /api/stripe/payouts: the first (after null), or the page after a payout. */
+async function payoutPage(after: string | null): Promise<{ payouts: StripePayout[]; hasMore: boolean }> {
+  const r = await fetch(after ? `/api/stripe/payouts?after=${encodeURIComponent(after)}` : "/api/stripe/payouts");
   const json = await r.json();
-  if (!json.payouts?.length) return false;
+  if (!r.ok || json.error || json.unavailable?.payouts) throw new Error("payouts read failed");
+  return { payouts: Array.isArray(json.payouts) ? json.payouts : [], hasMore: (after ? json.hasMore : json.payoutsHasMore) === true };
+}
+
+/** The payouts file, every payout and not only the latest 100 (lib/payments/payout-pages). False when there was nothing to put in it. */
+async function exportPayoutsCsv(): Promise<boolean> {
+  const { payouts } = await allPayoutPages(payoutPage);
+  if (!payouts.length) return false;
   const rows: string[][] = [
     [tt("Date"), tt("Amount"), tt("Currency"), tt("Status"), tt("Arrival Date"), tt("Destination")],
-    ...json.payouts.map((p: any) => [
+    ...payouts.map((p: any) => [
       new Date(p.created * 1000).toLocaleDateString(appLocale(), zoned()),
-      (p.amount / 10 ** decimalsOf(p.currency || "usd")).toFixed(decimalsOf(p.currency || "usd")),
+      plainStripeMinor(p.amount, p.currency || "usd"),
       p.currency.toUpperCase(),
       p.status,
       p.arrival_date
@@ -3194,6 +3206,11 @@ function PayoutsHistoryList({
     );
   }
 
+  /* A page past the payouts held: the next hundred are on their way from Stripe. */
+  if (!visiblePayouts.length) {
+    return <ShimmerRows rows={3} rowHeight={56} cols={["30%", "18%", "12%"]} />;
+  }
+
   const arrival = (p: StripePayout) =>
     p.arrival_date ? (p.status === "paid" ? tt("Arrived {arrival_date}", { arrival_date: fmtArrival(p.arrival_date) }) : tt("Due {arrival_date}", { arrival_date: fmtArrival(p.arrival_date) })) : null;
 
@@ -3423,6 +3440,9 @@ export function PayoutsClient({
   /* The last refresh did not get everything from Stripe: the page shows what it had, with a quiet note. */
   const [refreshStale, setRefreshStale] = useState(false);
   const payoutsShown = useRef(false);
+  /* Stripe has payouts older than the ones held: the list fetches the next hundred as it is paged to them. */
+  const [payoutsMore, setPayoutsMore] = useState(false);
+  const payoutPagesRef = useRef<{ rows: StripePayout[] | null; more: boolean; loading: boolean }>({ rows: null, more: false, loading: false });
   /* Raised by a notice or Update bank: opens the Storelib Payments card's account form on this page. */
   const [manageRequest, setManageRequest] = useState(0);
   /* A notice opens Stripe's setup for what is still due. Update bank does not. */
@@ -3501,7 +3521,11 @@ export function PayoutsClient({
       const missing = (json.unavailable ?? {}) as { payouts?: boolean; balance?: boolean; account?: boolean; pending?: boolean };
       setRefreshStale(!!(missing.payouts || missing.balance || missing.account || missing.pending));
       if (!missing.payouts) {
-        setPayoutRows(Array.isArray(json.payouts) ? json.payouts : []);
+        /* The fresh first page with the older pages already fetched, so a refresh does not take them away. */
+        const merged = mergePayoutPages<StripePayout>(Array.isArray(json.payouts) ? json.payouts : [], json.payoutsHasMore === true, payoutPagesRef.current.rows, payoutPagesRef.current.more);
+        payoutPagesRef.current = { ...payoutPagesRef.current, rows: merged.rows, more: merged.hasMore };
+        setPayoutRows(merged.rows);
+        setPayoutsMore(merged.hasMore);
         setPayoutsLoadError(null);
         payoutsShown.current = true;
       } else if (!payoutsShown.current) {
@@ -3557,6 +3581,25 @@ export function PayoutsClient({
   }, []);
   const payoutCount = payoutRows?.length ?? 0;
 
+  /* The next hundred payouts, after the oldest one held. A failure leaves the list as it is; paging back here tries again. */
+  const loadMorePayouts = useCallback(async () => {
+    const held = payoutPagesRef.current;
+    const last = held.rows?.[held.rows.length - 1];
+    if (held.loading || !held.more || !last) return;
+    payoutPagesRef.current = { ...held, loading: true };
+    try {
+      const next = await payoutPage(last.id);
+      const now = payoutPagesRef.current;
+      const seen = new Set((now.rows ?? []).map((p) => p.id));
+      const rows = [...(now.rows ?? []), ...next.payouts.filter((p) => !seen.has(p.id))];
+      payoutPagesRef.current = { rows, more: next.hasMore && next.payouts.length > 0, loading: false };
+      setPayoutRows(rows);
+      setPayoutsMore(payoutPagesRef.current.more);
+    } catch {
+      payoutPagesRef.current = { ...payoutPagesRef.current, loading: false };
+    }
+  }, []);
+
   const openOrderDetails = useCallback((order: OrderPayment, refund = false) => {
     setRefundOnOpen(refund);
     setSelectedOrder(order);
@@ -3566,7 +3609,9 @@ export function PayoutsClient({
     ? initialOrders
     : initialOrders.filter((o) => o.status === salesFilter);
   const listLength = recentTab === "sales" ? filteredOrders.length : recentTab === "tips" ? initialTips.length : payoutCount;
-  const pageCount = Math.max(1, Math.ceil(listLength / PAGE_SIZE));
+  /* One page past the payouts held while Stripe has more, so Next stays on; it is fetched as the last held page opens. */
+  const morePage = recentTab === "payouts" && payoutsMore ? 1 : 0;
+  const pageCount = Math.max(1, Math.ceil(listLength / PAGE_SIZE) + morePage);
   const pagedOrders = filteredOrders.slice(recentPage * PAGE_SIZE, recentPage * PAGE_SIZE + PAGE_SIZE);
 
   // Smooth crossfade: gentle fade out, swap data, fade back in
@@ -3582,6 +3627,9 @@ export function PayoutsClient({
     }, 150);
   }, []);
   const changePage = (next: number) => smoothSwitch(() => setRecentPage(next));
+  useEffect(() => {
+    if (recentTab === "payouts" && payoutsMore && (recentPage + 1) * PAGE_SIZE >= payoutCount) void loadMorePayouts();
+  }, [recentTab, recentPage, payoutsMore, payoutCount, loadMorePayouts]);
 
   /* The overview the account panel needs, fetched while the page is being read rather than on the press. */
   useEffect(() => {
@@ -4174,7 +4222,7 @@ export function PayoutsClient({
         {listLength > 0 ? (
           <div className="flex h-12 items-center justify-between gap-3 border-t border-[#eef0f2] bg-[#fafafb] pl-4 pr-1.5 md:h-11 md:pr-3">
             <span className="text-[12px] tabular-nums text-[#6b7280]">
-              {tt("{from}–{to} of {value}", { from, to, value: listLength.toLocaleString(appLocale()) })}
+              {tt("{from}–{to} of {value}", { from, to, value: `${listLength.toLocaleString(appLocale())}${morePage ? "+" : ""}` })}
             </span>
             <div className="flex items-center md:gap-1">
               <Press aria-label={tt("Previous page")} look={LOOK_ARROW} disabled={recentPage <= 0} onClick={() => changePage(Math.max(0, recentPage - 1))}>

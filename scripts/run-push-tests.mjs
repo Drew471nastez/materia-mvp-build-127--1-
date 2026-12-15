@@ -1918,6 +1918,8 @@ const SUITES = [
   "tests/explore-mix-r36.test.ts",
   /* Round 36: the plans page and the Settings sheet never stack (lib/billing/plans-exit): Billing from the plans goes back to Settings, or back past the plans and opens Billing over the app page behind, or replaces the plans on a cold open; the plans layer draws nothing under a caught Settings sheet, rendered with the suites' next/navigation. */
   "tests/billing-sheet-r36.test.ts",
+  /* Round 36: payouts in any currency. ISK and UGX counted as Stripe counts them (5 kr, never 500), forints written and paid out whole, the wallet converting Stripe's count, payout emails on the same writer, every payout in the list and the CSV past the first 100, the payout method read without changing the account for a view-only member, a refused payout currency said. Stripe is a stub. */
+  "tests/payouts-money-r36.test.ts",
 ]
 
 /**
