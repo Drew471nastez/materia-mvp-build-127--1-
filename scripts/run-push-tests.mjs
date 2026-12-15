@@ -829,6 +829,8 @@ const SUITES = [
   "tests/editor-hunt-r91.test.ts",
   /* Round 91: a replaced domain keeps serving until the new one verifies, then redirects for 30 days. */
   "tests/domains-replace-r91.test.ts",
+  /* Round 36: connecting a domain. The provider read from the nameservers opens its own steps, each record says which address it is for, a domain waiting for its records is checked again by itself on the slowing pace without a red box over the page, a failed check says whether something is in the way or it is only waiting, and the recommended address counts as ours while a certificate is issued. */
+  "tests/domain-connect-r36.test.ts",
   "tests/ledger-awaiting-rate-r91.test.ts",
   /* OnePage tips on the seller's balance (part 471): a paid tip is one sale on the ledger (amount less the fee Stripe kept, in the wallet's currency), posted once whichever of the webhook and the visitor's return comes first; a refund or a dispute takes it back as an order's does; part 471 posts the tips from before once; Payouts lists them as "Tip from <name or Anonymous>". */
   "tests/tips-ledger.test.ts",

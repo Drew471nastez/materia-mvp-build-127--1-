@@ -153,6 +153,37 @@ export function registrarById(id: string | null | undefined): Registrar {
   return REGISTRARS.find((r) => r.id === id) ?? REGISTRARS[REGISTRARS.length - 1]
 }
 
+/**
+ * Where a domain's records are kept, read from its nameservers: the records have to be added there, whoever sold
+ * the name (a Namecheap domain on Cloudflare's nameservers is edited at Cloudflare). Null when they name nobody we
+ * have steps for. Each pattern is the provider's own nameserver domain.
+ */
+const NAMESERVERS: readonly [RegistrarId, RegExp][] = [
+  ["godaddy", /(^|\.)domaincontrol\.com$/],
+  ["namecheap", /(^|\.)registrar-servers\.com$/],
+  ["cloudflare", /(^|\.)ns\.cloudflare\.com$/],
+  /* Google Domains moved to Squarespace and kept its nameservers. */
+  ["squarespace", /(^|\.)(squarespacedns\.com|googledomains\.com)$/],
+  ["porkbun", /(^|\.)porkbun\.com$/],
+  ["hostinger", /(^|\.)(dns-parking\.com|hostinger\.[a-z.]+)$/],
+  ["ionos", /(^|\.)ui-dns\.(com|de|org|biz)$/],
+  ["wix", /(^|\.)wixdns\.net$/],
+  ["ovh", /(^|\.)(ovh\.(net|ca)|anycast\.me)$/],
+  ["route53", /(^|\.)awsdns-\d+\.(com|net|org|co\.uk)$/],
+  ["namesilo", /(^|\.)dnsowl\.com$/],
+  ["hetzner", /(^|\.)(ns\.hetzner\.(com|de)|your-server\.de|second-ns\.(com|de))$/],
+  ["infomaniak", /(^|\.)infomaniak\.(ch|com)$/],
+]
+
+export function registrarFromNameservers(nameservers: readonly string[]): Exclude<RegistrarId, "other"> | null {
+  const names = nameservers.map(tidy).filter(Boolean)
+  if (!names.length) return null
+  for (const [id, pattern] of NAMESERVERS) {
+    if (names.some((n) => pattern.test(n))) return id as Exclude<RegistrarId, "other">
+  }
+  return null
+}
+
 /** The name field as this registrar wants it typed: "@" for the domain itself, or empty. */
 export function hostFor(registrar: Registrar, record: Pick<DnsRecord, "name">): string {
   return record.name === "@" || record.name === "" ? registrar.apex : record.name
@@ -299,4 +330,20 @@ export function fixesFor(
   const aConflict = all.some((c) => c.type === "A" && c.state === "conflict")
   out.push(...warnings.filter((w) => !(aConflict && /\bA records\b/.test(w) && !/AAAA/.test(w))))
   return [...new Set(out)]
+}
+
+/**
+ * The line a check that did not pass opens with. Something else still on a record is said as that (it does not go
+ * away by waiting); records only partly there, and none at all, as waiting.
+ */
+export function pendingMessage(checks: RecordCheck[] | null | undefined): string {
+  const all = checks ?? []
+  if (all.some((c) => c.state === "conflict")) return tt("A record still points somewhere else. Change it as shown below, then check again.")
+  if (all.some((c) => c.state === "found")) return tt("Some records are in. Still waiting for the rest to show.")
+  return tt("The records are not showing yet. DNS changes can take from a few minutes to a day to reach everyone.")
+}
+
+/** A domain whose records have not passed yet: what the Domains screens check on their own (a certificate being issued has its own pace). */
+export function isWaitingForDns(status: string | null | undefined): boolean {
+  return status === "pending" || status === "verifying"
 }

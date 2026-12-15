@@ -7,7 +7,7 @@ import type { SettingsContext } from "./types"
 import { DnsSetup, type DnsCheckResult } from "@/components/domains/dns-setup"
 import { afterTakeOver } from "@/lib/custom-domains/replace"
 import { CNAME_TARGET, DEFAULT_A, type DnsRecord } from "@/lib/custom-domains/hostname"
-import type { RecordCheck } from "@/lib/custom-domains/dns-help"
+import { isWaitingForDns, type RecordCheck, type RegistrarId } from "@/lib/custom-domains/dns-help"
 import { cn } from "@/lib/utils"
 import { handleProblem, normalizeHandle } from "@/lib/website-builder/site-address"
 import { tt } from "@/lib/i18n/text"
@@ -103,7 +103,9 @@ export function DomainSettings({ ctx }: { ctx: SettingsContext }) {
   const [checking, setChecking] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
   /* The last check of each domain: its line, a status per record, and what to fix. */
-  const [checked, setChecked] = useState<Record<string, { result: DnsCheckResult; checks: RecordCheck[] | null; fixes: string[] }>>({})
+  const [checked, setChecked] = useState<Record<string, { result: DnsCheckResult | null; checks: RecordCheck[] | null; fixes: string[] }>>({})
+  /* Where each domain's records are kept, from its nameservers (the verify route's dnsHost). */
+  const [dnsHosts, setDnsHosts] = useState<Record<string, RegistrarId | null>>({})
   /* One website domain is replaced by a new one, which takes over once it is connected
      (lib/custom-domains/replace.ts); a creator who connected several in Settings adds
      alongside them, and manages them there. */
@@ -169,8 +171,10 @@ export function DomainSettings({ ctx }: { ctx: SettingsContext }) {
         issues?: string[]
         warnings?: string[]
         replaced?: string[]
+        dnsHost?: RegistrarId | null
       }
       if (!res.ok) throw new Error(r.error || tt("Could not check the DNS records"))
+      if (r.dnsHost !== undefined) setDnsHosts((all) => ({ ...all, [d.id]: r.dnsHost ?? null }))
       const message = r.verified
         ? r.sslPending
           ? tt("DNS is right. The certificate is being issued, which usually takes a few minutes.")
@@ -183,8 +187,11 @@ export function DomainSettings({ ctx }: { ctx: SettingsContext }) {
         )
         if (!r.sslPending) setNote(message)
       }
-      /* Asked by itself and still waiting: the line under the records stays as the last press left it. */
-      if (quiet && !r.verified) return
+      /* Asked by itself and still waiting: each record's status is the new one, the line and fixes under them stay as the last press left them. */
+      if (quiet && !r.verified) {
+        if (Array.isArray(r.checks)) setChecked((all) => ({ ...all, [d.id]: { result: all[d.id]?.result ?? null, fixes: all[d.id]?.fixes ?? [], checks: r.checks ?? null } }))
+        return
+      }
       setChecked((all) => ({
         ...all,
         [d.id]: {
@@ -222,6 +229,23 @@ export function DomainSettings({ ctx }: { ctx: SettingsContext }) {
     /* Slower the longer it waits (round 54, lib/ui/slowing-poll.ts). */
     return slowingPoll(tick, 12000)
   }, [securing])
+
+  /*
+    THE RECORDS, FOLLOWED TOO (round 36). A domain still waiting for its
+    records is asked about once as the page opens (which also says where its
+    DNS is kept) and then on the same slowing pace, so each record turns
+    Found and the domain moves on without Check DNS being pressed again.
+  */
+  const waitingDns = (domains ?? []).filter((d) => isWaitingForDns(d.status)).map((d) => d.id).join(",")
+  useEffect(() => {
+    if (!waitingDns) return
+    const tick = () => {
+      if (document.visibilityState !== "visible") return
+      for (const d of lastDomains ?? []) if (isWaitingForDns(d.status)) void checkRef.current(d, true)
+    }
+    tick()
+    return slowingPoll(tick, 20000)
+  }, [waitingDns])
 
   return (
     <>
@@ -276,6 +300,8 @@ export function DomainSettings({ ctx }: { ctx: SettingsContext }) {
                       result={checked[d.id]?.result ?? null}
                       fixes={checked[d.id]?.fixes ?? []}
                       tone={look}
+                      detectedRegistrar={dnsHosts[d.id] ?? null}
+                      autoCheck
                       /* Connect's button, so the light look's sheet turns both over together (round 58: Check DNS was dark words on a dark fill). */
                       checkClassName={cn(primaryButtonClass, "md:h-10")}
                     />
