@@ -24,17 +24,26 @@ import type { SiteData } from "@/lib/storelib-theme/compat/site"
 import type { StoredSection } from "@/lib/storelib-theme/compat/page"
 import type { SectionInstance } from "@/lib/website-builder/types"
 import { cachedOriginalProducts, cachedTranslations } from "./server"
-import { marketPricing, siteLanguages, type LiveMarket, type SiteLanguages } from "./live"
+import { siteLanguages, type LiveMarket, type SiteLanguages } from "./live"
 import { cachedRates } from "./fx-server"
 import { pricingFor } from "./pricing"
 import { commerceInMarket, compatPrices, compatShop, shownCents, themeCountries } from "./compat-prices"
 import { localizeMenus, localizeSections, translationMap, valueFor, type TranslationMap } from "./translate"
 import { linkLanguageScript } from "./link-script"
+import { siteSpeedOff } from "@/lib/website-builder/site-speed"
 import { compatCardIn, compatCollectionIn, compatFields, compatThemeWords, compatUiWords } from "./compat-fields"
 
 export { compatFields }
 
 type O = Record<string, unknown>
+
+/** The held answers a site is put in its languages and market from. A test hands in its own (tests/site-speed-r92.test.ts). */
+export const localizeReads = {
+  rates: () => cachedRates(),
+  translations: (creatorId: string, locale: string) => cachedTranslations(creatorId, locale),
+  originals: (creatorId: string) => cachedOriginalProducts(creatorId),
+}
+
 
 /**
  * The site for one request: in `locale` (null: the website's own
@@ -42,7 +51,7 @@ type O = Record<string, unknown>
  * country is in a market that shows its own (null: the store's prices).
  * Untouched for a store with one language and no such market.
  */
-export async function localizeCompatSite(site: SiteData, locale: string | null, market: string | null = null, visitorCountry: string | null = null, asked?: Promise<SiteLanguages | undefined>): Promise<SiteData> {
+export async function localizeCompatSite(site: SiteData, locale: string | null, market: string | null = null, visitorCountry: string | null = null, asked?: Promise<SiteLanguages | undefined>, timing?: { readsDone?: () => void }): Promise<SiteData> {
   /* `asked`: the same read, started by the caller beside the site's own (app/api/site-theme/site). */
   const langs = (asked ? await asked.catch(() => undefined) : undefined) ?? (await siteLanguages(site.creatorId))
   const base = site.shop.currency ?? "USD"
@@ -54,9 +63,32 @@ export async function localizeCompatSite(site: SiteData, locale: string | null, 
     asks too). Without this it had a single country and the theme hid it.
   */
   const marketsFor = langs.saved ? langs.markets : []
-  const pricing = market && langs.saved ? await marketPricing(site.creatorId, market, base) : null
+  const code = langs.saved ? (locale && langs.others.find((l) => l.toLowerCase() === locale.toLowerCase())) || null : null
+  /*
+    EVERY READ THAT NEEDS ONLY THE LANGUAGES, ASKED AT ONCE (round 92). The
+    rates, the market's prices (which asked for the languages a second time,
+    then the rates again), the translations and the products shown in their
+    own words were each asked after the one before had answered: five held
+    answers in a row, measured live as 190 to 370 ms of "localize" in every
+    page an imported theme draws (Server-Timing on andrewrullz.storelib.com).
+    Each is a held answer of its own, unchanged; only the waiting is shared.
+    STORELIB_SITE_SPEED_OFF=1 asks them one after another again (lib/website-builder/site-speed.ts).
+  */
+  const reads = localizeReads
+  const now = <T,>(read: () => Promise<T>): (() => Promise<T>) => {
+    if (siteSpeedOff()) return read
+    const p = read()
+    p.catch(() => {})
+    return () => p
+  }
+  const ratesAsked = marketsFor.length > 0 ? now(() => reads.rates().catch(() => null)) : null
+  /* In the default language, every translation into it is laid over (an English theme on a Spanish store reads Spanish): the theme's own words among them (lib/markets/detect-language.ts defaultLanguageScope). */
+  const rowsAsked = langs.saved ? now(() => reads.translations(site.creatorId, code ?? langs.defaultLanguage).catch(() => [])) : null
+  const originalsAsked = langs.saved ? now(() => reads.originals(site.creatorId).catch(() => [] as string[])) : null
+  /* A market's prices: its own entry in the languages already read, at the same rates as the selector's (lib/markets/live.ts marketPricing, without asking for either again). */
+  const pricing = market && langs.saved && ratesAsked ? pricingFor(langs.markets.find((m) => m.id === market), base, await ratesAsked()) : null
   /* Each country in its market's currency only while that converts today (fresh rates, or the store's own rate for it); else the store's. */
-  const rates = marketsFor.length > 0 ? await cachedRates().catch(() => null) : null
+  const rates = ratesAsked ? await ratesAsked() : null
   const converting = marketsFor.filter((m) => pricingFor(m, base, rates))
   const { countries: shownCountries, country: shownCountry } = themeCountries({ markets: converting, base, marketId: pricing?.market.id ?? null, visitorCountry, homeCountry: langs.homeCountry, fresh: converting.length > 0 })
   /* A store that never saved Markets and languages: its theme's own language, every country, its own prices. */
@@ -65,7 +97,6 @@ export async function localizeCompatSite(site: SiteData, locale: string | null, 
     return { ...site, i18n: { ...(site.i18n ?? {}), locale: own, defaultLanguage: own, languages: [own], countries: shownCountries, ...(shownCountry ? { country: { ...shownCountry, currency: base } } : {}) } }
   }
   const all = [langs.defaultLanguage, ...langs.others]
-  const code = (locale && langs.others.find((l) => l.toLowerCase() === locale.toLowerCase())) || null
   const i18n: NonNullable<SiteData["i18n"]> = {
     ...(site.i18n ?? {}),
     locale: code ?? langs.defaultLanguage,
@@ -75,8 +106,9 @@ export async function localizeCompatSite(site: SiteData, locale: string | null, 
     ...(shownCountry ? { country: shownCountry } : {}),
   }
 
-  /* In the default language, every translation into it is laid over (an English theme on a Spanish store reads Spanish): the theme's own words among them (lib/markets/detect-language.ts defaultLanguageScope). */
-  const rows = code ? await cachedTranslations(site.creatorId, code).catch(() => []) : await cachedTranslations(site.creatorId, langs.defaultLanguage).catch(() => [])
+  const rows = (await rowsAsked?.()) ?? []
+  /* For Server-Timing (app/api/site-theme/site): the reads are in, what follows is this server's own work. */
+  timing?.readsDone?.()
   const map: TranslationMap = translationMap(rows.filter((r) => r.status === "approved"))
   /* THE THEME'S OWN WORDS (`| t`) as the store translated them, each only while written for the theme's word as it is now (the builder's canvas asks the same function). */
   const themeWords = map.size ? compatThemeWords(site.theme.defaultWords(), map) : {}
@@ -91,7 +123,7 @@ export async function localizeCompatSite(site: SiteData, locale: string | null, 
 
   const opts = { approvedOnly: true, fresh: true }
   const { fieldsOf, blockFieldsOf } = compatFields(site.theme)
-  const original = new Set(await cachedOriginalProducts(site.creatorId).catch(() => [] as string[]))
+  const original = new Set((await originalsAsked?.()) ?? [])
   const pages: Record<string, StoredSection[]> = {}
   for (const [key, list] of Object.entries(site.pages)) pages[key] = map.size ? (localizeSections(list as unknown as SectionInstance[], map, fieldsOf, blockFieldsOf, opts) as unknown as StoredSection[]) : list
   const card = <T extends { id: string; settings: O; descriptionHtml?: string }>(c: T): T => {

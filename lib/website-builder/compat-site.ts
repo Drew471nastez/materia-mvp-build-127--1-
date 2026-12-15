@@ -77,6 +77,7 @@ import { blogFor, readLivePost, readPreviewPost, siteBlogRedirect } from "@/lib/
 import { readLadder } from "@/lib/supabase/missing-memory"
 import { readTwice } from "@/lib/onepage/bounded-read"
 import { inTime, inTimeOrThrow } from "@/lib/net/in-time"
+import { firstFiles, siteSpeedOff } from "./site-speed"
 import { refsOn, resolveFileRows, withRefColumn } from "./theme-file-refs"
 
 /*
@@ -678,7 +679,23 @@ async function compatSiteFresh(name: string, host: string, previewToken: string 
   const heldKey = release ? `${row.id}:release:${release.id}` : rowsKey
   let rows = draft ? null : rowsHeld.get(heldKey) ?? null
   /* A release's files that do not come within RELEASE_FILES_MS are read from the rows (bounded too, LIVE_FILES_BOUND); the blobs' read goes on behind and fills the cache for the next page. */
-  const readFiles = async (): Promise<Record<string, string>> => (release ? (await inTime(releaseFiles(release.manifest), patient ? PATIENT_MS : RELEASE_FILES_MS, null)).value : null) ?? liveFiles(admin, row.id, rowsKey, siteTags, patient)
+  /*
+    AND A RELEASE THAT IS LATE IS STILL ASKED (round 92, ./site-speed.ts). Its
+    read was let go when the rows were asked, so a release whose files came a
+    moment after RELEASE_FILES_MS was never drawn: the page waited on a rows
+    read of every file instead, and with the database slow that read missed
+    too ("site unavailable: theme files: no answer in 2451ms"). Both are now
+    raced, and the first with files is drawn; the rows' failure is thrown as
+    it was.
+  */
+  const readFiles = async (): Promise<Record<string, string>> => {
+    if (!release) return liveFiles(admin, row.id, rowsKey, siteTags, patient)
+    const blobs = releaseFiles(release.manifest)
+    const first = await inTime(blobs, patient ? PATIENT_MS : RELEASE_FILES_MS, null)
+    if (first.value) return first.value
+    if (!first.late || siteSpeedOff()) return liveFiles(admin, row.id, rowsKey, siteTags, patient)
+    return firstFiles(blobs, liveFiles(admin, row.id, rowsKey, siteTags, patient))
+  }
   const readPages = release
     ? async () => pageRowsOf(release.manifest)
     : () => siteRead("pages", (signal) => admin.from("store_theme_pages").select((draft ? "page_key, sections, draft_sections" : "page_key, sections") as "page_key, sections, draft_sections").eq("install_id", row.id).abortSignal(signal), patient ? PATIENT_READ : undefined)
