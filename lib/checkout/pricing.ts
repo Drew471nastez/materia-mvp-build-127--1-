@@ -122,7 +122,8 @@ export interface PricedVariant {
   AN OPTION WITH A LIMIT SELLS UP TO IT. The editor has let a creator set
   "Max purchases" on each variant, and the product page read it, but nothing
   counted: the fiftieth of fifty sold the fifty first. Completed orders for
-  the option are counted here, before anything is charged. A count that
+  the option, and those only partly refunded, are counted here, before
+  anything is charged. A count that
   cannot be read sells rather than refuses, as it did before.
 */
 export async function variantSoldOut(db: Db, variant: { id: string; max_purchases?: number | null }): Promise<boolean> {
@@ -130,7 +131,20 @@ export async function variantSoldOut(db: Db, variant: { id: string; max_purchase
   if (!Number.isFinite(max) || max <= 0) return false
   const { count, error } = await db.from("orders").select("id", { count: "exact", head: true }).eq("variant_id", variant.id).eq("status", "completed")
   if (error || typeof count !== "number") return false
-  return count >= max
+  if (count >= max) return true
+  /*
+    A PART REFUND KEEPS THE SALE. The buyer kept the option (their library
+    still shows it), so the copy is still sold, as the product's own limit
+    counts it (SQL product_copies_sold). Counting only completed orders gave
+    the copy back on any part refund and the option sold past its limit.
+  */
+  const { data: refunded, error: refundedError } = await db.from("orders").select("amount_cents, refund_amount_cents").eq("variant_id", variant.id).eq("status", "refunded").limit(1000)
+  if (refundedError || !Array.isArray(refunded)) return false
+  const kept = (refunded as { amount_cents?: number | null; refund_amount_cents?: number | null }[]).filter((o) => {
+    const back = Number(o.refund_amount_cents) || 0
+    return back > 0 && back < (Number(o.amount_cents) || 0)
+  }).length
+  return count + kept >= max
 }
 
 /** Whether a code carries amounts in a currency (a fixed amount off, or a minimum order), as opposed to a percentage alone. */
