@@ -903,9 +903,9 @@ export const THEME_SEO: readonly ThemeSeo[] = [
   {
     slug: "high-ticket-vsl",
     title: "High Ticket VSL Landing Page Template | Storelib",
-    description: "A high ticket VSL template: the offer in the headline, a video player with chapters, a worked example as proof, who it is for and not for, the scope of work, a refund and FAQ.",
+    description: "A high ticket VSL template: the offer in the headline, a video with chapters, a worked example, who it is for, the scope of work, a refund and FAQ.",
     h1: "High ticket VSL landing page template",
-    intro: "High ticket VSL sells one expensive service with a video, shown as Covers & Costs, a ten week menu and food cost rebuild for independent restaurants. The headline states the offer beside the video and its chapters, one costed plate shows the work, and the offer is a scope of work with one price, a refund and one fit call button that follows a phone.",
+    intro: "High ticket VSL sells one expensive service with a video, shown as Covers & Costs, a menu rebuild for restaurants. The offer sits above the video and its chapters, one costed plate shows the work, and the scope of work has one price, a refund and one fit call button.",
     primaryCategory: "coaching",
     primaryKeyword: "high ticket vsl template",
     secondaryKeywords: ["high ticket sales page template", "consulting offer landing page", "done for you service sales page"],
@@ -928,7 +928,7 @@ export const THEME_SEO: readonly ThemeSeo[] = [
     primaryKeyword: "link in bio template",
     secondaryKeywords: ["link in bio website with shop", "creator landing page template", "artist link page"],
     bestFor: ["Creators who want one link that also sells", "Makers who teach classes and sell downloads", "Anyone replacing a list of links with a page of their own"],
-    features: ["signup"],
+    features: ["video", "signup"],
     extraPages: [{ handle: "newsletter", label: "Newsletter" }, { handle: "work-with-me", label: "Commissions" }],
     faqs: [
       { q: "How do I change the links?", a: "Each link is a block with a title, a line under it, a small picture and a tag. Give it an address, or pick a product and it opens that product and shows its price." },

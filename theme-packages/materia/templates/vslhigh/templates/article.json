@@ -101,7 +101,7 @@
       "type": "newsletter-split",
       "settings": {
         "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
-        "image": "shopify://shop_images/vslhigh-menu.webp",
+        "image": "shopify://shop_images/vslhigh-prep.webp",
         "image_alt": "A printed food and drinks menu on a clipboard",
         "image_position": "left",
         "image_ratio": "landscape",
@@ -122,7 +122,7 @@
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>The sheet from chapter two of the walkthrough, with the short rib filled in as an example. Weigh one plate, fill in the rows and you have its real cost.</p>"
+            "text": "<p>The sheet from chapter two of the walkthrough, with the short rib filled in as an example. Put one plate on the scales, fill in the rows and you have its real cost.</p>"
           }
         }
       },
