@@ -1597,6 +1597,8 @@ const SUITES = [
   "tests/product-link-import.test.ts",
   /* Products › Import from a link: Shopify (.js, .json and a store's /products.json), Gumroad (ProductPage props, Inertia) and Payhip pages read from realistic fixtures, the server half with a stand-in fetcher (the .json fallback, a moved store, a password page), and a Payhip draft end to end (SQL part 470). Also tests/fixtures/product-imports, written key for key from Gumroad's own source (ProductProps, as_json_for_api) and Shopify's Ajax product: covers, a null option difference, the thumbnail when there is no cover, bundles refused, a store's 429 said as that, imported addresses (scripts/check-product-imports.mjs reads the same files and live pages). */
   "tests/product-import-sources.test.ts",
+  /* Round 36: a link import brings every field the page gives, in the shape the tables accept: a blank Shopify SKU is no SKU (it used to fail the variants' check and the whole draft), barcode, weight, shipping and tax per variant, a compare-at only above the price, the product's own compare-at, search description and weight; a second import makes no second product. */
+  "tests/import-fields-r36.test.ts",
   /* Onboarding round 4: the socials step shows the picture of the account typed in (lib/onboarding/social-preview, app/api/onboarding/social-preview). */
   "tests/onboarding-social-preview.test.ts",
   /* Products round 15: an import says which products are already in the store (by platform id, address, then title), skips them unless a copy is asked for, and both import routes refuse a duplicate on their own. */

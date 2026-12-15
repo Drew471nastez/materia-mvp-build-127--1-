@@ -288,6 +288,36 @@ async function claim(db: Db, creatorId: string, userId: string, gumroadId: strin
   return Array.isArray(taken) && taken.length === 1 ? { kind: "claimed", id: row.id } : { kind: "busy" }
 }
 
+/**
+ * A link variant's own columns (product_variants, physical commerce part): its options, SKU, barcode, weight, shipping
+ * and tax, compare-at price and picture. Each is written only in the shape the table's checks accept (an option 1 to
+ * 100 characters, a SKU or barcode 1 to 64, a weight 0 to 1,000,000 g), so one empty SKU cannot refuse every variant.
+ */
+export function linkVariantColumns(v: LinkProduct["variants"][number] | undefined, priceCents: number, copied: Map<string, string>): Record<string, unknown> {
+  const option = (i: number) => { const o = (v?.options?.[i] ?? "").trim().slice(0, 100); return o || null }
+  const short = (s: string | undefined) => { const t = (s ?? "").trim().slice(0, 64); return t || null }
+  const weight = v?.weightGrams
+  return {
+    option1: option(0), option2: option(1), option3: option(2),
+    sku: short(v?.sku), barcode: short(v?.barcode),
+    weight_grams: typeof weight === "number" && weight >= 0 && weight <= 1_000_000 ? Math.round(weight) : null,
+    ...(typeof v?.requiresShipping === "boolean" ? { requires_shipping: v.requiresShipping } : {}),
+    ...(typeof v?.taxable === "boolean" ? { taxable: v.taxable } : {}),
+    compare_at_price_cents: typeof v?.compareAtCents === "number" && v.compareAtCents > priceCents ? v.compareAtCents : null,
+    image_url: copied.get(v?.image ?? "") ?? null,
+  }
+}
+
+/** What a link product adds to its draft after the insert: compare-at above the price, a search description, a weight. Null when it adds nothing. */
+export function linkProductExtras(p: LinkProduct, priceCents: number): Record<string, unknown> | null {
+  const out: Record<string, unknown> = {}
+  if (typeof p.compareAtCents === "number" && p.compareAtCents > priceCents) out.compare_at_cents = p.compareAtCents
+  const seo = (p.seoDescription ?? "").trim().slice(0, 500)
+  if (seo) out.seo_description = seo
+  if (p.type === "physical" && typeof p.weightGrams === "number" && p.weightGrams >= 0 && p.weightGrams <= 1_000_000) out.weight_grams = Math.round(p.weightGrams)
+  return Object.keys(out).length ? out : null
+}
+
 const suffix = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`
 
 /**
@@ -371,14 +401,7 @@ export async function importGumroadItem(db: Db, ctx: { creatorId: string; userId
         pay_what_you_want: v.payWhatYouWant,
         pwyw_min_price_cents: v.payWhatYouWant ? v.priceCents : null,
         pwyw_suggested_price_cents: null,
-        ...(deps.linkProduct ? {
-          option1: deps.linkProduct.variants[position]?.options?.[0] ?? null,
-          option2: deps.linkProduct.variants[position]?.options?.[1] ?? null,
-          option3: deps.linkProduct.variants[position]?.options?.[2] ?? null,
-          sku: deps.linkProduct.variants[position]?.sku ?? null,
-          compare_at_price_cents: deps.linkProduct.variants[position]?.compareAtCents ?? null,
-          image_url: copied.get(deps.linkProduct.variants[position]?.image ?? "") ?? null,
-        } : {}),
+        ...(deps.linkProduct ? linkVariantColumns(deps.linkProduct.variants[position], v.priceCents, copied) : {}),
       })),
     )
     if (error) variantsSaved = false
@@ -395,6 +418,9 @@ export async function importGumroadItem(db: Db, ctx: { creatorId: string; userId
   }
   /* Tags in a write of their own: a database before part 78 has no column, and the product stands without them. */
   if (item.tags.length) await db.from("products").update({ tags: item.tags }).eq("id", productId).eq("creator_id", ctx.creatorId)
+  /* The sale price, the page's search description and a plain product's weight, also apart: the draft stands without them. */
+  const extra = deps.linkProduct ? linkProductExtras(deps.linkProduct, item.priceCents) : null
+  if (extra) await db.from("products").update(extra).eq("id", productId).eq("creator_id", ctx.creatorId)
 
   /* Asked twice: a claim left without its product would let a later run make a second one. */
   const link = { product_id: productId, updated_at: new Date(now).toISOString() }

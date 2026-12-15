@@ -376,7 +376,7 @@ export function LinkImportForm({ onBack, onImported, onImportedMany, focusNow = 
           {product.images[0] ? <img src={product.images[0]} alt="" referrerPolicy="no-referrer" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl bg-[#f1f2f4] object-cover" /> : <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#f1f2f4]"><SourceMark source={product.source} size={20} /></span>}
           <div className="min-w-0">
             <p className="line-clamp-2 break-words text-[15px] font-semibold leading-5 text-[#1a1a2e]">{product.title}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-[#6b7280]"><SourceMark source={product.source} size={12} /><span className="min-w-0 truncate">{money(product.priceCents, product.currency)} · {tt("{value} images · {value2} variants", { value: product.images.length, value2: product.variants.length })}</span></p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-[#6b7280]"><SourceMark source={product.source} size={12} /><span className="min-w-0 truncate">{money(product.priceCents, product.currency)}{product.compareAtCents ? <> <s className="text-[#9ca3af]">{money(product.compareAtCents, product.currency)}</s></> : null} · {tt("{value} images · {value2} variants", { value: product.images.length, value2: product.variants.length })}</span></p>
           </div>
         </div>
 
