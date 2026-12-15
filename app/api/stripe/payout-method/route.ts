@@ -1,4 +1,4 @@
-import { moneyCaller } from "@/lib/team/money"
+import { moneyAbilities, moneyCaller } from "@/lib/team/money"
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { stripe } from "@/lib/stripe"
@@ -9,7 +9,7 @@ import { stripe } from "@/lib/stripe"
  * Returns the seller's connected bank account info, payout schedule,
  * verification requirements, and account status.
  *
- * Also RE-ENFORCES manual payouts if Stripe somehow changed it.
+ * Also RE-ENFORCES manual payouts if Stripe somehow changed it, when the caller may change payouts.
  */
 export async function GET() {
   try {
@@ -74,9 +74,14 @@ export async function GET() {
         }
       : null
 
-    // RE-ENFORCE manual payouts — Storelib controls when sellers cash out
+    /*
+      RE-ENFORCE manual payouts: Storelib controls when sellers cash out. Only for someone who may change the
+      store's payouts (the owner, or a member with Change payouts, lib/team/money). A member who may only see them
+      read this and changed the Stripe account on the way; their read now only reads.
+    */
     const schedule = (account as any).settings?.payouts?.schedule || null
-    if (schedule?.interval !== "manual") {
+    const mayChange = moneyAbilities(who.acting ? who.acting.permissions : null).payoutsManage
+    if (schedule?.interval !== "manual" && mayChange) {
       try {
         await stripe.accounts.update(stripeAccountId, {
           settings: {

@@ -386,9 +386,35 @@ export async function addBank(creator: PaymentsCreatorRef, raw: unknown): Promis
    * in their euro account. A refusal leaves the bank added: Stripe still
    * pays out any balance it holds in that currency there.
    */
+  /*
+   * The bank is added either way; when Stripe would not move the account to
+   * the new currency, the creator is told so rather than shown the new
+   * currency as if it took (it was only logged, and the form said EUR while
+   * sales kept settling in the old one). Trying again adds the same
+   * bank (the key above) and asks Stripe for the currency once more.
+   */
   if (currency !== local) {
-    await stripe.accounts.update(account.id, { default_currency: currency }).catch((error) => console.error("[payments own form] payout currency", quiet(error)))
+    const moved = await settleCurrencyIn(account.id, currency)
+    if (!moved) throw new PaymentsProblem(`Your ${currency.toUpperCase()} bank account was added, but sales still settle in ${local.toUpperCase()}. Try again to switch them.`, 502, "retry")
   }
   const view = await viewOf(creator, account)
   return { ...view, bank: { ...view.bank, currency: currency.toUpperCase(), last4: added?.last4 ?? view.bank.last4, currencies: allowed.map((c) => c.toUpperCase()) } }
+}
+
+/**
+ * The account's settlement currency moved to `currency`: Stripe asked twice,
+ * a moment apart, as a refusal is most often a passing one. False when it
+ * still would not; the reason is logged without any number in it.
+ */
+export async function settleCurrencyIn(accountId: string, currency: string, pause = (ms: number) => new Promise((r) => setTimeout(r, ms))): Promise<boolean> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await stripe.accounts.update(accountId, { default_currency: currency })
+      return true
+    } catch (error) {
+      console.error("[payments own form] payout currency", quiet(error))
+      if (attempt === 0) await pause(400)
+    }
+  }
+  return false
 }
