@@ -67,7 +67,8 @@ import { tt } from "@/lib/i18n/text"
 import { appLocale } from "@/lib/i18n/format"
 import { useStoreCurrency } from "@/lib/store/currency-context"
 import { formatMinor } from "@/lib/markets/money"
-import { changeOf, percentText, ratio, roundShares } from "@/lib/analytics/percent"
+import { changeOf, percentText, ratio, roundShares, smallChange } from "@/lib/analytics/percent"
+import { biggestDrop, funnelNote } from "@/lib/analytics/funnel"
 import { TrendMiniChart } from "@/components/analytics/trend-mini-chart"
 import { EmptyState } from "@/components/analytics/empty-state"
 import { DetailBody, DetailPanel, OpenDetailContext, RowLinesContext, ViewReport, type DetailSection, type DetailView, type RowLines } from "./report-detail"
@@ -356,8 +357,14 @@ function RowChange({ value, previous }: { value: number; previous: number | unde
   if (previous <= 0) return <span className="text-[12px] text-[#c4c7cf]">{value > 0 ? tt("New") : ""}</span>
   const pct = Math.round(((value - previous) / previous) * 100)
   if (pct === 0) return <span className="text-[12px] text-[#9ca3af]">0%</span>
+  /* A few people either side: written, in grey, with the count before it on hover; not coloured as a finding. */
+  const quiet = smallChange(value, previous)
   return (
-    <span className={cn("text-[12px] tabular-nums", pct > 0 ? "text-[#15803d]" : "text-[#b42318]")}>
+    <span
+      data-row-change={quiet ? "small" : pct > 0 ? "up" : "down"}
+      title={tt("{count} before", { count: fmtCount(previous) })}
+      className={cn("text-[12px] tabular-nums", quiet ? "text-[#9ca3af]" : pct > 0 ? "text-[#15803d]" : "text-[#b42318]")}
+    >
       {pct > 0 ? "+" : "−"}
       {Math.abs(pct)}%
     </span>
@@ -545,13 +552,6 @@ const SHORT: Record<FunnelStep["key"], string> = {
   get orders() { return tt("Orders") },
 }
 
-/** The step where the largest share of people did not go on, among the steps with a rate. */
-export function biggestDrop(steps: FunnelStep[]): FunnelStep | null {
-  let worst: FunnelStep | null = null
-  for (const s of steps) if (s.rate !== null && s.rate < 1 && (!worst || s.rate < (worst.rate ?? 1))) worst = s
-  return worst
-}
-
 /** A count that fits a fifth of a phone: 1,284, 12.9K. */
 const fmtStep = (n: number) => (n >= 10_000 ? `${(n / 1000).toFixed(n >= 100_000 ? 0 : 1).replace(/\.0$/, "")}K` : fmtCount(n))
 
@@ -562,10 +562,10 @@ const FUNNEL_PLOT = 84
  * FROM A VISIT TO AN ORDER, AS FIVE STAGES ACROSS. The owner: "a different
  * UI, more smooth and clean". Each stage is a column: its count on top, a
  * thin bar for its size against the busiest stage (24px at most, square on
- * the baseline, its top rounded), its name under the baseline. Between two
- * stages, on the line under the names, the share of people who went on;
- * the stage that loses the most says so in red, and the line under the
- * strip names it. The figure above is the share of visitors who ordered,
+ * the baseline, its top rounded), its name under the baseline. Under each
+ * stage's name after the first, the share of the stage before who reached
+ * it; the stage that loses the most says so in red, and the line under the
+ * strip names it, once the stage before had MIN_DROP_BASE people or more. The figure above is the share of visitors who ordered,
  * the Conversion tab's own number. A stage nothing was recorded for, while
  * a later one has something, is a dashed outline and "–", not a 0% that
  * would read as nobody going on.
@@ -603,10 +603,14 @@ function Funnel({ steps }: { steps: FunnelStep[] }) {
               <span aria-hidden className="h-px w-full bg-[#e5e7eb]" />
               <span className="mt-1.5 w-full truncate px-0.5 text-center text-[11.5px] text-[#6b7280]">{SHORT[s.key]}</span>
               {i > 0 ? (
-                /* The share who went on from the stage before, on the line between the two names. */
+                /*
+                  The share who reached this stage from the one before, under this stage's own name (round 92). It sat
+                  on the line between two names, half under the stage before, so the Product step's "0%" read as the
+                  Visitors' own figure. The first stage has none.
+                */
                 <span
                   data-step-rate={s.key}
-                  className={cn("absolute bottom-[-20px] left-0 -translate-x-1/2 whitespace-nowrap text-[11.5px] tabular-nums", worst ? "font-medium text-[#b42318]" : "text-[#9ca3af]")}
+                  className={cn("absolute inset-x-0 bottom-[-20px] truncate px-0.5 text-center text-[11.5px] tabular-nums", worst ? "font-medium text-[#b42318]" : "text-[#9ca3af]")}
                 >
                   {s.recorded && s.rate !== null ? fmtPct(s.rate) : ""}
                 </span>
@@ -616,11 +620,7 @@ function Funnel({ steps }: { steps: FunnelStep[] }) {
         })}
       </ol>
       <p className="mt-auto truncate pt-7 text-[12px] text-[#6b7280]" data-funnel-note="">
-        {steps.some((s) => !s.recorded)
-          ? tt("Not recorded: {steps}", { steps: steps.filter((s) => !s.recorded).map((s) => s.label.toLowerCase()).join(", ") })
-          : drop && drop.rate !== null
-            ? tt("Biggest drop: {step}, {share} lost", { step: drop.label, share: fmtPct(1 - drop.rate) })
-            : " "}
+        {funnelNote(steps)}
       </p>
     </div>
   )

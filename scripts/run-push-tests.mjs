@@ -1009,6 +1009,8 @@ const SUITES = [
   "tests/analytics-send-r51.test.ts",
   /* Round 51: empty analytics cards (a ghost of the line, the zero, one line), the breakdown and channels waiting at their own height, Send analytics closing whole. */
   "tests/analytics-empty-r51.test.ts",
+  /* Round 92: analytics at small numbers (a drop named from 20 people, each step's share under its own name, a change between counts under 10 in grey), presets following the calendar past midnight, Send analytics drawing each tool's status on its first frame, Add report with no flicker, a membership checkout counted. Measured by scripts/check-analytics-r92.mjs. */
+  "tests/analytics-r92.test.ts",
   "tests/product-page-t.test.ts",
   "tests/home-cards.test.ts",
   "tests/home-announcements.test.ts",

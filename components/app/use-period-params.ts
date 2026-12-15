@@ -19,7 +19,7 @@
  */
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
-import { todayIn, type PresetId, type RangeValue, type Ymd } from "@/lib/date-range/range"
+import { resolveValue, todayIn, type PresetId, type RangeValue, type Ymd } from "@/lib/date-range/range"
 import { readPeriod, writePeriod } from "@/lib/date-range/params"
 
 export { readPeriod, writePeriod }
@@ -27,8 +27,19 @@ export { readPeriod, writePeriod }
 export function usePeriodParams(timeZone: string, fallback: PresetId, firstDay?: Ymd) {
   const searchParams = useSearchParams()
   const today = todayIn(timeZone, Date.now())
-  const [period, setPeriodState] = React.useState<RangeValue>(
+  const [chosen, setPeriodState] = React.useState<RangeValue>(
     () => readPeriod(new URLSearchParams(searchParams.toString()), today, fallback, firstDay).period,
+  )
+  /*
+    A PRESET FOLLOWS THE CALENDAR WHILE THE PAGE IS OPEN (round 92). The days were worked out once, when the page
+    opened, so a page left open over midnight kept showing "Today" as the day before: boundsOf capped the end at
+    the day's last moment, and the page asked every minute for a day that had ended. A preset is now re-read
+    against today on every render (the page renders each minute, see analytics-client's tick); a custom range is
+    the dates that were picked and stays as it is.
+  */
+  const period = React.useMemo(
+    () => (chosen.preset === "custom" ? chosen : resolveValue(chosen, today, fallback, firstDay)),
+    [chosen, today, fallback, firstDay],
   )
 
   const setPeriod = React.useCallback(
