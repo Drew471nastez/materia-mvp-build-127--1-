@@ -58,3 +58,23 @@ export function signInFirst(request: Request): NextResponse {
 }
 
 export const SETTINGS_PATH = (provider: "discord" | "telegram") => `/app/settings?tab=integrations&integration=${provider}`
+
+/**
+ * BACK WHERE IT STARTED (round 36, the owner: "when I connect it, it's a sub
+ * page separately"). Connect Discord pressed on Discord's own page under
+ * /app/integrations comes back to that page; from anywhere else (Settings ›
+ * Integrations, or a browser that sends no Referer) to Settings as before.
+ * Only this one fixed address is ever chosen, and only for a Referer on one
+ * of this site's own origins: nothing from the Referer is copied.
+ */
+export const INTEGRATIONS_PAGE_PATH = "/app/integrations?integration=discord"
+export function discordBackFor(referer: string | null, origins: readonly string[]): string {
+  if (!referer) return SETTINGS_PATH("discord")
+  try {
+    const at = new URL(referer)
+    if (origins.includes(at.origin) && at.pathname === "/app/integrations") return INTEGRATIONS_PAGE_PATH
+  } catch {
+    /* not an address: Settings, as before */
+  }
+  return SETTINGS_PATH("discord")
+}
