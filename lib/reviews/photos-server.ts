@@ -55,7 +55,7 @@ export async function storeReviewPhoto(db: Db, creatorId: string, bytes: ArrayBu
   const size = bytes instanceof Uint8Array ? bytes.byteLength : bytes.byteLength
   if (size > REVIEW_PHOTO_MAX_BYTES) return { ok: false, status: 413, error: "That photo is too large. Use one under 8 MB." }
   const picture = preparePublicImage(bytes, REVIEW_PHOTO_MAX_BYTES)
-  if (!picture.ok) return { ok: false, status: picture.status, error: picture.error }
+  if (picture.ok === false) return { ok: false, status: picture.status, error: picture.error }
   if (!["jpg", "png", "webp", "gif", "avif"].includes(picture.ext)) return { ok: false, status: 415, error: "Use a JPG, PNG or WebP photo." }
   try {
     const { imageClassifier, judgePicture, readPicture } = await import("@/lib/security/images/classify")
