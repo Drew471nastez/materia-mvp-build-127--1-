@@ -345,7 +345,7 @@ html[data-theme-swap]::view-transition-new(appearance-control) {
   }
 }
 
-/* ── Every colour class the buyer pages use, 958 of them ─────────────── */
+/* ── Every colour class the buyer pages use, 961 of them ─────────────── */
 
 /*
   A CREATOR'S OWN LOOK (round 31): the light look's tokens again, inside [data-own-look] (scripts/gen-theme-dark.mjs
@@ -614,6 +614,7 @@ html[data-sl-dark] [data-own-look] {
 :is(html[data-sl-dark], [data-community-theme="dark"]) .bg-\[\#fff1f3\]:not([data-own-look], [data-own-look] *) { background-color: hsla(351,60%,50%,0.16); }
 :is(html[data-sl-dark], [data-community-theme="dark"]) .bg-\[\#fff6e0\]:not([data-own-look], [data-own-look] *) { background-color: hsla(43,60%,50%,0.16); }
 :is(html[data-sl-dark], [data-community-theme="dark"]) .bg-\[\#fff7ed\]:not([data-own-look], [data-own-look] *) { background-color: hsla(33,60%,50%,0.16); }
+:is(html[data-sl-dark], [data-community-theme="dark"]) .bg-\[\#fff7f6\]:not([data-own-look], [data-own-look] *) { background-color: #111113; }
 :is(html[data-sl-dark], [data-community-theme="dark"]) .bg-\[\#fff8e6\]:not([data-own-look], [data-own-look] *) { background-color: hsla(43,60%,50%,0.16); }
 :is(html[data-sl-dark], [data-community-theme="dark"]) .bg-\[\#fffaeb\]:not([data-own-look], [data-own-look] *) { background-color: hsla(45,60%,50%,0.16); }
 :is(html[data-sl-dark], [data-community-theme="dark"]) .bg-\[\#fffaf0\]:not([data-own-look], [data-own-look] *) { background-color: hsla(40,60%,50%,0.16); }
@@ -772,6 +773,7 @@ html[data-sl-dark] [data-own-look] {
 :is(html[data-sl-dark], [data-community-theme="dark"]) .border-\[\#f3c4bf\]:not([data-own-look], [data-own-look] *) { border-color: hsla(6,50%,40%,0.45); }
 :is(html[data-sl-dark], [data-community-theme="dark"]) .border-\[\#f3f4f6\]:not([data-own-look], [data-own-look] *) { border-color: rgba(255,255,255,0.07); }
 :is(html[data-sl-dark], [data-community-theme="dark"]) .border-\[\#fbd5d0\]:not([data-own-look], [data-own-look] *) { border-color: hsla(7,50%,40%,0.45); }
+:is(html[data-sl-dark], [data-community-theme="dark"]) .border-\[\#fde8e7\]:not([data-own-look], [data-own-look] *) { border-color: hsla(3,50%,40%,0.45); }
 :is(html[data-sl-dark], [data-community-theme="dark"]) .border-\[\#fecaca\]:not([data-own-look], [data-own-look] *) { border-color: hsla(0,50%,40%,0.45); }
 :is(html[data-sl-dark], [data-community-theme="dark"]) .border-\[\#fecdca\]:not([data-own-look], [data-own-look] *) { border-color: hsla(3,50%,40%,0.45); }
 :is(html[data-sl-dark], [data-community-theme="dark"]) .border-\[\#fef0c7\]:not([data-own-look], [data-own-look] *) { border-color: hsla(45,50%,40%,0.45); }
@@ -1245,6 +1247,7 @@ html[data-sl-dark] [data-own-look] {
   :is(html[data-sl-dark], [data-community-theme="dark"]) .hover\:bg-\[\#fafbfc\]:not([data-own-look], [data-own-look] *):hover { background-color: #25252a; }
   :is(html[data-sl-dark], [data-community-theme="dark"]) .hover\:bg-\[\#fcfcfd\]:not([data-own-look], [data-own-look] *):hover { background-color: #25252a; }
   :is(html[data-sl-dark], [data-community-theme="dark"]) .hover\:bg-\[\#fde4e1\]:not([data-own-look], [data-own-look] *):hover { background-color: hsla(6,60%,50%,0.16); }
+  :is(html[data-sl-dark], [data-community-theme="dark"]) .hover\:bg-\[\#fde8e7\]:not([data-own-look], [data-own-look] *):hover { background-color: hsla(3,60%,50%,0.16); }
   :is(html[data-sl-dark], [data-community-theme="dark"]) .hover\:bg-\[\#fdf2f0\]:not([data-own-look], [data-own-look] *):hover { background-color: hsla(9,60%,50%,0.16); }
   :is(html[data-sl-dark], [data-community-theme="dark"]) .hover\:bg-\[\#fef1ee\]:not([data-own-look], [data-own-look] *):hover { background-color: hsla(11,60%,50%,0.16); }
   :is(html[data-sl-dark], [data-community-theme="dark"]) .hover\:bg-\[\#fef2f2\]:not([data-own-look], [data-own-look] *):hover { background-color: hsla(0,60%,50%,0.16); }
