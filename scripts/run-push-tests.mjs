@@ -1914,6 +1914,8 @@ const SUITES = [
   "tests/materia-export-r79-sections.test.ts",
   /* A live website's cold read: the theme's 64 file groups asked of the data cache at once (one round trip, not eight), the database still eight at a time (lib/net/gate.ts), and the sold counts, shop facts and taxes started beside the files. */
   "tests/site-cold-read.test.ts",
+  /* Round 92 (every email): every email in /admin/emails and every notification with long values is sound email markup (tables, no flex or grid, a language, dark mode, 600px, pictures with alt and size, absolute links, a text part, no "undefined"); amounts in the paid currency, never a guessed one; who each is from; the gallery's member emails from the community, not a person; the seller's refund email's View payouts opens /app/payouts; the seller's review email goes in after(); every notification type is planned or named where it is sent. scripts/check-all-emails.mjs measures the same emails in Chromium at 375 and 600. */
+  "tests/emails-operational-r92.test.ts",
 ]
 
 /**
