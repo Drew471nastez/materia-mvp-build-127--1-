@@ -1908,7 +1908,7 @@ const SUITES = [
   "tests/templates-r70.test.ts",
   /* Round 72, worker u5: the challenge funnel (Hold the Line) redrawn after the owner's note: no photographs of people, no green, plaster and ink in Cormorant Garamond over Instrument Sans, square corners, a split opening with a sculpture gallery; new cover and marketplace pictures. Measured by scripts/check-challenge-r72.ts. */
   "tests/challenge-r72.test.ts",
-  /* Templates round 31 (FUNNEL): High ticket VSL (Offhours: a player with chapters, the offer as a statement of work, a bar at the bottom of a phone) and Link in bio (Robin Vale: a profile with links that can open products, films, a shop, partners), with the four sections made for them. */
+  /* Templates round 31 (FUNNEL): High ticket VSL (Covers & Costs since round 92: a player with chapters, the offer as a statement of work, a bar at the bottom of a phone) and Link in bio (Anh Vo since round 92: a profile with links that can open products, classes, a shop), with the four sections made for them. */
   "tests/templates-funnel-r31.test.ts",
   /* Round 79 (e2): the owner's new Materia export, sections and section assets, pinned to the export with each Storelib adaptation named (tests/fixtures/materia-export-r79-sections.json): five new sections (the owner's pricing pair filed as pricing-plans so Storelib's own pricing sections keep their names), the header's new settings on Storelib's header, the static Product details block kept for stores since round 75, no invented counts. Browser half, before and after: scripts/check-materia-export-r79.mjs. */
   "tests/materia-export-r79-sections.test.ts",
