@@ -1,4 +1,4 @@
-/* Templates round 31: a product page for a creator's shop: presets, a course, a zine, a print, with Materia's product blocks. */
+/* Templates round 31: a product page for a creator's shop: classes, a course, open studio and downloads, with Materia's product blocks (rebuilt in round 92). */
 {
   "sections": {
     "main": {
@@ -103,15 +103,15 @@
             "vb_text_color": "",
             "vb_bg": "",
             "vb_icon_color": "#1d3b2a",
-            "item1_title": "Arrives by email after payment",
+            "item1_title": "Booking confirmed by email",
             "item1_icon_library": "check",
             "item1_use_image": false,
             "item1_image_size": 50,
-            "item2_title": "Yours to keep",
+            "item2_title": "Clay and firing included",
             "item2_icon_library": "check",
             "item2_use_image": false,
             "item2_image_size": 50,
-            "item3_title": "14 day refund on digital products",
+            "item3_title": "Move your date up to seven days before",
             "item3_icon_library": "check",
             "item3_use_image": false,
             "item3_image_size": 50
@@ -130,7 +130,7 @@
           "type": "collapsible_row",
           "settings": {
             "heading": "Options",
-            "content": "<p>Where there is a choice, the options are described above the button. The price changes as you pick.</p>",
+            "content": "<p>Where there is a choice of date, pick it above the button. Each date has its own places.</p>",
             "use_product_description": false,
             "open": false
           }
@@ -138,8 +138,8 @@
         "collapsible_row_3": {
           "type": "collapsible_row",
           "settings": {
-            "heading": "Delivery and refunds",
-            "content": "<p>Digital products arrive by email straight after payment. Prints are made to order and posted flat within seven working days. Refunds on digital products within 14 days.</p>",
+            "heading": "Changes and refunds",
+            "content": "<p>Classes can be moved or refunded up to seven days before. Downloads arrive by email straight after payment, with a refund within 14 days if they are not for you.</p>",
             "use_product_description": false,
             "open": false
           }
@@ -193,7 +193,7 @@
           "type": "collapsible_row",
           "settings": {
             "heading": "Questions",
-            "content": "<p>Not sure it suits your camera or your software? <a href=\"/pages/contact\">Write to me</a> before you buy.</p>",
+            "content": "<p>Not sure which class suits you? <a href=\"/pages/contact\">Write to me</a> before you book.</p>",
             "use_product_description": false,
             "open": false
           }
@@ -209,7 +209,7 @@
           "type": "whats_included",
           "settings": {
             "heading": "Good to know",
-            "items": "Made by Robin, not a team\nWorks on a computer and a phone\nYours to keep, with later updates\nA reply from a person if you get stuck",
+            "items": "Taught by Anh, not a team\nClay, glazes and firing included\nSmall groups, six to eight people\nA reply from a person if you get stuck",
             "two_columns": true,
             "boxed": true
           }
@@ -259,11 +259,11 @@
             "row1_custom_icon": true,
             "row2_custom_icon": false,
             "row3_custom_icon": true,
-            "row1_lead": "Digital:",
-            "row1_strong": "a download link by email, straight after payment.",
+            "row1_lead": "Booking:",
+            "row1_strong": "an email with the date, the address and what to bring.",
             "row1_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"m10 9.2 4.8 2.8-4.8 2.8z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></svg>",
             "row3_lead": "Refund:",
-            "row3_strong": "within 14 days if it is not for you.",
+            "row3_strong": "up to seven days before the class.",
             "row3_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M4 12a8 8 0 1 0 2.4-5.7L4 8.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4 4v4.5h4.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 8v4l2.5 2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"
           }
         }
@@ -296,28 +296,28 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "From the comments"
+            "text": "From students and buyers"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "What people write back"
+            "text": "What people say"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Sample notes to show the layout. Replace them with words from your own audience.</p>"
+            "text": "<p>Sample notes to show the layout. Replace them with words from your own students.</p>"
           }
         },
         "testimonial_4": {
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "I went out in drizzle because of the flat light video and came back with the best set I have made.",
-            "name": "Sample viewer",
-            "role": "On YouTube",
+            "body": "I came to one Saturday class and signed up for the course before I had washed my hands.",
+            "name": "Sample student",
+            "role": "Wheel basics",
             "avatar": ""
           }
         },
@@ -325,9 +325,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "The presets are quiet. They fix grey skies without turning the grass neon.",
+            "body": "The glaze notebook is the first one where the photographs match what came out of my kiln.",
             "name": "Sample buyer",
-            "role": "Overcast presets",
+            "role": "Glaze notebook",
             "avatar": ""
           }
         },
@@ -335,9 +335,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "Hill Notes is the only letter I read on the day it arrives.",
-            "name": "Sample reader",
-            "role": "Hill Notes",
+            "body": "The kiln letter is the only reason I get anything. Everything else is gone by lunchtime.",
+            "name": "Sample buyer",
+            "role": "The kiln letter",
             "avatar": ""
           }
         },
@@ -345,9 +345,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "The course is short and I finished it. That has never happened before.",
+            "body": "Four evenings and I can centre. My partner now owns six lopsided bowls.",
             "name": "Sample student",
-            "role": "Photos Outside",
+            "role": "Four week course",
             "avatar": ""
           }
         }
@@ -386,29 +386,29 @@
         "faq_item_1": {
           "type": "faq_item",
           "settings": {
-            "question": "How do the digital things arrive?",
-            "answer": "<p>By email, straight after payment, with a download link that keeps working. Presets come with a one page install note for a computer and for a phone.</p>"
+            "question": "Do I need any experience?",
+            "answer": "<p>Not for Wheel basics. The four week course is fine for beginners too. Open studio is for people who can already centre.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Which camera do I need for the course?",
-            "answer": "<p>The one you own. About a third of the examples were made on a phone.</p>"
+            "question": "What should I wear?",
+            "answer": "<p>Clothes you do not mind getting clay on, short nails and no rings. Aprons and towels are in the studio.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "Where do prints ship from, and how long do they take?",
-            "answer": "<p>Each print is made to order and posted flat within seven working days. Delivery times and prices are shown at checkout.</p>"
+            "question": "Do you post pots?",
+            "answer": "<p>Yes, within the country, double boxed. Postage is shown at checkout on kiln days.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
             "question": "Can I get a refund?",
-            "answer": "<p>Digital products within 14 days if they are not for you: write and say so. Prints if they arrive damaged, with a photograph of the parcel.</p>"
+            "answer": "<p>Classes up to seven days before, or move to another date. Downloads within 14 days if they are not for you. Pots if they arrive broken, with a photograph of the box.</p>"
           }
         }
       },

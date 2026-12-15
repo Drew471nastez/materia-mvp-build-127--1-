@@ -3,36 +3,36 @@
     "title": "Main menu",
     "links": [
       {
-        "title": "Shop",
+        "title": "Classes",
         "url": "/collections/all"
+      },
+      {
+        "title": "Kiln letter",
+        "url": "/pages/newsletter"
       },
       {
         "title": "Journal",
         "url": "/blogs/news"
       },
       {
-        "title": "Hill Notes",
-        "url": "/pages/newsletter"
-      },
-      {
         "title": "About",
         "url": "/pages/about"
       },
       {
-        "title": "Work with me",
+        "title": "Commissions",
         "url": "/pages/work-with-me"
       }
     ]
   },
   "footer-make": {
-    "title": "Make",
+    "title": "Studio",
     "links": [
       {
-        "title": "The shop",
+        "title": "Classes and downloads",
         "url": "/collections/all"
       },
       {
-        "title": "Hill Notes, the letter",
+        "title": "The kiln letter",
         "url": "/pages/newsletter"
       },
       {
@@ -45,11 +45,11 @@
     "title": "More",
     "links": [
       {
-        "title": "About Robin",
+        "title": "About Anh",
         "url": "/pages/about"
       },
       {
-        "title": "Work with me",
+        "title": "Commissions",
         "url": "/pages/work-with-me"
       },
       {

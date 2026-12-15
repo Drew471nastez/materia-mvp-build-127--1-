@@ -32,9 +32,9 @@
       "settings": {
         "color_scheme": "default",
         "btn_text": "Send message",
-        "ph_website": "An order, a print, the course or something else",
+        "ph_website": "A class, an order or something else",
         "label_website": "Subject",
-        "success_text": "Thank you. I reply within three days, later if I am on a hill."
+        "success_text": "Thank you. I reply within three days, later in a firing week."
       },
       "blocks": {
         "heading_1": {
@@ -46,7 +46,7 @@
         "description_2": {
           "type": "description",
           "settings": {
-            "text": "<p>Questions about an order, a print or the course. For brand work, the <a href=\"/pages/work-with-me\">work with me</a> page has its own form.</p>"
+            "text": "<p>Questions about a class, an order or a download. For commissions and wholesale, the <a href=\"/pages/work-with-me\">commissions</a> page has its own form.</p>"
           }
         },
         "info_3": {
@@ -61,8 +61,8 @@
           "type": "info",
           "settings": {
             "icon": "map",
-            "line1": "Based in the UK",
-            "line2": "Prints are posted worldwide"
+            "line1": "Alder Street studio",
+            "line2": "Visits by appointment"
           }
         }
       },
@@ -97,29 +97,29 @@
         "faq_item_1": {
           "type": "faq_item",
           "settings": {
-            "question": "How do the digital things arrive?",
-            "answer": "<p>By email, straight after payment, with a download link that keeps working. Presets come with a one page install note for a computer and for a phone.</p>"
+            "question": "Do I need any experience?",
+            "answer": "<p>Not for Wheel basics. The four week course is fine for beginners too. Open studio is for people who can already centre.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Which camera do I need for the course?",
-            "answer": "<p>The one you own. About a third of the examples were made on a phone.</p>"
+            "question": "What should I wear?",
+            "answer": "<p>Clothes you do not mind getting clay on, short nails and no rings. Aprons and towels are in the studio.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "Where do prints ship from, and how long do they take?",
-            "answer": "<p>Each print is made to order and posted flat within seven working days. Delivery times and prices are shown at checkout.</p>"
+            "question": "Do you post pots?",
+            "answer": "<p>Yes, within the country, double boxed. Postage is shown at checkout on kiln days.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
             "question": "Can I get a refund?",
-            "answer": "<p>Digital products within 14 days if they are not for you: write and say so. Prints if they arrive damaged, with a photograph of the parcel.</p>"
+            "answer": "<p>Classes up to seven days before, or move to another date. Downloads within 14 days if they are not for you. Pots if they arrive broken, with a photograph of the box.</p>"
           }
         }
       },

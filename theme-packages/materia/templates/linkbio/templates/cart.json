@@ -57,22 +57,22 @@
         "faq_1": {
           "type": "faq",
           "settings": {
-            "question": "How do digital things arrive?",
-            "answer": "<p>By email, straight after payment, with a download link that keeps working.</p>"
+            "question": "How do classes work?",
+            "answer": "<p>You get an email with the date, the address and what to wear. Downloads arrive by email straight after payment.</p>"
           }
         },
         "faq_2": {
           "type": "faq",
           "settings": {
-            "question": "When are prints posted?",
-            "answer": "<p>Each print is made to order and posted flat within seven working days.</p>"
+            "question": "When can I collect my pots?",
+            "answer": "<p>About three weeks after the class, once they are trimmed, glazed and fired. I email when they are ready.</p>"
           }
         },
         "faq_3": {
           "type": "faq",
           "settings": {
-            "question": "What if it is not for me?",
-            "answer": "<p>Write within 14 days and you get a refund on any digital product.</p>"
+            "question": "Can I change the date?",
+            "answer": "<p>Yes, up to seven days before the class. Write and I move you to another date.</p>"
           }
         },
         "payment_badges_67Mgyc": {
