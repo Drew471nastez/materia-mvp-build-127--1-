@@ -309,8 +309,12 @@ async function handle(req: Request, { params }: Params): Promise<Response> {
   const langsAsked = forSite(languagesAsked, found.site.creatorId)
   const langs = langsAsked ? await inTime(langsAsked, SITE_SHOP_MS, UNKNOWN_LANGUAGES) : null
   if (langs && (langs.late || languagesUnknown(langs.value))) leftOut.add("languages")
-  found = { ...found, site: await localizeCompatSite(found.site, locale, market, visitorCountry, langs ? Promise.resolve(langs.value) : undefined) }
+  /* Its reads said apart from its own work (round 92): "localize_reads" is from the start of localizeCompatSite until its translations are in; the rest of "localize" after it is this server's own work. */
+  const localizeFrom = performance.now()
+  let localizeReads: number | null = null
+  found = { ...found, site: await localizeCompatSite(found.site, locale, market, visitorCountry, langs ? Promise.resolve(langs.value) : undefined, { readsDone: () => (localizeReads = performance.now() - localizeFrom) }) }
   mark("localize")
+  if (localizeReads !== null) timing.push(`localize_reads;dur=${Math.round(localizeReads)}`)
 
   const cookie = stranger ? undefined : req.headers.get("cookie")?.match(new RegExp(`(?:^|;\\s*)${CART_COOKIE}=([^;]*)`))?.[1]
   const { cart, note, attributes, discount, codes } = readCartCookie(cookie)

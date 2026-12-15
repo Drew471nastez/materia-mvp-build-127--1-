@@ -51,7 +51,7 @@ export const localizeReads = {
  * country is in a market that shows its own (null: the store's prices).
  * Untouched for a store with one language and no such market.
  */
-export async function localizeCompatSite(site: SiteData, locale: string | null, market: string | null = null, visitorCountry: string | null = null, asked?: Promise<SiteLanguages | undefined>): Promise<SiteData> {
+export async function localizeCompatSite(site: SiteData, locale: string | null, market: string | null = null, visitorCountry: string | null = null, asked?: Promise<SiteLanguages | undefined>, timing?: { readsDone?: () => void }): Promise<SiteData> {
   /* `asked`: the same read, started by the caller beside the site's own (app/api/site-theme/site). */
   const langs = (asked ? await asked.catch(() => undefined) : undefined) ?? (await siteLanguages(site.creatorId))
   const base = site.shop.currency ?? "USD"
@@ -107,6 +107,8 @@ export async function localizeCompatSite(site: SiteData, locale: string | null, 
   }
 
   const rows = (await rowsAsked?.()) ?? []
+  /* For Server-Timing (app/api/site-theme/site): the reads are in, what follows is this server's own work. */
+  timing?.readsDone?.()
   const map: TranslationMap = translationMap(rows.filter((r) => r.status === "approved"))
   /* THE THEME'S OWN WORDS (`| t`) as the store translated them, each only while written for the theme's word as it is now (the builder's canvas asks the same function). */
   const themeWords = map.size ? compatThemeWords(site.theme.defaultWords(), map) : {}

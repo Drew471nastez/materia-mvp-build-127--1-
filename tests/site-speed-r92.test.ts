@@ -150,6 +150,11 @@ async function main() {
     check("  the words as written", JSON.stringify(now.out.pages).includes("Handmade mugs"))
   }
 
+  {
+    const route = readCode("app/api/site-theme/site/[username]/[[...path]]/route.ts")
+    check("Server-Timing says the language reads apart from the work (localize_reads)", /timing\.push\(`localize_reads;dur=\$\{Math\.round\(localizeReads\)\}`\)/.test(route) && /mark\("localize"\)/.test(route))
+  }
+
   console.log("\n2  A LATE RELEASE IS STILL ASKED WHILE THE ROWS ARE READ\n")
   {
     const later = <T,>(ms: number, v: T) => wait(ms).then(() => v)
