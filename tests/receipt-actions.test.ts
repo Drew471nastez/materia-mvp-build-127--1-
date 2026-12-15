@@ -72,6 +72,7 @@ const S: any = ((globalThis as any).__receiptStubs = {
   sent: [] as any[],
   sendFails: false,
   signed: [] as any[],
+  later: [] as Promise<unknown>[],
 })
 
 const dir = mkdtempSync(join(tmpdir(), "receipt-stubs-"))
@@ -111,6 +112,19 @@ export const logDownloadEvent = async () => {}
 `,
   ),
   "@/lib/storage/scan-gate": stub("scan-gate", `export const gateDownload = async () => ({ ok: true })\n`),
+  /* after(): the work a route leaves for once it has answered (the seller's review email, round 92), started at once and awaited by flush(). */
+  "next/server": stub(
+    "next-server",
+    `import { createRequire } from "node:module"
+const real = createRequire(${JSON.stringify(join(process.cwd(), "package.json"))})("next/server")
+export const NextResponse = real.NextResponse
+export const NextRequest = real.NextRequest
+export function after(task) { globalThis.__receiptStubs.later.push(Promise.resolve().then(task).catch(() => undefined)) }
+`,
+  ),
+}
+const flush = async () => {
+  while (S.later.length) await Promise.all(S.later.splice(0))
 }
 register(pathToFileURL(join(process.cwd(), "scripts/push-test-stubs.mjs")).href, { parentURL: import.meta.url, data: { stubs } })
 
@@ -235,6 +249,7 @@ function reset(db: any, user: any = null) {
   S.sent = []
   S.sendFails = false
   S.signed = []
+  S.later = []
 }
 
 function pure() {
@@ -694,6 +709,7 @@ async function main() {
     check("one row, text trimmed, on the buyer, the product and its seller",
       db.tables.reviews.length === 1 && row.content === "Clean files and quick to set up." && row.buyer_id === BUYER && row.creator_id === CREATOR)
     check("linked to the buyer's own order", row.order_id === ORDER)
+    await flush()
     check("the seller hears about it", S.sent.some((m: any) => m.kind === "review") && db.tables.seller_notifications.length === 1)
     const second = await review({ productId: PRODUCT, rating: 3, content: "Changed my mind about it." })
     const sb = await json(second)
