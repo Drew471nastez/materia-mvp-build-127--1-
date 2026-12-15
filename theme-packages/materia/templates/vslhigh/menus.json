@@ -25,11 +25,11 @@
     ]
   },
   "footer-course": {
-    "title": "The build",
+    "title": "The rebuild",
     "links": [
       {
-        "title": "Reserve a build slot",
-        "url": "/collections/all"
+        "title": "The offer",
+        "url": "/#offer"
       },
       {
         "title": "Book a fit call",
@@ -42,10 +42,10 @@
     ]
   },
   "footer": {
-    "title": "Offhours",
+    "title": "Covers & Costs",
     "links": [
       {
-        "title": "About Renee",
+        "title": "About Marco",
         "url": "/pages/about"
       },
       {

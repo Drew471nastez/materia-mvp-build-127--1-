@@ -1,4 +1,4 @@
-/* Templates round 31: the Offhours product page on the theme's own product section: title, a line, price, payment option, start and refund rows, buy buttons, a link back to the walkthrough, what is included, questions and payment marks, then how it goes, owners' notes and the other products. */
+/* Templates round 31: the Covers & Costs product page on the theme's own product section: title, a line, price, payment option, start and refund rows, buy buttons, a link back to the walkthrough, what is included, questions and payment marks, then how it goes, sample notes and the other products. */
 {
   "sections": {
     "breadcrumb": {
@@ -71,7 +71,7 @@
           "type": "text",
           "settings": {
             "heading": "",
-            "content": "<p>An eight week build for service businesses with 5 to 50 people, led by Renee Carter.</p>"
+            "content": "<p>A ten week menu and food cost rebuild for independent restaurants, led by Marco Bellandi. Pay here once we have agreed a start date on the fit call.</p>"
           }
         },
         "price_4": {
@@ -129,12 +129,12 @@
             "row3_custom_icon": true,
             "row3_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5\"/></svg>",
             "row1_lead": "Starts on the first Monday:",
-            "row1_strong": "four businesses each month.",
+            "row1_strong": "four restaurants each quarter.",
             "row2_lead": "",
             "row2_code": "",
             "row2_tail": "",
-            "row3_lead": "30 day refund:",
-            "row3_strong": "email us and you keep the map."
+            "row3_lead": "Refund after week three:",
+            "row3_strong": "you keep every costing sheet."
           }
         },
         "buy_buttons_7": {
@@ -170,7 +170,7 @@
           "type": "whats_included",
           "settings": {
             "heading": "What is included",
-            "items": "The process map\nThree automations, built and tested\nA Monday report\nTeam training, recorded\nThe runbook\nSixty days of fixes",
+            "items": "Plate costing for every dish\nThe menu rebuild\nRecipe cards\nOrdering and prep sheets\nThe Monday report\nA second look at week 16",
             "two_columns": false,
             "boxed": true
           }
@@ -188,7 +188,7 @@
           "type": "collapsible_row",
           "settings": {
             "heading": "Options",
-            "content": "<p><strong>In full:</strong> one payment before the first session. <strong>Three payments:</strong> one before the first session and two more a month apart. Prices exclude tax. The automation platform's own subscription is paid by you, directly.</p>",
+            "content": "<p><strong>In full:</strong> one payment before the first weigh in. <strong>Two payments:</strong> one before the first weigh in and one at the start of week six. Prices exclude tax.</p>",
             "use_product_description": false,
             "open": false
           }
@@ -200,13 +200,13 @@
             "use_product_faqs": false,
             "first_open": false,
             "q_1": "When does it start?",
-            "a_1": "<p>On the first Monday of the month after you reserve. We write to you within one working day to book the first mapping session.</p>",
+            "a_1": "<p>On the first Monday of the month agreed on the fit call. We write within one working day to book the first weigh in.</p>",
             "q_2": "Who is it for?",
-            "a_2": "<p>Service businesses with 5 to 50 people and work that repeats every week: clinics, agencies, trades and practices.</p>",
+            "a_2": "<p>Independent restaurants with one kitchen and 40 to 150 seats, open at least five services a week.</p>",
             "q_3": "How much of our time does it take?",
-            "a_3": "<p>About two hours a week from you and from one person who knows how the work is really done.</p>",
+            "a_3": "<p>About three hours a week from you and your head chef, plus two services where we weigh plates on the pass.</p>",
             "q_4": "What if it is not for us?",
-            "a_4": "<p>Email us within 30 days of your start date and you get a full refund. You keep the map.</p>",
+            "a_4": "<p>Stop after week three and we refund everything after it. You keep the costing sheets.</p>",
             "spacing_top": 12,
             "spacing_bottom": 12
           }
@@ -279,8 +279,8 @@
         "section_width": "container",
         "image_position": "left",
         "text_column_width": 46,
-        "image": "shopify://shop_images/vslhigh-hands.webp",
-        "image_alt": "Two people working through a process on a whiteboard",
+        "image": "shopify://shop_images/vslhigh-plating.webp",
+        "image_alt": "Cooks plating dishes under copper heat lamps",
         "aspect_w": 3,
         "aspect_h": 2,
         "image_fit": "cover",
@@ -299,13 +299,13 @@
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Mapped, built, handed over"
+            "text": "Costed, rebuilt, handed to your kitchen"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Two weeks to draw how work moves through your business, four to build and test three automations, two to train your team and hand over the runbook.</p>"
+            "text": "<p>Three weeks to cost every plate, three to rebuild the menu with your chef, three to set up ordering and prep, and a week to hand over the Monday report.</p>"
           }
         },
         "button_4": {
@@ -343,7 +343,7 @@
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "What owners said after the handover"
+            "text": "What they said at week ten"
           }
         },
         "subheading_3": {
@@ -355,54 +355,54 @@
         "note_1": {
           "type": "testimonial",
           "settings": {
-            "body": "Enquiries used to sit in a shared inbox until someone had a quiet hour. Now the customer has a reply and a booking link before any of us has read the message.",
-            "name": "Priya N.",
-            "role": "Physiotherapy clinic, 14 people",
+            "body": "We had been running the fish special at a loss for a year. Nobody knew, because it sold out every night.",
+            "name": "Sample owner",
+            "role": "Seafood restaurant, 64 seats",
             "rating": 0
           }
         },
         "note_2": {
           "type": "testimonial",
           "settings": {
-            "body": "The map alone was worth the first two weeks. We found the same job being typed into three places, and two of them are gone.",
-            "name": "Marcus D.",
-            "role": "Accounting practice, 9 people",
+            "body": "The menu is shorter and my prep list fits on one page. The cooks noticed before the accountant did.",
+            "name": "Sample head chef",
+            "role": "Neighbourhood bistro, 48 seats",
             "rating": 0
           }
         },
         "note_3": {
           "type": "testimonial",
           "settings": {
-            "body": "Our office manager signed off every step herself. When something changes she edits it, and the runbook tells her how.",
-            "name": "Hannah W.",
-            "role": "Roofing company, 22 people",
+            "body": "They did not touch the dishes people come for. They changed the portion of chips and the price of two starters.",
+            "name": "Sample owner",
+            "role": "Italian restaurant, 90 seats",
             "rating": 0
           }
         },
         "note_4": {
           "type": "testimonial",
           "settings": {
-            "body": "They told us one of our three ideas was not worth automating yet and built something more useful in its place.",
-            "name": "Tomasz K.",
-            "role": "Design agency, 11 people",
+            "body": "The Monday sheet takes my manager twenty minutes. I used to find out in the quarterly accounts.",
+            "name": "Sample owner",
+            "role": "Brasserie, 120 seats",
             "rating": 0
           }
         },
         "note_5": {
           "type": "testimonial",
           "settings": {
-            "body": "The Monday report replaced a meeting. I read it with a coffee and know who is waiting on a quote and what is owed.",
-            "name": "Alice R.",
-            "role": "Veterinary practice, 18 people",
+            "body": "Weighing plates during service felt awkward for two nights. After that the team asked for the scales back.",
+            "name": "Sample sous chef",
+            "role": "Tasting counter, 40 seats",
             "rating": 0
           }
         },
         "note_6": {
           "type": "testimonial",
           "settings": {
-            "body": "Two hours a week was honest. It was never more, and the training session was recorded for the two people we hired since.",
-            "name": "Daniel O.",
-            "role": "Electrical contractor, 31 people",
+            "body": "Week three told us one supplier had been charging for whole birds and delivering crowns. That paid for a lot.",
+            "name": "Sample owner",
+            "role": "Rotisserie and bar, 75 seats",
             "rating": 0
           }
         }
@@ -425,7 +425,7 @@
         "color_scheme": "default",
         "section_width": "container",
         "reset_spacing": true,
-        "heading": "Also from Offhours",
+        "heading": "Also from Covers & Costs",
         "description": "",
         "header_size": "small",
         "header_alignment": "left",

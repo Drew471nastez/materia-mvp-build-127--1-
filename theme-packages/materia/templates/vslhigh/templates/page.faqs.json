@@ -25,57 +25,57 @@
         "faq_item_1": {
           "type": "faq_item",
           "settings": {
-            "question": "What exactly gets built?",
-            "answer": "<p>Three automations, chosen with you after the map: usually enquiry intake, quoting or booking, and follow up after the job. Each one connects tools you already use, so there is nothing new for your team to log in to.</p>"
+            "question": "Do you change our food?",
+            "answer": "<p>Only with your chef, and mostly at the edges: a portion, a garnish, a supplier, a price. The dishes people come back for stay on the menu.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Which tools do you work with?",
-            "answer": "<p>The common CRMs, calendars, form tools, phone systems and accounting packages, connected with an automation platform your team can edit afterwards. If a tool you depend on cannot be connected, we say so during the map and refund you.</p>"
+            "question": "Which systems do you need?",
+            "answer": "<p>Your supplier invoices and your sales by dish from the till. A spreadsheet is enough. If you use stock or recipe software, we fill it in rather than replace it.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
             "question": "How much of our time does it take?",
-            "answer": "<p>About two hours a week from you and from one person who knows how the work is really done. We do the building.</p>"
+            "answer": "<p>About three hours a week from you and your head chef, plus two services where we weigh plates on the pass.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
-            "question": "Do you use AI in the automations?",
-            "answer": "<p>Where it helps: sorting enquiries, drafting replies for a person to approve, pulling details out of documents. Nothing is sent to a customer unchecked unless you decide it can be.</p>"
+            "question": "Do you work remotely?",
+            "answer": "<p>Weeks one, two and ten are on site. The rest is a weekly video call and shared sheets. Outside the city, travel is charged at cost and agreed first.</p>"
           }
         },
         "faq_item_5": {
           "type": "faq_item",
           "settings": {
-            "question": "What happens to our data?",
-            "answer": "<p>It stays in your own accounts. We work inside them with access you grant and remove, and we sign a confidentiality agreement before the first session.</p>"
+            "question": "Will our food cost go down?",
+            "answer": "<p>Usually, but we do not promise a number. Week three gives you the real cost of every dish, and from there you decide what to change. If the numbers are already sound, we say so and refund the rest.</p>"
           }
         },
         "faq_item_6": {
           "type": "faq_item",
           "settings": {
-            "question": "What does it cost to run afterwards?",
-            "answer": "<p>The automation platform is usually a modest monthly subscription paid by you, directly. We charge nothing after the build unless you ask for more work.</p>"
+            "question": "What does it cost afterwards?",
+            "answer": "<p>Nothing. The sheets are yours, in your own spreadsheet. We charge nothing after week 16 unless you ask for more work.</p>"
           }
         },
         "faq_item_7": {
           "type": "faq_item",
           "settings": {
             "question": "Can we pay in parts?",
-            "answer": "<p>Yes. Choose three monthly payments at checkout instead of one.</p>"
+            "answer": "<p>Yes. Two payments of $3,800, the second at the start of week six.</p>"
           }
         },
         "faq_item_8": {
           "type": "faq_item",
           "settings": {
             "question": "What if it is not for us?",
-            "answer": "<p>Tell us within 30 days of your start date and we refund you in full. You keep the map.</p>"
+            "answer": "<p>Stop after week three and we refund everything after it. You keep the costing sheets.</p>"
           }
         }
       },
@@ -96,8 +96,8 @@
       "type": "products-grid",
       "settings": {
         "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
-        "heading": "The build and the smaller ways to start",
-        "text": "<p>The full build, a process audit on its own, and the handover kit to do it yourself.</p>",
+        "heading": "The rebuild and the smaller ways in",
+        "text": "<p>The ten week rebuild, the costing audit on its own, and the workbook to do it yourself.</p>",
         "items_to_show": 4,
         "items_per_row": 4,
         "show_add_to_cart": true,
@@ -120,14 +120,14 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Offhours",
+            "text": "Covers & Costs",
             "transform": "uppercase"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Get your evenings back from the admin",
+            "text": "Know what every plate earns",
             "transform": "none",
             "lineheight": "1.25"
           }
@@ -135,13 +135,13 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "Eight weeks, three automations, a fixed price and a 30 day refund."
+            "text": "Ten weeks, every dish costed, a fixed price and a refund after week three."
           }
         },
         "button_4": {
           "type": "button",
           "settings": {
-            "label": "Reserve a build slot",
+            "label": "Book a fit call",
             "link": "/#offer"
           }
         }

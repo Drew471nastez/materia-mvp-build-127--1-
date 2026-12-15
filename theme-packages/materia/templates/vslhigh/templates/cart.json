@@ -58,21 +58,21 @@
           "type": "faq",
           "settings": {
             "question": "When do we start?",
-            "answer": "<p>On the first Monday of next month. We write to you within one working day to book the first session.</p>"
+            "answer": "<p>On the first Monday of the month we agreed on the fit call. We write within one working day to book the first weigh in.</p>"
           }
         },
         "faq_2": {
           "type": "faq",
           "settings": {
             "question": "Can we get a refund?",
-            "answer": "<p>Yes, within 30 days of your start date. Email us and you get your money back.</p>"
+            "answer": "<p>Yes. Stop after week three and we refund everything after it. You keep the costing sheets.</p>"
           }
         },
         "faq_3": {
           "type": "faq",
           "settings": {
             "question": "Can we pay in parts?",
-            "answer": "<p>Yes. Choose three monthly payments on the product page before you check out.</p>"
+            "answer": "<p>Yes. Choose two payments on the product page before you check out.</p>"
           }
         },
         "payment_badges_67Mgyc": {

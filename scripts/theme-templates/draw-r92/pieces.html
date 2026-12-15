@@ -1,0 +1,91 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Instrument+Sans:wght@500;600&family=Bebas+Neue&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=block">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: transparent; padding: 40px; display: flex; flex-direction: column; gap: 40px; align-items: flex-start; }
+  /* Anh Vo */
+  #linkbio-logo { display: inline-flex; align-items: baseline; gap: 14px; padding: 6px 4px; color: #27211d; }
+  #linkbio-logo b { font: 400 70px/1 "Instrument Serif", serif; letter-spacing: -.01em; }
+  #linkbio-logo i { font: 600 15px/1 "Instrument Sans", sans-serif; font-style: normal; letter-spacing: .22em; text-transform: uppercase; color: #9b3b1e; transform: translateY(-6px); }
+  #linkbio-mark { width: 256px; height: 256px; border-radius: 50%; background: #9b3b1e; color: #f6efe6; display: grid; place-items: center; font: 400 128px/1 "Instrument Serif", serif; letter-spacing: -.04em; padding-bottom: 14px; }
+  /* Covers & Costs */
+  #vslhigh-logo { display: inline-flex; align-items: center; gap: 12px; padding: 4px; color: #191714; font: 400 64px/1 "Bebas Neue", sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+  #vslhigh-logo em { font-style: normal; color: #b8361e; }
+  #vslhigh-mark { width: 256px; height: 256px; border-radius: 28px; background: #191714; color: #f4f0e8; display: grid; place-items: center; font: 400 124px/1 "Bebas Neue", sans-serif; letter-spacing: -.01em; }
+  #vslhigh-mark em { font-style: normal; color: #e0553a; }
+  .cover { width: 1000px; height: 1250px; position: relative; overflow: hidden; font-family: Archivo, sans-serif; }
+  .paper { background: #f4f0e8; color: #191714; }
+  .ink { background: #191714; color: #f4f0e8; }
+  .cover .k { font: 500 26px/1.3 "IBM Plex Mono", monospace; letter-spacing: .02em; }
+  .cover h1 { font: 400 168px/.88 "Bebas Neue", sans-serif; text-transform: uppercase; letter-spacing: -.005em; }
+  .cover p { font: 400 32px/1.4 Archivo, sans-serif; max-width: 760px; }
+  .rule { height: 3px; background: currentColor; }
+  .sheet { position: absolute; left: 80px; right: 80px; background: #fffdf8; color: #191714; border: 2px solid #191714; font: 400 25px/1.3 "IBM Plex Mono", monospace; }
+  .sheet table { width: 100%; border-collapse: collapse; }
+  .sheet td, .sheet th { padding: 16px 24px; border-bottom: 1px solid #d9d0c0; text-align: left; font-weight: 400; }
+  .sheet th { font-weight: 500; font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: #6b6257; }
+  .sheet td:last-child, .sheet th:last-child, .sheet td:nth-child(2), .sheet th:nth-child(2) { text-align: right; }
+  .sheet tr.total td { border-bottom: 0; font-weight: 500; background: #f4f0e8; }
+  .sheet .head { display: flex; justify-content: space-between; align-items: baseline; padding: 26px 24px 20px; border-bottom: 2px solid #191714; }
+  .sheet .head b { font: 400 58px/1 "Bebas Neue", sans-serif; text-transform: uppercase; }
+  .red { color: #b8361e; }
+  .photo { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .shade { position: absolute; inset: 0; background: rgba(25, 23, 20, .45); }
+</style></head>
+<body>
+  <div id="linkbio-logo"><b>Anh Vo</b><i>Stoneware</i></div>
+  <div id="linkbio-mark">av</div>
+  <div id="vslhigh-logo"><span>Covers <em>&amp;</em> Costs</span></div>
+  <div id="vslhigh-mark"><span>C<em>&amp;</em>C</span></div>
+
+  <!-- The dish costed in the walkthrough: one plate, every ingredient by weight. -->
+  <div id="vslhigh-costing" class="cover paper" style="height: 750px; width: 1500px; display: grid; align-items: center; padding: 0 70px;">
+    <div class="sheet" style="position: static;">
+      <div class="head"><b>Braised short rib</b><span>Plate costing, 1 portion</span></div>
+      <table>
+        <tr><th>Ingredient</th><th>Used</th><th>Cost</th></tr>
+        <tr><td>Short rib, bone in, after trim and braise</td><td>340 g</td><td>$7.18</td></tr>
+        <tr><td>Celeriac purée</td><td>120 g</td><td>$0.61</td></tr>
+        <tr><td>Braising liquor, reduced</td><td>80 ml</td><td>$0.74</td></tr>
+        <tr><td>Pickled shallots</td><td>25 g</td><td>$0.22</td></tr>
+        <tr><td>Watercress, oil, salt</td><td>18 g</td><td>$0.41</td></tr>
+        <tr class="total"><td>Plate cost</td><td></td><td>$9.16</td></tr>
+        <tr class="total"><td>Menu price $32, before tax</td><td></td><td class="red">28.6%</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div id="vslhigh-rebuild" class="cover ink">
+    <div class="photo" style="background-image: url(BG_LAMP); opacity: .55"></div>
+    <div style="position: absolute; left: 80px; right: 80px; top: 80px; bottom: 80px; display: flex; flex-direction: column; justify-content: space-between;">
+      <div class="k">Covers &amp; Costs / ten weeks</div>
+      <div><h1>The Menu<br>Rebuild</h1><div class="rule" style="margin: 44px 0 34px; width: 140px; background: #e0553a"></div><p>Every dish costed, the menu priced from the numbers, ordering and prep set up to match.</p></div>
+    </div>
+  </div>
+
+  <div id="vslhigh-audit" class="cover paper">
+    <div style="position: absolute; left: 80px; right: 80px; top: 80px;"><div class="k red">Weeks one to three, on their own</div><h1 style="margin-top: 40px">Costing<br>audit</h1><p style="margin-top: 36px">Every dish on your menu costed by weight, with a written list of what to change first.</p></div>
+    <div class="sheet" style="bottom: 80px;">
+      <table>
+        <tr><th>Dish</th><th>Price</th><th>Food cost</th></tr>
+        <tr><td>Short rib</td><td>$32</td><td>28.6%</td></tr>
+        <tr><td>Half chicken</td><td>$26</td><td>24.1%</td></tr>
+        <tr><td>Crab linguine</td><td>$29</td><td class="red">41.7%</td></tr>
+        <tr><td>Burrata, peaches</td><td>$17</td><td>33.0%</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div id="vslhigh-workbook" class="cover" style="background: #b8361e; color: #fff6ee;">
+    <div style="position: absolute; left: 80px; right: 80px; top: 80px;"><div class="k">Spreadsheet and guide</div><h1 style="margin-top: 40px">The costing<br>workbook</h1><p style="margin-top: 36px">The sheets we use in week one: a recipe card, a yield test and a menu summary.</p></div>
+    <div class="sheet" style="bottom: 80px;">
+      <div class="head"><b>Yield test</b><span>Whole salmon</span></div>
+      <table>
+        <tr><td>Bought weight</td><td>4.20 kg</td><td>$71.40</td></tr>
+        <tr><td>Usable fillet</td><td>2.31 kg</td><td>55%</td></tr>
+        <tr class="total"><td>Real cost per kg</td><td></td><td class="red">$30.91</td></tr>
+      </table>
+    </div>
+  </div>
+</body></html>

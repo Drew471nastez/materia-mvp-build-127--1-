@@ -1,72 +1,73 @@
-/* Templates round 31: Offhours, a high ticket VSL for an eight week automation build sold to service businesses by Renee Carter (a sample founder). The walkthrough in a player with chapters (vslhigh-player), the three handoffs that get automated, the eight weeks, who it is for and not for, the map as proof, owners' notes, the offer as a statement of work (vslhigh-stack), the refund, the founder, questions, a last call and one button that stays at the bottom of a phone (vslhigh-sticky). The rest is the theme's own sections. */
+/* Templates round 92: Covers & Costs, a high ticket VSL for a ten week menu and food cost rebuild sold to independent restaurants (a sample business). The walkthrough beside its heading (vslhigh-player, heading on the left), one plate costed as it is in the video, the ten weeks on a timeline, who it is for and not for, owners' sample notes, the scope of work (vslhigh-stack), the refund after week three, questions, and one button that stays at the bottom of a phone (vslhigh-sticky). Every call to action books a fit call. */
 {
   "sections": {
     "hero": {
       "type": "vslhigh-player",
       "settings": {
-        "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
-        "kicker": "A 14 minute walkthrough for owners of service businesses",
-        "heading": "We build the three automations your service business keeps putting off, in eight weeks",
-        "heading_size": 50,
-        "heading_size_mobile": 29,
-        "text": "<p>For clinics, agencies, trades and practices with 5 to 50 people. We map how work moves through your business, automate the three handoffs that eat the most hours and train your team to run them, in the tools you already pay for.</p>",
+        "color_scheme": "default",
+        "align": "left",
+        "kicker": "A 16 minute walkthrough for owners of independent restaurants",
+        "heading": "We cost every dish on your menu and rebuild it around the ones that pay, in ten weeks",
+        "heading_size": 80,
+        "heading_size_mobile": 44,
+        "text": "<p>For restaurants with 40 to 150 seats and one kitchen. We weigh and cost every plate, reprice and reshape the menu from those numbers, and set up ordering and prep so the margin holds after we leave.</p>",
         "show_video": true,
         "poster": "shopify://shop_images/vslhigh-poster.webp",
-        "poster_alt": "Renee Carter sorting sticky notes on a glass wall",
-        "shade": 6,
+        "poster_alt": "A cook seasoning plates on the line of a busy kitchen",
+        "shade": 4,
         "show_bar": true,
-        "video_title": "How an Offhours build works",
-        "length_label": "14:10",
+        "video_title": "How a menu rebuild works",
+        "length_label": "16:20",
         "play_label": "Play the walkthrough",
         "empty_text": "The walkthrough plays here once the video is added in the editor.",
         "show_chapters": true,
         "chapters_label": "In this video",
-        "chapters_width": 300,
-        "max_width": 1160,
-        "radius": 14,
-        "video_gap": 44,
-        "button_label": "Reserve a build slot",
-        "button_link": "/#offer",
-        "note": "Fixed price, Four businesses a month, 30 day refund",
-        "padding_top": 64,
-        "padding_bottom": 76,
-        "padding_top_mobile": 28,
-        "padding_bottom_mobile": 40
+        "chapters_width": 320,
+        "max_width": 1200,
+        "radius": 4,
+        "video_gap": 40,
+        "button_label": "Book a fit call",
+        "button_link": "/pages/fit-call",
+        "note": "Fixed price, Four restaurants a quarter, Refund after week three",
+        "padding_top": 56,
+        "padding_bottom": 88,
+        "padding_top_mobile": 24,
+        "padding_bottom_mobile": 48
       },
       "blocks": {
         "chapter_1": {
           "type": "chapter",
           "settings": {
             "time": "0:00",
-            "title": "Where the hours go in a service business"
+            "title": "Why a full dining room can still lose money"
           }
         },
         "chapter_2": {
           "type": "chapter",
           "settings": {
-            "time": "2:05",
-            "title": "The three handoffs we automate first"
+            "time": "2:40",
+            "title": "Costing one plate, start to finish"
           }
         },
         "chapter_3": {
           "type": "chapter",
           "settings": {
-            "time": "5:40",
-            "title": "A build, week by week"
+            "time": "6:10",
+            "title": "What we change on a menu, and what we leave alone"
           }
         },
         "chapter_4": {
           "type": "chapter",
           "settings": {
-            "time": "9:15",
-            "title": "What it costs and what is included"
+            "time": "10:30",
+            "title": "The ten weeks, week by week"
           }
         },
         "chapter_5": {
           "type": "chapter",
           "settings": {
-            "time": "12:30",
-            "title": "Who should not buy this"
+            "time": "13:45",
+            "title": "Price, refund and who this is not for"
           }
         }
       },
@@ -78,156 +79,133 @@
         "chapter_5"
       ]
     },
-    "built": {
-      "type": "text-columns",
+    "plate": {
+      "type": "Image-and-video-text",
       "settings": {
-        "color_scheme": "default",
-        "section_width": "container",
-        "content_alignment": "left",
-        "columns_desktop": 3,
-        "columns_tablet": 2,
-        "column_gap": 40,
-        "header_gap": 44,
-        "show_dividers": true,
-        "item_heading_size": 20,
-        "padding_top": 96,
-        "padding_bottom": 88,
-        "mobile_layout": "stack",
-        "item_heading_size_mobile": 19,
-        "padding_top_mobile": 56,
-        "padding_bottom_mobile": 56
-      },
-      "blocks": {
-        "heading_1": {
-          "type": "heading",
-          "settings": {
-            "text": "The three handoffs we automate first",
-            "size_enable": true,
-            "size_desktop": 38,
-            "size_mobile": 27
-          }
-        },
-        "column_1": {
-          "type": "column",
-          "settings": {
-            "label": "01 Intake",
-            "heading": "New enquiries answered in minutes",
-            "text": "<p>A form, a call or an email becomes a record in your CRM, a reply to the customer and a task for the right person. Nobody retypes anything.</p>"
-          }
-        },
-        "column_2": {
-          "type": "column",
-          "settings": {
-            "label": "02 Quoting",
-            "heading": "Quotes and bookings out the same day",
-            "text": "<p>Your price list and your calendar feed a quote or a booking link that goes out while the customer is still interested.</p>"
-          }
-        },
-        "column_3": {
-          "type": "column",
-          "settings": {
-            "label": "03 Follow up",
-            "heading": "Reminders, invoices and reviews on time",
-            "text": "<p>A reminder before the appointment, an invoice after the job and a review request a week later, sent without anyone having to remember.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "heading_1",
-        "column_1",
-        "column_2",
-        "column_3"
-      ]
-    },
-    "weeks": {
-      "type": "image-with-text-steps",
-      "settings": {
-        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
         "section_width": "container",
         "image_position": "right",
-        "column_valign": "center",
-        "image_width_pct": 46,
+        "text_column_width": 40,
+        "content_align": "left",
+        "content_gap": 18,
+        "media_type": "image",
+        "image": "shopify://shop_images/vslhigh-costing.webp",
+        "image_alt": "A costing sheet for braised short rib: five ingredients by weight, a plate cost of $9.16 and a food cost of 28.6 percent",
+        "aspect_w": 2,
+        "aspect_h": 1,
+        "image_fit": "cover",
+        "image_radius": 2,
+        "enable_overlay": false,
         "gap_desktop": 72,
-        "text_gap": 18,
-        "image": "shopify://shop_images/vslhigh-board.webp",
-        "image_alt": "A consultant drawing a process on a whiteboard while a client watches",
-        "image_aspect_desktop": "4 / 5",
-        "image_radius": 12,
-        "step_style": "numbered",
-        "marker_size": 36,
-        "line_style": "solid",
-        "line_thickness": 2,
-        "step_gap_inline": 18,
-        "step_gap_below": 26,
-        "custom_colors": true,
-        "marker_color": "#101726",
-        "marker_text_color": "#101726",
-        "line_color": "#d5dae6",
-        "step_title_color": "#101726",
-        "step_desc_color": "#414a57",
-        "step_title_size": 19,
-        "step_desc_size": 16,
-        "use_theme_button": true,
-        "button_size": 16,
-        "button_pad_x": 28,
-        "button_pad_y": 15,
-        "button_radius": 8,
-        "padding_top": 96,
-        "padding_bottom": 96,
-        "image_aspect": "4 / 5",
-        "gap_mobile": 32
+        "padding_top_desktop": 104,
+        "padding_bottom_desktop": 104,
+        "side_padding_desktop": 32,
+        "content_align_mobile": "left",
+        "mobile_order": "media_last",
+        "gap_mobile": 28,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56,
+        "side_padding_mobile": 16
       },
       "blocks": {
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "How the eight weeks go"
+            "text": "From chapter two of the video"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Mapped, built, handed over",
+            "text": "One plate, weighed and costed",
             "tag": "h2",
-            "weight": "700",
-            "size_desktop": 38,
-            "size_mobile": 28
+            "enable_custom_style": true,
+            "size_desktop": 48,
+            "size_mobile": 34
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>About two hours a week from you and from one person on your team. We do the building.</p>",
-            "max_width": 520,
-            "size": 17
+            "text": "<p>This is the sheet we fill in for every dish. Short rib looks expensive and is fine at 28.6%. On the same menu the crab linguine was at 41.7%, because the crab was weighed before picking, not after.</p><p>Nobody had done anything wrong. The recipe card was written for a different supplier two years ago.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3"
+      ]
+    },
+    "weeks": {
+      "type": "feature-timeline",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "layout": "side",
+        "text_align": "left",
+        "content_max_width": 1100,
+        "marker_size": 26,
+        "marker_style": "number",
+        "line_thickness": 2,
+        "padding_top_desktop": 104,
+        "padding_bottom_desktop": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56,
+        "fill_on_scroll": false
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "How the ten weeks go"
           }
         },
-        "step_4": {
-          "type": "step",
+        "heading_2": {
+          "type": "heading",
           "settings": {
-            "title": "Weeks 1 and 2: the map",
-            "description": "<p>We sit with the people who do the work and draw every step from first enquiry to paid invoice. The map is yours whether or not you go further.</p>"
+            "text": "Costed, rebuilt, handed to your kitchen",
+            "size_enable": true,
+            "size_desktop": 48,
+            "size_mobile": 34
           }
         },
-        "step_5": {
-          "type": "step",
+        "subheading_3": {
+          "type": "subheading",
           "settings": {
-            "title": "Weeks 3 to 6: the build",
-            "description": "<p>One automation at a time, tested on real enquiries with your team watching. Nothing goes live until the person who owns that step signs it off.</p>"
+            "text": "<p>About three hours a week from you and from your head chef. We weigh, cost and write. You decide what goes on the menu.</p>"
           }
         },
-        "step_6": {
-          "type": "step",
+        "item_4": {
+          "type": "item",
           "settings": {
-            "title": "Weeks 7 and 8: the handover",
-            "description": "<p>A training session, a written runbook and a recorded walkthrough of each automation, so nothing depends on us.</p>"
+            "label": "Weeks 1 to 3",
+            "title": "Every dish costed by weight",
+            "text": "<p>We weigh what goes on the plate during two real services, test the yield of your main proteins and cost each dish against this month's invoices.</p>"
           }
         },
-        "button_7": {
-          "type": "button",
+        "item_5": {
+          "type": "item",
           "settings": {
-            "label": "Reserve a build slot",
-            "url": "/#offer"
+            "label": "Weeks 4 to 6",
+            "title": "The menu rebuilt from the numbers",
+            "text": "<p>Prices, portions and placement on the page, dish by dish, with your chef. Popular dishes stay. Dishes nobody orders and nobody would miss go.</p>"
+          }
+        },
+        "item_6": {
+          "type": "item",
+          "settings": {
+            "label": "Weeks 7 to 9",
+            "title": "Ordering and prep to match",
+            "text": "<p>Par levels, a prep list for each day of the week and a weekly order sheet for each supplier, so the new costs survive a busy Saturday.</p>"
+          }
+        },
+        "item_7": {
+          "type": "item",
+          "settings": {
+            "label": "Week 10",
+            "title": "One number every Monday",
+            "text": "<p>A one page food cost report your manager fills in from the week's invoices and stock count, and a session to train them on it.</p>"
           }
         }
       },
@@ -235,31 +213,31 @@
         "eyebrow_1",
         "heading_2",
         "subheading_3",
-        "step_4",
-        "step_5",
-        "step_6",
-        "button_7"
+        "item_4",
+        "item_5",
+        "item_6",
+        "item_7"
       ]
     },
     "fit": {
       "type": "comparison-cards",
       "settings": {
-        "color_scheme": "default",
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
         "section_width": "full_width",
         "reset_spacing": true,
         "check_label": "Yes",
         "cross_label": "No",
         "minus_label": "Partly",
-        "header_align": "center",
-        "section_max_width_desktop": 1040,
-        "cards_gap_desktop": 24,
-        "card_radius": 10,
+        "header_align": "left",
+        "section_max_width_desktop": 1160,
+        "cards_gap_desktop": 20,
+        "card_radius": 2,
         "card_padding_desktop": 36,
         "card_padding_x_desktop": 32,
         "row_gap": 16,
         "icon_size": 22,
         "enable_custom_style": false,
-        "card_title_size_desktop": 26,
+        "card_title_size_desktop": 30,
         "row_text_size": 16,
         "padding_top_desktop": 96,
         "padding_bottom_desktop": 96,
@@ -272,14 +250,14 @@
           "settings": {
             "text": "Who this is for, and who it is not",
             "tag": "h2",
-            "size_desktop": 38,
-            "size_mobile": 27
+            "size_desktop": 48,
+            "size_mobile": 34
           }
         },
         "subheading": {
           "type": "subheading",
           "settings": {
-            "text": "<p>A build is a lot of money to spend on the wrong problem. Read both columns before you book.</p>"
+            "text": "<p>Ten weeks is a lot to spend on the wrong problem. Read both columns before you book a call.</p>"
           }
         },
         "us": {
@@ -297,36 +275,36 @@
         "r1": {
           "type": "row",
           "settings": {
-            "label_us": "5 to 50 people, with work that repeats every week",
+            "label_us": "One kitchen, 40 to 150 seats, open at least five services a week",
             "icon_us": "check",
-            "label_them": "A solo business with a handful of enquiries a month",
+            "label_them": "A group of sites that needs one central menu",
             "icon_them": "cross"
           }
         },
         "r2": {
           "type": "row",
           "settings": {
-            "label_us": "You already use a CRM, a calendar and an invoicing tool",
+            "label_us": "Busy, but the money at the end of the month does not match",
             "icon_us": "check",
-            "label_them": "You want new software chosen and installed for you",
+            "label_them": "A new opening with no invoices to cost against yet",
             "icon_them": "cross"
           }
         },
         "r3": {
           "type": "row",
           "settings": {
-            "label_us": "One person on your team can give two hours a week",
+            "label_us": "Your head chef can give three hours a week",
             "icon_us": "check",
-            "label_them": "Nobody has time to explain how the work is really done",
+            "label_them": "Nobody in the kitchen will weigh a plate",
             "icon_them": "cross"
           }
         },
         "r4": {
           "type": "row",
           "settings": {
-            "label_us": "You want fewer dropped enquiries and less retyping",
+            "label_us": "You want to keep the food you cook, at prices that work",
             "icon_us": "check",
-            "label_them": "You want software to replace your staff",
+            "label_them": "You want a new concept or a new chef",
             "icon_them": "cross"
           }
         }
@@ -342,78 +320,7 @@
         "r4"
       ]
     },
-    "map": {
-      "type": "Image-and-video-text",
-      "settings": {
-        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
-        "section_width": "container",
-        "image_position": "right",
-        "text_column_width": 50,
-        "content_align": "left",
-        "content_gap": 18,
-        "media_type": "image",
-        "image": "shopify://shop_images/vslhigh-map.webp",
-        "image_alt": "A process drawn as a flowchart on a whiteboard in red marker",
-        "aspect_w": 3,
-        "aspect_h": 2,
-        "image_fit": "cover",
-        "image_radius": 12,
-        "enable_overlay": false,
-        "gap_desktop": 80,
-        "padding_top_desktop": 104,
-        "padding_bottom_desktop": 104,
-        "side_padding_desktop": 32,
-        "content_align_mobile": "left",
-        "mobile_order": "media_first",
-        "gap_mobile": 28,
-        "padding_top_mobile": 56,
-        "padding_bottom_mobile": 56,
-        "side_padding_mobile": 16
-      },
-      "blocks": {
-        "eyebrow_1": {
-          "type": "eyebrow",
-          "settings": {
-            "text": "Proof before you pay for a build"
-          }
-        },
-        "heading_2": {
-          "type": "heading",
-          "settings": {
-            "text": "You see the map before anything is built",
-            "tag": "h2",
-            "enable_custom_style": true,
-            "size_desktop": 38,
-            "size_mobile": 27
-          }
-        },
-        "subheading_3": {
-          "type": "subheading",
-          "settings": {
-            "text": "<p>By the end of week two you hold a drawing of how work moves through your business, with the hours each handoff takes written beside it. We propose the three automations from that drawing, and you approve them.</p><p>If the map shows that automating is not worth it yet, we tell you, refund the rest and you keep the map.</p>",
-            "enable_custom_style": true,
-            "size_desktop": 17,
-            "size_mobile": 16
-          }
-        },
-        "button_4": {
-          "type": "button",
-          "settings": {
-            "label": "Read how we work",
-            "link": "/pages/about",
-            "button_style": "secondary",
-            "use_theme_button": true
-          }
-        }
-      },
-      "block_order": [
-        "eyebrow_1",
-        "heading_2",
-        "subheading_3",
-        "button_4"
-      ]
-    },
-    "reviews": {
+    "notes": {
       "type": "testimonial-wall",
       "settings": {
         "color_scheme": "default",
@@ -426,13 +333,13 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Owners"
+            "text": "Owners and chefs"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "What owners said after the handover"
+            "text": "What they said at week ten"
           }
         },
         "subheading_3": {
@@ -444,54 +351,54 @@
         "note_1": {
           "type": "testimonial",
           "settings": {
-            "body": "Enquiries used to sit in a shared inbox until someone had a quiet hour. Now the customer has a reply and a booking link before any of us has read the message.",
-            "name": "Priya N.",
-            "role": "Physiotherapy clinic, 14 people",
+            "body": "We had been running the fish special at a loss for a year. Nobody knew, because it sold out every night.",
+            "name": "Sample owner",
+            "role": "Seafood restaurant, 64 seats",
             "rating": 0
           }
         },
         "note_2": {
           "type": "testimonial",
           "settings": {
-            "body": "The map alone was worth the first two weeks. We found the same job being typed into three places, and two of them are gone.",
-            "name": "Marcus D.",
-            "role": "Accounting practice, 9 people",
+            "body": "The menu is shorter and my prep list fits on one page. The cooks noticed before the accountant did.",
+            "name": "Sample head chef",
+            "role": "Neighbourhood bistro, 48 seats",
             "rating": 0
           }
         },
         "note_3": {
           "type": "testimonial",
           "settings": {
-            "body": "Our office manager signed off every step herself. When something changes she edits it, and the runbook tells her how.",
-            "name": "Hannah W.",
-            "role": "Roofing company, 22 people",
+            "body": "They did not touch the dishes people come for. They changed the portion of chips and the price of two starters.",
+            "name": "Sample owner",
+            "role": "Italian restaurant, 90 seats",
             "rating": 0
           }
         },
         "note_4": {
           "type": "testimonial",
           "settings": {
-            "body": "They told us one of our three ideas was not worth automating yet and built something more useful in its place.",
-            "name": "Tomasz K.",
-            "role": "Design agency, 11 people",
+            "body": "The Monday sheet takes my manager twenty minutes. I used to find out in the quarterly accounts.",
+            "name": "Sample owner",
+            "role": "Brasserie, 120 seats",
             "rating": 0
           }
         },
         "note_5": {
           "type": "testimonial",
           "settings": {
-            "body": "The Monday report replaced a meeting. I read it with a coffee and know who is waiting on a quote and what is owed.",
-            "name": "Alice R.",
-            "role": "Veterinary practice, 18 people",
+            "body": "Weighing plates during service felt awkward for two nights. After that the team asked for the scales back.",
+            "name": "Sample sous chef",
+            "role": "Tasting counter, 40 seats",
             "rating": 0
           }
         },
         "note_6": {
           "type": "testimonial",
           "settings": {
-            "body": "Two hours a week was honest. It was never more, and the training session was recorded for the two people we hired since.",
-            "name": "Daniel O.",
-            "role": "Electrical contractor, 31 people",
+            "body": "Week three told us one supplier had been charging for whole birds and delivering crowns. That paid for a lot.",
+            "name": "Sample owner",
+            "role": "Rotisserie and bar, 75 seats",
             "rating": 0
           }
         }
@@ -511,78 +418,78 @@
     "offer": {
       "type": "vslhigh-stack",
       "settings": {
-        "color_scheme": "default",
+        "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
         "anchor": "offer",
         "kicker": "The offer",
-        "heading": "Everything in the build, on one page",
-        "heading_size": 40,
-        "heading_size_mobile": 28,
-        "text": "<p>One fixed price for the whole job. No retainer, no licence fee to us and nothing sold on top of it later.</p><p>Four businesses start each month, so every build gets the same two people from the first session to the last.</p>",
-        "sheet_title": "Statement of work",
+        "heading": "Everything in the rebuild, on one sheet",
+        "heading_size": 48,
+        "heading_size_mobile": 34,
+        "text": "<p>One fixed price for the ten weeks. No retainer, no software to buy from us and no percentage of your savings.</p><p>We take four restaurants a quarter, so the same two people work with you from the first weigh in to the last Monday report.</p>",
+        "sheet_title": "Scope of work",
         "sheet_ref": "Next start: first Monday of the month",
-        "sheet_color": "#ffffff",
-        "sheet_text": "#101726",
-        "radius": 10,
-        "product": "the-offhours-build",
+        "sheet_color": "#f4f0e8",
+        "sheet_text": "#191714",
+        "radius": 2,
+        "product": "",
         "price_label": "Fixed price",
-        "price": "$6,500",
-        "price_note": "Or three monthly payments of $2,250",
-        "button_label": "Reserve a build slot",
-        "button_link": "/collections/all",
-        "promise": "Full refund within 30 days of your start date. You keep the map.",
-        "fine_print": "Prices exclude tax. The automation platform's own subscription is paid by you, directly.",
-        "padding_top": 96,
-        "padding_bottom": 96,
-        "padding_top_mobile": 52,
-        "padding_bottom_mobile": 52
+        "price": "$7,400",
+        "price_note": "Or two payments of $3,800, five weeks apart",
+        "button_label": "Book a fit call",
+        "button_link": "/pages/fit-call",
+        "promise": "Stop after week three and we refund the rest. You keep every costing sheet.",
+        "fine_print": "Prices exclude tax. Travel outside the city is charged at cost and agreed before the first visit.",
+        "padding_top": 104,
+        "padding_bottom": 104,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
       },
       "blocks": {
         "item_1": {
           "type": "item",
           "settings": {
-            "title": "The process map",
-            "tag": "Weeks 1 and 2",
-            "detail": "Two working sessions with your team and a drawing of every step from first enquiry to paid invoice, with the time each one takes."
+            "title": "Plate costing",
+            "tag": "Weeks 1 to 3",
+            "detail": "Every dish weighed during service and costed against this month's invoices, with yield tests on your main proteins."
           }
         },
         "item_2": {
           "type": "item",
           "settings": {
-            "title": "Three automations, built and tested",
-            "tag": "Weeks 3 to 6",
-            "detail": "Chosen from the map, built in your own accounts and run on real enquiries before they go live."
+            "title": "The menu rebuild",
+            "tag": "Weeks 4 to 6",
+            "detail": "New prices, portions and layout, dish by dish, agreed with your chef and ready to print."
           }
         },
         "item_3": {
           "type": "item",
           "settings": {
-            "title": "A Monday report",
+            "title": "Recipe cards",
             "tag": "Week 6",
-            "detail": "Enquiries, bookings, jobs done and money owed, pulled from your tools into one email a week."
+            "detail": "A card for every dish with weights, method and cost, so a new cook plates it the same way."
           }
         },
         "item_4": {
           "type": "item",
           "settings": {
-            "title": "Team training",
-            "tag": "Week 7",
-            "detail": "A 90 minute session for everyone who touches the automations, recorded for new starters."
+            "title": "Ordering and prep",
+            "tag": "Weeks 7 to 9",
+            "detail": "Par levels, a daily prep list and an order sheet for each supplier."
           }
         },
         "item_5": {
           "type": "item",
           "settings": {
-            "title": "The runbook",
-            "tag": "Week 8",
-            "detail": "A written guide to each automation: what it does, how to change it and what to check if it stops."
+            "title": "The Monday report",
+            "tag": "Week 10",
+            "detail": "A one page food cost sheet your manager fills in each week, and a session to train them on it."
           }
         },
         "item_6": {
           "type": "item",
           "settings": {
-            "title": "Sixty days of fixes",
-            "tag": "After handover",
-            "detail": "If something we built breaks or needs adjusting in the first sixty days, we fix it at no charge."
+            "title": "A second look",
+            "tag": "Week 16",
+            "detail": "We come back for one service six weeks later, weigh the plates again and fix what has drifted."
           }
         }
       },
@@ -602,31 +509,31 @@
         "section_width": "container",
         "layout": "split",
         "frame": "box",
-        "content_max_width": 1000,
+        "content_max_width": 1080,
         "icon": "refresh",
-        "icon_size": 52,
+        "icon_size": 48,
         "point_style": "check",
         "enable_custom_style": true,
-        "icon_color": "#101726",
-        "border_color": "#e3e6ec",
-        "point_color": "#101726",
-        "marker_color": "#101726",
-        "padding_top_desktop": 0,
-        "padding_bottom_desktop": 96,
-        "padding_top_mobile": 8,
-        "padding_bottom_mobile": 56
+        "icon_color": "#b8361e",
+        "border_color": "#ddd5c7",
+        "point_color": "#191714",
+        "marker_color": "#b8361e",
+        "padding_top_desktop": 96,
+        "padding_bottom_desktop": 0,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 8
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Thirty days to change your mind"
+            "text": "Stop after week three if it is not for you"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>The first two weeks are the map. If you decide at any point in the first 30 days that the build is not for you, email us and we refund you in full.</p>"
+            "text": "<p>The first three weeks are the costing. If you decide at the end of them that the rest is not worth it, tell us and we refund everything after week three.</p>"
           }
         },
         "point_3": {
@@ -644,7 +551,7 @@
         "point_5": {
           "type": "point",
           "settings": {
-            "text": "You keep the map"
+            "text": "You keep every costing sheet"
           }
         }
       },
@@ -656,174 +563,94 @@
         "point_5"
       ]
     },
-    "founder": {
-      "type": "Image-and-video-text",
-      "settings": {
-        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
-        "section_width": "container",
-        "image_position": "left",
-        "text_column_width": 50,
-        "content_align": "left",
-        "content_gap": 18,
-        "media_type": "image",
-        "image": "shopify://shop_images/vslhigh-founder.webp",
-        "image_alt": "Renee Carter placing a note on a glass wall during a mapping session",
-        "aspect_w": 4,
-        "aspect_h": 5,
-        "image_fit": "cover",
-        "image_radius": 12,
-        "enable_overlay": false,
-        "gap_desktop": 80,
-        "padding_top_desktop": 104,
-        "padding_bottom_desktop": 104,
-        "side_padding_desktop": 32,
-        "content_align_mobile": "left",
-        "mobile_order": "media_first",
-        "gap_mobile": 28,
-        "padding_top_mobile": 56,
-        "padding_bottom_mobile": 56,
-        "side_padding_mobile": 16
-      },
-      "blocks": {
-        "eyebrow_1": {
-          "type": "eyebrow",
-          "settings": {
-            "text": "Who runs the build"
-          }
-        },
-        "heading_2": {
-          "type": "heading",
-          "settings": {
-            "text": "Renee Carter",
-            "tag": "h2",
-            "enable_custom_style": true,
-            "size_desktop": 40,
-            "size_mobile": 30
-          }
-        },
-        "subheading_3": {
-          "type": "subheading",
-          "settings": {
-            "text": "<p>Renee ran operations for a group of dental clinics for six years. Most of what slowed them down was work passing between people and tools: a form nobody saw, a quote retyped, a reminder forgotten.</p><p>She started Offhours to fix those handoffs for other service businesses. She leads every map herself and works with one builder on each project. This is sample text; replace it with your own.</p>",
-            "enable_custom_style": true,
-            "size_desktop": 17,
-            "size_mobile": 16
-          }
-        },
-        "button_4": {
-          "type": "button",
-          "settings": {
-            "label": "About Renee and Offhours",
-            "link": "/pages/about",
-            "button_style": "secondary",
-            "use_theme_button": true
-          }
-        }
-      },
-      "block_order": [
-        "eyebrow_1",
-        "heading_2",
-        "subheading_3",
-        "button_4"
-      ]
-    },
     "faq": {
       "type": "faq",
       "settings": {
-        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "color_scheme": "default",
         "section_width": "container",
         "structured_data": true,
-        "heading": "Questions before you reserve",
+        "heading": "Questions before you book a call",
         "subheading": "",
         "first_item_open": true,
         "allow_multiple_open": false,
         "open_icon": "plus",
-        "content_alignment": "center",
-        "max_content_width": 820,
+        "content_alignment": "left",
+        "max_content_width": 880,
         "gap_header_to_items": 36,
-        "gap_between_items": 10,
-        "item_padding_y": 20,
-        "item_padding_x": 24,
-        "item_radius": 10,
-        "show_dividers": false,
-        "enable_custom_style": true,
-        "card_bg": "#ffffff",
-        "card_border_color": "#e3e6ec",
-        "question_size_desktop": 18,
-        "question_size_mobile": 16,
+        "gap_between_items": 0,
+        "item_padding_y": 22,
+        "item_padding_x": 0,
+        "item_radius": 0,
+        "show_dividers": true,
+        "enable_custom_style": false,
+        "question_size_desktop": 19,
+        "question_size_mobile": 17,
         "answer_size_desktop": 16,
         "answer_size_mobile": 15,
         "padding_top": 96,
-        "padding_bottom": 96
+        "padding_bottom": 120
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Questions before you reserve",
+            "text": "Questions before you book a call",
             "tag": "h2"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Something else? <a href=\"/pages/contact\">Write to us</a> or <a href=\"/pages/fit-call\">book a fit call</a>.</p>"
+            "text": "<p>Something else? <a href=\"/pages/contact\">Write to us</a>.</p>"
           }
         },
         "faq_item_1": {
           "type": "faq_item",
           "settings": {
-            "question": "What exactly gets built?",
-            "answer": "<p>Three automations, chosen with you after the map: usually enquiry intake, quoting or booking, and follow up after the job. Each one connects tools you already use, so there is nothing new for your team to log in to.</p>"
+            "question": "Do you change our food?",
+            "answer": "<p>Only with your chef, and mostly at the edges: a portion, a garnish, a supplier, a price. The dishes people come back for stay on the menu.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Which tools do you work with?",
-            "answer": "<p>The common CRMs, calendars, form tools, phone systems and accounting packages, connected with an automation platform your team can edit afterwards. If a tool you depend on cannot be connected, we say so during the map and refund you.</p>"
+            "question": "How much time does it take from us?",
+            "answer": "<p>About three hours a week from you and from your head chef, plus two services in weeks one and two where we weigh plates on the pass.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "How much of our time does it take?",
-            "answer": "<p>About two hours a week from you and from one person who knows how the work is really done. We do the building.</p>"
+            "question": "Do you work remotely?",
+            "answer": "<p>Weeks one, two and ten are on site. The rest is a weekly video call and shared sheets. Outside the city, travel is charged at cost and agreed first.</p>"
           }
         },
         "faq_item_4": {
           "type": "faq_item",
           "settings": {
-            "question": "Do you use AI in the automations?",
-            "answer": "<p>Where it helps: sorting enquiries, drafting replies for a person to approve, pulling details out of documents. Nothing is sent to a customer unchecked unless you decide it can be.</p>"
+            "question": "Will our food cost go down?",
+            "answer": "<p>Usually, but we do not promise a number. Week three gives you the real cost of every dish, and from there you decide what to change. If the numbers are already sound, we say so and refund the rest.</p>"
           }
         },
         "faq_item_5": {
           "type": "faq_item",
           "settings": {
-            "question": "What happens to our data?",
-            "answer": "<p>It stays in your own accounts. We work inside them with access you grant and remove, and we sign a confidentiality agreement before the first session.</p>"
+            "question": "Which systems do you need?",
+            "answer": "<p>Your supplier invoices and your sales by dish from the till. A spreadsheet is enough. If you use stock or recipe software, we fill it in rather than replace it.</p>"
           }
         },
         "faq_item_6": {
           "type": "faq_item",
           "settings": {
-            "question": "What does it cost to run afterwards?",
-            "answer": "<p>The automation platform is usually a modest monthly subscription paid by you, directly. We charge nothing after the build unless you ask for more work.</p>"
+            "question": "Can we pay in parts?",
+            "answer": "<p>Yes. Two payments of $3,800, the second at the start of week six.</p>"
           }
         },
         "faq_item_7": {
           "type": "faq_item",
           "settings": {
-            "question": "Can we pay in parts?",
-            "answer": "<p>Yes. Choose three monthly payments at checkout instead of one.</p>"
-          }
-        },
-        "faq_item_8": {
-          "type": "faq_item",
-          "settings": {
-            "question": "What if it is not for us?",
-            "answer": "<p>Tell us within 30 days of your start date and we refund you in full. You keep the map.</p>"
+            "question": "What happens on the fit call?",
+            "answer": "<p>Twenty minutes by video. You describe the restaurant and where the money seems to go, and we tell you honestly whether a rebuild is worth it. Nothing to prepare.</p>"
           }
         }
       },
@@ -836,65 +663,17 @@
         "faq_item_4",
         "faq_item_5",
         "faq_item_6",
-        "faq_item_7",
-        "faq_item_8"
-      ]
-    },
-    "final": {
-      "type": "banner3",
-      "settings": {
-        "color_scheme": "scheme-b0fae5fa-c388-4a42-acd3-92cf8fe0b1fb",
-        "banner_surface": "section",
-        "max_width": 720,
-        "pad_top_desktop": 88,
-        "pad_bottom_desktop": 88,
-        "reveal": false
-      },
-      "blocks": {
-        "eyebrow_1": {
-          "type": "eyebrow",
-          "settings": {
-            "text": "Offhours",
-            "transform": "uppercase"
-          }
-        },
-        "heading_2": {
-          "type": "heading",
-          "settings": {
-            "text": "Get your evenings back from the admin",
-            "transform": "none",
-            "lineheight": "1.25"
-          }
-        },
-        "subheading_3": {
-          "type": "subheading",
-          "settings": {
-            "text": "Eight weeks, three automations, a fixed price and a 30 day refund."
-          }
-        },
-        "button_4": {
-          "type": "button",
-          "settings": {
-            "label": "Reserve a build slot",
-            "link": "/#offer"
-          }
-        }
-      },
-      "block_order": [
-        "eyebrow_1",
-        "heading_2",
-        "subheading_3",
-        "button_4"
+        "faq_item_7"
       ]
     },
     "sticky": {
       "type": "vslhigh-sticky",
       "settings": {
-        "color_scheme": "default",
-        "title": "$6,500, fixed price",
-        "subtitle": "30 day refund",
-        "button_label": "Reserve a build slot",
-        "button_link": "/#offer",
+        "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
+        "title": "$7,400, fixed price",
+        "subtitle": "Refund after week three",
+        "button_label": "Book a fit call",
+        "button_link": "/pages/fit-call",
         "show_desktop": false,
         "show_after": 90,
         "hide_near": "offer"
@@ -903,16 +682,13 @@
   },
   "order": [
     "hero",
-    "built",
+    "plate",
     "weeks",
     "fit",
-    "map",
-    "reviews",
+    "notes",
     "offer",
     "guarantee",
-    "founder",
     "faq",
-    "final",
     "sticky"
   ]
 }

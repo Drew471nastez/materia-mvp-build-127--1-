@@ -1,12 +1,12 @@
-/* Templates round 31: about Renee Carter and Offhours. */
+/* Templates round 31, rebuilt in round 92: about Marco Bellandi and Covers & Costs. */
 {
   "sections": {
     "story": {
       "type": "Image-and-video-text",
       "settings": {
         "color_scheme": "default",
-        "image": "shopify://shop_images/vslhigh-founder-wide.webp",
-        "image_alt": "Renee Carter reading a wall of sticky notes, a colleague behind the glass",
+        "image": "shopify://shop_images/vslhigh-founder.webp",
+        "image_alt": "Marco Bellandi plating under the heat lamps on the pass",
         "image_position": "left",
         "aspect_w": 4,
         "aspect_h": 5,
@@ -17,27 +17,27 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "About Offhours"
+            "text": "About Covers & Costs"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Renee Carter",
+            "text": "Marco Bellandi",
             "tag": "h1"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Renee ran operations for a group of dental clinics for six years. The clinics were good at dentistry and slow at everything between appointments: enquiries waited, quotes were retyped, reminders depended on whoever remembered.</p><p>She fixed those handoffs one at a time, and other owners started asking how. Offhours is that work, done for one business at a time. This is sample text; replace it with your own.</p>"
+            "text": "<p>Marco ran kitchens for fourteen years, the last six as chef and co-owner of a 70 seat trattoria. It was full most nights and still close to the line at the end of every month.</p><p>Costing every plate by weight fixed it in one season. Other owners asked how, and Covers & Costs is that work, done for one restaurant at a time. This is sample text; replace it with your own story.</p>"
           }
         },
         "button_4": {
           "type": "button",
           "settings": {
-            "label": "Reserve a build slot",
-            "link": "/#offer"
+            "label": "Book a fit call",
+            "link": "/pages/fit-call"
           }
         }
       },
@@ -52,8 +52,8 @@
       "type": "Image-and-video-text",
       "settings": {
         "color_scheme": "default",
-        "image": "shopify://shop_images/vslhigh-hands.webp",
-        "image_alt": "Two people drawing a process on a whiteboard with markers",
+        "image": "shopify://shop_images/vslhigh-plating.webp",
+        "image_alt": "Cooks plating dishes under copper heat lamps",
         "image_position": "right",
         "aspect_w": 1,
         "aspect_h": 1,
@@ -63,19 +63,19 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Why we start with a map"
+            "text": "Why we start with a scale"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Most automation projects fail at the first step, not the last"
+            "text": "Most menus are priced from a recipe card, not from the plate"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>The tools are rarely the problem. A step gets automated before anyone has agreed how it should work, and the team goes back to doing it by hand.</p><p>So the first two weeks are a drawing. The people who do the work describe it, we write down what happens and how long it takes, and only then do we choose what to build.</p>"
+            "text": "<p>The card says 180 g of fish. On a busy night the plate leaves with 230 g, and the supplier's price went up in spring. Nobody is careless; the card is simply old.</p><p>So the first weeks are weighing. We stand on the pass for two services, weigh what actually goes out and cost it against this month's invoices. Only then do we talk about prices.</p>"
           }
         }
       },
@@ -96,23 +96,23 @@
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Three rules we build by"
+            "text": "Three rules we work by"
           }
         },
         "column_2": {
           "type": "column",
           "settings": {
             "label": "01",
-            "heading": "Your tools, your accounts",
-            "text": "<p>Everything is built inside what you already pay for, with access you grant and can remove.</p>"
+            "heading": "Your food stays your food",
+            "text": "<p>We change portions, suppliers and prices with your chef. We do not write you a new menu.</p>"
           }
         },
         "column_3": {
           "type": "column",
           "settings": {
             "label": "02",
-            "heading": "The owner of the step signs it off",
-            "text": "<p>Nothing goes live until the person who does that job today has tested it and said yes.</p>"
+            "heading": "Numbers from the plate, not the card",
+            "text": "<p>Every cost comes from a weighed plate and a real invoice, so you can check each one yourself.</p>"
           }
         },
         "column_4": {
@@ -120,7 +120,7 @@
           "settings": {
             "label": "03",
             "heading": "Nothing depends on us",
-            "text": "<p>Training, a runbook and recordings mean your team can change any automation without calling us.</p>"
+            "text": "<p>Recipe cards, order sheets and the Monday report mean your team keeps the numbers without us.</p>"
           }
         }
       },
@@ -150,7 +150,7 @@
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "What owners said after the handover"
+            "text": "What they said at week ten"
           }
         },
         "subheading_3": {
@@ -162,54 +162,54 @@
         "note_1": {
           "type": "testimonial",
           "settings": {
-            "body": "Enquiries used to sit in a shared inbox until someone had a quiet hour. Now the customer has a reply and a booking link before any of us has read the message.",
-            "name": "Priya N.",
-            "role": "Physiotherapy clinic, 14 people",
+            "body": "We had been running the fish special at a loss for a year. Nobody knew, because it sold out every night.",
+            "name": "Sample owner",
+            "role": "Seafood restaurant, 64 seats",
             "rating": 0
           }
         },
         "note_2": {
           "type": "testimonial",
           "settings": {
-            "body": "The map alone was worth the first two weeks. We found the same job being typed into three places, and two of them are gone.",
-            "name": "Marcus D.",
-            "role": "Accounting practice, 9 people",
+            "body": "The menu is shorter and my prep list fits on one page. The cooks noticed before the accountant did.",
+            "name": "Sample head chef",
+            "role": "Neighbourhood bistro, 48 seats",
             "rating": 0
           }
         },
         "note_3": {
           "type": "testimonial",
           "settings": {
-            "body": "Our office manager signed off every step herself. When something changes she edits it, and the runbook tells her how.",
-            "name": "Hannah W.",
-            "role": "Roofing company, 22 people",
+            "body": "They did not touch the dishes people come for. They changed the portion of chips and the price of two starters.",
+            "name": "Sample owner",
+            "role": "Italian restaurant, 90 seats",
             "rating": 0
           }
         },
         "note_4": {
           "type": "testimonial",
           "settings": {
-            "body": "They told us one of our three ideas was not worth automating yet and built something more useful in its place.",
-            "name": "Tomasz K.",
-            "role": "Design agency, 11 people",
+            "body": "The Monday sheet takes my manager twenty minutes. I used to find out in the quarterly accounts.",
+            "name": "Sample owner",
+            "role": "Brasserie, 120 seats",
             "rating": 0
           }
         },
         "note_5": {
           "type": "testimonial",
           "settings": {
-            "body": "The Monday report replaced a meeting. I read it with a coffee and know who is waiting on a quote and what is owed.",
-            "name": "Alice R.",
-            "role": "Veterinary practice, 18 people",
+            "body": "Weighing plates during service felt awkward for two nights. After that the team asked for the scales back.",
+            "name": "Sample sous chef",
+            "role": "Tasting counter, 40 seats",
             "rating": 0
           }
         },
         "note_6": {
           "type": "testimonial",
           "settings": {
-            "body": "Two hours a week was honest. It was never more, and the training session was recorded for the two people we hired since.",
-            "name": "Daniel O.",
-            "role": "Electrical contractor, 31 people",
+            "body": "Week three told us one supplier had been charging for whole birds and delivering crowns. That paid for a lot.",
+            "name": "Sample owner",
+            "role": "Rotisserie and bar, 75 seats",
             "rating": 0
           }
         }
@@ -230,28 +230,28 @@
       "type": "newsletter-split",
       "settings": {
         "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
-        "image": "shopify://shop_images/vslhigh-notes.webp",
-        "image_alt": "Hands writing notes on paper during a mapping session",
+        "image": "shopify://shop_images/vslhigh-menu.webp",
+        "image_alt": "A printed food and drinks menu on a clipboard",
         "image_position": "left",
         "image_ratio": "landscape",
         "image_width": 50,
         "form_layout": "horizontal",
-        "btn_text": "Send me the checklist",
+        "btn_text": "Send me the sheet",
         "email_placeholder": "Your email",
         "note": "One email a month at most. Leave whenever you like.",
-        "success_text": "Done. The handoff checklist is on its way to your inbox."
+        "success_text": "Done. The costing sheet is on its way to your inbox."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Get the handoff checklist free"
+            "text": "Cost one dish yourself, free"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>One page to walk through your own business: every point where work passes from one person or tool to another, and what it costs when it slips.</p>"
+            "text": "<p>The sheet from chapter two of the walkthrough, with the short rib filled in as an example. Weigh one plate, fill in the rows and you have its real cost.</p>"
           }
         }
       },

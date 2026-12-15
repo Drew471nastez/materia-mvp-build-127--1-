@@ -32,9 +32,9 @@
       "settings": {
         "color_scheme": "default",
         "btn_text": "Ask for a call",
-        "ph_website": "What you do and how many people",
-        "label_website": "Your business",
-        "success_text": "Thank you. Renee replies within two working days with a time and a video link."
+        "ph_website": "Your restaurant, its seats and its city",
+        "label_website": "Your restaurant",
+        "success_text": "Thank you. Marco replies within two working days with a time and a video link."
       },
       "blocks": {
         "heading_1": {
@@ -46,7 +46,7 @@
         "description_2": {
           "type": "description",
           "settings": {
-            "text": "<p>Tell Renee what your business does and where work gets stuck. In the message, name two times that suit you and she confirms one by email.</p>"
+            "text": "<p>Tell Marco about the restaurant and where you think the money goes. Name two times that suit you, outside service, and he confirms one by email.</p>"
           }
         },
         "info_3": {
@@ -61,8 +61,8 @@
           "type": "info",
           "settings": {
             "icon": "map",
-            "line1": "Monday to Thursday",
-            "line2": "Renee takes every call herself"
+            "line1": "Monday to Thursday, 2pm to 5pm",
+            "line2": "Marco takes every call himself"
           }
         }
       },
@@ -83,8 +83,8 @@
         "image_width_pct": 44,
         "gap_desktop": 72,
         "text_gap": 18,
-        "image": "shopify://shop_images/vslhigh-map.webp",
-        "image_alt": "A process drawn as a flowchart on a whiteboard",
+        "image": "shopify://shop_images/vslhigh-lamp.webp",
+        "image_alt": "A copper heat lamp over a stack of plates on the pass",
         "image_aspect_desktop": "1 / 1",
         "image_radius": 12,
         "step_style": "numbered",
@@ -123,21 +123,21 @@
           "type": "step",
           "settings": {
             "title": "Describe a normal week",
-            "description": "<p>How an enquiry arrives, who handles it and where it tends to wait. Your own words are enough.</p>"
+            "description": "<p>Covers, services, who orders and who writes the menu. Your own words are enough.</p>"
           }
         },
         "step_4": {
           "type": "step",
           "settings": {
-            "title": "Name what costs the most time",
-            "description": "<p>Chasing quotes, retyping bookings, sending reminders, getting paid.</p>"
+            "title": "Say where the money seems to go",
+            "description": "<p>A dish that sells well and earns little, a supplier bill that keeps climbing, waste at the end of the night.</p>"
           }
         },
         "step_5": {
           "type": "step",
           "settings": {
             "title": "Get a straight answer",
-            "description": "<p>If a build fits, Renee says so. If something smaller would do, she tells you that too.</p>"
+            "description": "<p>If a rebuild fits, Marco says so. If the costing audit alone would do, he tells you that too.</p>"
           }
         }
       },
