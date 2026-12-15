@@ -233,9 +233,9 @@ async function main() {
   section("5. Payouts' order panel: a refund takes the seller's share of it, from where the sale's money is")
   {
     type Effect = { pending: number; available: number }
-    let refundBalanceEffect: ((r: Record<string, unknown>) => Effect | null) | null = null
+    let refundBalanceEffect = null as ((r: Record<string, unknown>) => Effect | null) | null
     try {
-      refundBalanceEffect = (await import("../lib/payments/refund-balance")).refundBalanceEffect as never
+      refundBalanceEffect = (await import("../lib/payments/refund-balance")).refundBalanceEffect as unknown as typeof refundBalanceEffect
     } catch {
       refundBalanceEffect = null
     }
