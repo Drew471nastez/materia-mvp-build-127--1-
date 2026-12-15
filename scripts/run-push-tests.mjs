@@ -1930,6 +1930,8 @@ const SUITES = [
   "tests/payouts-money-r36.test.ts",
   /* Round 36: the floating Back on every integration page (it needed an Install to watch), the first frame's media preloaded with the page and YouTube's player only on Play, every integration's panel reaching a route that exists, Discord coming back to the page it started on (scripts/check-integrations-r36.mjs measures them in Chromium). */
   "tests/integrations-r36.test.ts",
+  /* Round 92 (every email): every email in /admin/emails and every notification with long values is sound email markup (tables, no flex or grid, a language, dark mode, 600px, pictures with alt and size, absolute links, a text part, no "undefined"); amounts in the paid currency, never a guessed one; who each is from; the gallery's member emails from the community, not a person; the seller's refund email's View payouts opens /app/payouts; the seller's review email goes in after(); every notification type is planned or named where it is sent. scripts/check-all-emails.mjs measures the same emails in Chromium at 375 and 600. */
+  "tests/emails-operational-r92.test.ts",
 ]
 
 /**

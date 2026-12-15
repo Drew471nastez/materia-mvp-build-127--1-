@@ -300,22 +300,37 @@ async function tellSeller(
       after(async () => (await import("@/lib/notifications/events")).noteReview(reviewCreatorId, push))
     }
 
-    sendReviewNotificationEmail(admin, {
-      sellerEmail,
-      creatorId: product.creator_id,
-      productTitle: product.title,
-      productSlug: product.slug,
-      reviewerName,
-      reviewRating: rating,
-      reviewContent: content.trim(),
-      baseUrl,
-      reviewId: review.id,
-    })
-      .then((result) => {
-        const update = result.success ? { email_sent_at: new Date().toISOString() } : { email_error: result.error }
-        return admin.from("seller_notifications").update(update).eq("review_id", review.id)
+    /*
+      After the answer, as the push above is: a promise left running when the
+      route returns is frozen with the function on Vercel, so the seller's
+      email could be dropped without a line in the log. Outside a request
+      (a script, a suite) after() throws, and the email is sent in place.
+    */
+    const tellByEmail = () =>
+      sendReviewNotificationEmail(admin, {
+        sellerEmail,
+        creatorId: product.creator_id,
+        productTitle: product.title,
+        productSlug: product.slug,
+        reviewerName,
+        reviewRating: rating,
+        reviewContent: content.trim(),
+        baseUrl,
+        reviewId: review.id,
       })
-      .catch((err: unknown) => console.error("[reviews] Email sending error:", err instanceof Error ? err.message : err))
+        .then((result) => {
+          const update = result.success ? { email_sent_at: new Date().toISOString() } : { email_error: result.error }
+          return admin.from("seller_notifications").update(update).eq("review_id", review.id)
+        })
+        .then(
+          () => undefined,
+          (err: unknown) => console.error("[reviews] Email sending error:", err instanceof Error ? err.message : err),
+        )
+    try {
+      after(tellByEmail)
+    } catch {
+      await tellByEmail()
+    }
   } catch (notifyErr) {
     console.error("[reviews] Error in notification flow:", notifyErr instanceof Error ? notifyErr.message : notifyErr)
   }

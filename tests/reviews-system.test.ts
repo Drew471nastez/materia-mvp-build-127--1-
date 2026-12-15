@@ -379,7 +379,7 @@ function links() {
 
 /* ── The routes ────────────────────────────────────────────────────────── */
 
-const S: any = ((globalThis as any).__receiptStubs = { admin: null, user: null, sent: [] as any[], sendFails: false, signed: [] as any[] })
+const S: any = ((globalThis as any).__receiptStubs = { admin: null, user: null, sent: [] as any[], sendFails: false, signed: [] as any[], later: [] as Promise<unknown>[] })
 const dir = mkdtempSync(join(tmpdir(), "review-stubs-"))
 const stub = (name: string, source: string) => {
   const file = join(dir, `${name}.mjs`)
@@ -396,6 +396,19 @@ export const sendReviewNotificationEmail = async (_a, p) => { S().sent.push({ ki
 export const resolveSellerEmail = async () => "seller@example.com"
 `,
   ),
+}
+/* after(): the work a route leaves for once it has answered (the seller's review email, round 92), started at once and awaited by flush(). */
+;(stubs as Record<string, string>)["next/server"] = stub(
+  "next-server",
+  `import { createRequire } from "node:module"
+const real = createRequire(${JSON.stringify(join(process.cwd(), "package.json"))})("next/server")
+export const NextResponse = real.NextResponse
+export const NextRequest = real.NextRequest
+export function after(task) { globalThis.__receiptStubs.later.push(Promise.resolve().then(task).catch(() => undefined)) }
+`,
+)
+const flush = async () => {
+  while (S.later.length) await Promise.all(S.later.splice(0))
 }
 register(pathToFileURL(join(process.cwd(), "scripts/push-test-stubs.mjs")).href, { parentURL: import.meta.url, data: { stubs } })
 
@@ -454,6 +467,7 @@ function reset(d: any, user: any = null) {
   S.admin = d
   S.user = user
   S.sent = []
+  S.later = []
 }
 
 async function routes() {
@@ -476,6 +490,7 @@ async function routes() {
     check("posted: 200, on the order, with no account", r.status === 200 && row?.order_id === ORDER && row?.buyer_id === null, b)
     check("named with the first name they bought with, published", row?.reviewer_name === "Ana" && row?.status === "published")
     check("the ratings are counted again: the product and the seller", d.tables.products[0].reviews_count === 1 && d.tables.products[0].reviews_average === 5 && d.tables.creators[0].reviews_count === 1)
+    await flush()
     check("the seller is told, and pointed at their Reviews list", d.tables.seller_notifications[0]?.action_url === `/app/reviews?review=${row?.id}` && S.sent.some((m: any) => m.kind === "review" && m.reviewId === row?.id))
     reviewId = row?.id
     const again = await reviews.POST(req("/api/reviews", "POST", { receiptToken: TOKEN_2, rating: 1, content: "Second order, second go." }))
