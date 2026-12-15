@@ -30,6 +30,8 @@ execFileSync(process.execPath, ["scripts/build-materia-catalogue.mjs"], { stdio:
 execFileSync(process.execPath, ["scripts/check-unbound-names.mjs"], { stdio: "inherit" })
 
 const SUITES = [
+  /* Round 92: a live imported theme's page asks its languages' rates, translations and own-words products side by side (localize was 190 to 370 ms of reads in a row in every drawn page), and a release whose files are late is raced with the rows instead of let go; STORELIB_SITE_SPEED_OFF=1 puts both back. */
+  "tests/site-speed-r92.test.ts",
   /* Round 24: the hanging rail section (base/sections/hanging-rail.liquid): one file, no outside script, garments linked to products, back views loaded on demand, every setting labelled, the guide linked. */
   "tests/hanging-rail.test.ts",
   /* Round 67: the Redline (Kurb Club) Boutique Rail's motion, measured frame by frame at 4x CPU: the focus view opens and closes with the garment flying from and back onto its hanger (no blank frame, no jump, no turn left stuck), Fleece and Jersey cross-fade without moving the section, the size pills always select, reduced motion moves nothing. */
