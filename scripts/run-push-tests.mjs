@@ -1914,6 +1914,8 @@ const SUITES = [
   "tests/materia-export-r79-sections.test.ts",
   /* A live website's cold read: the theme's 64 file groups asked of the data cache at once (one round trip, not eight), the database still eight at a time (lib/net/gate.ts), and the sold counts, shop facts and taxes started beside the files. */
   "tests/site-cold-read.test.ts",
+  /* Round 36: the floating Back on every integration page (it needed an Install to watch), the first frame's media preloaded with the page and YouTube's player only on Play, every integration's panel reaching a route that exists, Discord coming back to the page it started on (scripts/check-integrations-r36.mjs measures them in Chromium). */
+  "tests/integrations-r36.test.ts",
 ]
 
 /**
