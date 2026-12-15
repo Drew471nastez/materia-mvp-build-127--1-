@@ -1167,48 +1167,38 @@ Sound packs (round 25, redrawn in rounds 26 and 28): Lowmoth, a sample label mad
 | plainwork (sample products) | scripts/theme-templates/products/plainwork/plainwork-course-syllabus.webp, -templates.webp | Drawn for this template | Storelib |
 | plainwork (sample products) | scripts/theme-templates/products/plainwork/plainwork-post-quiet-month.webp, -post-rate.webp, -post-follow-up.webp | https://images.unsplash.com/photo-1777777008773-a646d94edf91, https://images.unsplash.com/photo-1780585139537-b2c855a87ae8, https://images.unsplash.com/photo-1650346910623-3a0d9ee1f2ae | Unsplash License |
 
-## High ticket VSL (vslhigh, Offhours)
+## High ticket VSL (vslhigh, Covers & Costs)
 
-High ticket VSL (round 31): Offhours, an eight week automation build for service businesses, led by Renee Carter, a sample founder. The founder is one woman in three Unsplash photographs from one session by one photographer: she is sorting sticky notes on a glass wall by a window, at work and never posed at the camera (the first choice, a smiling office headshot, was replaced). The whiteboard and note photographs are Unsplash too. The wordmark and the mark are drawn for the template in Merriweather (SIL Open Font License).
+High ticket VSL (round 31, rebuilt in round 92): Covers & Costs, a ten week menu and food cost rebuild for independent restaurants, led by Marco Bellandi, a sample founder. The founder, the line cook and the plating photographs are Louis Hansel's on Unsplash, taken in working restaurant kitchens; the heat lamp, the menu and the warming lights are Unsplash photographs by Alexandr Popadin, Annie Spratt and Branislav Rodman. The wordmark, the mark, the costing sheet and the product covers are drawn for the template in Bebas Neue, Archivo and IBM Plex Mono (SIL Open Font License) by scripts/theme-templates/draw-r92/draw.mjs; the Menu Rebuild cover has the heat lamp photograph behind it.
 
 | Template | File | Source | Licence |
 | --- | --- | --- | --- |
-| vslhigh | assets/vslhigh-poster.webp | https://images.unsplash.com/photo-1752650734133-b2442de2f561 | Unsplash License |
-| vslhigh | assets/vslhigh-founder.webp | https://images.unsplash.com/photo-1752650735775-7e1f69366087 | Unsplash License |
-| vslhigh | assets/vslhigh-founder-wide.webp | https://images.unsplash.com/photo-1752650735949-b36bd7b7a614 | Unsplash License |
-| vslhigh | assets/vslhigh-map.webp | https://images.unsplash.com/photo-1573166364266-356ef04ae798 | Unsplash License |
-| vslhigh | assets/vslhigh-board.webp | https://images.unsplash.com/photo-1532619187608-e5375cab36aa | Unsplash License |
-| vslhigh | assets/vslhigh-hands.webp | https://images.unsplash.com/photo-1532622785990-d2c36a76f5a6 | Unsplash License |
-| vslhigh | assets/vslhigh-notes.webp | https://images.unsplash.com/photo-1532620651297-482fe21279f2 | Unsplash License |
+| vslhigh | assets/vslhigh-poster.webp | https://images.unsplash.com/photo-1564844536308-50b114a1d946 | Unsplash License |
+| vslhigh | assets/vslhigh-founder.webp | https://images.unsplash.com/photo-1577219491135-ce391730fb2c | Unsplash License |
+| vslhigh | assets/vslhigh-plating.webp | https://images.unsplash.com/photo-1577219492769-b63a779fac28 | Unsplash License |
+| vslhigh | assets/vslhigh-prep.webp | https://images.unsplash.com/photo-1554997433-8e233c02c751 | Unsplash License |
+| vslhigh | assets/vslhigh-lamp.webp | https://images.unsplash.com/photo-1773067752070-e1d3923caf71 | Unsplash License |
+| vslhigh | assets/vslhigh-menu.webp | https://images.unsplash.com/photo-1731412235213-678ada5cd36b | Unsplash License |
+| vslhigh | assets/vslhigh-pass.webp | https://images.unsplash.com/photo-1776009009278-f327b4f5239c | Unsplash License |
+| vslhigh | assets/vslhigh-costing.webp | Drawn for this template | Storelib |
 | vslhigh | assets/vslhigh-logo.webp | Drawn for this template | Storelib |
 | vslhigh | assets/vslhigh-mark.webp | Drawn for this template | Storelib |
-| vslhigh (sample products) | scripts/theme-templates/products/vslhigh/vslhigh-build.webp, -build-map.webp, -audit.webp, -audit-notes.webp, -kit.webp, -kit-map.webp, -post-map.webp, -post-board.webp | the board, map, hands and notes photographs above | Unsplash License |
-| vslhigh (sample products) | scripts/theme-templates/products/vslhigh/vslhigh-post-table.webp | https://images.unsplash.com/photo-1573497701240-345a300b8d36 | Unsplash License |
+| vslhigh (sample products) | scripts/theme-templates/products/vslhigh/vslhigh-rebuild.webp, -audit.webp, -workbook.webp, -costing-sheet.webp | Drawn for this template (the Menu Rebuild cover over the heat lamp photograph above) | Storelib |
+| vslhigh (sample products) | scripts/theme-templates/products/vslhigh/vslhigh-audit-prep.webp, -workbook-menu.webp, -post-costing.webp, -post-menu.webp, -post-pass.webp | the prep, menu and warming lights photographs above, cropped | Unsplash License |
 
-## Link in bio (linkbio, Robin Vale)
+## Link in bio (linkbio, Anh Vo)
 
-Link in bio (round 31): Robin Vale, a sample outdoor photographer. Every photograph, on the pages and on the products, is from one hike photographed by Brooke Balentine on Unsplash, so the person is the same in every picture. The wordmark, the mark and the five partner wordmarks (Tarn, Northline, Cairn, Halide, Fellside: made up names) are drawn for the template in open fonts (SIL Open Font License).
+Link in bio (round 31, rebuilt in round 92): Anh Vo, a sample potter who teaches. Every photograph, on the pages and on the products, is from one session in one pottery studio photographed by Tuan Nguyen on Unsplash, so the hands are the same person's in every picture. The wordmark and the mark are drawn for the template in Instrument Serif and Instrument Sans (SIL Open Font License) by scripts/theme-templates/draw-r92/draw.mjs.
 
 | Template | File | Source | Licence |
 | --- | --- | --- | --- |
-| linkbio | assets/linkbio-portrait.webp | https://images.unsplash.com/photo-1795314064398-e8196b6c8c2e | Unsplash License |
-| linkbio | assets/linkbio-avatar.webp | https://images.unsplash.com/photo-1795314064398-e8196b6c8c2e | Unsplash License |
-| linkbio | assets/linkbio-side.webp | https://images.unsplash.com/photo-1795314064448-c456b333a261 | Unsplash License |
-| linkbio | assets/linkbio-look.webp | https://images.unsplash.com/photo-1795314064379-69d863e110ba | Unsplash License |
-| linkbio | assets/linkbio-shoot.webp | https://images.unsplash.com/photo-1795314064194-eb804393c80a | Unsplash License |
-| linkbio | assets/linkbio-blur.webp | https://images.unsplash.com/photo-1795314064530-2311c7787aa5 | Unsplash License |
-| linkbio | assets/linkbio-climb.webp | https://images.unsplash.com/photo-1795314064180-a20e81d94b09 | Unsplash License |
-| linkbio | assets/linkbio-ridge.webp | https://images.unsplash.com/photo-1795314064331-6a286bc630ab | Unsplash License |
-| linkbio | assets/linkbio-path.webp | https://images.unsplash.com/photo-1795314064480-5f14aeab279a | Unsplash License |
-| linkbio | assets/linkbio-crew.webp | https://images.unsplash.com/photo-1795314064487-e48dad523bc2 | Unsplash License |
-| linkbio | assets/linkbio-pony-close.webp | https://images.unsplash.com/photo-1795314064124-918c0db15370 | Unsplash License |
-| linkbio | assets/linkbio-pony.webp | https://images.unsplash.com/photo-1795314064467-453f2a3b5688 | Unsplash License |
-| linkbio | assets/linkbio-field.webp | https://images.unsplash.com/photo-1795314064441-037336047a51 | Unsplash License |
+| linkbio | assets/linkbio-wheel.webp | https://images.unsplash.com/photo-1771523350488-32af5ba560e6 | Unsplash License |
+| linkbio | assets/linkbio-avatar.webp | https://images.unsplash.com/photo-1771523350747-638a89667c8f | Unsplash License |
+| linkbio | assets/linkbio-hands.webp | https://images.unsplash.com/photo-1771523350747-638a89667c8f | Unsplash License |
+| linkbio | assets/linkbio-plates.webp | https://images.unsplash.com/photo-1771523350533-a831d1f703a7 | Unsplash License |
+| linkbio | assets/linkbio-glazes.webp | https://images.unsplash.com/photo-1771523351104-03d9c2cc347c | Unsplash License |
+| linkbio | assets/linkbio-trim.webp | https://images.unsplash.com/photo-1771523351133-bb0e1ce7febc | Unsplash License |
+| linkbio | assets/linkbio-close.webp | https://images.unsplash.com/photo-1771523350486-32552c6ee74d | Unsplash License |
 | linkbio | assets/linkbio-logo.webp | Drawn for this template | Storelib |
 | linkbio | assets/linkbio-mark.webp | Drawn for this template | Storelib |
-| linkbio | assets/linkbio-partner-tarn.webp | Drawn for this template | Storelib |
-| linkbio | assets/linkbio-partner-northline.webp | Drawn for this template | Storelib |
-| linkbio | assets/linkbio-partner-cairn.webp | Drawn for this template | Storelib |
-| linkbio | assets/linkbio-partner-halide.webp | Drawn for this template | Storelib |
-| linkbio | assets/linkbio-partner-fellside.webp | Drawn for this template | Storelib |
-| linkbio (sample products) | scripts/theme-templates/products/linkbio/linkbio-presets.webp, -presets-field.webp, -course.webp, -course-portrait.webp, -zine.webp, -zine-blur.webp, -print.webp, -print-path.webp, -hut.webp, -hut-look.webp, -guide.webp, -guide-side.webp, -post-path.webp, -post-field.webp, -post-look.webp | the same hike photographs as above, cropped to 4:5 and 3:2 | Unsplash License |
+| linkbio (sample products) | scripts/theme-templates/products/linkbio/linkbio-class.webp, -class-hands.webp, -course.webp, -course-trim.webp, -notebook.webp, -notebook-close.webp, -trimming.webp, -trimming-close.webp, -studio.webp, -studio-wheel.webp, -gift.webp, -gift-hands.webp, -post-centring.webp, -post-glaze.webp, -post-trim.webp | the same studio photographs as above, cropped to 4:5 and 3:2 | Unsplash License |

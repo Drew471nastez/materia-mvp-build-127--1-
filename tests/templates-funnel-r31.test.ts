@@ -2,14 +2,17 @@
  * Templates round 31 (FUNNEL): two new templates and the four sections made
  * for them.
  *
- *   HIGH TICKET VSL   vslhigh, shown as Offhours. The offer in the headline,
- *                     the video in a player with chapters, one call to action
- *                     repeated, who it is for and not for, the offer as a
- *                     statement of work, a refund, questions, and a bar that
- *                     stays at the bottom of a phone
- *   LINK IN BIO       linkbio, shown as Robin Vale. A portrait, where to
- *                     follow and a list of links, then films, a shop, a
- *                     letter, a members' group and brand partners
+ *   HIGH TICKET VSL   vslhigh, shown as Covers & Costs since round 92: a
+ *                     menu and food cost rebuild for independent restaurants.
+ *                     The offer in the headline, the video in a player with
+ *                     chapters, one call to action (book a fit call)
+ *                     repeated, the ten weeks, who it is for and not for,
+ *                     sample notes, the offer as a statement of work, a
+ *                     refund, questions, and a bar at the bottom of a phone
+ *   LINK IN BIO       linkbio, shown as Anh Vo since round 92: a potter who
+ *                     teaches. A cover photo with the avatar over it, where
+ *                     to follow and a list of links, then the classes, a
+ *                     shop, the kiln letter and the story
  *
  * Read from the files, no browser: what the templates are made of, that the
  * new sections can be edited whole, and the two things that went wrong while
@@ -84,13 +87,15 @@ function main() {
   const home = page("vslhigh", "index.json")
   const types = home.order.map((k) => home.sections[k].type)
   check("opens on the video, ends on the bar", types[0] === "vslhigh-player" && types.at(-1) === "vslhigh-sticky", types)
-  check("has what is built, who it is for and not for, proof, the offer, a refund and questions, in that order", ["text-columns", "comparison-cards", "testimonial-wall", "vslhigh-stack", "guarantee-banner", "faq"].every((t, i, a) => types.includes(t) && (i === 0 || types.indexOf(a[i - 1]) < types.indexOf(t))), types)
+  check("has the weeks, who it is for and not for, proof, the offer, a refund and questions, in that order", ["feature-timeline", "comparison-cards", "testimonial-wall", "vslhigh-stack", "guarantee-banner", "faq"].every((t, i, a) => types.includes(t) && (i === 0 || types.indexOf(a[i - 1]) < types.indexOf(t))), types)
   const hero = home.sections[home.order[0]]
   const chapters = Object.values(hero.blocks ?? {}).filter((b) => b.type === "chapter")
-  check("the headline states the offer and the player has chapters", /eight weeks/.test(String(hero.settings?.heading)) && chapters.length >= 4)
+  check("the headline states the offer and the player has chapters", /ten weeks/.test(String(hero.settings?.heading)) && chapters.length >= 4)
   const cta = String(hero.settings?.button_label)
   const labels = words(home).filter((w) => w === cta).length
-  check("one call to action, said the same way each time and pointed at the offer", labels >= 4 && hero.settings?.button_link === "/#offer" && home.sections[home.order.at(-1)!].settings?.button_link === "/#offer", { cta, labels })
+  const ctaLinks = new Set(Object.values(home.sections).filter((s) => s.settings?.button_label === cta).map((s) => s.settings?.button_link))
+  check("one call to action, said the same way each time and pointed at the fit call", labels >= 3 && ctaLinks.size === 1 && hero.settings?.button_link === "/pages/fit-call" && home.sections[home.order.at(-1)!].settings?.button_link === "/pages/fit-call", { cta, labels, links: [...ctaLinks] })
+  check("  and the header button books the same call", Object.values(json(join(TEMPLATES, "vslhigh", "sections", "header-group.json")).sections.header.blocks as Record<string, { type: string; settings?: Record<string, unknown> }>).some((b) => b.type === "header_button" && b.settings?.button_link === "/pages/fit-call" && b.settings?.button_text === cta))
   const offer = Object.values(home.sections).find((s) => s.type === "vslhigh-stack")!
   check("the offer is anchored as #offer, lists what is in it and names one price", offer.settings?.anchor === "offer" && Object.values(offer.blocks ?? {}).filter((b) => b.type === "item").length >= 5 && /\$\d/.test(String(offer.settings?.price)))
   check("the proof is marked as sample words", words(home).some((w) => /Sample notes/.test(w)))
@@ -103,23 +108,22 @@ function main() {
   console.log("\nLINK IN BIO")
   const bioHome = page("linkbio", "index.json")
   const bioTypes = bioHome.order.map((k) => bioHome.sections[k].type)
-  check("opens on the profile, then the films", bioTypes[0] === "linkbio-profile" && bioTypes[1] === "video-playlist", bioTypes)
-  check("then a shop, the letter, the community, the partners and the story", ["products-grid", "newsletter-split", "logos-list"].every((t) => bioTypes.includes(t)) && bioTypes.filter((t) => t === "Image-and-video-text").length === 2, bioTypes)
+  check("opens on the profile, then the classes", bioTypes[0] === "linkbio-profile" && bioTypes[1] === "text-columns", bioTypes)
+  check("then a shop, the letter and the story", ["products-grid", "newsletter-split", "Image-and-video-text"].every((t) => bioTypes.includes(t)), bioTypes)
   const prof = bioHome.sections[bioHome.order[0]]
   const blocks = Object.values(prof.blocks ?? {})
   const links = blocks.filter((b) => b.type === "link")
-  check("the profile has a portrait, a handle, at least three places to follow and five links", !!prof.settings?.photo && /^@/.test(String(prof.settings?.handle)) && blocks.filter((b) => b.type === "social").length >= 3 && links.length >= 5)
+  check("the profile is one column, with a cover photo, an avatar, a handle, at least three places to follow and five links", prof.settings?.layout === "column" && !!prof.settings?.photo && !!prof.settings?.avatar && /^@/.test(String(prof.settings?.handle)) && blocks.filter((b) => b.type === "social").length >= 3 && links.length >= 5)
   check("every link goes somewhere: an address or a product", links.every((b) => !!b.settings?.url || !!b.settings?.item), links.map((b) => b.settings?.title))
   const handles = new Set(SAMPLE_SHOPS.linkbio.products.map((p) => p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")))
   check("  and each product a link names is one of the sample shop's", links.filter((b) => b.settings?.item).every((b) => handles.has(String(b.settings!.item))), [...handles])
-  const partners = Object.values(bioHome.sections).find((s) => s.type === "logos-list")!
-  check("five partner wordmarks, each drawn for the template and said to be samples", Object.values(partners.blocks ?? {}).filter((b) => b.type === "collection" && /linkbio-partner-/.test(String(b.settings?.logo_image))).length === 5 && words(partners).some((w) => /Sample names/.test(w)))
+  check("no partner logos: a potter's page names no brands it was not given", !bioTypes.includes("logos-list"))
   const credits = read(join(TEMPLATES, "CREDITS.md"))
   const photos = [...credits.matchAll(/^\| linkbio \| assets\/[\w-]+\.webp \| https:\/\/images\.unsplash\.com\/photo-(\d+)-/gm)].map((m) => m[1].slice(0, 9))
-  check("every photograph is from one series, so the creator is the same person throughout", photos.length >= 10 && new Set(photos).size === 1, [...new Set(photos)])
+  check("every photograph is from one series, so the creator is the same person throughout", photos.length >= 6 && new Set(photos).size === 1, [...new Set(photos)])
   const bioWords = everyWord("linkbio")
   check("no follower counts, no sold counters, none of the words Storelib does not write", !bioWords.some((w) => BANNED.test(w) || /\b\d+(\.\d+)?[kKmM]\b (followers|subscribers)/.test(w)) && !Object.values(page("linkbio", "product.json").sections.main.blocks ?? {}).some((b) => b.type === "sold_counter"), bioWords.filter((w) => BANNED.test(w)).slice(0, 3))
-  check("pages for the letter and for brands", existsSync(join(TEMPLATES, "linkbio", "templates", "page.newsletter.json")) && page("linkbio", "page.work-with-me.json").order.map((k) => page("linkbio", "page.work-with-me.json").sections[k].type).join() === "Image-and-video-text,text-columns,logos-list,contactformsimple2")
+  check("pages for the letter and for commissions", existsSync(join(TEMPLATES, "linkbio", "templates", "page.newsletter.json")) && page("linkbio", "page.work-with-me.json").order.map((k) => page("linkbio", "page.work-with-me.json").sections[k].type).join() === "Image-and-video-text,text-columns,contactformsimple2")
   const bioHeader = json(join(TEMPLATES, "linkbio", "sections", "header-group.json")).sections.header
   check("the header has no cart, account or search", bioHeader.settings.show_shopping_cart === false && bioHeader.settings.show_account_icon === false && bioHeader.settings.show_search === false)
 

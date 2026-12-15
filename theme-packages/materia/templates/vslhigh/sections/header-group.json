@@ -109,8 +109,8 @@
           "settings": {
             "new_tab": false,
             "button_gap": 20,
-            "button_link": "/#offer",
-            "button_text": "Reserve a build slot",
+            "button_link": "/pages/fit-call",
+            "button_text": "Book a fit call",
             "custom_text": "#ffffff",
             "mobile_size": "small",
             "button_style": "primary",

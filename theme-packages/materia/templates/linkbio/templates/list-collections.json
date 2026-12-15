@@ -28,7 +28,7 @@
         "description_tLPCVn": {
           "type": "description",
           "settings": {
-            "description": "<p>Presets, the course, zines, prints and route notes.</p>",
+            "description": "<p>Classes, open studio and downloads.</p>",
             "description_color": "#57575e",
             "enable_custom_style": true,
             "description_font_size": 15

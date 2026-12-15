@@ -1,12 +1,12 @@
-/* Templates round 31: about Robin Vale. */
+/* Templates round 31: about Anh Vo (rebuilt in round 92). */
 {
   "sections": {
     "story": {
       "type": "Image-and-video-text",
       "settings": {
         "color_scheme": "default",
-        "image": "shopify://shop_images/linkbio-shoot.webp",
-        "image_alt": "Robin Vale photographing on a hillside",
+        "image": "shopify://shop_images/linkbio-hands.webp",
+        "image_alt": "Anh's clay covered hands smoothing a plate on the wheel",
         "image_position": "left",
         "aspect_w": 4,
         "aspect_h": 5,
@@ -22,14 +22,14 @@
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Hello, I'm Robin",
+            "text": "Hello, I'm Anh",
             "tag": "h1"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>I worked in a camera shop for six years and spent every weekend on a hill. The films started as a way to remember routes. They turned into a way to explain photographs.</p><p>I still carry one camera and two lenses, and I still go out when the forecast is bad. This is sample text; replace it with your own story.</p>"
+            "text": "<p>I learned to throw in a production pottery, making the same mug two hundred times a week. It taught me speed and patience, and that a pot is finished when someone uses it.</p><p>Now I make cups, bowls and plates in a shared studio, open the kiln about every six weeks and teach beginners on Saturdays. This is sample text; replace it with your own story.</p>"
           }
         }
       },
@@ -43,8 +43,8 @@
       "type": "image-with-text-steps",
       "settings": {
         "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
-        "image": "shopify://shop_images/linkbio-climb.webp",
-        "image_alt": "A walker climbing a rocky path in mist",
+        "image": "shopify://shop_images/linkbio-trim.webp",
+        "image_alt": "Anh trimming the rim of a tall white cylinder",
         "image_position": "right",
         "image_aspect_desktop": "4 / 5",
         "step_style": "dot"
@@ -59,35 +59,35 @@
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Ten years, the short version"
+            "text": "Twelve years, the short version"
           }
         },
         "step_3": {
           "type": "step",
           "settings": {
-            "title": "2016: the first film",
-            "description": "<p>Four minutes of a wet walk, filmed on a phone and watched by my mother and two colleagues.</p>"
+            "title": "2014: a production pottery",
+            "description": "<p>Two hundred of the same mug a week, for three years. The best teacher I had.</p>"
           }
         },
         "step_4": {
           "type": "step",
           "settings": {
-            "title": "2019: Hill Notes",
-            "description": "<p>A letter to go with each film: the route, the settings and the mistakes.</p>"
+            "title": "2018: a wheel of my own",
+            "description": "<p>A second hand wheel in a garage and a shared kiln across town.</p>"
           }
         },
         "step_5": {
           "type": "step",
           "settings": {
-            "title": "2022: the first zine",
-            "description": "<p>Thirty photographs from one weekend, laid out on the kitchen table and sold as a PDF.</p>"
+            "title": "2021: the studio on Alder Street",
+            "description": "<p>Four potters, one big kiln and room for a class of six.</p>"
           }
         },
         "step_6": {
           "type": "step",
           "settings": {
-            "title": "2024: full time",
-            "description": "<p>The course, the presets and The Hut. I left the camera shop on good terms.</p>"
+            "title": "2024: teaching on Saturdays",
+            "description": "<p>The first beginners' class sold out in a day. Now there is one every week.</p>"
           }
         }
       },
@@ -117,25 +117,25 @@
         "column_2": {
           "type": "column",
           "settings": {
-            "label": "Light",
-            "heading": "Grey is not bad light",
-            "text": "<p>Overcast skies make soft, even pictures. Most of mine are made under one.</p>"
+            "label": "Use",
+            "heading": "Pots are for using",
+            "text": "<p>Everything goes in the dishwasher and the microwave. If it cannot, I do not sell it.</p>"
           }
         },
         "column_3": {
           "type": "column",
           "settings": {
-            "label": "Kit",
-            "heading": "Carry less",
-            "text": "<p>One body and two lenses. Fewer choices on the hill, more pictures at home.</p>"
+            "label": "Materials",
+            "heading": "Fewer glazes",
+            "text": "<p>Two clays and a handful of glazes. Fewer choices at the wheel, better pots out of the kiln.</p>"
           }
         },
         "column_4": {
           "type": "column",
           "settings": {
-            "label": "People",
-            "heading": "Put someone in it",
-            "text": "<p>A person tells you how big the hill is and how cold the day was.</p>"
+            "label": "Seconds",
+            "heading": "Seconds are fine",
+            "text": "<p>A pot with a small glaze fault still holds soup. They go on sale too, marked down.</p>"
           }
         }
       },
@@ -158,28 +158,28 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "From the comments"
+            "text": "From students and buyers"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "What people write back"
+            "text": "What people say"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Sample notes to show the layout. Replace them with words from your own audience.</p>"
+            "text": "<p>Sample notes to show the layout. Replace them with words from your own students.</p>"
           }
         },
         "testimonial_4": {
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "I went out in drizzle because of the flat light video and came back with the best set I have made.",
-            "name": "Sample viewer",
-            "role": "On YouTube",
+            "body": "I came to one Saturday class and signed up for the course before I had washed my hands.",
+            "name": "Sample student",
+            "role": "Wheel basics",
             "avatar": ""
           }
         },
@@ -187,9 +187,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "The presets are quiet. They fix grey skies without turning the grass neon.",
+            "body": "The glaze notebook is the first one where the photographs match what came out of my kiln.",
             "name": "Sample buyer",
-            "role": "Overcast presets",
+            "role": "Glaze notebook",
             "avatar": ""
           }
         },
@@ -197,9 +197,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "Hill Notes is the only letter I read on the day it arrives.",
-            "name": "Sample reader",
-            "role": "Hill Notes",
+            "body": "The kiln letter is the only reason I get anything. Everything else is gone by lunchtime.",
+            "name": "Sample buyer",
+            "role": "The kiln letter",
             "avatar": ""
           }
         },
@@ -207,9 +207,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "The course is short and I finished it. That has never happened before.",
+            "body": "Four evenings and I can centre. My partner now owns six lopsided bowls.",
             "name": "Sample student",
-            "role": "Photos Outside",
+            "role": "Four week course",
             "avatar": ""
           }
         }
@@ -228,27 +228,27 @@
       "type": "newsletter-split",
       "settings": {
         "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
-        "image": "shopify://shop_images/linkbio-field.webp",
-        "image_alt": "A grassy hillside under a white sky",
+        "image": "shopify://shop_images/linkbio-glazes.webp",
+        "image_alt": "Bowls of mixed glaze in red, celadon, ochre and white on a studio bench",
         "image_position": "left",
         "image_ratio": "square",
         "form_layout": "horizontal",
         "btn_text": "Join free",
         "email_placeholder": "Your email",
-        "note": "Every other Sunday. Leave whenever you like.",
-        "success_text": "You are in. The next letter arrives on Sunday."
+        "note": "About eight letters a year. Leave whenever you like.",
+        "success_text": "You are on the list. The next letter comes the week before the kiln opens."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Hill Notes, the letter"
+            "text": "The kiln letter"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>One walk, three photographs and how each was made: where I stood, what the light was doing and what I got wrong. Every other Sunday, free.</p>"
+            "text": "<p>One email the week before each kiln opening: what came out, what it costs and the time the shop opens. Sometimes a glaze recipe.</p>"
           }
         }
       },

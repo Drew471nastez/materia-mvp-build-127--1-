@@ -5,27 +5,27 @@
       "type": "newsletter-split",
       "settings": {
         "color_scheme": "default",
-        "image": "shopify://shop_images/linkbio-path.webp",
-        "image_alt": "A stony path running over a hill in mist",
+        "image": "shopify://shop_images/linkbio-plates.webp",
+        "image_alt": "Anh's hand flattening a wide plate on the wheel",
         "image_position": "left",
         "image_ratio": "square",
         "form_layout": "horizontal",
         "btn_text": "Join free",
         "email_placeholder": "Your email",
-        "note": "Every other Sunday. Leave whenever you like.",
-        "success_text": "You are in. The next letter arrives on Sunday."
+        "note": "About eight letters a year. Leave whenever you like.",
+        "success_text": "You are on the list. The next letter comes the week before the kiln opens."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Hill Notes, the letter"
+            "text": "The kiln letter"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>One walk, three photographs and how each was made: where I stood, what the light was doing and what I got wrong. Every other Sunday, free.</p>"
+            "text": "<p>One email the week before each kiln opening: what came out, what it costs and the time the shop opens. Sometimes a glaze recipe.</p>"
           }
         }
       },
@@ -51,25 +51,25 @@
         "column_2": {
           "type": "column",
           "settings": {
-            "label": "Every other Sunday",
-            "heading": "One walk",
-            "text": "<p>Where I went, how far, and where the car was left.</p>"
+            "label": "The week before",
+            "heading": "The day the shop opens",
+            "text": "<p>The day and the time the shop opens, so you are not refreshing it all morning.</p>"
           }
         },
         "column_3": {
           "type": "column",
           "settings": {
-            "label": "Three photographs",
-            "heading": "How each was made",
-            "text": "<p>Lens, settings, where I stood and what I would do differently.</p>"
+            "label": "What came out",
+            "heading": "Photographs from the kiln",
+            "text": "<p>Every new piece with its price, and the seconds with what is wrong with them.</p>"
           }
         },
         "column_4": {
           "type": "column",
           "settings": {
             "label": "Free",
-            "heading": "No selling most weeks",
-            "text": "<p>I mention the shop when something new is in it, a few times a year.</p>"
+            "heading": "Sometimes a recipe",
+            "text": "<p>When a glaze test works, the recipe goes in the letter before the notebook.</p>"
           }
         }
       },
@@ -92,28 +92,28 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "From the comments"
+            "text": "From students and buyers"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "What people write back"
+            "text": "What people say"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Sample notes to show the layout. Replace them with words from your own audience.</p>"
+            "text": "<p>Sample notes to show the layout. Replace them with words from your own students.</p>"
           }
         },
         "testimonial_4": {
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "I went out in drizzle because of the flat light video and came back with the best set I have made.",
-            "name": "Sample viewer",
-            "role": "On YouTube",
+            "body": "I came to one Saturday class and signed up for the course before I had washed my hands.",
+            "name": "Sample student",
+            "role": "Wheel basics",
             "avatar": ""
           }
         },
@@ -121,9 +121,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "The presets are quiet. They fix grey skies without turning the grass neon.",
+            "body": "The glaze notebook is the first one where the photographs match what came out of my kiln.",
             "name": "Sample buyer",
-            "role": "Overcast presets",
+            "role": "Glaze notebook",
             "avatar": ""
           }
         },
@@ -131,9 +131,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "Hill Notes is the only letter I read on the day it arrives.",
-            "name": "Sample reader",
-            "role": "Hill Notes",
+            "body": "The kiln letter is the only reason I get anything. Everything else is gone by lunchtime.",
+            "name": "Sample buyer",
+            "role": "The kiln letter",
             "avatar": ""
           }
         },
@@ -141,9 +141,9 @@
           "type": "testimonial",
           "settings": {
             "rating": 0,
-            "body": "The course is short and I finished it. That has never happened before.",
+            "body": "Four evenings and I can centre. My partner now owns six lopsided bowls.",
             "name": "Sample student",
-            "role": "Photos Outside",
+            "role": "Four week course",
             "avatar": ""
           }
         }

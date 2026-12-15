@@ -899,13 +899,13 @@ export const THEME_SEO: readonly ThemeSeo[] = [
       { q: "Can I sell more than one edition?", a: "Yes. The offer shows the course product with its options, so an edition with a review or a call is a second option on the same product." },
     ],
   },
-  /* Templates round 31 (FUNNEL): High ticket VSL (Offhours, an eight week automation build for service businesses with Renee Carter), one offer sold with a video, a statement of work and one button. */
+  /* Templates round 31 (FUNNEL), rebuilt in round 92: High ticket VSL (Covers & Costs, a ten week menu and food cost rebuild for independent restaurants with Marco Bellandi), one offer sold with a video, one costed plate as proof, a scope of work and one fit call button. */
   {
     slug: "high-ticket-vsl",
     title: "High Ticket VSL Landing Page Template | Storelib",
-    description: "A high ticket VSL template: the offer in the headline, a video player with chapters, who it is for and not for, the offer as a statement of work, a refund and FAQ.",
+    description: "A high ticket VSL template: the offer in the headline, a video with chapters, a worked example, who it is for, the scope of work, a refund and FAQ.",
     h1: "High ticket VSL landing page template",
-    intro: "High ticket VSL sells one expensive service with a video, shown as Offhours, an eight week automation build for service businesses. The headline states the offer, the video has chapters, and the offer is written as a statement of work with one price, a refund and one button that follows a phone.",
+    intro: "High ticket VSL sells one expensive service with a video, shown as Covers & Costs, a menu rebuild for restaurants. The offer sits above the video and its chapters, one costed plate shows the work, and the scope of work has one price, a refund and one fit call button.",
     primaryCategory: "coaching",
     primaryKeyword: "high ticket vsl template",
     secondaryKeywords: ["high ticket sales page template", "consulting offer landing page", "done for you service sales page"],
@@ -917,22 +917,22 @@ export const THEME_SEO: readonly ThemeSeo[] = [
       { q: "Can the button go to a call instead of a checkout?", a: "Yes. Every button is a link setting. Point them at the fit call page or your booking link, and the bar at the bottom of a phone follows the same link." },
     ],
   },
-  /* Templates round 31 (FUNNEL): Link in bio (Robin Vale, an outdoor photographer), the one page a creator links from a profile: links, films, a shop, a letter, a members' group and brand partners. */
+  /* Templates round 31 (FUNNEL), rebuilt in round 92: Link in bio (Anh Vo, a potter), the one page a creator links from a profile: links, classes, a shop, a letter and the story. */
   {
     slug: "link-in-bio",
     title: "Link in Bio Website Template for Creators | Storelib",
-    description: "A link in bio template with a shop behind it: a portrait, where to follow, a list of links, latest videos, products, a newsletter and brand partners.",
+    description: "A link in bio template with a shop behind it: a cover picture, where to follow, a list of links, class dates, products, a newsletter and an about section.",
     h1: "Link in bio website template",
-    intro: "Link in bio is the one page a creator puts in a profile, shown as Robin Vale, an outdoor photographer. A portrait sits beside the handle and a list of links that can each open a product, with the latest films, a shop, the newsletter, a members' group and brand partners below.",
+    intro: "Link in bio is the one page a creator puts in a profile, shown as Anh Vo, a potter who teaches. A studio picture, the handle and a list of links that can each open a product sit in one column, with class dates, a shop, the newsletter and the story below.",
     primaryCategory: "creators",
     primaryKeyword: "link in bio template",
-    secondaryKeywords: ["link in bio website with shop", "creator landing page template", "photographer link page"],
-    bestFor: ["Creators who want one link that also sells", "Photographers and filmmakers with presets, prints or a course", "Anyone replacing a list of links with a page of their own"],
+    secondaryKeywords: ["link in bio website with shop", "creator landing page template", "artist link page"],
+    bestFor: ["Creators who want one link that also sells", "Makers who teach classes and sell downloads", "Anyone replacing a list of links with a page of their own"],
     features: ["video", "signup"],
-    extraPages: [{ handle: "newsletter", label: "Newsletter" }, { handle: "work-with-me", label: "Work with me" }],
+    extraPages: [{ handle: "newsletter", label: "Newsletter" }, { handle: "work-with-me", label: "Commissions" }],
     faqs: [
       { q: "How do I change the links?", a: "Each link is a block with a title, a line under it, a small picture and a tag. Give it an address, or pick a product and it opens that product and shows its price." },
-      { q: "Can I show brands I have worked with?", a: "Yes. The partners section takes a logo for each brand, and the work with me page has the same row above a form for briefs." },
+      { q: "Can it be a side by side page instead of one column?", a: "Yes. The profile section has a Layout setting: One column, as shown, or Side by side, with a tall picture beside the links on a computer." },
     ],
   },
 ]

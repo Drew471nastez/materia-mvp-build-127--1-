@@ -17,7 +17,7 @@
         "heading_2": {
           "type": "heading",
           "settings": {
-            "heading": "This page has gone",
+            "heading": "This page is off the menu",
             "font_size": 36,
             "uppercase": false,
             "font_weight": "heading_weight",
@@ -66,14 +66,14 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Offhours",
+            "text": "Covers & Costs",
             "transform": "uppercase"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Get your evenings back from the admin",
+            "text": "Know what every plate earns",
             "transform": "none",
             "lineheight": "1.25"
           }
@@ -81,13 +81,13 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "Eight weeks, three automations, a fixed price and a 30 day refund."
+            "text": "Ten weeks, every dish costed, a fixed price and a refund after week three."
           }
         },
         "button_4": {
           "type": "button",
           "settings": {
-            "label": "Reserve a build slot",
+            "label": "Book a fit call",
             "link": "/#offer"
           }
         }

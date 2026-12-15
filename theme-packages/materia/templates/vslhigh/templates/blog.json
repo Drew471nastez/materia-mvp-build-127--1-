@@ -12,7 +12,7 @@
         "section_width": "container",
         "padding_bottom": 104,
         "overlay_opacity": 38,
-        "background_image": "shopify://shop_images/vslhigh-notes.webp",
+        "background_image": "shopify://shop_images/vslhigh-pass.webp",
         "text_on_image": "light"
       },
       "blocks": {
@@ -29,7 +29,7 @@
         "description_YRWpkt": {
           "type": "description",
           "settings": {
-            "description": "<p>Short notes on running a service business with less admin: handoffs, process maps and what is worth automating.</p>",
+            "description": "<p>Notes on costing, menus and ordering for people who run one kitchen.</p>",
             "enable_custom_style": false,
             "description_font_size": 16
           }
@@ -130,28 +130,28 @@
       "type": "newsletter-split",
       "settings": {
         "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
-        "image": "shopify://shop_images/vslhigh-notes.webp",
-        "image_alt": "Hands writing notes on paper during a mapping session",
+        "image": "shopify://shop_images/vslhigh-menu.webp",
+        "image_alt": "A printed food and drinks menu on a clipboard",
         "image_position": "left",
         "image_ratio": "landscape",
         "image_width": 50,
         "form_layout": "horizontal",
-        "btn_text": "Send me the checklist",
+        "btn_text": "Send me the sheet",
         "email_placeholder": "Your email",
         "note": "One email a month at most. Leave whenever you like.",
-        "success_text": "Done. The handoff checklist is on its way to your inbox."
+        "success_text": "Done. The costing sheet is on its way to your inbox."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Get the handoff checklist free"
+            "text": "Cost one dish yourself, free"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>One page to walk through your own business: every point where work passes from one person or tool to another, and what it costs when it slips.</p>"
+            "text": "<p>The sheet from chapter two of the walkthrough, with the short rib filled in as an example. Put one plate on the scales, fill in the rows and you have its real cost.</p>"
           }
         }
       },

@@ -17,7 +17,7 @@
         "heading_6nj4md": {
           "type": "heading",
           "settings": {
-            "heading": "Off the path",
+            "heading": "Not on the shelf",
             "font_size": 36,
             "uppercase": false,
             "font_weight": "heading_weight",
@@ -29,7 +29,7 @@
           "settings": {
             "font_size": 15,
             "uppercase": false,
-            "subheading": "This page is not here any more. The films, the letter and the shop are one step back.",
+            "subheading": "This page is not here any more. The classes, the letter and the shop are one step back.",
             "font_weight": "body_weight",
             "spacing_bottom": 40
           }
@@ -56,27 +56,27 @@
       "type": "newsletter-split",
       "settings": {
         "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
-        "image": "shopify://shop_images/linkbio-field.webp",
-        "image_alt": "A grassy hillside under a white sky",
+        "image": "shopify://shop_images/linkbio-glazes.webp",
+        "image_alt": "Bowls of mixed glaze in red, celadon, ochre and white on a studio bench",
         "image_position": "left",
         "image_ratio": "square",
         "form_layout": "horizontal",
         "btn_text": "Join free",
         "email_placeholder": "Your email",
-        "note": "Every other Sunday. Leave whenever you like.",
-        "success_text": "You are in. The next letter arrives on Sunday."
+        "note": "About eight letters a year. Leave whenever you like.",
+        "success_text": "You are on the list. The next letter comes the week before the kiln opens."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Hill Notes, the letter"
+            "text": "The kiln letter"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>One walk, three photographs and how each was made: where I stood, what the light was doing and what I got wrong. Every other Sunday, free.</p>"
+            "text": "<p>One email the week before each kiln opening: what came out, what it costs and the time the shop opens. Sometimes a glaze recipe.</p>"
           }
         }
       },

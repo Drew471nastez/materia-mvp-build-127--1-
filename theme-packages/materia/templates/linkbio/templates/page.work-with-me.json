@@ -1,12 +1,12 @@
-/* Templates round 31: a page for brands: what a project can be, who Robin has worked with (sample wordmarks) and a brief form. */
+/* Templates round 31: commissions and wholesale (rebuilt in round 92): what a commission can be and a form. */
 {
   "sections": {
     "intro": {
       "type": "Image-and-video-text",
       "settings": {
         "color_scheme": "default",
-        "image": "shopify://shop_images/linkbio-pony-close.webp",
-        "image_alt": "A wild pony on the hill, close to the camera",
+        "image": "shopify://shop_images/linkbio-plates.webp",
+        "image_alt": "Anh's hand flattening a wide plate on the wheel",
         "image_position": "left",
         "aspect_w": 4,
         "aspect_h": 5,
@@ -16,20 +16,20 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Work with me"
+            "text": "Commissions"
           }
         },
         "heading_2": {
           "type": "heading",
           "settings": {
-            "text": "Films and photographs for outdoor brands",
+            "text": "Commissions and wholesale",
             "tag": "h1"
           }
         },
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>I take on a few brand projects a year, for kit I already carry. Each one is a real walk with the product in use, filmed and photographed the way the channel is.</p><p>Everything is marked as paid work, in the film and in the description.</p>"
+            "text": "<p>I take on a few commissions a year alongside the studio pots: dinner sets for a household, and plates and bowls for restaurants and cafés, each tested in use before the full run is made.</p>"
           }
         }
       },
@@ -50,31 +50,31 @@
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "What a project can be"
+            "text": "What a commission can be"
           }
         },
         "column_2": {
           "type": "column",
           "settings": {
-            "label": "Film",
-            "heading": "A place in a film",
-            "text": "<p>Your product used on a walk, inside one of the Sunday films. One round of notes before it goes out.</p>"
+            "label": "For a household",
+            "heading": "A dinner set",
+            "text": "<p>Plates, bowls and cups for a household, in one clay and one glaze. Eight to twelve weeks.</p>"
           }
         },
         "column_3": {
           "type": "column",
           "settings": {
-            "label": "Stills",
-            "heading": "A set of photographs",
-            "text": "<p>Twenty to thirty finished pictures from two days out, licensed for your site and social for a year.</p>"
+            "label": "For a kitchen",
+            "heading": "Tableware for a restaurant",
+            "text": "<p>A plate or bowl made for one dish, tested in your kitchen first, then made in batches of fifty.</p>"
           }
         },
         "column_4": {
           "type": "column",
           "settings": {
-            "label": "Talks",
-            "heading": "A talk or a workshop",
-            "text": "<p>An evening in your shop or a morning on a hill with your customers, for up to twelve people.</p>"
+            "label": "For a team",
+            "heading": "A class for your team",
+            "text": "<p>A private evening at the wheel for up to six people, with clay, firing and a pot each to keep.</p>"
           }
         }
       },
@@ -85,128 +85,26 @@
         "column_4"
       ]
     },
-    "partners": {
-      "type": "logos-list",
-      "settings": {
-        "color_scheme": "default",
-        "header_alignment": "center",
-        "heading": "",
-        "show_view_all_button": false,
-        "image_width_desktop": 150,
-        "image_width_mobile": 104,
-        "image_ratio": "adapt",
-        "items_per_row": 5,
-        "items_per_row_mobile": 3,
-        "column_gap": 36,
-        "column_gap_mobile": 18,
-        "section_width": "container",
-        "padding_top": 72,
-        "padding_bottom": 72,
-        "reveal": true,
-        "enable_navigation_arrows": false,
-        "carousel_pagination": "disable",
-        "infinite": false,
-        "autoplay": false,
-        "wordmark_tone": "text"
-      },
-      "blocks": {
-        "eyebrow_1": {
-          "type": "eyebrow",
-          "settings": {
-            "text": "Partners",
-            "uppercase": true,
-            "size": 12
-          }
-        },
-        "heading_2": {
-          "type": "heading",
-          "settings": {
-            "text": "Who I have worked with",
-            "tag": "h2",
-            "size_desktop": 30,
-            "size_mobile": 24
-          }
-        },
-        "subheading_3": {
-          "type": "subheading",
-          "settings": {
-            "text": "<p>Sample names, drawn for this template. Put your own partners' logos here.</p>",
-            "size_desktop": 15,
-            "size_mobile": 14
-          }
-        },
-        "logo_1": {
-          "type": "collection",
-          "settings": {
-            "logo_image": "shopify://shop_images/linkbio-partner-tarn.webp",
-            "publication_mark": "auto",
-            "collection_url": "/pages/work-with-me"
-          }
-        },
-        "logo_2": {
-          "type": "collection",
-          "settings": {
-            "logo_image": "shopify://shop_images/linkbio-partner-northline.webp",
-            "publication_mark": "auto",
-            "collection_url": "/pages/work-with-me"
-          }
-        },
-        "logo_3": {
-          "type": "collection",
-          "settings": {
-            "logo_image": "shopify://shop_images/linkbio-partner-cairn.webp",
-            "publication_mark": "auto",
-            "collection_url": "/pages/work-with-me"
-          }
-        },
-        "logo_4": {
-          "type": "collection",
-          "settings": {
-            "logo_image": "shopify://shop_images/linkbio-partner-halide.webp",
-            "publication_mark": "auto",
-            "collection_url": "/pages/work-with-me"
-          }
-        },
-        "logo_5": {
-          "type": "collection",
-          "settings": {
-            "logo_image": "shopify://shop_images/linkbio-partner-fellside.webp",
-            "publication_mark": "auto",
-            "collection_url": "/pages/work-with-me"
-          }
-        }
-      },
-      "block_order": [
-        "eyebrow_1",
-        "heading_2",
-        "subheading_3",
-        "logo_1",
-        "logo_2",
-        "logo_3",
-        "logo_4",
-        "logo_5"
-      ]
-    },
     "form": {
       "type": "contactformsimple2",
       "settings": {
         "color_scheme": "default",
-        "btn_text": "Send the brief",
-        "ph_website": "Who you are and what you make",
-        "label_website": "Brand",
-        "success_text": "Thank you. I reply to every brief within a week."
+        "btn_text": "Send the details",
+        "ph_website": "Your restaurant, shop or household",
+        "label_website": "Business or household",
+        "success_text": "Thank you. I reply to every enquiry within a week."
       },
       "blocks": {
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Send a brief"
+            "text": "Ask about a commission"
           }
         },
         "description_2": {
           "type": "description",
           "settings": {
-            "text": "<p>Tell me what you make, when you need it and roughly what you have to spend. If it is not a fit I say so quickly.</p>"
+            "text": "<p>Tell me what you need, how many and by when. If I cannot make it in time I say so quickly.</p>"
           }
         },
         "info_3": {
@@ -221,7 +119,7 @@
           "type": "info",
           "settings": {
             "icon": "map",
-            "line1": "Based in the UK",
+            "line1": "Alder Street studio",
             "line2": "Travel in Europe by train where I can"
           }
         }
@@ -237,7 +135,6 @@
   "order": [
     "intro",
     "what",
-    "partners",
     "form"
   ]
 }

@@ -22,20 +22,20 @@
           "type": "store_info",
           "settings": {
             "show_logo": false,
-            "store_heading": "Offhours",
+            "store_heading": "Covers & Costs",
             "image_width": 110,
             "store_email": true,
             "store_phone": false,
             "store_address": false,
             "content_width": "33%",
-            "store_description": "<p>Offhours builds automations inside service businesses: clinics, agencies, trades and practices with 5 to 50 people. Four builds start each month.</p>"
+            "store_description": "<p>Covers & Costs rebuilds menus and food costs for independent restaurants with one kitchen. Four restaurants start each quarter.</p>"
           }
         },
         "link_list_2": {
           "type": "link_list",
           "settings": {
             "menu": "footer-course",
-            "heading": "The build",
+            "heading": "The rebuild",
             "content_width": "17%"
           }
         },
@@ -51,8 +51,8 @@
           "type": "newsletter",
           "settings": {
             "note": "",
-            "heading": "The handoff checklist",
-            "description": "One page to find the three handoffs costing you the most hours. Free by email.",
+            "heading": "The plate costing sheet",
+            "description": "The sheet from the video, to cost one dish yourself. Free by email.",
             "button_label": "Send it",
             "content_width": "33%",
             "email_placeholder": "Your email"
