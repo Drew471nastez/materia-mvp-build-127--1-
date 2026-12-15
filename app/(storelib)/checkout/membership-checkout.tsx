@@ -51,6 +51,7 @@ import { formatMoney } from "@/lib/communities/membership-policy"
 import { WAIT_MS, requestJson } from "@/lib/net/request"
 import { confirmOutcomeUnknown } from "@/lib/checkout/pay-retry"
 import { CHECKING_MESSAGE } from "@/lib/checkout/confirm-outcome"
+import { trackFunnelStep } from "@/lib/analytics-utils"
 
 export interface MembershipCheckoutProps {
   product: { id: string; title: string; slug: string; thumbnail_url: string | null }
@@ -129,6 +130,14 @@ export default function MembershipCheckout({ product, creator, plan, userEmail, 
   const heldJoin = React.useRef<{ subscriptionId: string; clientSecret: string; key: string } | null>(null)
 
   React.useEffect(() => setNativeApp(isNativeApp()), [])
+  /*
+    The funnel's Checkout step (round 92). The product checkout (./checkout-client), a physical one and a website's
+    record checkout_start as they open; a membership's, a paid community's among them, recorded nothing, so every
+    join read on Analytics as an order that skipped the checkout ("Not recorded: started checkout").
+  */
+  React.useEffect(() => {
+    if (creator.id && !unavailable) void trackFunnelStep("checkout_start", creator.id, product.id)
+  }, [creator.id, product.id, unavailable])
 
   const productHref = creator.username ? `/${creator.username}/${product.slug}` : `/p/${product.slug}`
 
