@@ -36,6 +36,8 @@ import type { IntegrationState } from "@/components/physical/integrations-market
 import { Mark, tileColor } from "@/components/app/settings/integration-mark"
 import { IntegrationDetail, bannerColor } from "@/components/app/settings/integration-detail"
 import { usePageIntegrations } from "@/components/onepage/page-integrations"
+import { fetchAppMediaAhead } from "@/components/app/integrations/app-media"
+import { mediaFor } from "@/lib/integrations/listing"
 import { CATEGORY_NAMES, CATEGORY_ORDER, visibleIntegrations, type Integration, type IntegrationCategory, type IntegrationStatus } from "@/lib/integrations/catalog"
 import { applyCatalogOverrides, type CatalogOverride } from "@/lib/integrations/overrides"
 import { providerInfo } from "@/lib/physical/providers"
@@ -813,6 +815,12 @@ export function IntegrationsDirectory({ page = false, only = null, initial: serv
     prefetchAppPage(router, href)
   }
   const warmPages = () => prefetchGet(keptReads(physical))
+  /* Round 36: and the first picture or video thumbnail of the page the card opens, so the page comes with its media. */
+  const warmEntry = (item: Integration) => {
+    warmPages()
+    /* Only a listing draws a gallery (an installed page has none). */
+    if (!installed(item)) fetchAppMediaAhead(item, mediaFor(item))
+  }
 
   return (
     <div ref={root} data-integrations="" data-integrations-view="list" className="@container scroll-mt-4 space-y-3.5">
@@ -910,7 +918,7 @@ export function IntegrationsDirectory({ page = false, only = null, initial: serv
                   <EntryBody color={tileColor(e.id) ?? "#64748b"} mark={<Mark item={{ id: e.id, name: e.app.name, logo: null }} />} name={e.app.name} category={categoryOf(e) ? CATEGORY_NAMES[categoryOf(e)!] : tt("Storelib app")} summary={e.app.summary} badge={<AppBadge state={appState(e.id)} />} />
                 </Link>
               ) : (
-                <button type="button" onClick={() => open(e.id)} onPointerEnter={warmPages} onFocus={warmPages} data-integration-card={e.id} className={ENTRY}>
+                <button type="button" onClick={() => open(e.id)} onPointerEnter={() => warmEntry(e.item)} onFocus={() => warmEntry(e.item)} onTouchStart={() => warmEntry(e.item)} data-integration-card={e.id} className={ENTRY}>
                   <EntryBody color={bannerColor(e.item)} mark={<Mark item={e.item} />} name={e.item.name} category={CATEGORY_NAMES[e.item.category]} summary={e.item.summary} badge={<StatusBadge status={statusOf(e.item)} />} />
                 </button>
               )}

@@ -1928,6 +1928,8 @@ const SUITES = [
   "tests/billing-sheet-r36.test.ts",
   /* Round 36: payouts in any currency. ISK and UGX counted as Stripe counts them (5 kr, never 500), forints written and paid out whole, the wallet converting Stripe's count, payout emails on the same writer, every payout in the list and the CSV past the first 100, the payout method read without changing the account for a view-only member, a refused payout currency said. Stripe is a stub. */
   "tests/payouts-money-r36.test.ts",
+  /* Round 36: the floating Back on every integration page (it needed an Install to watch), the first frame's media preloaded with the page and YouTube's player only on Play, every integration's panel reaching a route that exists, Discord coming back to the page it started on (scripts/check-integrations-r36.mjs measures them in Chromium). */
+  "tests/integrations-r36.test.ts",
 ]
 
 /**
