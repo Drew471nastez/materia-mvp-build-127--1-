@@ -1916,6 +1916,8 @@ const SUITES = [
   "tests/site-cold-read.test.ts",
   /* Round 36: Explore mixes its creators (lib/explore/feed-mix): no creator twice in six cards while six have products left, nothing dropped, the default order seeded by the server's day and the same across pages, ordered lists and searches keep their order, price orders untouched, Most popular and the category pages too. Catalogue: one creator with forty products, fourteen with one to three. */
   "tests/explore-mix-r36.test.ts",
+  /* Round 36: the plans page and the Settings sheet never stack (lib/billing/plans-exit): Billing from the plans goes back to Settings, or back past the plans and opens Billing over the app page behind, or replaces the plans on a cold open; the plans layer draws nothing under a caught Settings sheet, rendered with the suites' next/navigation. */
+  "tests/billing-sheet-r36.test.ts",
 ]
 
 /**

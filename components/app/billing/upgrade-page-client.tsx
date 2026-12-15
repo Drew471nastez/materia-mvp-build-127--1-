@@ -6,7 +6,8 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, Loader2, X } from "lucide-react"
 import { inSettingsFlow, settingsReturnHref } from "@/lib/ui/app-navigation"
-import { expectTraversal, previousPath, stepsOutOf } from "@/lib/navigation/in-app-history"
+import { expectTraversal, pathStepsBack, previousPath, stepsOutOf } from "@/lib/navigation/in-app-history"
+import { billingFromPlans } from "@/lib/billing/plans-exit"
 import { startNavigationLoading } from "@/components/app/navigation-loading-bar"
 import { moveLayer } from "@/components/app/page-layer"
 import { backThen } from "@/lib/navigation/go-back"
@@ -376,10 +377,27 @@ function UpgradeBar() {
     setLeaving(true)
     e.preventDefault()
     startNavigationLoading(BILLING_HREF)
-    /* Billing is the page behind: back to it, where it was. Otherwise Billing in place of this page, so a close of Settings
-       after it never lands on the plans again. A back that does nothing is followed by Billing within BACK_WATCH_MS. */
-    if (previousPath() === "/app/settings") moveLayer("leave", () => backThen(() => router.replace(BILLING_HREF)), false)
-    else moveLayer("leave", () => router.replace(BILLING_HREF), false)
+    /*
+      Billing is the page behind: back to it, where it was. Another page of the app is behind (the dashboard's "See what
+      Grow adds"): back past the plans to it, then Billing opens over it, as Settings does from any page; a sheet never
+      stands over the plans (lib/billing/plans-exit.ts). Nothing behind: Billing in place of this page, so a close of
+      Settings after it never lands on the plans again. A back that does nothing is followed by Billing within BACK_WATCH_MS.
+    */
+    const stepsOut = stepsOutOf(inSettingsFlow)
+    const way = billingFromPlans(previousPath(), stepsOut, stepsOut ? pathStepsBack(stepsOut) : null)
+    if (way.kind === "back") moveLayer("leave", () => backThen(() => router.replace(BILLING_HREF)), false)
+    else if (way.kind === "out-then-open") {
+      moveLayer("leave", () => {
+        /* Pushed once the page behind is the router's again, so Settings is caught over it and not over the plans. */
+        const open = () => window.setTimeout(() => router.push(BILLING_HREF), 0)
+        window.addEventListener("popstate", open, { once: true })
+        expectTraversal(way.steps)
+        backThen(() => {
+          window.removeEventListener("popstate", open)
+          router.replace(BILLING_HREF)
+        }, undefined, way.steps)
+      }, false)
+    } else moveLayer("leave", () => router.replace(BILLING_HREF), false)
   }
 
   /**

@@ -110,6 +110,11 @@ export function previousPath(): string | null {
   return trail.length ? trail[trail.length - 1] : null
 }
 
+/** The path `steps` entries back (1 is previousPath), if this document knows it. */
+export function pathStepsBack(steps: number): string | null {
+  return steps >= 1 ? trail[trail.length - Math.floor(steps)] ?? null : null
+}
+
 /** The paths behind the current one, oldest first, as far as this document knows. */
 export function recentPaths(): string[] {
   return trail.slice(-5)

@@ -1,5 +1,6 @@
 import type React from "react"
 import { PageLayer } from "@/components/app/page-layer"
+import { PlansLayerHere } from "@/components/app/billing/plans-layer-here"
 
 /**
  * ===========================================================================
@@ -24,11 +25,18 @@ import { PageLayer } from "@/components/app/page-layer"
  * transform only, on the compositor, nothing under reduced motion. From 768px
  * it is drawn whole on its first frame, as before, and its cards rise in the
  * way /pricing's do.
+ *
+ * ROUND 36, THE OWNER: Billing from here "opens the settings modal sheet ...
+ * It should not overlap." Settings caught over this page leaves this layout
+ * in the slot under the sheet, so the layer draws only on its own address
+ * (PlansLayerHere, lib/billing/plans-exit.ts).
  */
 export default function UpgradeLayout({ children }: { children: React.ReactNode }) {
   return (
-    <PageLayer inset="white" moves>
-      {children}
-    </PageLayer>
+    <PlansLayerHere>
+      <PageLayer inset="white" moves>
+        {children}
+      </PageLayer>
+    </PlansLayerHere>
   )
 }
