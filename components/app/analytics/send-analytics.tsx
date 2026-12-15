@@ -215,6 +215,8 @@ function DestinationBody({ view, canEdit, onAnswer }: { view: DestinationView; c
   const [note, setNote] = React.useState<{ tone: "ok" | "bad"; text: string; field?: string | null } | null>(null)
   const [secret, setSecret] = React.useState<string | null>(null)
   const [editing, setEditing] = React.useState(!view.connected)
+  /* Connect waits for what the tool needs (round 92): a key left empty is kept when the tool is already connected. */
+  const missing = fieldsOf(p).some((f) => !f.optional && !(values[f.key] ?? "").trim() && !(f.secret && view.connected))
 
   const post = async (kind: "save" | "test" | "remove", body: Record<string, unknown>) => {
     setBusy(kind)
@@ -301,7 +303,7 @@ function DestinationBody({ view, canEdit, onAnswer }: { view: DestinationView; c
             </label>
           ))}
           <div className="flex items-center gap-2 pt-1">
-            <button type="submit" className={BUTTON_PRIMARY} disabled={busy !== null}>
+            <button type="submit" className={BUTTON_PRIMARY} disabled={busy !== null || missing} data-destination-connect="">
               {busy === "save" ? tt("Checking…") : view.connected ? tt("Save") : tt("Connect")}
             </button>
             {view.connected ? (
@@ -490,10 +492,33 @@ function standing(id: RowId, views: Map<Provider, DestinationView>): { text: str
 type Read = { ok: boolean; data: Answer }
 let warm: { at: number; read: Promise<Read> } | null = null
 const WARM_MS = 15_000
+/*
+  THE STATUS IS KNOWN BEFORE THE DIALOG OPENS (round 92, the owner: "it first opens the modal and then the not
+  connected texts appear"). Asking on hover still left a gap for a click that came straight in (a tap, a pointer
+  already resting on the button), and every later open started from grey bars again. Now:
+
+    the page asks once it is idle (SendAnalyticsButton), so by the first press the answer is usually here;
+    each answer that comes back is kept for this tab (`known`), and a dialog opened while it is fresh draws it on
+    its first frame, every tool's line in its final words, while a fresh read goes behind it and replaces it only
+    if something changed.
+
+  Only a first open before any answer shows the grey bars, the height of the line, so nothing moves. A store switch
+  is a full page load (components/app/business-switcher), so `known` is never another store's.
+*/
+let known: { at: number; answer: Answer } | null = null
+const KNOWN_MS = 10 * 60_000
+function keep(r: Read): Read {
+  if (r.ok && r.data?.destinations) known = { at: Date.now(), answer: r.data }
+  return r
+}
+/** The last answer this tab had, while it is recent enough to draw before the fresh one. */
+export function knownDestinations(): Answer | null {
+  return known && Date.now() - known.at < KNOWN_MS ? known.answer : null
+}
 export function warmDestinations(): void {
   if (typeof window === "undefined") return
   if (warm && Date.now() - warm.at < WARM_MS) return
-  const read = call<Answer>("/api/analytics/destinations")
+  const read = call<Answer>("/api/analytics/destinations").then(keep)
   warm = { at: Date.now(), read }
   void read.then((r) => {
     if (!r.ok && warm?.read === read) warm = null
@@ -502,7 +527,7 @@ export function warmDestinations(): void {
 function takeDestinations(): Promise<Read> {
   const w = warm && Date.now() - warm.at < WARM_MS ? warm.read : null
   warm = null
-  return w ?? call<Answer>("/api/analytics/destinations")
+  return w ?? call<Answer>("/api/analytics/destinations").then(keep)
 }
 
 /** Where a row's status line will be: a faint bar of the line's own height, so nothing moves when the words come. */
@@ -523,11 +548,13 @@ function StatusPending() {
  * its fields will be.
  */
 export function AnalyticsDestinationsPanel({ initialOpen = null, onConnectedChange }: { initialOpen?: RowId | null; onConnectedChange?: (connected: boolean) => void }) {
-  const [answer, setAnswer] = React.useState<Answer | null>(null)
+  /* What this tab last heard, drawn on the first frame; the read below brings it up to date. */
+  const [answer, setAnswer] = React.useState<Answer | null>(knownDestinations)
   const [open, setOpen] = React.useState<RowId | null>(initialOpen)
   const [failed, setFailed] = React.useState<string | null>(null)
   const take = React.useCallback(
     (a: Answer) => {
+      known = { at: Date.now(), answer: a }
       setAnswer(a)
       onConnectedChange?.(a.destinations.some((d) => d.connected))
     },
@@ -539,7 +566,8 @@ export function AnalyticsDestinationsPanel({ initialOpen = null, onConnectedChan
     void takeDestinations().then((r) => {
       if (!live) return
       if (r.ok && r.data.destinations) take(r.data)
-      else setFailed(r.data?.error ?? tt("Storelib did not answer. Try again."))
+      /* A failed refresh under an answer already drawn keeps that answer: its words were right a moment ago. */
+      else if (!knownDestinations()) setFailed(r.data?.error ?? tt("Storelib did not answer. Try again."))
     })
     return () => {
       live = false
@@ -623,6 +651,16 @@ export function SendAnalyticsButton({ className }: { className?: string }) {
   const phone = usePhoneWidth()
   const [open, setOpen] = React.useState(false)
   const body = open ? <AnalyticsDestinationsPanel /> : null
+  /* Asked once the page is idle, so the first press opens on every tool's status (round 92, see `known`). */
+  React.useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(warmDestinations, { timeout: 2000 })
+      return () => w.cancelIdleCallback?.(id)
+    }
+    const id = window.setTimeout(warmDestinations, 600)
+    return () => window.clearTimeout(id)
+  }, [])
   return (
     <span className="relative inline-flex shrink-0 items-center">
       {/* Beside the heading, an icon in a 36px circle like Export (./head-button, round 49); a pointer or a finger arriving starts the read the dialog needs. */}
