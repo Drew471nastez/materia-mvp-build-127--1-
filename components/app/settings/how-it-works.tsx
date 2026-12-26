@@ -18,7 +18,7 @@ import * as React from "react"
 import { SheetDialog, SheetDialogTitle } from "@/components/ui/sheet-dialog"
 import { usePhoneWidth } from "@/components/ui/choice-list"
 import { EXPLAINERS, type ExplainerArt, type ExplainerId } from "@/lib/settings/explainers"
-import { usePhysicalCommerceEnabled } from "@/components/platform/platform-settings-context"
+import { usePhysicalSeller } from "@/components/physical/use-physical-seller"
 import { cn } from "@/lib/utils"
 import { tt } from "@/lib/i18n/text"
 
@@ -27,7 +27,7 @@ export function HowItWorks({ id, className, label = tt("How it works") }: { id: 
   const phone = usePhoneWidth()
   const e = EXPLAINERS[id]
   /* The physical products guide is not found while physical commerce is off, so its link is offered only while it is on. */
-  const physical = usePhysicalCommerceEnabled()
+  const physical = usePhysicalSeller()
   const guide = "guide" in e && e.guide && (physical || !e.guide.startsWith("/help/physical-products/")) ? e.guide : null
   return (
     <>

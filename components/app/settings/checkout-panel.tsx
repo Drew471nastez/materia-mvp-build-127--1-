@@ -35,7 +35,7 @@
  */
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { usePhysicalCommerceEnabled } from "@/components/platform/platform-settings-context"
+import { usePhysicalSeller } from "@/components/physical/use-physical-seller"
 import { X } from "lucide-react"
 import { BTN_SECONDARY, Card, Field, MoneyInput, Notice, Toggle, api, centsOf, dollarsOf, peekGet } from "@/components/physical/ui"
 import { COD_INSTRUCTIONS_MAX, DEFAULT_CHECKOUT, checkoutConfig, type BrandShows, type CheckoutConfig, type FieldRule } from "@/lib/store/checkout-config"
@@ -93,7 +93,7 @@ function Row({ title, line, children }: { title: string; line?: string; children
 }
 
 export function CheckoutPanel() {
-  const physical = usePhysicalCommerceEnabled()
+  const physical = usePhysicalSeller()
   const [config, setConfig] = React.useState<CheckoutConfig | null>(() => {
     const kept = peekGet<{ settings: { checkout: CheckoutConfig } }>("/api/store/settings")
     return kept ? checkoutConfig(kept.settings.checkout) : null

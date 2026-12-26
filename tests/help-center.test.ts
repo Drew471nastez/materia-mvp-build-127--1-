@@ -163,7 +163,7 @@ console.log("\nThe physical products guide")
   check("every How it works guide opens an article", guides.length >= 8 && guides.every((g) => landsP(g)), guides.filter((g) => !landsP(g)))
   check("  Locations opens the locations article, Checkout and Sales channels their own",
     EXPLAINERS.locations.guide === "/help/physical-products/locations" && EXPLAINERS.checkout.guide === "/help/physical-products/checkout-settings" && EXPLAINERS.channels.guide === "/help/physical-products/sales-channels" && EXPLAINERS.taxes.guide === "/help/physical-products/taxes")
-  check("  and a physical guide is offered only while physical commerce is on", /usePhysicalCommerceEnabled\(\)/.test(read("components/app/settings/how-it-works.tsx")) && /physical \|\| !e\.guide\.startsWith\("\/help\/physical-products\/"\)/.test(read("components/app/settings/how-it-works.tsx")))
+  check("  and a physical guide is offered only for physical sellers", /usePhysicalSeller\(\)/.test(read("components/app/settings/how-it-works.tsx")) && /physical \|\| !e\.guide\.startsWith\("\/help\/physical-products\/"\)/.test(read("components/app/settings/how-it-works.tsx")))
   const appLinks = ["components/physical/shipping-settings.tsx", "components/physical/product-cards.tsx", "lib/help/questions.ts", "app/(storelib)/app/payouts/payouts-client.tsx"].flatMap((f) => [...read(f).matchAll(/["(](\/help\/[a-z-]+\/[a-z0-9-]+)[")]/g)].map((m) => m[1]))
   check("every Help link in the shipping settings, product cards, questions and Payouts lands", appLinks.length >= 4 && appLinks.every((l) => landsP(l)), appLinks.filter((l) => !landsP(l)))
   check("Taxes' How tax regions work opens the tax guide, only while the guide is there",

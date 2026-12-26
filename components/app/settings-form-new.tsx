@@ -52,7 +52,7 @@ import { useShellAvatar } from "@/lib/account/avatar-store"
 import { applyBusinessSession } from "@/lib/businesses/switch-client"
 import { displayEmail } from "@/lib/businesses/email-alias"
 import { countWord } from "@/lib/businesses/rules"
-import { usePhysicalCommerceEnabled } from "@/components/platform/platform-settings-context"
+import { usePhysicalSellerStatus } from "@/components/physical/use-physical-seller"
 import { peekGet, prefetchGet, readFresh, whenGets } from "@/components/physical/ui"
 import { inboxAddress } from "@/lib/seller-inbox"
 import { warmOverview } from "@/lib/payments/overview-cache"
@@ -196,7 +196,8 @@ const TAB_DATA: Partial<Record<TabId, (physical: boolean) => string[]>> = {
   /* And how much each is used across Storelib (round 22): read with the rest, so the cards are in their order from the first frame and never move after. */
   integrations: (p) => ["/api/store/integrations", "/api/store/integrations/catalog", "/api/integrations/popularity", ...(p ? ["/api/physical/integrations"] : [])],
 }
-const tabData = (id: TabId, physical: boolean): string[] => TAB_DATA[id]?.(physical) ?? []
+const tabData = (id: TabId, physical: boolean): string[] =>
+  !physical && (id === "shipping" || id === "locations") ? [] : TAB_DATA[id]?.(physical) ?? []
 /*
   WHAT ELSE A SECTION READS AS IT OPENS, fetched ahead with the rest but never
   waited for (a press does not hold for it): each of these sections drew a
@@ -521,7 +522,8 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
   const [stripePayoutInfo, setStripePayoutInfo] = useState<{ payoutsEnabled: boolean; detailsSubmitted: boolean; requirementsDue: string[]; requirementsPastDue: string[] } | null>(null)
 
   /* A tab that no longer exists (an old ?tab=stores) is General. */
-  const physicalCommerce = usePhysicalCommerceEnabled()
+  const physicalStatus = usePhysicalSellerStatus()
+  const physicalCommerce = physicalStatus === true
   const searchParams = useSearchParams()
   const addressTab = tabFromAddress(searchParams?.get("tab") ?? null, searchParams?.get("section") ?? null)
   const allowed = (tab: string | null): tab is TabId =>
@@ -896,6 +898,8 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
     const params = new URLSearchParams(window.location.search)
     const tab = params.get("tab") as TabId | null
     const stripeParam = params.get("stripe")
+    // Keep an existing seller's deep link intact until the store check answers.
+    if (tab && COMMERCE_TABS.has(tab) && physicalStatus === undefined) return
 
     if (tab === "privacy" && window.location.hash === "#notifications") {
       /* An older email's "notification settings" link: they have a tab of their own now. */
@@ -931,7 +935,7 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
       url.searchParams.delete("stripe")
       window.history.replaceState(window.history.state, "", url.pathname)
     }
-  }, [loadStripeStatus, fetchDomains])
+  }, [loadStripeStatus, fetchDomains, physicalStatus])
 
   const disconnectStripe = async () => {
     setStripeBusy("disconnect")
@@ -1694,7 +1698,7 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
               if (list.length === 0) return null
               return (
                 <div key={group.id} className="mb-1 last:mb-0" data-settings-group={group.id}>
-                  <p className="px-3 pb-1 pt-4 text-[12px] font-medium text-[#9ca3af] first:pt-1">{group.label}</p>
+                  <p className="px-3 pb-1 pt-4 text-[12px] font-medium text-[#9ca3af] first:pt-1">{group.id === "commerce" ? (physicalCommerce ? tt("Physical products") : tt("Store policies")) : group.label}</p>
                   {list.map((tab) => {
                     const Icon = tab.icon
                     const on = activeTab === tab.id

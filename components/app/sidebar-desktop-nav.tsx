@@ -900,7 +900,7 @@ export function DesktopSidebarContent({
         the sidebar, 12px from its top.
       */}
       <div data-nav-scroll-frame="" className="relative flex min-h-0 flex-1 flex-col">
-      <nav ref={navRef} className="sidebar-nav min-h-0 flex-1 overflow-y-auto py-3 pl-[7px] pr-[7px]">
+      <nav ref={navRef} className="sidebar-nav min-h-0 flex-1 overflow-y-auto py-3 pl-[7px] pr-[14px]">
         <div className="space-y-[2px]">
           {items.map((item) => (
             <DesktopNavItem

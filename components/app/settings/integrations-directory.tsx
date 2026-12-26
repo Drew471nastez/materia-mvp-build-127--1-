@@ -30,7 +30,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { Lightbulb, Search, Check, SlidersHorizontal } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { backThen } from "@/lib/navigation/go-back"
-import { usePhysicalCommerceEnabled } from "@/components/platform/platform-settings-context"
+import { usePhysicalSeller } from "@/components/physical/use-physical-seller"
 import { BTN_PRIMARY, BTN_SECONDARY, Field, Modal, Notice, TextInput, api, peekGet, prefetchGet } from "@/components/physical/ui"
 import type { IntegrationState } from "@/components/physical/integrations-marketplace"
 import { Mark, tileColor } from "@/components/app/settings/integration-mark"
@@ -220,7 +220,7 @@ export interface DirectoryInitial {
 }
 
 export function IntegrationsDirectory({ page = false, only = null, initial: served = null }: { page?: boolean; only?: string | null; initial?: DirectoryInitial | null } = {}) {
-  const physical = usePhysicalCommerceEnabled()
+  const physical = usePhysicalSeller()
   const router = useRouter()
   /* First, so every read below finds its answer kept (or on its way) and shares it. */
   React.useEffect(() => prefetchGet(keptReads(physical)), [physical])

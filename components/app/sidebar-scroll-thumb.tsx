@@ -9,9 +9,7 @@
  * sidebar and disappears very smooth when I hover out ... and not that long".
  *
  * The platform's bar is hidden on the nav (app/globals.css .sidebar-nav) and
- * this draws a 4px thumb over the nav's right edge instead, so it takes no
- * width: nothing moves when it shows, and the rows sit where they did when
- * the bar kept a column. It is
+ * this draws a 4px thumb over the nav's right edge instead, in a reserved gutter: the thumb and its hit area never cover a row. It is
  *
  *   short      its length follows how much of the list is in view, but
  *              never more than THUMB_MAX, inside a track inset TRACK_INSET

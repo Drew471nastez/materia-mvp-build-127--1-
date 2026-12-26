@@ -30,7 +30,7 @@ import * as React from "react"
 import { COUNTRIES, countryName } from "@/lib/checkout/countries"
 import { callingCode } from "@/lib/account/phone"
 import { PhoneField } from "@/components/app/settings/phone-field"
-import { usePhysicalCommerceEnabled } from "@/components/platform/platform-settings-context"
+import { usePhysicalSeller } from "@/components/physical/use-physical-seller"
 import { BTN_SECONDARY, Card, Field, Notice, SaveButton, SelectInput, TextInput, api, peekGet, type SaveState } from "@/components/physical/ui"
 import { FilesLibraryChooser } from "@/components/files/files-library"
 import type { CheckoutConfig } from "@/lib/store/checkout-config"
@@ -101,7 +101,7 @@ function Suggest({ code, onUse }: { code: string | null; onUse: (code: string) =
 
 /** `member`: round 41, a team member with Store settings: the name, contact, phone and logo only (lib/team/settings); the currency, the business details and where orders ship from stay the owner's. */
 export function StoreDetailsPanel({ onSupportEmail, member = false }: { onSupportEmail?: (email: string) => void; member?: boolean }) {
-  const physical = usePhysicalCommerceEnabled()
+  const physical = usePhysicalSeller()
   const [data, setData] = React.useState<Loaded | null>(() => peekGet<Loaded>("/api/store/settings"))
   const [loadError, setLoadError] = React.useState<string | null>(null)
   const keptPhysical = peekGet<{ settings: { defaultLocationId: string | null }; locations: Location[] }>("/api/physical/settings")

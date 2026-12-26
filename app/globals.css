@@ -10149,9 +10149,9 @@ html[data-editor-drawer-open]::-webkit-scrollbar {
   slim, more modern ... appears only when I'm hovering over the sidebar and
   disappears very smooth when I hover out ... not that long". The
   platform's bar is hidden here and components/app/sidebar-scroll-thumb.tsx
-  draws a 4px thumb over the nav's edge: no column is kept, so nothing moves
-  when it shows, and the nav's own right padding (7px, the same as its left)
-  puts the rows exactly where the old gutter did. Opacity only: in over
+  draws a 4px thumb in the nav's right gutter. The nav reserves 14px there,
+  keeping the thumb's full 10px hit area clear of row backgrounds.
+  That gutter stays in place whether the thumb is visible or hidden. Opacity only: in over
   180ms, out over 420ms, so leaving reads as a slow fade rather than a cut.
 */
 .sidebar-nav {

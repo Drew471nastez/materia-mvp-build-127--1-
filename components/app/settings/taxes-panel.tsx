@@ -30,7 +30,7 @@ import { COUNTRIES, countryName } from "@/lib/checkout/countries"
 import { regionsOf } from "@/lib/physical/regions"
 import { TAX_REGION_RULES, percentText } from "@/lib/tax/rules"
 import { CountryFlag } from "@/components/app/settings/country-picker"
-import { usePhysicalCommerceEnabled } from "@/components/platform/platform-settings-context"
+import { usePhysicalSeller } from "@/components/physical/use-physical-seller"
 import { STORE_CURRENCY_EVENT, useStoreCurrencyIfSet } from "@/lib/store/currency-context"
 import { BTN_GHOST, BTN_PRIMARY, BTN_SECONDARY, Card, DecimalInput, Field, Modal, Notice, SelectInput, TextInput, Toggle, api, peekGet } from "@/components/physical/ui"
 import { tt } from "@/lib/i18n/text"
@@ -69,7 +69,7 @@ const regionName = (r: Pick<Region, "country" | "region">) => {
 }
 
 export function TaxesPanel() {
-  const physical = usePhysicalCommerceEnabled()
+  const physical = usePhysicalSeller()
   /* Drawn at once from what Settings fetched while the person was on another tab (prefetchGet). */
   const [setup, setSetup] = React.useState<Setup | null>(() => peekGet<Setup>("/api/store/taxes"))
   const [error, setError] = React.useState<string | null>(null)

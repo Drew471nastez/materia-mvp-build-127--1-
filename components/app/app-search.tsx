@@ -51,7 +51,7 @@ import { startNavigationLoading } from "@/components/app/navigation-loading-bar"
 import { useLockAppScroll } from "@/components/app/sidebar-mobile-nav"
 import { APP_PAGES, GO_TO, matchPages } from "@/lib/search/app-pages"
 import { useCommunitiesEnabled } from "@/lib/platform/use-flags"
-import { usePhysicalCommerceEnabled } from "@/components/platform/platform-settings-context"
+import { usePhysicalSeller } from "@/components/physical/use-physical-seller"
 import { onSearchStale, takeSearchStale, watchWrites } from "@/lib/search/search-freshness"
 import { readRecent, withRecent, writeRecent, type RecentItem } from "@/lib/search/recent-searches"
 import { GROUP_LABELS, SEARCH_GROUPS, isSearchable, normalizeQuery, type SearchResult } from "@/lib/search/app-search-groups"
@@ -273,7 +273,7 @@ export const AppSearch = memo(
     /* ── What is drawn ─────────────────────────────────────────────────── */
     /* Community is offered only while the platform switch is on (lib/search/app-pages.ts flag). */
     const communities = useCommunitiesEnabled(communitiesEnabled)
-    const physical = usePhysicalCommerceEnabled()
+    const physical = usePhysicalSeller()
     const sections = useMemo<Section[]>(() => {
       if (!q) {
         const items = GO_TO.map((href) => APP_PAGES.find((p) => p.href === href)!).map((p) => ({ key: `go:${p.href}`, title: p.label, href: p.href }))

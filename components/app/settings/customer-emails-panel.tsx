@@ -47,7 +47,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
-import { usePhysicalCommerceEnabled } from "@/components/platform/platform-settings-context"
+import { usePhysicalSeller } from "@/components/physical/use-physical-seller"
 import { BTN_GHOST, Card, SaveButton, FIELD, Field, Notice, TextInput, api, peekGet } from "@/components/physical/ui"
 import { SheetDialog, SheetDialogTitle } from "@/components/ui/sheet-dialog"
 import { usePhoneWidth } from "@/components/ui/choice-list"
@@ -170,7 +170,7 @@ export function CustomerEmailsPanel({
    */
   source?: { data: CustomerEmailsData | null; onChange?: (data: CustomerEmailsData) => void }
 }) {
-  const physical = usePhysicalCommerceEnabled()
+  const physical = usePhysicalSeller()
   /* Drawn at once from what Settings (or Emails) fetched while the person was elsewhere (prefetchGet). */
   const [ownData, setOwnData] = React.useState<CustomerEmailsData | null>(() => (source ? source.data : customerEmailsFrom<CustomerEmailsData>(peekGet<unknown>(CUSTOMER_EMAILS_PATH))))
   const data = source?.data ?? ownData

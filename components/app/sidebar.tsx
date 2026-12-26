@@ -52,7 +52,7 @@ import { afterResume } from "@/lib/ui/resume"
 import { APP_PAGE_KEPT_MS, isPhoneShell, prefetchAppPage, useShownPath, useShownSearch } from "@/lib/ui/app-navigation"
 import { STEP_ASIDE, STEP_ASIDE_MOTION, useFootBarUp } from "@/lib/ui/foot-bars"
 import { StorelibLogo } from "@/components/brand/storelib-logo"
-import { usePhysicalCommerceEnabled } from "@/components/platform/platform-settings-context"
+import { usePhysicalSeller } from "@/components/physical/use-physical-seller"
 import { tt } from "@/lib/i18n/text"
 import { APP_HELP_HREF } from "@/components/app/mobile-account-menu"
 import dynamic from "next/dynamic"
@@ -311,7 +311,7 @@ export function AppSidebar({ creatorSlug, username, storePublished, avatarUrl, d
    * the mobile drawer render this list, so a Dashboard that is a house here
    * and a grid there would be two names for one place.
    */
-  const physicalCommerce = usePhysicalCommerceEnabled()
+  const physicalCommerce = usePhysicalSeller()
   /* COMMUNITY, after Products, only while the platform switch is on (the layout reads it). Off, the row is not there at all. */
   const communityItem: NavItemData[] = communitiesEnabled ? [{ href: "/app/community", label: tt("Community"), icon: NAV_ICONS_EXTRA.community }] : []
   const mainNavItems: NavItemData[] = [
