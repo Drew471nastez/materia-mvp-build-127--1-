@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server"
 import { physicalCaller, physicalJson, readBody, type Db } from "@/lib/physical/auth"
 import { readinessChanged } from "@/lib/physical/readiness-server"
-import { ensureDefaultProfile, loadLocations, loadProfiles, loadSettings, readRate, readZonePlaces, saveSettings, text, zoneClash } from "@/lib/physical/config-server"
+import { MODEL_LOCATION, ensureDefaultLocation, ensureDefaultProfile, loadLocations, loadProfiles, loadSettings, readRate, readZonePlaces, saveSettings, text, zoneClash } from "@/lib/physical/config-server"
 import { COUNTRY_CODES, countryName } from "@/lib/checkout/countries"
 import { quickSetupZones, unitSystemFor, type SetupZone } from "@/lib/physical/quick-setup"
+import { regionCode } from "@/lib/physical/regions"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -34,6 +35,15 @@ export const dynamic = "force-dynamic"
  *               older of two identical zones
  *   extras      the default location's address is filled only when it has
  *               none; units follow the country. Neither can undo the setup.
+ *
+ * SHIPS FROM (round 37). The card offers the address whenever the location
+ * it shows has no street or no city, so the write takes the same test: an
+ * address with a street but no city used to be skipped here without a word.
+ * A store with no default location yet gets the one the rest of the app
+ * would make (ensureDefaultLocation), instead of the typed address being
+ * dropped. The country is the address's own when it came with one (a
+ * business address abroad), and a listed state is kept as its code.
+ * It runs on every way to a 200, a second press included.
  */
 
 type Part = { key: "home" | "abroad"; zone: SetupZone; input: Record<string, unknown> }
@@ -111,6 +121,7 @@ export async function POST(request: Request) {
   }
 
   const done = async (made: number) => {
+    await extras(c, country, body).catch(() => undefined)
     readinessChanged(c)
     const [profiles, settings, locations] = await Promise.all([loadProfiles(c.db, c.creatorId), loadSettings(c.db, c.creatorId), loadLocations(c.db, c.creatorId)])
     return physicalJson({ profiles, settings, locations, made })
@@ -173,22 +184,29 @@ export async function POST(request: Request) {
     if (extra.length) await c.db.from("shipping_zones").delete().eq("creator_id", c.creatorId).in("id", extra.map((m) => m.id))
   }
 
-  /* ── extras: never undo the setup ── */
+  return done(targets.length)
+}
+
+/* ── extras: never undo the setup ── */
+async function extras(c: { db: Db; creatorId: string }, country: string, body: Record<string, unknown>): Promise<void> {
   const units = unitSystemFor(country)
   const settings = await loadSettings(c.db, c.creatorId)
   if (settings.unitSystem !== units) await saveSettings(c.db, c.creatorId, { unitSystem: units }).catch(() => undefined)
   const from = body.shipFrom && typeof body.shipFrom === "object" ? (body.shipFrom as Record<string, unknown>) : null
   const line1 = text(from?.addressLine1, 200)
   const city = text(from?.city, 120)
-  if (from && line1 && city && settings.defaultLocationId) {
-    /* Only a location of the store's own with no address yet: a typed address is never replaced. */
-    await c.db
-      .from("inventory_locations")
-      .update({ address_line1: line1, address_line2: text(from.addressLine2, 200), city, region: text(from.region, 120), postal_code: text(from.postalCode, 20), country, updated_at: new Date().toISOString() })
-      .eq("id", settings.defaultLocationId)
-      .eq("creator_id", c.creatorId)
-      .is("address_line1", null)
-      .in("kind", ["home", "warehouse", "retail", "custom"])
-  }
-  return done(targets.length)
+  if (!from || !line1 || !city) return
+  const locationId = settings.defaultLocationId ?? (await ensureDefaultLocation(c.db, c.creatorId, MODEL_LOCATION[settings.fulfillmentModel ?? "self"]).catch(() => null))
+  if (!locationId) return
+  const own = typeof from.country === "string" ? from.country.trim().toUpperCase() : ""
+  const shipCountry = COUNTRY_CODES.has(own) ? own : country
+  const region = text(from.region, 120)
+  /* Only a location of the store's own with no full address yet: a typed address is never replaced. */
+  await c.db
+    .from("inventory_locations")
+    .update({ address_line1: line1, address_line2: text(from.addressLine2, 200), city, region: regionCode(shipCountry, region) ?? region, postal_code: text(from.postalCode, 20), country: shipCountry, updated_at: new Date().toISOString() })
+    .eq("id", locationId)
+    .eq("creator_id", c.creatorId)
+    .or("address_line1.is.null,city.is.null")
+    .in("kind", ["home", "warehouse", "retail", "custom"])
 }

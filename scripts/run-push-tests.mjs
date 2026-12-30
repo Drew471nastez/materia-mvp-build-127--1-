@@ -2015,6 +2015,8 @@ const STRICT_SUITES = [
   "tests/fulfilment-e2e-r57.test.ts",
   /* Quick setup through the real routes: explicit prices, whole or nothing, once */
   "tests/e2e-shipsetup.test.ts",
+  /* Round 37: the ship-from address set in Quick setup and Locations is saved, not dropped (a street with no city, no default location, a state by name, an untitled second location) */
+  "tests/shipping-address-shipfrom-r37.test.ts",
   /* Shipping quick setup, the summary, one fulfilment question, carrier rates gated (strict: it renders the settings component, which narrows on api() results) */
   "tests/shipsetup.test.ts",
   /* Several parcels in one Fulfill, Mark as fulfilled on many orders from the list, a tracking CSV previewed then imported (tests/_journey) */
