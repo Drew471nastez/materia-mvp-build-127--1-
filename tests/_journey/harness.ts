@@ -254,7 +254,8 @@ export class Journey {
     this.net.users.set(id, user)
     this.db.rows("profiles").push({ id, email, full_name: opts.name ?? null, created_at: new Date().toISOString() })
     const session = { access_token: token, refresh_token: `r.${token}`, token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24, user: { id, email, aud: "authenticated", role: "authenticated", email_confirmed_at: user.email_confirmed_at, user_metadata: user.user_metadata, app_metadata: user.app_metadata } }
-    user.cookies.set(`sb-${SUPABASE_HOST.split(".")[0]}-auth-token`, `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`)
+    /* Round 37: the `__Host-` name, as a browser holds it since the old name stopped being read (lib/supabase/host-session LEGACY_SESSION_CUTOFF_MS, 2026-12-29). */
+    user.cookies.set(`__Host-sb-${SUPABASE_HOST.split(".")[0]}-auth-token`, `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`)
     return user
   }
 
