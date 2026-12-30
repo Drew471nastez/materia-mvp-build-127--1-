@@ -402,6 +402,25 @@ export function readLocation(input: Record<string, unknown>): { ok: true; row: R
 }
 
 /**
+ * A location saved with no name typed is called after its type ("Home"), and
+ * the store's first location already is. Names are unique per store
+ * (inventory_locations_name_key, lower(name)), so a second untitled "Home"
+ * was refused as "You already have a location with that name" when the
+ * person had typed no name at all (round 37). It becomes "Home 2" instead.
+ * A name the person typed is left as it is.
+ */
+export async function untakenDefaultName(db: Db, creatorId: string, input: Record<string, unknown>, row: Record<string, unknown>, exceptId?: string): Promise<void> {
+  if (text(input.name, 80)) return
+  const base = String(row.name ?? "")
+  if (!base) return
+  const { data } = await db.from("inventory_locations").select("id, name").eq("creator_id", creatorId).limit(200)
+  const taken = new Set(((data ?? []) as { id: string; name: string | null }[]).filter((l) => l.id !== exceptId).map((l) => String(l.name ?? "").toLowerCase()))
+  let name = base
+  for (let i = 2; taken.has(name.toLowerCase()) && i < 200; i++) name = `${base} ${i}`
+  row.name = name
+}
+
+/**
  * Pickup hours and local delivery, after the location itself saved. Null
  * when written (or nothing asked); a sentence for the seller when the
  * database is older than part 154 and something was set that it can't keep.

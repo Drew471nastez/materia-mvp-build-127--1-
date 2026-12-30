@@ -45,7 +45,7 @@ import { Switch } from "@/components/ui/switch"
 import { deliveryEstimate } from "@/lib/physical/rates"
 import { PICKUP_READY_SHORT } from "@/lib/physical/pickup"
 import { partnerPill, partnerSentence } from "@/lib/physical/partner"
-import { REGIONS, regionLabel, regionsOf } from "@/lib/physical/regions"
+import { REGIONS, regionCode, regionLabel, regionsOf } from "@/lib/physical/regions"
 import { addressFormat, postalLooksRight } from "@/lib/address/format"
 import { dimensionUnitFor, formatSize, fromGrams, fromMm, smallWeightUnitFor, toGrams, toMm, weightUnitFor, type UnitSystem } from "@/lib/physical/units"
 import { PICKUP_READY, type FulfillmentModel, type Location, type LocationKind, type PickupReady, type RateKind, type RateTier, type ShippingProfile, type ShippingRate, type ShippingZone } from "@/lib/physical/types"
@@ -575,14 +575,22 @@ function QuickSetup({ data, onMade, onSkip }: { data: Data; onMade: (next: { pro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan?.country])
 
-  /* Ships from: the default location when it has an address, else the business address from Store details, for an own place only. */
-  const location = data.locations.find((l) => l.id === data.settings.defaultLocationId) ?? data.locations[0] ?? null
-  const ownPlace = !!location && OWN_PLACE.includes(location.kind)
+  /*
+    Ships from: the default location when it has an address, else the business address from Store details, for an own place only.
+    The location is the one the server writes (quick-setup extras): the default, else the first one in use, else the one it makes
+    for a store with none yet. Round 37: this read the first location while the server wrote only the default, so a store with no
+    default saw the form, typed an address, and it was dropped without a word.
+  */
+  const location = data.locations.find((l) => l.id === data.settings.defaultLocationId) ?? data.locations.find((l) => l.active) ?? null
+  const ownPlace = location ? OWN_PLACE.includes(location.kind) : ["self", "warehouse", "hybrid"].includes(data.settings.fulfillmentModel ?? "self")
   const known = location?.addressLine1 && location.city ? location : null
   const [from, setFrom] = React.useState(() => {
     const a = data.origin?.address
-    return { addressLine1: a?.addressLine1 ?? "", addressLine2: a?.addressLine2 ?? "", city: a?.city ?? "", region: a?.region ?? "", postalCode: a?.postalCode ?? "" }
+    return { addressLine1: a?.addressLine1 ?? "", addressLine2: a?.addressLine2 ?? "", city: a?.city ?? "", region: a?.region ?? "", postalCode: a?.postalCode ?? "", country: a?.country ?? "" }
   })
+  /* A field typed here is in the country this card is for; the business address keeps its own until then. */
+  const editFromField = (patch: Partial<typeof from>) => setFrom((f) => ({ ...f, ...patch, country: plan?.country ?? f.country }))
+  const fromFormat = addressFormat(from.country || plan?.country)
   const [editFrom, setEditFrom] = React.useState(false)
   const [missing, setMissing] = React.useState<{ home?: boolean; abroad?: boolean }>({})
   const [error, setError] = React.useState<string | null>(null)
@@ -712,13 +720,30 @@ function QuickSetup({ data, onMade, onSkip }: { data: Data; onMade: (next: { pro
                 {editFrom && !known ? (
                   <div className="shipping-all-in mt-3 grid gap-3 sm:grid-cols-2">
                     <Field label={tt("Street and number")} className="sm:col-span-2">
-                      <TextInput value={from.addressLine1} maxLength={200} autoComplete="address-line1" onChange={(e) => setFrom((f) => ({ ...f, addressLine1: e.target.value }))} />
+                      <TextInput value={from.addressLine1} maxLength={200} autoComplete="address-line1" onChange={(e) => editFromField({ addressLine1: e.target.value })} />
                     </Field>
                     <Field label={tt("City")}>
-                      <TextInput value={from.city} maxLength={120} autoComplete="address-level2" onChange={(e) => setFrom((f) => ({ ...f, city: e.target.value }))} />
+                      <TextInput value={from.city} maxLength={120} autoComplete="address-level2" onChange={(e) => editFromField({ city: e.target.value })} />
                     </Field>
-                    <Field label={addressFormat(plan.country).postal.label}>
-                      <TextInput value={from.postalCode} maxLength={20} autoComplete="postal-code" placeholder={addressFormat(plan.country).postal.example} onChange={(e) => setFrom((f) => ({ ...f, postalCode: e.target.value }))} />
+                    {/* The state or province: labels in the US, Canada and Australia are refused without one. */}
+                    {fromFormat.region ? (
+                      <Field label={fromFormat.region.label}>
+                        {regionsOf(from.country || plan.country).length ? (
+                          <SelectInput value={regionCode(from.country || plan.country, from.region) ?? ""} autoComplete="address-level1" onChange={(v) => editFromField({ region: v })}>
+                            <option value="">{tt("Choose")}</option>
+                            {regionsOf(from.country || plan.country).map((r) => (
+                              <option key={r.code} value={r.code}>
+                                {r.name}
+                              </option>
+                            ))}
+                          </SelectInput>
+                        ) : (
+                          <TextInput value={from.region} maxLength={120} autoComplete="address-level1" onChange={(e) => editFromField({ region: e.target.value })} />
+                        )}
+                      </Field>
+                    ) : null}
+                    <Field label={fromFormat.postal.label}>
+                      <TextInput value={from.postalCode} maxLength={20} autoComplete="postal-code" placeholder={fromFormat.postal.example} onChange={(e) => editFromField({ postalCode: e.target.value })} />
                     </Field>
                   </div>
                 ) : null}
@@ -1780,7 +1805,7 @@ function LocationForm({ initial, startCountry = "", onCancel, onSaved }: { initi
         </Field>
         {/* COUNTRY FIRST, then the address the way that country writes it (lib/address/format): a State and ZIP code in the US, a Postcode and no state in the UK, a County in Romania. */}
         <Field label={tt("Country")} className="sm:col-span-2">
-          <SelectInput value={f.country} onChange={(v) => set({ country: v, region: regionsOf(v).some((r) => r.code === f.region || r.name === f.region) ? f.region : "" })}>
+          <SelectInput value={f.country} autoComplete="country" onChange={(v) => set({ country: v, region: regionCode(v, f.region) ? f.region : "" })}>
             <option value="">{tt("Choose")}</option>
             {COUNTRIES.map((c) => (
               <option key={c.code} value={c.code}>
@@ -1805,7 +1830,7 @@ function LocationForm({ initial, startCountry = "", onCancel, onSaved }: { initi
         {format.region ? (
           <Field label={format.region.required ? format.region.label : tt("{label} (optional)", { label: format.region.label })}>
             {regionsOf(f.country).length ? (
-              <SelectInput value={regionsOf(f.country).find((r) => r.code === f.region || r.name === f.region)?.code ?? ""} onChange={(v) => set({ region: v })}>
+              <SelectInput value={regionCode(f.country, f.region) ?? ""} autoComplete="address-level1" onChange={(v) => set({ region: v })}>
                 <option value="">{tt("Choose")}</option>
                 {regionsOf(f.country).map((r) => (
                   <option key={r.code} value={r.code}>

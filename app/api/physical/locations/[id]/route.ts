@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { isUuid, physicalCaller, physicalJson, readBody } from "@/lib/physical/auth"
 import { readinessChanged } from "@/lib/physical/readiness-server"
-import { loadSettings, locationsWithPartners, readLocation, saveLocationExtra } from "@/lib/physical/config-server"
+import { loadSettings, locationsWithPartners, readLocation, saveLocationExtra, untakenDefaultName } from "@/lib/physical/config-server"
 import { recordActivity } from "@/lib/activity/log-server"
 
 export const runtime = "nodejs"
@@ -16,8 +16,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!body) return physicalJson({ error: "Bad request." }, 400)
   const read = readLocation(body)
   if (read.ok === false) return physicalJson({ error: read.error }, 400)
+  await untakenDefaultName(c.db, c.creatorId, body, read.row, id)
   const { data, error } = await c.db.from("inventory_locations").update(read.row).eq("id", id).eq("creator_id", c.creatorId).select("*").maybeSingle()
-  if (error) return physicalJson({ error: "The location could not be saved." }, 500)
+  /* Round 37: a rename onto another location's name read as "could not be saved" with no reason. */
+  if (error) return physicalJson({ error: error.code === "23505" ? "You already have a location with that name." : "The location could not be saved." }, error.code === "23505" ? 400 : 500)
   if (!data) return physicalJson({ error: "Not found." }, 404)
   const extra = await saveLocationExtra(c.db, c.creatorId, id, read.extra)
   await recordActivity(c.db, c, { action: "location.updated", subjectType: "location", subjectId: id, subjectLabel: String(data.name ?? "") })
