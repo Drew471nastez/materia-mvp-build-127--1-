@@ -60,8 +60,18 @@ export function readAddress(input: unknown, rules: Pick<CheckoutConfig, "nameFie
   if (!address.line1) return { ok: false, error: "Enter the street address.", field: "line1" }
   if (rules.address2 === "required" && !address.line2) return { ok: false, error: "Enter the apartment, suite or unit.", field: "line2" }
   if (!address.city) return { ok: false, error: "Enter the city.", field: "city" }
-  if (postalCodeRequired(country) && !address.postalCode) return { ok: false, error: "Enter the postal code.", field: "postalCode" }
-  if (address.postalCode && !/^[A-Z0-9][A-Z0-9 -]{1,18}$/.test(address.postalCode)) return { ok: false, error: "Check the postal code.", field: "postalCode" }
+  /*
+    Round 37: the country's own rule (lib/address/format), which both
+    checkouts now label by. It has Ireland's Eircode optional, and many
+    people don't know theirs; the order was refused without one.
+  */
+  const postalNeeded = addressFormat(country).postal.required
+  if (postalNeeded && !address.postalCode) return { ok: false, error: "Enter the postal code.", field: "postalCode" }
+  if (address.postalCode && !/^[A-Z0-9][A-Z0-9 -]{1,18}$/.test(address.postalCode)) {
+    /* "0", "N/A" or "-" typed where the field said optional (Hong Kong, the Emirates): no code, not a refusal. */
+    if (!postalNeeded) address.postalCode = null
+    else return { ok: false, error: "Check the postal code.", field: "postalCode" }
+  }
   /* The US, Canada, Australia and the rest whose post needs the state or province (lib/address/format): a label can't be bought without it. */
   if (addressFormat(country).region?.required && !address.region) return { ok: false, error: `Choose the ${addressFormat(country).region!.label.toLowerCase()}.`, field: "region" }
   if (rules.phone === "required" && !address.phone) return { ok: false, error: "Enter a phone number for the delivery.", field: "phone" }

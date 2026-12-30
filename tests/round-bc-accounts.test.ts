@@ -254,7 +254,8 @@ async function main() {
     const server = code("lib/checkout/site-checkout-server.ts")
     check("the signed in buyer comes with their default address, from their own row", /const book = await addressBookOf\(db, customer\)/.test(server) && /book\.find\(\(a\) => a\.default\)/.test(server))
     const client = code("app/(storelib)/checkout/site/site-checkout.tsx")
-    check("the checkout's address starts as that address", /buyer\?\.address\?\.line1 \? \{ \.\.\.EMPTY_ADDRESS, \.\.\.buyer\.address/.test(client))
+    /* Changed on purpose (round 37): the saved address is still where it starts, with a state written out ("California") read as the select's code. */
+    check("the checkout's address starts as that address", /if \(!buyer\?\.address\?\.line1\) return/.test(client) && /\{ \.\.\.EMPTY_ADDRESS, \.\.\.buyer\.address, country, region: regionCode\(country, region\) \?\? region \}/.test(client))
     const page = code("app/(storelib)/checkout/site/page.tsx")
     check("and is priced for its country from the first frame", /const countryOf = \(b: Awaited<typeof buyerRead>\) => countryCode\(b\?\.address\?\.country\) \?\? initialCountry/.test(page) && /initialCountry=\{countryOf\(buyer\)\}/.test(page))
   }

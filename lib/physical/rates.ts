@@ -55,7 +55,7 @@ export interface Destination {
 export type Quote =
   | { ok: true; required: false; options: [] }
   | { ok: true; required: true; options: DeliveryOption[] }
-  | { ok: false; error: string; unshippableProfileIds: string[]; needsRegion?: boolean }
+  | { ok: false; error: string; unshippableProfileIds: string[]; needsRegion?: boolean; needsAddress?: boolean }
 
 /**
  * The zone an address falls in, for one profile:

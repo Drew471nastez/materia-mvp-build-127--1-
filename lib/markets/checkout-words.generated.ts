@@ -244,6 +244,7 @@ export const CHECKOUT_SENTENCES: readonly string[] = [
   "Enter the city.",
   "Choose your state or province.",
   "Choose your country to see delivery options.",
+  "Enter your address to see delivery options.",
   "Shipping isn't available to this address.",
   "Choose a pickup point.",
   "The payment was not completed. Nothing was charged. Try again.",
