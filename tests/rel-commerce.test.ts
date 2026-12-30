@@ -431,7 +431,7 @@ async function main() {
   const list = payoutsPage.slice(payoutsPage.indexOf("function PayoutsHistoryList"), payoutsPage.indexOf("export function PayoutsClient"))
   check("the payouts list no longer fetches on its own (one read for the page)", !/fetch\(/.test(list) && /payouts: StripePayout\[\] \| null/.test(list))
   check("  and no background tick bumps a key that makes it fetch again", !/refreshKey/.test(payoutsPage))
-  check("  a part Stripe did not give keeps what was shown", /if \(!missing\.payouts\) \{\s*setPayoutRows/.test(payoutsPage) && /missing\.balance \? null : pickBalance/.test(payoutsPage) && /!missing\.pending\) setUpcoming/.test(payoutsPage))
+  check("  a part Stripe did not give keeps what was shown", /if \(!missing\.payouts\) \{[\s\S]{0,600}?setPayoutRows\(merged\.rows\)/.test(payoutsPage) /* Changed on purpose (round 36): the fresh first page merged with older pages already fetched (lib/payments/payout-pages) */ && /missing\.balance \? null : pickBalance/.test(payoutsPage) && /!missing\.pending\) setUpcoming/.test(payoutsPage))
   check("  a failed refresh never empties the list, and says so quietly", /setRefreshStale\(true\)/.test(payoutsPage) && /tt\("Couldn't refresh just now\. Showing the last list we had\."\)/.test(payoutsPage))
   check("  user actions ask for a fresh read", (payoutsPage.match(/refreshBalances\(\{ fresh: true \}\)/g) ?? []).length >= 3)
   for (const code6 of ["de", "es", "fr", "it", "pl", "pt-BR"]) {

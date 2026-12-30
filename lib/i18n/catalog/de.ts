@@ -7356,6 +7356,7 @@ const words: Record<string, string> = {
  "Points for {name}": "Punkte für {name}",
  "Points, levels and badges": "Punkte, Level und Abzeichen",
  "Policies": "Richtlinien",
+ "Store policies": "Shop-Richtlinien",
  "Poll": "Umfrage",
  "Poor": "Schlecht",
  "Poor over {value}": "Schlecht über {value}",
