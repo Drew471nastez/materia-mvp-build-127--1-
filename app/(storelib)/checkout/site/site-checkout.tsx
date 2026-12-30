@@ -44,9 +44,8 @@ import { cn } from "@/lib/utils"
 import { DEFAULT_CHECKOUT, type CheckoutConfig } from "@/lib/store/checkout-config"
 import { applyAdjusted, fieldPlan, missingField, sameLine, setLineQuantity, setLineVariant, siteSignInHref, visibleAttributes, withOnePageBack, type SiteBuyerAddress } from "@/lib/checkout/site-checkout"
 import { COUNTRIES } from "@/lib/checkout/countries"
-import { postalCodeRequired } from "@/lib/physical/address"
 import { postalKey } from "@/lib/physical/local-delivery"
-import { regionsOf } from "@/lib/physical/regions"
+import { regionCode, regionsOf } from "@/lib/physical/regions"
 import { addressFormat } from "@/lib/address/format"
 import { cartStorageKey, parseCart, serializeCart, type CartLine } from "@/lib/website-builder/cart"
 import { forgetCart } from "@/lib/website-builder/cart-extras"
@@ -355,7 +354,13 @@ export function SiteCheckout({
   /* ── Delivery ────────────────────────────────────────────────────── */
   /* The country the server already priced the first frame with (./page.tsx): no guess, no jump. The browser's language only when nothing was known. */
   /* A signed in customer's default address, as their account keeps it: filled in, and theirs to change here. */
-  const [address, setAddress] = React.useState<Address>(() => (buyer?.address?.line1 ? { ...EMPTY_ADDRESS, ...buyer.address, country: buyer.address.country || initialCountry || "" } : { ...EMPTY_ADDRESS, country: initialCountry ?? "" }))
+  /* A saved state written out ("California") is the list's code here (round 37): the select showed no state chosen while one was kept. */
+  const [address, setAddress] = React.useState<Address>(() => {
+    if (!buyer?.address?.line1) return { ...EMPTY_ADDRESS, country: initialCountry ?? "" }
+    const country = buyer.address.country || initialCountry || ""
+    const region = buyer.address.region ?? ""
+    return { ...EMPTY_ADDRESS, ...buyer.address, country, region: regionCode(country, region) ?? region }
+  })
   const [mode, setMode] = React.useState<"ship" | "pickup">("ship")
   /* The delivery the first quote chose, so it is not asked for again. */
   const [optionId, setOptionId] = React.useState<string | null>(initialQuote?.requiresShipping ? (initialQuote.delivery.selectedId ?? null) : null)
@@ -641,9 +646,9 @@ export function SiteCheckout({
       if (!address.country) return missing("country", ct("Choose a country."))
       if (!address.line1.trim()) return missing("line1", ct("Enter the street address."))
       if (!address.city.trim()) return missing("city", ct("Enter the city."))
-      if (postalCodeRequired(address.country) && !address.postalCode.trim()) return missing("postal", ct(`Enter the ${lowerLabel(addressFormat(address.country).postal.label)}.`))
+      if (addressFormat(address.country).postal.required && !address.postalCode.trim()) return missing("postal", ct(`Enter the ${lowerLabel(addressFormat(address.country).postal.label)}.`))
       if ((quote.delivery.needsRegion || addressFormat(address.country).region?.required) && !address.region.trim()) return missing("region", addressFormat(address.country).region ? ct(`Choose your ${lowerLabel(addressFormat(address.country).region!.label)}.`) : ct("Choose your state or province."))
-      if (!optionId) return quote.delivery.needsCountry ? ct("Choose your country to see delivery options.") : ct("Shipping isn't available to this address.")
+      if (!optionId) return quote.delivery.needsCountry ? ct("Choose your country to see delivery options.") : quote.delivery.needsAddress ? ct("Enter your address to see delivery options.") : ct("Shipping isn't available to this address.")
     }
     if (ships && mode === "pickup" && !optionId) return ct("Choose a pickup point.")
     if (kind !== "free") {
@@ -978,7 +983,7 @@ export function SiteCheckout({
                 : regions.length
                   ? select("checkout-region", ct(fmt.region.label), address.region, regions.map((r) => ({ code: r.code, name: r.name })), (v) => setAddress((a) => ({ ...a, region: v })), "address-level1")
                   : addressField("region", fmt.region.required ? ct(fmt.region.label) : ct("{field} (optional)", { field: ct(fmt.region.label) }), { id: "checkout-region", autoComplete: "address-level1", placeholder: oneWord(ct(fmt.region.label)) })}
-              {addressField("postalCode", postalCodeRequired(address.country || "US") ? ct(fmt.postal.label) : ct("{field} (optional)", { field: ct(fmt.postal.label) }), { id: "checkout-postal", autoComplete: "postal-code", placeholder: oneWord(ct(fmt.postal.label)) })}
+              {addressField("postalCode", addressFormat(address.country || "US").postal.required ? ct(fmt.postal.label) : ct("{field} (optional)", { field: ct(fmt.postal.label) }), { id: "checkout-postal", autoComplete: "postal-code", placeholder: oneWord(ct(fmt.postal.label)) })}
             </div>
             {plan.phone !== "off" ? phoneField : null}
           </div>
@@ -994,6 +999,9 @@ export function SiteCheckout({
             <p className="rounded-[8px] bg-[#f7f7f8] px-3.5 py-3 text-[14px] text-[#6b7280]" data-needs-region={quote.delivery.needsRegion ? "" : undefined}>
               {quote.delivery.needsCountry ? ct("Choose your country to see delivery options.") : fmt.region ? ct(`Choose your ${lowerLabel(fmt.region.label)} to see delivery options.`) : ct("Choose your state or province to see delivery options.")}
             </p>
+          ) : quote.delivery.needsAddress ? (
+            /* Priced by the shop's carrier once the postal code and city are in (round 37): asked for, never "isn't available". */
+            <p className="rounded-[8px] bg-[#f7f7f8] px-3.5 py-3 text-[14px] text-[#6b7280]" data-needs-address="">{ct("Enter your address to see delivery options.")}</p>
           ) : !quote.delivery.ok || quote.delivery.options.length === 0 ? (
             <div className="rounded-[8px] border border-[#fecaca] bg-[#fef2f2] px-3.5 py-3 text-[14px] text-[#991b1b]" data-no-shipping="">
               <p className="font-medium">{notServed ? ct("We don't ship to {country}.", { country: countryName(address.country) }) : address.country ? ct("Shipping isn't available to {country}.", { country: countryName(address.country) }) : ct("Shipping isn't available to this address.")}</p>
@@ -1244,7 +1252,7 @@ export function SiteCheckout({
                   {mode === "pickup" ? ct("Pickup") : ct("Shipping")}
                   {mode === "pickup" ? null : <InfoTip text={ct("The cost depends on your address and the delivery method you choose.")} />}
                 </dt>
-                <dd className="tabular-nums text-[#6b7280]">{mode === "pickup" ? ct("Free") : !optionId ? (quote.delivery.needsRegion && !address.region.trim() ? (fmt.region ? ct(`Choose your ${lowerLabel(fmt.region.label)}.`) : ct("Choose your state or province.")) : address.country ? ct("Not available") : ct("Enter your address")) : shippingPaid === 0 ? ct("Free") : money(shippingPaid)}</dd>
+                <dd className="tabular-nums text-[#6b7280]">{mode === "pickup" ? ct("Free") : !optionId ? (quote.delivery.needsRegion && !address.region.trim() ? (fmt.region ? ct(`Choose your ${lowerLabel(fmt.region.label)}.`) : ct("Choose your state or province.")) : address.country && !quote.delivery.needsAddress ? ct("Not available") : ct("Enter your address")) : shippingPaid === 0 ? ct("Free") : money(shippingPaid)}</dd>
               </div>
             ) : null}
             {t && (t.codFeeCents ?? 0) > 0 ? (

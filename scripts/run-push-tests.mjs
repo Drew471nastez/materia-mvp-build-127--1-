@@ -2217,6 +2217,8 @@ const STRICT_SUITES = [
   "tests/checkout-look-r78.test.ts",
   /* Round 79 (k1): the checkout's tab says "Checkout - <who is paid>" (store, creator or community; the receipt and the order page with their own word) through reads the pages already make; on a computer the order stays in view while the form scrolls; every choice (shipping method, pickup point, Ship or Pick up, Monthly or Yearly, card or cash) is its own card with one even 1px border and an 8px corner; the order open on a phone where it holds the tip and the code, as before round 78. scripts/check-checkout-r79.mjs measures every flow in Chromium at 390 and 1440. */
   "tests/checkout-r79.test.ts",
+  /* Round 37: a shipping address at checkout. Pay names the field it waits for (the state Safari's autofill leaves empty), Ireland's Eircode is optional as lib/address/format says, "N/A" in an optional postal code is dropped not refused, and a zone priced by the carrier asks for the address instead of "Shipping isn't available". */
+  "tests/shipping-address-checkout-r37.test.ts",
 ]
 
 const out = mkdtempSync(join(tmpdir(), "storelib-push-"))

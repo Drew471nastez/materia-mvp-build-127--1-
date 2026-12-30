@@ -27,6 +27,7 @@ import "server-only"
 import type { Db } from "@/lib/physical/auth"
 import { loadPackages, type ShippingPackage } from "@/lib/physical/config-server"
 import { zoneFor } from "@/lib/physical/rates"
+import { addressFormat } from "@/lib/address/format"
 import type { ShippingProfile, ShippingRate } from "@/lib/physical/types"
 import { connectedKey } from "./connect-server"
 import { fromPlace, parcelOf } from "./labels-server"
@@ -94,7 +95,8 @@ export async function liveCarrierQuotes(
 ): Promise<Map<string, number>> {
   const quotes = new Map<string, number>()
   const rates = carrierRatesFor(input.profiles, input.destination)
-  if (rates.length === 0 || !input.destination.postalCode) return quotes
+  /* A postal code first where the post uses one; Hong Kong, the Emirates and the rest are priced by city (lib/address/format). */
+  if (rates.length === 0 || (!input.destination.postalCode && addressFormat(input.destination.country).postal.required)) return quotes
   const providers = [...new Set(rates.map((r) => r.carrier as string))]
   const [from, packages] = await Promise.all([fromPlace(db, input.creatorId, null, input.storeName ?? "Store"), loadPackages(db, input.creatorId).catch(() => [] as ShippingPackage[])])
   if (!from?.address) return quotes

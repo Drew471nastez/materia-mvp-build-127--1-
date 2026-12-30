@@ -38,7 +38,6 @@ import { COUNTRIES } from "@/lib/checkout/countries"
 import { cartStorageKey, parseCart, serializeCart, type CartLine } from "@/lib/website-builder/cart"
 import { forgetCart } from "@/lib/website-builder/cart-extras"
 import { decodeItems, type LinkItem } from "@/lib/physical/cart-link"
-import { postalCodeRequired } from "@/lib/physical/address"
 import { postalKey } from "@/lib/physical/local-delivery"
 import { regionsOf } from "@/lib/physical/regions"
 import { addressFormat } from "@/lib/address/format"
@@ -83,7 +82,7 @@ interface Quote {
   requiresShipping: boolean
   coupon: { code: string; label: string | null; freeShipping: boolean } | null
   couponError: string | null
-  delivery: { ok: boolean; error?: string; options: { id: string; name: string; priceCents: number; estimate: string }[]; selectedId: string | null; needsCountry: boolean; needsRegion?: boolean }
+  delivery: { ok: boolean; error?: string; options: { id: string; name: string; priceCents: number; estimate: string }[]; selectedId: string | null; needsCountry: boolean; needsRegion?: boolean; needsAddress?: boolean }
   pickups?: { id: string; name: string; address: string[]; instructions: string | null; ready: string | null }[]
   totals: { itemsSubtotalCents: number; discountCents: number; shippingCents: number; shippingDiscountCents: number; taxCents: number; taxIncluded: boolean; totalCents: number; taxLabel?: string; codFeeCents?: number }
   /* The store's upsells and bundles (lib/offers): what this cart got, and what it could add. */
@@ -481,10 +480,34 @@ export function PhysicalCheckout({
     if (!address.city.trim()) return "city"
     if (addressFormat(address.country).region?.required && !address.region.trim()) return "region"
     if (config.phone === "required" && !address.phone.trim()) return "phone"
-    if (postalCodeRequired(address.country) && !address.postalCode.trim()) return "postalCode"
+    if (addressFormat(address.country).postal.required && !address.postalCode.trim()) return "postalCode"
     if (!optionId) return "delivery"
     return null
   })()
+  /*
+    WHAT PAY IS WAITING FOR, SAID UNDER IT (round 37). Pay stayed grey with
+    no word when one field was empty, most often the state: Safari's
+    autofill fills the street and the ZIP code and leaves a select alone,
+    so a buyer saw a full address and a button that did nothing. Only the
+    delivery method was ever named.
+  */
+  /* "ZIP code" and "CEP" keep their capitals, "State" reads "state" (as lib/markets/checkout-words lowerLabel, without its word lists in this page). */
+  const lowerLabel = (label: string) => (/^[A-Z]{2}/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1))
+  const regionWord = lowerLabel(addressFormat(address.country).region?.label ?? "state")
+  const missingHint = !quote
+    ? null
+    : ({
+        email: "Enter your email to continue.",
+        country: "Choose your country to continue.",
+        name: "Enter your name to continue.",
+        company: "Enter the company name to continue.",
+        line1: "Enter your street address to continue.",
+        line2: "Enter the apartment, suite or unit to continue.",
+        city: "Enter your city to continue.",
+        region: `Choose your ${regionWord} to continue.`,
+        phone: "Enter a phone number to continue.",
+        postalCode: `Enter your ${lowerLabel(addressFormat(address.country).postal.label)} to continue.`,
+      } as Record<string, string>)[missing ?? ""] ?? null
   const canPay = !!quote && quote.lines.length > 0 && quote.stockIssues.length === 0 && !missing && !paying && !quoting
   /* Offered when the shop takes cash, everything ships or is picked up, and there is something to pay (codRefusal says the same on the server). */
   const cashOffered =
@@ -604,7 +627,7 @@ export function PhysicalCheckout({
                 {mode === "pickup" ? "Pickup" : "Shipping"}
                 {mode === "pickup" ? null : <InfoTip text="The cost depends on your address and the delivery method you choose." />}
               </dt>
-              <dd className="tabular-nums text-[#1a1a2e]">{mode === "pickup" ? "Free" : !optionId ? (quote.delivery.needsRegion ? `Choose your ${(addressFormat(address.country).region?.label ?? "state").toLowerCase()}` : address.country ? "Not available" : "Enter your address") : t.shippingCents - t.shippingDiscountCents === 0 ? "Free" : money(t.shippingCents - t.shippingDiscountCents)}</dd>
+              <dd className="tabular-nums text-[#1a1a2e]">{mode === "pickup" ? "Free" : !optionId ? (quote.delivery.needsRegion ? `Choose your ${(addressFormat(address.country).region?.label ?? "state").toLowerCase()}` : address.country && !quote.delivery.needsAddress ? "Not available" : "Enter your address") : t.shippingCents - t.shippingDiscountCents === 0 ? "Free" : money(t.shippingCents - t.shippingDiscountCents)}</dd>
             </div>
           ) : null}
           {(t.codFeeCents ?? 0) > 0 ? (
@@ -890,7 +913,7 @@ export function PhysicalCheckout({
                   ) : (
                     field("region", addressFormat(address.country).region?.required ? addressFormat(address.country).region!.label : `${addressFormat(address.country).region?.label ?? "Region"} (optional)`, { autoComplete: "address-level1" })
                   )}
-                  {field("postalCode", postalCodeRequired(address.country || "US") ? addressFormat(address.country || "US").postal.label : `${addressFormat(address.country).postal.label} (optional)`, { autoComplete: "postal-code" })}
+                  {field("postalCode", addressFormat(address.country || "US").postal.required ? addressFormat(address.country || "US").postal.label : `${addressFormat(address.country).postal.label} (optional)`, { autoComplete: "postal-code" })}
                 </div>
                 {config.phone !== "off" ? phoneField : null}
               </div>
@@ -904,6 +927,9 @@ export function PhysicalCheckout({
                 ) : quote.delivery.needsRegion ? (
                   /* The shop ships to some states of this country only: which one decides, so it is asked for, not refused. */
                   <p className="rounded-xl bg-[#f3f4f6] px-3.5 py-3 text-[14px] text-[#6b7280]" data-needs-region="">Choose your {(addressFormat(address.country).region?.label ?? "state").toLowerCase()} to see delivery options.</p>
+                ) : quote.delivery.needsAddress ? (
+                  /* Priced by the shop's carrier once the postal code and city are in (round 37): asked for, never "isn't available". */
+                  <p className="rounded-xl bg-[#f3f4f6] px-3.5 py-3 text-[14px] text-[#6b7280]" data-needs-address="">Enter your address to see delivery options.</p>
                 ) : !quote.delivery.ok || quote.delivery.options.length === 0 ? (
                   <div className="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3.5 py-3 text-[14px] text-[#991b1b]" data-no-shipping="">
                     <p className="font-medium">Shipping isn't available to {address.country ? countryName(address.country) : "this address"}.</p>
@@ -990,7 +1016,7 @@ export function PhysicalCheckout({
               {paying ? (cashOn ? "Placing order" : "Opening payment") : cashOn || (t && t.totalCents === 0) ? "Place order" : "Continue to payment"}
             </button>
             <p className="text-center text-[12.5px] leading-[18px] text-[#6b7280]">
-              {missing === "delivery" && quote?.requiresShipping ? (mode === "pickup" ? "Choose a pickup point to continue. " : "Choose a shipping method to continue. ") : ""}
+              {missing === "delivery" && quote?.requiresShipping ? (mode === "pickup" ? "Choose a pickup point to continue. " : "Choose a shipping method to continue. ") : missingHint ? `${missingHint} ` : ""}
               {cashOn ? "Nothing is charged now. The shop collects the cash." : "Payment is taken securely by Stripe. Stock is held for you while you pay."}
             </p>
           </div>

@@ -231,6 +231,7 @@ export function compatCartPricing(input: CompatPricingInput): CartPricing {
       if (q.kind !== "ships" || !q.requiresShipping) return { ok: true, rates: [] }
       if (!q.delivery.ok) {
         if (q.delivery.needsRegion) return { ok: false, field: "province", message: address.region ? "is not supported" : "can't be blank" }
+        if ((q.delivery as { needsAddress?: boolean }).needsAddress && !address.zip) return { ok: false, field: "zip", message: "can't be blank" }
         return { ok: false, field: "country", message: "is not supported" }
       }
       const free = q.coupon?.freeShipping === true

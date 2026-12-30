@@ -210,6 +210,7 @@ const ro: Record<string, string> = {
   "Choose your state or province.": "Alege statul sau provincia.",
   "Choose your country to see delivery options.": "Alege țara ca să vezi opțiunile de livrare.",
   "Choose your state or province to see delivery options.": "Alege statul sau provincia ca să vezi opțiunile de livrare.",
+  "Enter your address to see delivery options.": "Introdu adresa ca să vezi opțiunile de livrare.",
   "Shipping isn't available to this address.": "Nu livrăm la această adresă.",
   "Choose a pickup point.": "Alege un punct de ridicare.",
   "The payment was not completed. Nothing was charged. Try again.": "Plata nu s-a finalizat. Nu s-a retras niciun ban. Încearcă din nou.",

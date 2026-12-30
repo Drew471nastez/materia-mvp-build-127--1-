@@ -95,8 +95,8 @@ export interface SiteQuote {
   requiresShipping: boolean
   coupon: { code: string; label: string | null; freeShipping: boolean } | null
   couponError: string | null
-  /** `needsRegion`: the shop ships by state or province here, and none is chosen yet (lib/physical/rates). */
-  delivery: { ok: boolean; error?: string; options: { id: string; name: string; priceCents: number; estimate: string }[]; selectedId: string | null; needsCountry: boolean; needsRegion?: boolean }
+  /** `needsRegion`: the shop ships by state or province here, and none is chosen yet (lib/physical/rates). `needsAddress`: its carrier prices it once the postal code and city are in. */
+  delivery: { ok: boolean; error?: string; options: { id: string; name: string; priceCents: number; estimate: string }[]; selectedId: string | null; needsCountry: boolean; needsRegion?: boolean; needsAddress?: boolean }
   pickups: { id: string; name: string; address: string[]; instructions: string | null; ready: string | null; hours?: string | null }[]
   /** `taxLabel`: the tax line's words, "VAT 19%" (lib/tax/rules taxLabel). */
   totals: { itemsSubtotalCents: number; discountCents: number; shippingCents: number; shippingDiscountCents: number; taxCents: number; taxIncluded: boolean; totalCents: number; taxLabel?: string; codFeeCents?: number }
@@ -441,7 +441,7 @@ export async function shippedQuote(db: Db, creatorId: string, body: Body, owner:
             selectedId: q.option?.id ?? null,
             needsCountry: priced.requiresShipping && !country,
           }
-        : { ok: false, error: (q.quote as { error?: string }).error ?? "Shipping isn't available to this address.", options: [], selectedId: q.option?.kind === "pickup" ? q.option.id : null, needsCountry: false, needsRegion: (q.quote as { needsRegion?: boolean }).needsRegion === true },
+        : { ok: false, error: (q.quote as { error?: string }).error ?? "Shipping isn't available to this address.", options: [], selectedId: q.option?.kind === "pickup" ? q.option.id : null, needsCountry: false, needsRegion: (q.quote as { needsRegion?: boolean }).needsRegion === true, needsAddress: (q.quote as { needsAddress?: boolean }).needsAddress === true },
       pickups: q.pickups.map((o) => ({
         id: o.id,
         name: o.pickup?.name ?? o.name,

@@ -36,7 +36,8 @@ import { applyOffers, stackWithCode, suggestionsFor, type AppliedOffer, type Off
 import { loadOffers, offerLinesFor } from "@/lib/offers/offers-server"
 import { orderLimits, overLimit } from "./order-limit"
 import type { Address, DeliveryOption, Location, PricedLine } from "./types"
-import { liveCarrierQuotes } from "@/lib/integrations/shipping/checkout-rates-server"
+import { carrierRatesFor, liveCarrierQuotes } from "@/lib/integrations/shipping/checkout-rates-server"
+import { addressFormat } from "@/lib/address/format"
 import { readStoreCurrency } from "@/lib/store/selling-currency-server"
 import { canSell, sellsWhenOut } from "./inventory-rules"
 import { lineProperties, propertiesKey } from "./cart-link"
@@ -518,7 +519,15 @@ export async function quoteCheckout(
       const shipsCents = priced.lines.filter((l) => l.requiresShipping).reduce((n, l) => n + Math.max(0, l.unitCents * l.quantity - l.discountCents), 0)
       const locals = localDeliveryOptions(priced.locations, priced.lines, priced.available, { country: address.country, postalCode: address.postalCode ?? null }, shipsCents)
       if (locals.length) quote = quote.ok && quote.required ? { ...quote, options: [...quote.options, ...locals] } : { ok: true, required: true, options: locals }
-      else if (quote.ok === false && !quote.needsRegion) {
+      else if (quote.ok === false && !quote.needsRegion && carrierRatesFor(profiles, { country: address.country, region: address.region ?? null }).length > 0 && ((!address.postalCode && addressFormat(address.country).postal.required) || !address.city)) {
+        /*
+          A zone priced by the carrier (Shippo, EasyPost) can't be priced
+          before the postal code and the city are typed. Round 37: that used
+          to read "Shipping isn't available to United States" while the buyer
+          was still on the street line, and some left. It asks for the rest.
+        */
+        quote = { ...quote, error: "Enter your address to see shipping.", needsAddress: true }
+      } else if (quote.ok === false && !quote.needsRegion) {
         /* Which items can't come, by name: the product's own profile, or the general one it falls back to. */
         const fallback = profiles.find((p) => p.isDefault) ?? profiles[0] ?? null
         const stuck = new Set(quote.unshippableProfileIds)
