@@ -22,6 +22,7 @@ import { applyInventory } from "./inventory-server"
 import { queueCancelledEmail, queueOrderUpdatedEmail, queueRefundEmail, queueReturnEmail, queueShipmentEmail, releaseHeldJobs } from "./jobs-server"
 import { HOLD, HOLD_RELEASED, holdOf, holdReason, holdReasonLabel } from "./fulfilment-state"
 import { addressLines, readAddress } from "./address"
+import { regionCode } from "./regions"
 import { canMoveShipment, fulfillmentStatusOf, leftToShip, lineRefundedInFull, mergeItemQuantities, owedQuantity, refundReleasesStock, returnStatusOf, returnableQuantities, trackingUrl, unfulfilledQuantities, type LineProgress } from "./status"
 import { readMethod, sellerNextStep } from "./fulfillment"
 import { CANCEL_DECLINED, CANCEL_REQUESTED, CANCELLED_BY_BUYER, FORWARDED, buyerCancelState, cleanCancelReason, openCancelRequest } from "./buyer-cancel"
@@ -786,6 +787,8 @@ export async function updateAddress(db: Db, creatorId: string, checkoutId: strin
   const before = (order.address ?? {}) as Record<string, unknown>
   const from = typeof before.country === "string" ? before.country.toUpperCase() : null
   if (from && read.address.country !== from) return { ok: false, error: "Keep the same country: shipping and tax were worked out for it at checkout. To send it abroad, cancel and refund the order and ask the buyer to order again." }
+  /* The editor's Region is typed: "Texas" or "tx" kept as "TX", as checkout's state list stores it, so a label and a state zone still read it. */
+  if (read.address.region) read.address.region = regionCode(read.address.country, read.address.region) ?? read.address.region
   const was = addressLines(before as never).join(", ")
   const now = addressLines(read.address).join(", ")
   if (was === now) return { ok: true, order }

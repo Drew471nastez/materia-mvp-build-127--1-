@@ -19,8 +19,16 @@ export function postalCodeRequired(country: string): boolean {
   return !NO_POSTAL_CODE.has(country.toUpperCase())
 }
 
+/* Invisible marks a pasted value carries: iOS Contacts wraps a copied phone number in U+202D and U+202C, and a zero width space rides along from web pages. */
+const INVISIBLE = /[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g
+
 function text(value: unknown, max: number): string {
-  return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max) : ""
+  return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f<>]/g, "").replace(INVISIBLE, "").replace(/\s+/g, " ").trim().slice(0, max) : ""
+}
+
+/** A phone number as pasted: its typographic dashes (a non breaking hyphen, a minus sign) read as the plain hyphen the number check takes. */
+function phoneText(value: unknown): string {
+  return text(value, 40).replace(/[\u2010-\u2015\u2212]/g, "-")
 }
 
 export type AddressCheck = { ok: true; address: Address } | { ok: false; error: string; field: keyof Address }
@@ -42,7 +50,7 @@ export function readAddress(input: unknown, rules: Pick<CheckoutConfig, "nameFie
     postalCode: text(raw.postalCode, 20).toUpperCase() || null,
     country,
     /* E.164 when it was written with its code (lib/account/phone); checked below. */
-    phone: rules.phone === "off" ? null : phoneForStorage(text(raw.phone, 40)) || text(raw.phone, 40) || null,
+    phone: rules.phone === "off" ? null : phoneForStorage(phoneText(raw.phone)) || phoneText(raw.phone) || null,
     ...(rules.company === "off" ? {} : { company: text(raw.company, 120) || null }),
   }
   if (!address.name) return { ok: false, error: "Enter the name for delivery.", field: "name" }

@@ -982,12 +982,20 @@ function AddressEditor({
   const [notify, setNotify] = React.useState(true)
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
+  /*
+    Filled once, as it opens. Not again while it is open: the order is read
+    afresh behind it (a cached copy replaced by the server's, a parent
+    redraw with no address making a new {}), and refilling then wiped what
+    the seller had typed.
+  */
+  const wasOpen = React.useRef(false)
   React.useEffect(() => {
-    if (open) {
+    if (open && !wasOpen.current) {
       setForm(start())
       setError(null)
       setNotify(true)
     }
+    wasOpen.current = open
   }, [open, start])
   const set = (k: keyof ReturnType<typeof start>) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }))
   const save = async () => {

@@ -789,7 +789,9 @@ function accountPage(site: SiteData, req: SiteRequest, path: string): Route {
   */
   const book = path.match(/^\/account\/addresses(?:\/([^/]+))?\/?$/)
   if (book) {
-    const asked = book[1] ? decodeURIComponent(book[1]) : req.query.get("edit")
+    /* `?edit=address` and `?edit=address:<id>` are how the address route sends a refused form back (app/api/site-account/addresses), so it opens again here too. */
+    const edit = req.query.get("edit")
+    const asked = book[1] ? decodeURIComponent(book[1]) : edit === "address" ? "new" : edit?.startsWith("address:") ? edit.slice("address:".length) : edit
     const address = asked && asked !== "new" ? (shown.addresses ?? []).find((a) => a.id === asked) ?? null : null
     const mode = asked === "new" ? "new" : address ? "edit" : null
     const code = req.query.get("address")
