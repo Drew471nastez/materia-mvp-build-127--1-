@@ -26,7 +26,8 @@ export async function POST(request: Request) {
   if (off) return off
   const body = await readBody(request)
   if (!body) return physicalJson({ error: "Bad request." }, 400)
-  const limited = await rateLimit({ bucket: "coupon", subjects: [addressSubject(request)], windows: [{ limit: 120, seconds: 600 }], message: "Too many requests. Wait a moment and try again." })
+  /* Round 37: address quotes have their own bucket. They ask again as the buyer types city and postcode, so 120 shared with code tries left a busy phone network (one address for many buyers) with no delivery price and Pay off. Codes keep LIMITS.coupon. */
+  const limited = await rateLimit({ bucket: "checkout-quote", subjects: [addressSubject(request)], windows: [{ limit: 400, seconds: 600 }], message: "Too many requests. Wait a moment and try again." })
   if (limited) return limited
 
   const who = await routeUser({ fresh: true })

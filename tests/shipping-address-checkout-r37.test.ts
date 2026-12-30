@@ -123,6 +123,13 @@ async function main() {
   check("  a saved state written out is the select's code", /regionCode\(country, region\) \?\? region/.test(site) && regionCode("US", "California") === "CA" && regionCode("CA", "Québec") === "QC" && regionCode("US", "CA") === "CA")
   check("  the new sentence is in Translate › Checkout's list", /"Enter your address to see delivery options\."/.test(read("lib/markets/checkout-words.generated.ts")))
 
+  /* Address quotes ask again as the buyer types; a shared phone network must not run them out, and they no longer spend the code tries. */
+  for (const p of ["app/api/physical/checkout/quote/route.ts", "app/api/checkout/site/route.ts"]) {
+    const route = read(p)
+    check(`${p}: quotes count in their own bucket, 400 per 10 minutes`, /bucket: "checkout-quote", subjects: \[addressSubject\(request\)\], windows: \[\{ limit: 400, seconds: 600 \}\]/.test(route) && !/bucket: "coupon", subjects: \[addressSubject\(request\)\], windows: \[\{ limit: 120/.test(route))
+  }
+  check("  a wrong code at the Storelib checkout still counts as a code try", /bucket: "coupon", subjects: \[addressSubject\(request\)\], windows: LIMITS\.coupon/.test(read("app/api/physical/checkout/quote/route.ts")))
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) process.exit(1)
 }

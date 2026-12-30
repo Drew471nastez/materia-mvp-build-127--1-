@@ -171,7 +171,8 @@ async function handlePOST(request: Request) {
 type Admin = ReturnType<typeof createAdminClient>
 
 async function quote(request: Request, admin: Admin, site: SiteOfCheckout, body: Body) {
-  const limited = await rateLimit({ bucket: "coupon", subjects: [addressSubject(request)], windows: [{ limit: 120, seconds: 600 }], message: "Too many requests. Wait a moment and try again." })
+  /* Round 37: address quotes have their own bucket. They ask again as the buyer types city and postcode, so 120 shared with code tries left a busy phone network (one address for many buyers) with no delivery price and Pay off. Codes keep LIMITS.coupon. */
+  const limited = await rateLimit({ bucket: "checkout-quote", subjects: [addressSubject(request)], windows: [{ limit: 400, seconds: 600 }], message: "Too many requests. Wait a moment and try again." })
   if (limited) return limited
   const owner = await siteBuyerOfRequest(admin, request, site.creatorId)
   const [answer, market] = await Promise.all([siteQuote(admin, site.creatorId, body, detectedCountry(request.headers), owner ? { email: owner.email } : null), checkoutMarket(site.creatorId, countryOfRequest(request), admin)])
