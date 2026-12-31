@@ -23,15 +23,32 @@ try {
     globalThis.__caller = new Response(null,{status})
     assert.equal((await GET()).status,status)
   }
-  for (const [data,error,status,exists] of [[[],null,200,false],[[{id:"draft"}],null,200,true],[null,{message:"unavailable"},503,undefined]]) {
-    const filters=[]
-    const query={ select(v){assert.equal(v,"id");return this},eq(k,v){filters.push([k,v]);return this},async limit(n){assert.equal(n,1);return {data,error}} }
-    globalThis.__caller={creatorId:"acting-store",db:{from(table){assert.equal(table,"products");return query}}}
-    const response=await GET()
-    assert.equal(response.status,status)
-    assert.equal(response.headers.get("Cache-Control"),"no-store")
-    assert.deepEqual(filters,[["creator_id","acting-store"],["type","physical"]])
-    if(status===200) assert.equal((await response.json()).hasPhysicalProducts,exists)
+  /* Round 37: a store that has started shipping counts too (a fulfilment choice, a zone, a location with an address); only every read failing is a 503. */
+  const TABLES = ["products", "commerce_settings", "shipping_zones", "inventory_locations"]
+  for (const [rows, failing, status, exists] of [
+    [{}, [], 200, false],
+    [{ products: [{ id: "draft" }] }, [], 200, true],
+    [{ commerce_settings: [{ creator_id: "acting-store" }] }, [], 200, true],
+    [{ shipping_zones: [{ id: "z" }] }, [], 200, true],
+    [{ inventory_locations: [{ id: "home" }] }, [], 200, true],
+    [{ shipping_zones: [{ id: "z" }] }, ["products"], 200, true],
+    [{}, TABLES, 503, undefined],
+  ]) {
+    const seen = {}
+    globalThis.__caller = { creatorId: "acting-store", db: { from(table) {
+      assert.ok(TABLES.includes(table), table)
+      const filters = (seen[table] = [])
+      const query = { select() { return this }, eq(k, v) { filters.push(["eq", k, v]); return this }, not(k, op, v) { filters.push(["not", k, op, v]); return this },
+        async limit(n) { assert.equal(n, 1); return failing.includes(table) ? { data: null, error: { message: "unavailable" } } : { data: rows[table] ?? [], error: null } } }
+      return query
+    } } }
+    const response = await GET()
+    assert.equal(response.status, status)
+    assert.equal(response.headers.get("Cache-Control"), "no-store")
+    for (const t of TABLES) assert.deepEqual(seen[t][0], ["eq", "creator_id", "acting-store"], t)
+    assert.deepEqual(seen.products, [["eq", "creator_id", "acting-store"], ["eq", "type", "physical"]])
+    assert.deepEqual(seen.inventory_locations[1], ["not", "address_line1", "is", null])
+    if (status === 200) assert.equal((await response.json()).hasPhysicalProducts, exists)
   }
   assert.deepEqual(globalThis.__callerArgs,[["products","settings","store"],{read:true}])
   console.log("PASS route: store scope, drafts, empty store, feature off, auth denials, database failure, private response")
@@ -65,7 +82,7 @@ try {
       return thumb.left - row.right
     })
     assert.ok(gap >= 0, `thumb hit area must not overlap row: ${gap}`)
-    await page.screenshot({ path: `/workspace/physical-seller-${expected}-${query.includes("error") ? "error" : query.includes("enabled") ? "off" : "normal"}.png` })
+    await page.screenshot({ path: `${process.env.SHOTS_DIR || "/tmp"}/physical-seller-${expected}-${query.includes("error") ? "error" : query.includes("enabled") ? "off" : "normal"}.png` })
     console.log(`PASS ${query}: physical=${expected}, scrollbar gap=${gap}px`)
     await page.close()
   }

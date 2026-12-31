@@ -1928,6 +1928,7 @@ const SUITES = [
   "tests/emails-operational-r92.test.ts",
   /* Round 37 (saved): a buyer's address book and the seller's Edit shipping address. A refused form without script opens again on /account/addresses, the seller's editor no longer refills (and wipes) itself while open, a state typed there is kept as its code, and a phone pasted from iOS Contacts (wrapped in invisible marks) is taken. */
   "tests/shipping-address-saved-r37.test.ts",
+  "tests/physical-gate-r37.test.ts",
 ]
 
 /**
