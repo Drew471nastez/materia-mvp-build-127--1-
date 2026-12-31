@@ -26,6 +26,12 @@ export interface EmailLine {
   quantity: number
   /** What the buyer paid for the line: unit times quantity, less its discount. */
   cents: number
+  /**
+   * The line at its full price, unit times quantity: what the confirmation lists, since its Subtotal is every line at
+   * full price and the discount is its own row under it (lib/checkout/summary-rows). Listing the line less its discount
+   * there took the discount off twice to the eye: $31.50 and $33.75, Subtotal $72.50, Discount -$7.25.
+   */
+  fullCents?: number
   imageUrl: string | null
   sku?: string | null
   /** The line's properties the buyer is shown (an engraving): never one whose name starts with "_", which is the theme's own. */
@@ -215,13 +221,13 @@ function itemPicture(url: string | null | undefined): string | null {
   return url && /^https:\/\//.test(url) ? emailImageSrc(mediaUrl(url), ITEM_PX) : null
 }
 
-/** The items: picture, name, variant and quantity, and what was paid for each when `prices`. */
-function linesTable(k: EmailKit, lines: EmailLine[], currency: string, prices = true): string {
+/** The items: picture, name, variant and quantity, and what was paid for each when `prices` (at full price when `full`, above a Subtotal that is). */
+function linesTable(k: EmailKit, lines: EmailLine[], currency: string, prices = true, full = false): string {
   return k.items(
     lines.map((l) => ({
       title: l.title,
       detail: [l.variantName, ...(l.properties ?? []).map(([k, v]) => `${k}: ${v}`), et("Qty {quantity}", { quantity: l.quantity })].filter(Boolean).join(" · "),
-      amount: prices ? formatMoney(l.cents, currency) : null,
+      amount: prices ? formatMoney(full ? (l.fullCents ?? l.cents) : l.cents, currency) : null,
       imageUrl: itemPicture(l.imageUrl),
     })),
   )
@@ -413,7 +419,7 @@ export function orderConfirmationEmail(m: OrderEmailModel): { subject: string; h
   const body = [
     actions,
     sectionHeading(k, et("Order summary")),
-    linesTable(k, m.lines, m.totals.currency, true),
+    linesTable(k, m.lines, m.totals.currency, true, true),
     totalsTable(k, m.totals, saved > 0 ? [{ label: et("You saved"), value: formatMoney(saved, m.totals.currency), tone: "good" }] : [], !!m.local),
     info.length ? sectionHeading(k, et("Customer information")) + infoGrid(k, info) : "",
   ].join("")
@@ -423,7 +429,7 @@ export function orderConfirmationEmail(m: OrderEmailModel): { subject: string; h
     m.copy?.introText != null ? `${m.copy.introText}${cash}` : intro.replace(/<[^>]+>/g, ""),
     "",
     et("Order summary"),
-    ...m.lines.map((l) => `${l.quantity} x ${l.title}${l.variantName ? ` (${l.variantName})` : ""}${(l.properties ?? []).map(([k, v]) => `, ${k}: ${v}`).join("")}: ${formatMoney(l.cents, m.totals.currency)}`),
+    ...m.lines.map((l) => `${l.quantity} x ${l.title}${l.variantName ? ` (${l.variantName})` : ""}${(l.properties ?? []).map(([k, v]) => `, ${k}: ${v}`).join("")}: ${formatMoney(l.fullCents ?? l.cents, m.totals.currency)}`),
     "",
     ...totalsText(m.totals, !!m.local),
     ...(saved > 0 ? [et("You saved {amount}", { amount: formatMoney(saved, m.totals.currency) })] : []),

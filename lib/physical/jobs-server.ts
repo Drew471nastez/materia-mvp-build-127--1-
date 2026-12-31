@@ -388,6 +388,38 @@ export async function queuePartnerCancels(db: Db, checkoutId: string, creatorId:
 }
 
 /**
+ * THE SHOP CHANGED THE SHIPPING ADDRESS (./orders-server.ts updateAddress, on order.address_changed) after a partner
+ * was sent the order: Printful, Printify, Gelato or CJ, your own system or a supplier was given the old address with
+ * it, and ships there whatever Storelib says now. Nothing told the seller: the buyer was emailed that it "will be sent
+ * to the address below" while the partner's copy kept the old one (round 37). Each partner that has it is now a step
+ * on the order, naming the new address, once per partner and address. ShipStation is sent the new one on its own.
+ */
+export async function queuePartnerAddressChanges(db: Db, checkoutId: string, creatorId: string, to: string): Promise<void> {
+  const { data } = await db.from("commerce_order_events").select("message, detail, idempotency_key").eq("checkout_id", checkoutId).eq("kind", "fulfillment.forwarded").limit(50)
+  const seen = new Set<string>()
+  for (const e of (data ?? []) as { message: string | null; detail: Record<string, any> | null; idempotency_key: string | null }[]) {
+    const key = e.idempotency_key ?? ""
+    /* Only the order as it was first sent: a webhook told of a cancellation is not a partner holding an address. */
+    if (!key.startsWith("forwarded_provider:") && !key.startsWith("forwarded_email:") && !(key.startsWith("forwarded_webhook:") && key.endsWith(":order.paid"))) continue
+    const locationId = String(e.detail?.location_id ?? key.split(":")[2] ?? "")
+    if (seen.has(locationId)) continue
+    seen.add(locationId)
+    const { data: loc } = locationId ? await db.from("inventory_locations").select("name").eq("id", locationId).eq("creator_id", creatorId).maybeSingle() : { data: null }
+    const name = (typeof loc?.name === "string" && loc.name.trim()) || (key.startsWith("forwarded_webhook:") ? "your webhook" : "the partner")
+    const where = to.replace(/\s+/g, " ").trim().slice(0, 160)
+    await addOrderEvent(db, {
+      checkoutId,
+      creatorId,
+      kind: "fulfillment.manual_needed",
+      message: `${name} was sent this order with the old address. Change it there too: ${where}`,
+      /* No location_id: the partner's card keeps reading Sent (fulfilment-state partnerSendState), since it has the order; this is a step on the timeline. */
+      detail: { partner: name, address: where },
+      key: `address_partner:${checkoutId}:${locationId}:${where.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`.slice(0, 200),
+    })
+  }
+}
+
+/**
  * After a sale: each variant that sold down to its low stock line (the
  * product's own, else the shop's) is emailed to the seller when the shop has
  * low stock emails on: ONE email a day at most, listing what sold down.
@@ -721,6 +753,7 @@ function emailLines(lines: Record<string, any>[]): EmailLine[] {
       variantName: l.variant_name ?? null,
       quantity: l.quantity,
       cents: Math.max(0, l.unit_cents * l.quantity - (l.discount_cents ?? 0)),
+      fullCents: Math.max(0, l.unit_cents * l.quantity),
       imageUrl: l.image_url ?? null,
       sku: l.sku ?? null,
       ...(shown.length ? { properties: shown } : {}),
