@@ -2235,18 +2235,26 @@ function ReturnsPolicy({ data, reload, setData }: { data: Data; reload: () => vo
   const [days, setDays] = React.useState(String(data.settings.returnWindowDays))
   const [enabled, setEnabled] = React.useState(data.settings.returnsEnabled)
   const { state, error, save } = useSettingsSave(setData, reload)
+  /* Round 37: an emptied window saved 0 days, which closed every order's returns at once while the switch still said Accept returns. */
+  const [daysMissing, setDaysMissing] = React.useState(false)
+  const submit = () => {
+    const n = Number(days)
+    if (enabled && (!days.trim() || !Number.isFinite(n) || n < 1)) return setDaysMissing(true)
+    setDaysMissing(false)
+    save({ returnsEnabled: enabled, returnWindowDays: enabled ? Math.round(n) : data.settings.returnWindowDays })
+  }
   return (
     <Card title={tt("Returns")} description={tt("Buyers ask for a return from their order page, and you approve each one.")} help="returns">
       <div className="space-y-4">
         <Toggle label={tt("Accept returns")} description={tt("Off, the order page has no return button.")} checked={enabled} onChange={setEnabled} />
         {enabled ? (
-          <Field label={tt("Return window")} hint={tt("Days after the order is delivered, or shipped when there is no tracking")}>
-            <NumberInput value={days} onChange={setDays} />
+          <Field label={tt("Return window")} hint={tt("Days after the order is delivered, or shipped when there is no tracking")} error={daysMissing ? tt("Type how many days, 1 or more.") : null}>
+            <NumberInput value={days} onChange={(v) => { setDays(v); setDaysMissing(false) }} />
           </Field>
         ) : null}
         <p className="text-[12.5px] leading-[18px] text-[#6b7280]">{tt("Your website's refund policy page ends with this, kept up to date for you. Website settings, Commerce can add it to the cart too.")}</p>
         <FormActions error={error}>
-          <SaveButton state={state} disabled={enabled === data.settings.returnsEnabled && Number(days || 0) === data.settings.returnWindowDays} onClick={() => save({ returnsEnabled: enabled, returnWindowDays: Number(days || 0) })} data-returns-save="" />
+          <SaveButton state={state} disabled={enabled === data.settings.returnsEnabled && Number(days || 0) === data.settings.returnWindowDays} onClick={submit} data-returns-save="" />
         </FormActions>
       </div>
     </Card>
