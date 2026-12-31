@@ -183,6 +183,15 @@ export const getImageProps = () => ({ props: {} })
 `,
   "next/script": `export default function Script() { return null }
 `,
+  /**
+   * next/form becomes the GET form it renders without scripts (components/marketing/hero-cta.tsx). The props
+   * only the client router reads (prefetch, replace, scroll) are dropped, as Next drops them from the markup.
+   */
+  "next/form": `import { createElement } from "react"
+export default function Form({ prefetch, replace, scroll, ...rest }) {
+  return createElement("form", rest)
+}
+`,
   "next/navigation": `export const usePathname = () => globalThis.__PUSH_TEST_PATHNAME__ ?? "/"
 export const useRouter = () => ({ push() {}, replace() {}, prefetch() {}, back() {} })
 export const useSearchParams = () => new URLSearchParams()
