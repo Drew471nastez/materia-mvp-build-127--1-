@@ -2230,6 +2230,7 @@ const STRICT_SUITES = [
   "tests/shipping-address-checkout-r37.test.ts",
   /* Round 37 (orders): a physical order from payment to parcel over the journey harness. The confirmation and the seller's new order email list each line at full price above the Subtotal and the code's row (they took the discount off twice to the eye), the seller's Ship to names the buyer's company, and an address changed after a partner was sent the order says that partner still has the old one. */
   "tests/physical-orders-r37.test.ts",
+  "tests/physical-cancel-rest-r37.test.ts",
 ]
 
 const out = mkdtempSync(join(tmpdir(), "storelib-push-"))

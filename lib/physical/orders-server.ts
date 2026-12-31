@@ -58,6 +58,8 @@ export interface OrderLine {
   fulfillmentMethod: FulfillmentMethod | null
   fulfilled: number
   returned: number
+  /** Units the shop said it won't send after part of the order went (cancelRemaining, kept in the line's snapshot). 0 for most lines. */
+  closedQuantity: number
   receiptToken: string | null
   /** The buyer's words for this line from an imported theme's product form (`properties[Engraving]`), or null. */
   properties?: Record<string, string> | null
@@ -230,6 +232,7 @@ export async function loadOrder(db: Db, where: { creatorId: string; checkoutId: 
       fulfillmentMethod: readMethod(o.fulfillment_method ?? s.fulfillment_method),
       fulfilled: fulfilledOf.get(o.id) ?? 0,
       returned: returnedOf.get(o.id) ?? 0,
+      closedQuantity: Math.max(0, Math.floor(Number(s.closed_quantity) || 0)),
       receiptToken: o.receipt_token ?? null,
       properties: lineProperties(s.properties) ?? null,
       offers: offersOfSnapshot(s.offers),
@@ -826,6 +829,83 @@ export async function cancelOrder(db: Db, creatorId: string, checkoutId: string,
 }
 
 /**
+ * CANCEL WHAT'S LEFT (round 37): part of the order went out and the rest won't. Each line's unshipped units are
+ * written to its snapshot as closed, so ./status owedQuantity stops asking for them and the order reads Fulfilled
+ * from what did ship; what the order held for them goes back on sale, once (each release keyed by the line and its
+ * units). A partner that was sent the order gets a step on the timeline to stop it there too. Money is refunded
+ * separately, as with Cancel order. Nothing shipped yet: that is cancelOrder.
+ */
+export async function cancelRemaining(db: Db, creatorId: string, checkoutId: string, reason: unknown): Promise<Outcome> {
+  const order = await loadOrder(db, { creatorId, checkoutId })
+  if (!order) return { ok: false, error: "Order not found.", status: 404 }
+  if (order.cancelledAt) return { ok: false, error: "This order was cancelled." }
+  if (!order.shipments.some((x) => x.status !== "cancelled")) return { ok: false, error: "Nothing has shipped yet. Use Cancel order instead." }
+  const open = order.lines.filter((l) => leftToShip(l) > 0)
+  if (!open.length) return { ok: true, order }
+  const said = cleanText(reason, 300)
+  const done: string[] = []
+  for (const l of open) {
+    const left = leftToShip(l)
+    /* Read the row again: its snapshot is kept whole, with only the closed count changed (an absolute number, so two presses write the same). */
+    const { data: row } = await db.from("orders").select("id, product_snapshot").eq("id", l.orderId).eq("checkout_id", checkoutId).maybeSingle()
+    if (!row) continue
+    const snap = ((row as { product_snapshot?: Record<string, unknown> | null }).product_snapshot ?? {}) as Record<string, unknown>
+    const closed = Math.min(l.quantity, l.closedQuantity + left)
+    const { error } = await db.from("orders").update({ product_snapshot: { ...snap, closed_quantity: closed } }).eq("id", l.orderId).eq("checkout_id", checkoutId)
+    if (error) return { ok: false, error: "That could not be saved. Try again." }
+    done.push(`${l.title}${l.variantName ? ` (${l.variantName})` : ""} ×${left}`)
+    if (l.type !== "physical" || !l.variantId || !l.locationId) continue
+    try {
+      const { data: held } = await db
+        .from("inventory_reservations")
+        .select("id, quantity, fulfilled_quantity")
+        .eq("checkout_id", checkoutId)
+        .eq("variant_id", l.variantId)
+        .eq("location_id", l.locationId)
+        .in("status", ["held", "sold"])
+        .limit(1)
+        .maybeSingle()
+      const res = held as { id: string; quantity: number; fulfilled_quantity: number } | null
+      if (!res) continue
+      const back = Math.min(left, Math.max(0, (Number(res.quantity) || 0) - (Number(res.fulfilled_quantity) || 0)))
+      if (back <= 0) continue
+      const moved = await applyInventory(db, { creatorId, variantId: l.variantId, locationId: l.locationId, committed: -back, reason: "order_cancelled", refType: "checkout", refId: checkoutId, key: `rest_cancelled:${l.orderId}:${closed}`, actor: "creator", note: "Rest of the order cancelled" })
+      if (!(moved.ok && moved.applied)) continue
+      const quantity = (Number(res.quantity) || 0) - back
+      const fulfilled = Number(res.fulfilled_quantity) || 0
+      await db.from("inventory_reservations").update({ quantity, status: quantity <= 0 ? "released" : fulfilled >= quantity ? "fulfilled" : "sold", updated_at: new Date().toISOString() }).eq("id", res.id)
+    } catch (e) {
+      console.error("[physical] rest of order not released:", e instanceof Error ? e.message : e)
+    }
+  }
+  if (!done.length) return { ok: false, error: "That could not be saved. Try again." }
+  await addOrderEvent(db, { checkoutId, creatorId, kind: "order.rest_cancelled", message: `Cancelled what was left to ship: ${done.join(", ")}${said ? `. ${said}` : ""}. Stock released.`, actor: "creator", key: `rest_cancelled:${checkoutId}:${done.join("|")}`.slice(0, 200) })
+  await tellPartnersRestCancelled(db, creatorId, checkoutId, open)
+  const updated = await restate(db, creatorId, checkoutId)
+  return updated ? { ok: true, order: updated } : { ok: false, error: "Order not found." }
+}
+
+/** A partner that was sent these lines keeps them unless told: one step on the timeline per partner, as an address change has (jobs-server queuePartnerAddressChanges). */
+async function tellPartnersRestCancelled(db: Db, creatorId: string, checkoutId: string, lines: OrderLine[]): Promise<void> {
+  const byLoc = new Map<string, string[]>()
+  for (const l of lines) if (l.locationId && l.fulfillmentMethod && l.fulfillmentMethod !== "self") byLoc.set(l.locationId, [...(byLoc.get(l.locationId) ?? []), l.title])
+  if (!byLoc.size) return
+  const { data } = await db.from("commerce_order_events").select("detail, idempotency_key").eq("checkout_id", checkoutId).eq("kind", "fulfillment.forwarded").limit(50)
+  const sent = new Set<string>()
+  for (const e of (data ?? []) as { detail: Record<string, any> | null; idempotency_key: string | null }[]) {
+    const key = e.idempotency_key ?? ""
+    if (!key.startsWith("forwarded_provider:") && !key.startsWith("forwarded_email:") && !(key.startsWith("forwarded_webhook:") && key.endsWith(":order.paid"))) continue
+    sent.add(String(e.detail?.location_id ?? key.split(":")[2] ?? ""))
+  }
+  for (const [locationId, titles] of byLoc) {
+    if (!sent.has(locationId)) continue
+    const { data: loc } = await db.from("inventory_locations").select("name").eq("id", locationId).eq("creator_id", creatorId).maybeSingle()
+    const name = (typeof loc?.name === "string" && loc.name.trim()) || "The partner"
+    await addOrderEvent(db, { checkoutId, creatorId, kind: "fulfillment.manual_needed", message: `${name} has this order. Cancel the rest there too: ${titles.join(", ")}`, detail: { partner: name }, key: `rest_partner:${checkoutId}:${locationId}` })
+  }
+}
+
+/**
  * HOLD FULFILLMENT, as Shopify has it: the shop keeps an unfulfilled order from being shipped, labelled or sent to a
  * partner, with a reason and an optional note. Released, whatever was held back goes (jobs-server releaseHeldJobs).
  */
@@ -1051,7 +1131,7 @@ async function releaseRefundedLines(db: Db, creatorId: string, order: PhysicalOr
   if (order.cancelledAt) return
   for (const l of order.lines) {
     if (l.type !== "physical" || !l.requiresShipping || !l.variantId || !l.locationId || !lineRefundedInFull(l)) continue
-    const unshipped = Math.max(0, l.quantity - l.fulfilled)
+    const unshipped = Math.max(0, l.quantity - l.closedQuantity - l.fulfilled)
     if (unshipped <= 0) continue
     try {
       /* What the order holds for it: a line that was never held (stock not tracked, made to order) has nothing to give back. */

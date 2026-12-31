@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { sellerOrderNumber } from "@/lib/orders/order-number-server"
 import { isUuid, physicalCaller, physicalJson, readBody } from "@/lib/physical/auth"
 import { loadLocations } from "@/lib/physical/config-server"
-import { addNote, cancelOrder, checkoutOfOrderRow, declineBuyerCancel, fulfilItems, fulfilParcels, holdOrder, loadOrder, markCashCollected, markProcessing, refusedOnDelivery, moveReturn, noteRefund, openReturn, releaseHold, saveNote, updateAddress, updateShipment } from "@/lib/physical/orders-server"
+import { addNote, cancelOrder, cancelRemaining, checkoutOfOrderRow, declineBuyerCancel, fulfilItems, fulfilParcels, holdOrder, loadOrder, markCashCollected, markProcessing, refusedOnDelivery, moveReturn, noteRefund, openReturn, releaseHold, saveNote, updateAddress, updateShipment } from "@/lib/physical/orders-server"
 import { resendToPartner } from "@/lib/physical/jobs-server"
 import { rateLimit } from "@/lib/api/rate-limit"
 import { recordActivity } from "@/lib/activity/log-server"
@@ -46,7 +46,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
  *   hold        hold fulfillment, with a reason and a note; release_hold lets it go
  *   resend      send the order to the partner at a location again, when it never got it
  */
-const ORDER_ACTIVITY: Record<string, string> = { address: "order.address_changed", comment: "order.note", processing: "order.processing", fulfil: "order.fulfilled", shipment: "order.shipment", tracking_auto: "order.shipment", cancel: "order.cancelled", cancel_decline: "order.cancel_declined", return: "order.return_opened", return_move: "order.return_updated", refunded: "order.refunded", cash_collected: "order.cash_collected", cash_refused: "order.cash_refused", hold: "order.fulfillment_hold", release_hold: "order.fulfillment_hold", resend: "order.partner_resent" }
+const ORDER_ACTIVITY: Record<string, string> = { address: "order.address_changed", comment: "order.note", processing: "order.processing", fulfil: "order.fulfilled", shipment: "order.shipment", tracking_auto: "order.shipment", cancel: "order.cancelled", cancel_rest: "order.cancelled", cancel_decline: "order.cancel_declined", return: "order.return_opened", return_move: "order.return_updated", refunded: "order.refunded", cash_collected: "order.cash_collected", cash_refused: "order.cash_refused", hold: "order.fulfillment_hold", release_hold: "order.fulfillment_hold", resend: "order.partner_resent" }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const c = await physicalCaller("orders")
@@ -116,6 +116,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
     case "cancel":
       result = await cancelOrder(c.db, c.creatorId, id, body.reason)
+      break
+    case "cancel_rest":
+      result = await cancelRemaining(c.db, c.creatorId, id, body.reason)
       break
     case "address":
       result = await updateAddress(c.db, c.creatorId, id, { address: body.address, notifyBuyer: body.notifyBuyer !== false })

@@ -159,7 +159,8 @@ async function main() {
     check("a declined card is not mailed about after the buyer paid on a fresh try", /paidSince/.test(jobs) && /\.gte\("created_at", co\.created_at/.test(jobs))
     const pile = read("app/api/physical/orders/packing-slips/route.ts")
     const one = read("app/api/physical/orders/[id]/packing-slip/route.ts")
-    check("the pile leaves out an order with nothing left to pack", /const left = order\.lines\.some\(\(l\) => l\.requiresShipping && l\.quantity - l\.fulfilled > 0\)/.test(pile) && /\|\| !left\) continue/.test(pile))
+    /* Changed on purpose (round 37): "left" is leftToShip now, so units the shop cancelled after a partial shipment aren't packed either. */
+    check("the pile leaves out an order with nothing left to pack", /const left = order\.lines\.some\(\(l\) => leftToShip\(l\) > 0\)/.test(pile) && /\|\| !left\) continue/.test(pile))
     check("a slip numbers its parcel among the live ones, and another order's shipment is not found", /liveShipments\.findIndex/.test(one) && /total: liveShipments\.length \|\| 1/.test(one) && /!order\.shipments\.some\(\(s\) => s\.id === shipmentId\)\) return new NextResponse\("Not found", \{ status: 404/.test(one))
     check("a corrected tracking number starts from no carrier state", /tracking_error: null, tracking_status: null \}/.test(read("lib/physical/tracking/accounts-server.ts")))
     check("a ShipStation shipment naming only shipped items ships nothing more", /const items = \(s\.items \?\? \[\]\)\.length \? listed :/.test(read("lib/integrations/shipping/shipstation-server.ts")))

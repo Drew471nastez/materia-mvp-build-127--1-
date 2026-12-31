@@ -5,6 +5,7 @@ import { packingSlipHtml, paperAsked, slipContact, slipLines, slipPaper } from "
 import { returnAddressOf } from "@/lib/physical/jobs-server"
 import { resolveOrder } from "@/lib/physical/bulk-fulfil-server"
 import { BULK_MAX_ORDERS } from "@/lib/physical/bulk-fulfil"
+import { leftToShip } from "@/lib/physical/status"
 import { storeIdentity } from "@/lib/store/identity-server"
 import { creatorTimeZone } from "@/lib/account/time-zone"
 import { getServerTt } from "@/lib/i18n/server"
@@ -66,7 +67,7 @@ export async function GET(request: Request) {
     seen.add(order.id)
     const lines = slipLines(order, {})
     /* Nothing left to pack: left out. slipLines answers every line again once all has shipped (a reprint of the whole order), so the pile used to include orders already sent. */
-    const left = order.lines.some((l) => l.requiresShipping && l.quantity - l.fulfilled > 0)
+    const left = order.lines.some((l) => leftToShip(l) > 0)
     if (!lines.length || order.cancelledAt || !left) continue
     slips.push(packingSlipHtml(order, lines, { name: store?.name || "Storelib", logoUrl: store?.logoUrl ?? null, returnAddress, contact: slipContact(store) }, { tt, lang: language, timeZone: zone, back: "/app/orders", paper, paperShown, controls, prices: withPrices ? { currency: order.currency, totals: null } : null }))
   }

@@ -72,6 +72,8 @@ export interface PhysicalLine {
   fulfillmentMethod: FulfillmentMethod | null
   fulfilled: number
   returned: number
+  /** Units the shop won't send (round 37, Cancel what's left). */
+  closedQuantity?: number
   amountCents: number
   refundedCents: number
   /** The buyer's words for this line from an imported theme's product form (an engraving). */
@@ -228,7 +230,7 @@ export function historyOf(order: PhysicalOrder): PhysicalHistory {
 const lineName = (l: PhysicalLine) => `${l.title}${l.variantName ? `, ${l.variantName}` : ""}`
 const countLabel = (n: number) => tt("{n, plural, one {# item} other {# items}}", { n })
 
-type Dialog = { fulfil: { lines: string[]; locationId: string | null } } | { tracking: PhysicalShipment } | "return" | "cancel" | "hold" | null
+type Dialog = { fulfil: { lines: string[]; locationId: string | null } } | { tracking: PhysicalShipment } | "return" | "cancel" | "cancel_rest" | "hold" | null
 
 export function PhysicalFulfillment({
   state,
@@ -442,6 +444,8 @@ export function PhysicalFulfillment({
             : []),
           ...(gi === 0 && canFulfil && !hold ? [{ label: tt("Hold fulfillment"), icon: <Clock className="h-4 w-4" />, onClick: () => setDialog("hold") }] : []),
           ...(gi === 0 && !order.cancelledAt && live.length === 0 ? [{ label: tt("Cancel order"), icon: <X className="h-4 w-4" />, variant: "destructive" as const, separatorBefore: true, onClick: () => setDialog("cancel") }] : []),
+          /* Round 37: part of it went out and the rest won't. Without this the order sat at Partially fulfilled, its stock held, for good. */
+          ...(gi === 0 && !order.cancelledAt && live.length > 0 ? [{ label: tt("Cancel what's left"), icon: <X className="h-4 w-4" />, variant: "destructive" as const, separatorBefore: true, onClick: () => setDialog("cancel_rest") }] : []),
         ]
         const sendState = g.method !== "self" && !pickup ? partnerSendState(order.events, g.locationId) : null
         return (
@@ -682,6 +686,7 @@ export function PhysicalFulfillment({
       ) : null}
       {dialog === "return" ? <ReturnDialog order={order} onClose={() => setDialog(null)} onSubmit={async (body) => { const e = await act({ action: "return", ...body }); if (!e) { setDialog(null); onNotice?.(tt("Return opened")) } return e }} /> : null}
       {dialog === "hold" ? <HoldDialog onClose={() => setDialog(null)} onSubmit={async (reason, note) => { const e = await act({ action: "hold", reason, note }); if (!e) { setDialog(null); onNotice?.(tt("Fulfillment on hold")) } return e }} /> : null}
+      {dialog === "cancel_rest" ? <CancelDialog rest onClose={() => setDialog(null)} onSubmit={async (reason) => { const e = await act({ action: "cancel_rest", reason }); if (!e) { setDialog(null); onNotice?.(tt("The rest was cancelled and its stock released")) } return e }} /> : null}
       {dialog === "cancel" ? <CancelDialog onClose={() => setDialog(null)} onSubmit={async (reason) => { const e = await act({ action: "cancel", reason }); if (!e) { setDialog(null); onNotice?.(tt("Order cancelled")) } return e }} /> : null}
       {dialog && typeof dialog === "object" && "tracking" in dialog ? <TrackingDialog shipment={dialog.tracking} country={typeof order.address?.country === "string" ? order.address.country : null} onClose={() => setDialog(null)} onSubmit={async (body) => { const e = await act({ action: "shipment", fulfillmentId: dialog.tracking.id, ...body }); if (!e) { setDialog(null); onNotice?.(tt("Tracking saved")) } return e }} /> : null}
     </div>
@@ -1935,7 +1940,7 @@ function ReturnBlock({
   )
 }
 
-function CancelDialog({ onClose, onSubmit }: { onClose: () => void; onSubmit: (reason: string) => Promise<string | null> }) {
+function CancelDialog({ onClose, onSubmit, rest = false }: { onClose: () => void; onSubmit: (reason: string) => Promise<string | null>; rest?: boolean }) {
   const [reason, setReason] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
   const [saving, setSaving] = React.useState(false)
@@ -1943,7 +1948,7 @@ function CancelDialog({ onClose, onSubmit }: { onClose: () => void; onSubmit: (r
     <Modal
       open
       onClose={onClose}
-      title={tt("Cancel this order?")}
+      title={rest ? tt("Cancel what's left to ship?") : tt("Cancel this order?")}
       footer={
         <>
           <button type="button" className={BTN_SECONDARY} onClick={onClose}>
@@ -1962,12 +1967,12 @@ function CancelDialog({ onClose, onSubmit }: { onClose: () => void; onSubmit: (r
               setError(e)
             }}
           >
-            {saving ? tt("Saving…") : tt("Cancel order")}
+            {saving ? tt("Saving…") : rest ? tt("Cancel the rest") : tt("Cancel order")}
           </button>
         </>
       }
     >
-      <p className="text-[14px] leading-[21px] text-[#4b5563]">{tt("Its stock goes back on sale. The payment isn't refunded by this: use Refund on the order for that.")}</p>
+      <p className="text-[14px] leading-[21px] text-[#4b5563]">{rest ? tt("What already shipped stays as it is. The items not sent yet go back on sale. Nothing is refunded by this: use Refund on the order for those items.") : tt("Its stock goes back on sale. The payment isn't refunded by this: use Refund on the order for that.")}</p>
       <Field label={tt("Reason")} hint={tt("Optional, for your history")} className="mt-3">
         <TextInput value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
       </Field>

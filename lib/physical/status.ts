@@ -90,12 +90,15 @@ export function lineRefundedInFull(l: { amountCents?: number | null; refundedCen
  * at Partially fulfilled, and its unit goes back on sale (orders-server releaseRefundedLines). A part refund keeps
  * every unit owed: money alone doesn't say which unit it was for.
  */
-export function owedQuantity(l: { quantity: number; fulfilled: number; amountCents?: number | null; refundedCents?: number | null }): number {
-  return lineRefundedInFull(l) ? Math.min(l.quantity, l.fulfilled) : l.quantity
+export function owedQuantity(l: { quantity: number; fulfilled: number; amountCents?: number | null; refundedCents?: number | null; closedQuantity?: number | null }): number {
+  if (lineRefundedInFull(l)) return Math.min(l.quantity, l.fulfilled)
+  /* Round 37: units the shop said it won't send (orders-server cancelRemaining) are not owed, but what already went out always is. */
+  const closed = Math.max(0, Math.floor(Number(l.closedQuantity) || 0))
+  return Math.max(Math.min(l.quantity, l.fulfilled), l.quantity - closed)
 }
 
 /** What is left to ship on one line, by the rule above: every screen and route that ships reads this. */
-export function leftToShip(l: { quantity: number; fulfilled: number; requiresShipping: boolean; amountCents?: number | null; refundedCents?: number | null }): number {
+export function leftToShip(l: { quantity: number; fulfilled: number; requiresShipping: boolean; amountCents?: number | null; refundedCents?: number | null; closedQuantity?: number | null }): number {
   return l.requiresShipping ? Math.max(0, owedQuantity(l) - l.fulfilled) : 0
 }
 
