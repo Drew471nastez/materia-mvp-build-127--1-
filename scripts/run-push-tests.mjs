@@ -2019,6 +2019,8 @@ const STRICT_SUITES = [
   "tests/e2e-shipsetup.test.ts",
   /* Round 37: the ship-from address set in Quick setup and Locations is saved, not dropped (a street with no city, no default location, a state by name, an untitled second location) */
   "tests/shipping-address-shipfrom-r37.test.ts",
+  /* Round 37: where a store ships from, as the /app forms send it (a state by name kept as its code, a required state not skipped, Tokyo kept, the first location made the default); scripts/check-ship-from-r37.mjs drives the forms in a browser */
+  "tests/physical-shipfrom-ui-r37.test.ts",
   /* Shipping quick setup, the summary, one fulfilment question, carrier rates gated (strict: it renders the settings component, which narrows on api() results) */
   "tests/shipsetup.test.ts",
   /* Several parcels in one Fulfill, Mark as fulfilled on many orders from the list, a tracking CSV previewed then imported (tests/_journey) */

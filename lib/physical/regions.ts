@@ -56,6 +56,17 @@ export function regionCode(country: string | null | undefined, value: string | n
   return (list.find((r) => r.code.toLowerCase() === v) ?? list.find((r) => r.name.toLowerCase() === v) ?? list.find((r) => plain(r.name.toLowerCase()) === plain(v)))?.code ?? null
 }
 
+/**
+ * The state kept when the country changes: as its code in a country with a
+ * list (a browser's autofill types "New York" before it picks United States),
+ * emptied when it cannot be one of the new country's, and left as typed
+ * between two countries without a list (Tokyo, typed before Japan).
+ */
+export function regionFor(from: string, to: string, region: string): string {
+  if (regionsOf(to).length) return regionCode(to, region) ?? ""
+  return regionsOf(from).length ? "" : region
+}
+
 /** "US-CA" from a country and a state typed or chosen; null when it is not one of the listed states. */
 export function regionKey(country: string | null | undefined, value: string | null | undefined): string | null {
   const code = regionCode(country, value)
