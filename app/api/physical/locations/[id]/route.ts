@@ -17,7 +17,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const read = readLocation(body)
   if (read.ok === false) return physicalJson({ error: read.error }, 400)
   await untakenDefaultName(c.db, c.creatorId, body, read.row, id)
-  const { data, error } = await c.db.from("inventory_locations").update(read.row).eq("id", id).eq("creator_id", c.creatorId).select("*").maybeSingle()
+  /* Round 37: the form sends neither, so an edit (an address typed in) set every location back to holding stock and first in line. A field not sent is kept. */
+  const row: Record<string, unknown> = { ...read.row }
+  if (!("holdsInventory" in body)) delete row.holds_inventory
+  if (!("priority" in body)) delete row.priority
+  const { data, error } = await c.db.from("inventory_locations").update(row).eq("id", id).eq("creator_id", c.creatorId).select("*").maybeSingle()
   /* Round 37: a rename onto another location's name read as "could not be saved" with no reason. */
   if (error) return physicalJson({ error: error.code === "23505" ? "You already have a location with that name." : "The location could not be saved." }, error.code === "23505" ? 400 : 500)
   if (!data) return physicalJson({ error: "Not found." }, 404)

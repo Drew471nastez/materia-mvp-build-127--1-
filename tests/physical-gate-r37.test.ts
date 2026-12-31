@@ -68,5 +68,13 @@ console.log("\nA store that has started shipping counts, product or not")
   check("still off when physical selling is off for Storelib", /if \(!\(await isPhysicalCommerceEnabled\(\)\)\) return physicalJson\(\{ hasPhysicalProducts: false \}\)/.test(status))
 }
 
+console.log("\nEditing a location keeps what the form does not send")
+{
+  const route = src("app/api/physical/locations/[id]/route.ts")
+  check("holds stock and its place in line are kept unless sent", /if \(!\("holdsInventory" in body\)\) delete row\.holds_inventory/.test(route) && /if \(!\("priority" in body\)\) delete row\.priority/.test(route) && /\.update\(row\)/.test(route))
+  const form = src("components/physical/shipping-settings.tsx")
+  check("  (the form still sends neither)", !/holdsInventory:/.test(form.slice(form.indexOf("function LocationForm"), form.indexOf("function LocationForm") + 3000)))
+}
+
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)
