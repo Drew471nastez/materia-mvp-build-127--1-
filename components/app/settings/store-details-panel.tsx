@@ -36,6 +36,7 @@ import { FilesLibraryChooser } from "@/components/files/files-library"
 import type { CheckoutConfig } from "@/lib/store/checkout-config"
 import { addressWordsFor, needsPostalCode, taxIdFor, type BusinessDetails } from "@/lib/checkout/business"
 import { tt } from "@/lib/i18n/text"
+import { regionCode, regionFor, regionsOf } from "@/lib/physical/regions"
 import { followSaved } from "@/lib/settings/follow-saved"
 /* A link to another section of Settings switches it in place, unsaved changes asked about first (round 77: these were document loads). */
 import { ReadinessLink } from "@/components/physical/readiness-client"
@@ -305,7 +306,7 @@ function Business({ data, onSaved }: { data: Loaded; onSaved: (s: Settings) => v
               <TextInput id="legal-name" value={b.company} maxLength={120} onChange={(e) => set("company")(e.target.value)} autoComplete="organization" placeholder={data.settings.storeName ?? ""} />
             </Field>
             <Field label={tt("Country")} htmlFor="legal-country">
-              <SelectInput id="legal-country" value={b.country} onChange={set("country")}>
+              <SelectInput id="legal-country" value={b.country} autoComplete="country" onChange={(v) => setB((x) => ({ ...x, country: v, region: regionFor(x.country, v, x.region) }))}>
                 <option value="">{tt("Choose a country")}</option>
                 {COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -329,7 +330,19 @@ function Business({ data, onSaved }: { data: Loaded; onSaved: (s: Settings) => v
               <TextInput id="legal-postal" value={b.postalCode} maxLength={20} onChange={(e) => set("postalCode")(e.target.value)} autoComplete="postal-code" placeholder={words.example.postal} />
             </Field>
             <Field label={tt("{region} (optional)", { region: words.region })} htmlFor="legal-region">
-              <TextInput id="legal-region" value={b.region} maxLength={80} onChange={(e) => set("region")(e.target.value)} autoComplete="address-level1" />
+              {/* A listed state from the list, kept as its code, as a location's is (round 37); a name saved before shows as its state. */}
+              {regionsOf(b.country).length ? (
+                <SelectInput id="legal-region" value={regionCode(b.country, b.region) ?? ""} onChange={set("region")} autoComplete="address-level1">
+                  <option value="">{tt("Choose")}</option>
+                  {regionsOf(b.country).map((r) => (
+                    <option key={r.code} value={r.code}>
+                      {r.name}
+                    </option>
+                  ))}
+                </SelectInput>
+              ) : (
+                <TextInput id="legal-region" value={b.region} maxLength={80} onChange={(e) => set("region")(e.target.value)} autoComplete="address-level1" />
+              )}
             </Field>
           </div>
           <Field label={tt("{label} (optional)", { label: tax.label })} hint={tt("Printed on receipts and invoices when you have one.")} htmlFor="legal-tax-id">
@@ -372,10 +385,19 @@ function Business({ data, onSaved }: { data: Loaded; onSaved: (s: Settings) => v
 }
 
 function OrdersFrom({ locations, value, onSaved }: { locations: Location[] | null; value: string; onSaved: (id: string) => void }) {
-  const [chosen, setChosen] = React.useState(value)
+  /*
+    NO DEFAULT YET. The list shows its first location, but nothing was chosen,
+    so Save never appeared and picking the location already shown changed
+    nothing: the first location could not be made the default from here
+    (round 37). The pick starts on what the list shows, and Save is offered
+    whenever that is not what is saved.
+  */
+  const first = locations?.[0]?.id ?? ""
+  const shown = value && locations?.some((l) => l.id === value) ? value : first
+  const [chosen, setChosen] = React.useState(shown)
   const [state, setState] = React.useState<SaveState>("idle")
   const [error, setError] = React.useState<string | null>(null)
-  React.useEffect(() => setChosen(value), [value])
+  React.useEffect(() => setChosen(shown), [shown])
   if (locations === null) return null
   return (
     <Card title={tt("Where orders ship from")} description={tt("New orders are assigned to this location and their stock is taken from it, unless a product says otherwise.")}>

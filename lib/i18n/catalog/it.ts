@@ -13964,7 +13964,8 @@ const words: Record<string, string> = {
  "Your offers could not be loaded.": "Impossibile caricare le tue offerte.",
  "Coupons could not be loaded.": "Impossibile caricare i coupon.",
  "Your communities could not be loaded.": "Impossibile caricare le tue community.",
- "Memberships could not be loaded.": "Impossibile caricare gli abbonamenti."
+ "Memberships could not be loaded.": "Impossibile caricare gli abbonamenti.",
+ "Add the {field} to finish the address.": "Aggiungi {field} per completare l'indirizzo."
 }
 
 export default words

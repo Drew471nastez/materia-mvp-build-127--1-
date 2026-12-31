@@ -45,7 +45,7 @@ import { Switch } from "@/components/ui/switch"
 import { deliveryEstimate } from "@/lib/physical/rates"
 import { PICKUP_READY_SHORT } from "@/lib/physical/pickup"
 import { partnerPill, partnerSentence } from "@/lib/physical/partner"
-import { REGIONS, regionCode, regionLabel, regionsOf } from "@/lib/physical/regions"
+import { REGIONS, regionCode, regionFor, regionLabel, regionsOf } from "@/lib/physical/regions"
 import { addressFormat, postalLooksRight } from "@/lib/address/format"
 import { dimensionUnitFor, formatSize, fromGrams, fromMm, smallWeightUnitFor, toGrams, toMm, weightUnitFor, type UnitSystem } from "@/lib/physical/units"
 import { PICKUP_READY, type FulfillmentModel, type Location, type LocationKind, type PickupReady, type RateKind, type RateTier, type ShippingProfile, type ShippingRate, type ShippingZone } from "@/lib/physical/types"
@@ -1811,6 +1811,23 @@ function LocationForm({ initial, startCountry = "", onCancel, onSaved }: { initi
   const partner = PARTNER_KINDS.includes(f.kind)
   const format = addressFormat(f.country)
   const postalOff = !!f.postalCode.trim() && !postalLooksRight(f.country, f.postalCode)
+  /*
+    A STREET WITHOUT ITS STATE. The State (or Province, Prefecture) and the
+    ZIP code are asked for without "(optional)", but a save without them went
+    through, and the first label for that address was refused later, far from
+    here. A browser's autofill fills the text fields and can leave the state
+    list as it was. Round 37: an address of the store's own with a street is
+    saved whole or the form says what is missing.
+  */
+  const missing = !partner && f.addressLine1.trim()
+    ? [
+        format.region?.required && !(regionsOf(f.country).length ? regionCode(f.country, f.region) : f.region.trim()) ? format.region.label : null,
+        format.postal.required && !f.postalCode.trim() ? format.postal.label : null,
+      ]
+        .filter((x): x is string => !!x)
+        /* "Add the state", "Add the ZIP code": mid sentence, as lib/checkout/business inSentence writes them. */
+        .map((x) => (/^(ZIP|Eircode)/.test(x) ? x : x.toLowerCase()))
+    : []
   return (
     <div className="mb-3 space-y-4 rounded-xl border border-[#e5e7eb] bg-white p-3.5 sm:p-4" data-location-form="">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -1828,7 +1845,7 @@ function LocationForm({ initial, startCountry = "", onCancel, onSaved }: { initi
         </Field>
         {/* COUNTRY FIRST, then the address the way that country writes it (lib/address/format): a State and ZIP code in the US, a Postcode and no state in the UK, a County in Romania. */}
         <Field label={tt("Country")} className="sm:col-span-2">
-          <SelectInput value={f.country} autoComplete="country" onChange={(v) => set({ country: v, region: regionCode(v, f.region) ? f.region : "" })}>
+          <SelectInput value={f.country} autoComplete="country" onChange={(v) => set({ country: v, region: regionFor(f.country, v, f.region) })}>
             <option value="">{tt("Choose")}</option>
             {COUNTRIES.map((c) => (
               <option key={c.code} value={c.code}>
@@ -1989,6 +2006,7 @@ function LocationForm({ initial, startCountry = "", onCancel, onSaved }: { initi
           disabled={!!initial && draft === opened}
           onClick={() =>
             void run(async () => {
+              if (missing.length) return tt("Add the {field} to finish the address.", { field: missing[0] })
               const localDelivery = partner
                 ? { enabled: false, codes: [] }
                 : { enabled: local.enabled, codes: local.codes, priceCents: centsOf(local.price) ?? 0, minOrderCents: centsOf(local.min), freeOverCents: centsOf(local.freeOver), note: local.note }

@@ -14,7 +14,7 @@ import { COUNTRY_CODES, countryName } from "@/lib/checkout/countries"
 import type { Db } from "./auth"
 import { readTiers } from "./rates"
 import { localDeliveryFromRow, readLocalDelivery } from "./local-delivery"
-import { regionLabel, regionList } from "./regions"
+import { regionCode, regionLabel, regionList } from "./regions"
 import { providerInfo } from "./providers"
 import { FULFILLMENT_MODELS, LOCATION_KINDS, PICKUP_READY, type FulfillmentModel, type Location, type LocationKind, type PickupReady, type RateKind, type ShippingProfile, type ShippingRate, type ShippingZone, type UnitSystem } from "./types"
 import type { TaxRate, TaxSettings } from "./totals"
@@ -383,7 +383,8 @@ export function readLocation(input: Record<string, unknown>): { ok: true; row: R
       address_line1: text(input.addressLine1, 200),
       address_line2: text(input.addressLine2, 200),
       city: text(input.city, 120),
-      region: text(input.region, 120),
+      /* A listed state as its code, as Quick setup writes it: "New York" from a browser's autofill is "NY", what labels and tax read (round 37). */
+      region: regionCode(country, text(input.region, 120)) ?? text(input.region, 120),
       postal_code: text(input.postalCode, 20),
       country,
       phone: text(input.phone, 40),
