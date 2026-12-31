@@ -173,10 +173,16 @@ export function OrderDetail({ order, timeZone, now, onBack, onStep, canStep, pos
   const [busy, setBusy] = React.useState<string | null>(null)
   /* Bumped after an action lands, so the timeline reads its history again. */
   const [revision, setRevision] = React.useState(0)
+  /*
+    Bumped after a refund alone: the physical order then catches up with it (usePhysicalOrder posts "refunded",
+    which Settings › Activity records as "Refunded order"). It used to follow `revision`, so resending a receipt,
+    downloading an invoice or changing the email each wrote a refund to the activity log that never happened.
+  */
+  const [refunds, setRefunds] = React.useState(0)
   const physicalCommerce = usePhysicalCommerceEnabled()
   /* A line that ships makes this a physical order, opened by that line's id. */
   const physicalOrder = physicalCommerce ? (order.lines.find((l) => l.product?.type === "physical")?.id ?? null) : null
-  const physical = usePhysicalOrder(physicalOrder, revision)
+  const physical = usePhysicalOrder(physicalOrder, refunds)
   const parcel = physical.order
   /* In a mixed order the downloads keep their own card; the parcel's lines are the physical panel's. */
   const digitalLines = physicalOrder ? order.lines.filter((l) => l.product?.type !== "physical") : order.lines
@@ -212,6 +218,7 @@ export function OrderDetail({ order, timeZone, now, onBack, onStep, canStep, pos
     try {
       onNotice(await onAction(order, action))
       setRevision((r) => r + 1)
+      if (action.kind === "refund") setRefunds((r) => r + 1)
       return true
     } catch (error) {
       onNotice((error as Error)?.message || tt("Something went wrong. Try again."))
@@ -243,6 +250,7 @@ export function OrderDetail({ order, timeZone, now, onBack, onStep, canStep, pos
     } finally {
       setBusy(null)
       setRevision((r) => r + 1)
+      if (total > 0) setRefunds((r) => r + 1)
     }
   }
 

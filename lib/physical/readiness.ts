@@ -135,6 +135,20 @@ export interface PhysicalReadiness {
 }
 
 const SHIPPING = "/app/settings?tab=shipping"
+/*
+  Packages and "How you fulfil orders" sit inside Settings › Shipping's "All shipping settings", which is folded
+  shut once Quick setup has made the rates. A link that names one of them (?section=) opens it there and scrolls
+  to it (components/physical/shipping-settings.tsx Delivery); "Add the box you ship in" used to land on a page
+  with no box in sight.
+*/
+export const SHIPPING_SECTIONS = ["packages", "fulfilment"] as const
+export type ShippingSection = (typeof SHIPPING_SECTIONS)[number]
+export const shippingSectionHref = (section: ShippingSection) => `${SHIPPING}&section=${section}`
+/** The section a Settings › Shipping address asks for, read from its query string; null for none. */
+export function shippingSectionAsked(search: string): ShippingSection | null {
+  const asked = new URLSearchParams(search).get("section")
+  return (SHIPPING_SECTIONS as readonly string[]).includes(asked ?? "") ? (asked as ShippingSection) : null
+}
 const LOCATIONS = "/app/settings?tab=locations"
 const TAXES = "/app/settings?tab=taxes"
 const STORE = "/app/settings?tab=store"
@@ -278,7 +292,7 @@ export function physicalReadiness(f: ReadinessFacts, opts: { asLive?: string | n
       })
     }
     if (f.packages === 0) {
-      items.push({ id: "package", level: "recommended", title: tt("Add the box you ship in"), why: tt("Its weight is added to every parcel, so rates by weight come out right."), href: SHIPPING, fix: tt("Add box") })
+      items.push({ id: "package", level: "recommended", title: tt("Add the box you ship in"), why: tt("Its weight is added to every parcel, so rates by weight come out right."), href: shippingSectionHref("packages"), fix: tt("Add box") })
     }
   }
 

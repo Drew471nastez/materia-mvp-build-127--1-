@@ -1939,6 +1939,8 @@ const SUITES = [
  * directory, run after the list above.
  */
 const STRICT_SUITES = [
+  /* Round 37 (seller): Add the box opens Packages inside Shipping, Home asks for the ship-from address by name, only a refund writes "Refunded order" to Activity, Start a return and Cancel order take one press, a return the buyer keeps is refunded and closed without "Mark received", a bulk Fulfill pressed again reports what it shipped, transfers drop the cached readiness. Strict: it runs lib/physical/bulk-fulfil-server.ts, which narrows `done.ok ? … : done.error` and only type checks under strict. */
+  "tests/physical-seller-r37.test.ts",
   /* Round 36: these six run the journey harness (tests/_journey/harness.ts), which imports the real route handlers; those narrow results by `if (!x.ok)`, which only type checks under strict, so in the loose list above they stopped the whole run at its compile step (111 errors). Moved here, unchanged. */
   "tests/platform-reliability-r88.test.ts",
   "tests/platform-followups-r88.test.ts",

@@ -13,6 +13,9 @@ import type { PhysicalSetupFacts } from "./physical-setup"
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
 
+/** Places a partner runs: they ship from wherever they are, and the shop may not know the address. */
+const PARTNER_KINDS = new Set(["print_on_demand", "dropshipper", "supplier", "third_party_logistics"])
+
 export async function readPhysicalSetup(db: Db, creatorId: string): Promise<PhysicalSetupFacts> {
   const safe = <T,>(p: Promise<T>, fallback: T) => p.catch(() => fallback)
   const [settings, locations, profiles, packages, products, paymentsReady] = await Promise.all([
@@ -35,7 +38,12 @@ export async function readPhysicalSetup(db: Db, creatorId: string): Promise<Phys
       stocked += new Set(((levels ?? []) as { variant_id: string }[]).map((l) => productOf.get(l.variant_id))).size
     }
   }
+  /* Where orders ship from, as readiness picks it (lib/physical/readiness ship_from): a partner's own address is theirs to keep. */
+  const fulfilling = locations.filter((l) => l.active && l.fulfillsOrders)
+  const shipsFrom = fulfilling.find((l) => l.id === settings?.defaultLocationId) ?? fulfilling[0] ?? null
+  const ownPlace = !!shipsFrom && !PARTNER_KINDS.has(shipsFrom.kind)
   return {
+    shipFromMissing: ownPlace && (!shipsFrom.addressLine1 || !shipsFrom.city || !shipsFrom.country) ? shipsFrom.name : null,
     fulfilmentChosen: !!settings?.fulfillmentModel,
     locations: locations.filter((l) => l.active).length,
     rates: profiles.reduce((n, p) => n + p.zones.reduce((m, z) => m + z.rates.filter((r) => r.active).length, 0), 0),

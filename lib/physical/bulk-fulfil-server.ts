@@ -142,6 +142,17 @@ export async function bulkFulfil(
     if (seen.has(order.id)) continue
     seen.add(order.id)
     const base = { id: entry.id, checkoutId: order.id, number: number(order.id) }
+    /*
+      PRESSED AGAIN WITH THE SAME KEY (an answer lost on a slow connection, a hundred orders that outlasted the
+      wait): an order this press already fulfilled is reported fulfilled, as fulfilParcels answers its own key.
+      It used to be checked first and listed under "Not fulfilled" as "Already fulfilled", so the sheet said
+      "No order was fulfilled" about orders that had shipped and emailed their buyers.
+    */
+    const earlier = await shippedByThisPress(db, order.id, `fulfil:${order.id}:bulk:${input.key}`)
+    if (earlier) {
+      results.push({ ...base, ok: true, error: null, units: earlier, parcels: 1 })
+      continue
+    }
     const refused = bulkRefusal(order)
     if (refused) {
       results.push({ ...base, ok: false, error: refused, units: 0, parcels: 0 })
@@ -162,6 +173,14 @@ export async function bulkFulfil(
     results.push(done.ok ? { ...base, ok: true, error: null, units: items.reduce((n, i) => n + i.quantity, 0), parcels: 1 } : { ...base, ok: false, error: done.error, units: 0, parcels: 0 })
   }
   return results
+}
+
+/** Units the fulfilment saved under this key shipped, or 0 when there is none. */
+async function shippedByThisPress(db: Db, checkoutId: string, key: string): Promise<number> {
+  const { data: f } = await db.from("fulfillments").select("id").eq("checkout_id", checkoutId).eq("idempotency_key", key).maybeSingle()
+  if (!f?.id) return 0
+  const { data: items } = await db.from("fulfillment_items").select("quantity").eq("fulfillment_id", f.id)
+  return Math.max(1, ((items ?? []) as { quantity: number }[]).reduce((n, i) => n + (Number(i.quantity) || 0), 0))
 }
 
 /* ── A tracking CSV ───────────────────────────────────────────────────── */
