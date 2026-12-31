@@ -82,6 +82,15 @@ export async function addOrderEvent(
       console.error("[physical] partner cancels not queued:", err instanceof Error ? err.message : err)
     }
   }
+  /* The address changed after a partner was sent the order: the seller is told which ones still have the old one (jobs-server queuePartnerAddressChanges). */
+  if (!error && e.creatorId && e.kind === "order.address_changed") {
+    try {
+      const { queuePartnerAddressChanges } = await import("./jobs-server")
+      await queuePartnerAddressChanges(db, e.checkoutId, e.creatorId, typeof e.detail?.to === "string" ? e.detail.to : "")
+    } catch (err) {
+      console.error("[physical] partner address changes not queued:", err instanceof Error ? err.message : err)
+    }
+  }
   if (!error && e.creatorId && sellerEmailFor(e.kind, e.actor)) {
     try {
       const { queueSellerEmail } = await import("./jobs-server")

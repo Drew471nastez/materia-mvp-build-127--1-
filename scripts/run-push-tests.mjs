@@ -2228,6 +2228,8 @@ const STRICT_SUITES = [
   "tests/checkout-r79.test.ts",
   /* Round 37: a shipping address at checkout. Pay names the field it waits for (the state Safari's autofill leaves empty), Ireland's Eircode is optional as lib/address/format says, "N/A" in an optional postal code is dropped not refused, and a zone priced by the carrier asks for the address instead of "Shipping isn't available". */
   "tests/shipping-address-checkout-r37.test.ts",
+  /* Round 37 (orders): a physical order from payment to parcel over the journey harness. The confirmation and the seller's new order email list each line at full price above the Subtotal and the code's row (they took the discount off twice to the eye), the seller's Ship to names the buyer's company, and an address changed after a partner was sent the order says that partner still has the old one. */
+  "tests/physical-orders-r37.test.ts",
 ]
 
 const out = mkdtempSync(join(tmpdir(), "storelib-push-"))

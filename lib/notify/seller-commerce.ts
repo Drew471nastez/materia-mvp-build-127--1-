@@ -89,11 +89,15 @@ export interface PhysicalSaleFacts {
 const str = (v: unknown, max = 200) => cleanText(v, max)
 const cents = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? Math.round(v) : null)
 
-/** "Maria Popescu", "Strada Lipscani 12, Ap. 4", "030031 Bucharest", "RO": the address as lines. */
+/**
+ * "Maria Popescu", "Popescu SRL", "Strada Lipscani 12, Ap. 4", "030031 Bucharest", "RO": the address as lines. The
+ * company the buyer typed (Settings › Checkout asks for it) is on the parcel's label, so it is here too: it was left
+ * out, and a seller packing from this email wrote a business order to the person alone (round 37).
+ */
 function addressText(a: Record<string, unknown> | null | undefined): string[] {
   if (!a || typeof a !== "object") return []
   const city = [str(a.postalCode ?? a.postal_code, 20), str(a.city, 80)].filter(Boolean).join(" ")
-  return [str(a.name, 80), [str(a.line1, 120), str(a.line2, 120)].filter(Boolean).join(", "), [city, str(a.region, 60)].filter(Boolean).join(", "), str(a.country, 60)].filter(Boolean)
+  return [str(a.name, 80), str(a.company, 120), [str(a.line1, 120), str(a.line2, 120)].filter(Boolean).join(", "), [city, str(a.region, 60)].filter(Boolean).join(", "), str(a.country, 60)].filter(Boolean)
 }
 
 /** The cart's attributes and each line's properties as "Name: value" (or "Item: Name: value"), at most twelve. */
@@ -134,7 +138,8 @@ export function physicalSaleFacts(co: Record<string, unknown> | null | undefined
       title: str(l.title, 120) || "Item",
       variantName: str(l.variant_name, 80) && str(l.variant_name, 80) !== "Default" ? str(l.variant_name, 80) : null,
       quantity,
-      amountCents: Math.max(0, unit * quantity - (cents(l.discount_cents) ?? 0)),
+      /* At full price, as the Subtotal under it is, with the discount its own row (round 37): less its discount here, the seller saw it taken off twice. */
+      amountCents: Math.max(0, unit * quantity),
       fulfilment: physical ? FULFIL_LABEL[methodOf(l)] : "Download",
       imageUrl: typeof l.image_url === "string" && /^https:\/\//.test(l.image_url) ? l.image_url.slice(0, 1000) : null,
     }

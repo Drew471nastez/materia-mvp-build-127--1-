@@ -360,7 +360,8 @@ async function main() {
     const h = c.html
     check("store name and logo", h.includes("Astrid Studio") && h.includes('src="https://cdn.astrid.test/logo.png"'))
     check("order number and the date it was placed, in the store's time zone", h.includes(`Order ${number}`) && h.includes("10 October 2026"))
-    check("items with variant, quantity and price", h.includes("Wildflower honey") && h.includes("500 g") && h.includes("Qty 2") && h.includes("$32.00") && h.includes("Linen apron") && h.includes("$54.00"))
+    /* Changed on purpose (round 37): each line at full price ($64.00 for the apron), adding up to the $96.00 Subtotal above the $10.00 discount's own row; listed less its discount ($54.00) the discount was taken off twice to the eye. */
+    check("items with variant, quantity and price", h.includes("Wildflower honey") && h.includes("500 g") && h.includes("Qty 2") && h.includes("$32.00") && h.includes("Linen apron") && h.includes("$64.00") && !h.includes("$54.00"))
     check("subtotal, discount, shipping, tax and total", ["Subtotal", "$96.00", "-$10.00", "Shipping", "$7.00", "Tax", "$17.67", "Total", "$110.67"].every((t) => h.includes(t)))
     check("the text part has every money row too", ["Subtotal: $96.00", "Discount: -$10.00", "Shipping: $7.00", "Tax: $17.67", "Total: $110.67"].every((t) => c.text.includes(t)), c.text)
     check("shipping address and method", h.includes("Shipping address") && h.includes("Bucharest") && h.includes("Shipping method") && h.includes("Standard") && h.includes("3 to 5 business days"))
