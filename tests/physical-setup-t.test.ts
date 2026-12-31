@@ -25,7 +25,8 @@ console.log("\nThe five steps\n")
   check("a product without stock isn't done, and the step says why and goes to Inventory", (() => { const p = physicalSteps({ ...none, physicalProducts: 1 }).find((x) => x.id === "product")!; return !p.done && /no stock/.test(p.line) && p.href === "/app/inventory" })())
   check("  with none yet, it goes to a new physical product", physicalSteps(none).find((x) => x.id === "product")?.href === "/app/products/new?type=physical")
   check("every step done: the card goes", physicalSetupDone({ fulfilmentChosen: true, locations: 1, rates: 2, pickupLocations: 0, physicalProducts: 1, stockedProducts: 1, packages: 1 }))
-  check("every link is a real place", physicalSteps(none).every((x) => /^\/app\/(settings\?tab=(shipping|locations)|inventory|products\/new\?type=physical)$/.test(x.href)))
+  /* Changed on purpose (round 37): Add the box goes to Packages itself (?section=packages), which Shipping opens on. */
+  check("every link is a real place", physicalSteps(none).every((x) => /^\/app\/(settings\?tab=(shipping|locations)(&section=packages)?|inventory|products\/new\?type=physical)$/.test(x.href)))
 }
 
 console.log("\nWhere it shows\n")

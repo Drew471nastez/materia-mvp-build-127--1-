@@ -50,8 +50,9 @@ import { addressFormat, postalLooksRight } from "@/lib/address/format"
 import { dimensionUnitFor, formatSize, fromGrams, fromMm, smallWeightUnitFor, toGrams, toMm, weightUnitFor, type UnitSystem } from "@/lib/physical/units"
 import { PICKUP_READY, type FulfillmentModel, type Location, type LocationKind, type PickupReady, type RateKind, type RateTier, type ShippingProfile, type ShippingRate, type ShippingZone } from "@/lib/physical/types"
 import { ReadinessChecklist } from "./readiness-checklist"
-import { ReadinessLink } from "./readiness-client"
+import { ReadinessLink, takeShippingSection } from "./readiness-client"
 import { EU_COUNTRIES, hasUsableRate, isSimpleSetup, quickSetupProposal, shippingSummary } from "@/lib/physical/quick-setup"
+import { shippingSectionAsked, type ShippingSection } from "@/lib/physical/readiness"
 import { useStoreCurrency } from "@/lib/store/currency-context"
 import { shopMoneyIn } from "@/lib/store/shop-money"
 import { BTN_GHOST, BTN_PRIMARY, BTN_SECONDARY, CARD, CancelButton, Card, CountryPicker, DecimalInput, Empty, FIELD, Field, FormActions, MoneyInput, MUTED, Notice, NumberInput, Pill, SaveButton, SelectInput, TextInput, Toggle, api, centsOf, dollarsOf, peekGet, useSaveState, useShopMoney, type SaveState } from "./ui"
@@ -393,12 +394,34 @@ function Delivery({ data, reload, setData }: { data: Data; reload: () => void; s
     settings; a store already set up some other way finds them open.
   */
   const [skipped, setSkipped] = React.useState(false)
-  const [open, setOpen] = React.useState(() => !isSimpleSetup(data.profiles) && !noRates)
+  /*
+    A link that names a card in here (?section=packages, lib/physical/readiness shippingSectionHref, or a readiness
+    "Fix" pressed inside Settings, ./readiness-client askShippingSection) opens "All shipping settings" and goes to
+    it: after Quick setup they are folded shut, and "Add the box you ship in" landed with no box in sight.
+  */
+  const [asked, setAsked] = React.useState(() => (typeof window === "undefined" ? null : (takeShippingSection() ?? shippingSectionAsked(window.location.search))))
+  const [open, setOpen] = React.useState(() => !!asked || (!isSimpleSetup(data.profiles) && !noRates))
   const allRef = React.useRef<HTMLDivElement>(null)
   const showAll = () => {
     setOpen(true)
     requestAnimationFrame(() => allRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }))
   }
+  React.useEffect(() => {
+    const on = (e: Event) => {
+      const section = takeShippingSection() ?? ((e as CustomEvent<ShippingSection>).detail || null)
+      if (!section) return
+      setOpen(true)
+      setAsked(null)
+      requestAnimationFrame(() => setAsked(section))
+    }
+    window.addEventListener("storelib:shipping-section", on)
+    return () => window.removeEventListener("storelib:shipping-section", on)
+  }, [])
+  React.useEffect(() => {
+    if (!asked) return
+    const go = requestAnimationFrame(() => document.getElementById(`shipping-${asked}`)?.scrollIntoView({ block: "start", behavior: "smooth" }))
+    return () => cancelAnimationFrame(go)
+  }, [asked])
 
   React.useEffect(() => {
     if (data.profiles.length === 0) void api<{ profiles: ShippingProfile[] }>("/api/physical/shipping/profiles").then((r) => r.ok && updateProfiles(r.data.profiles))
@@ -1999,6 +2022,7 @@ function Packages({ data, setData }: { data: Data; setData: SetData }) {
   const small = smallWeightUnitFor(system)
   return (
     <Card
+      id="shipping-packages"
       title={tt("Packages")}
       description={tt("The boxes and mailers you ship in. The default one's weight is added to the order for weight based rates.")}
       help="packages"
@@ -2168,7 +2192,7 @@ function FulfilmentCard({ data, reload, setData }: { data: Data; reload: () => v
   const { state, error, save } = useSettingsSave(setData, reload)
   const changed = model !== (data.settings.fulfillmentModel ?? "")
   return (
-    <Card title={tt("How you fulfil orders")} description={tt("Who packs and ships what you sell. A mix is fine: each location says who ships from it.")} help="fulfilment">
+    <Card title={tt("How you fulfil orders")} description={tt("Who packs and ships what you sell. A mix is fine: each location says who ships from it.")} help="fulfilment" id="shipping-fulfilment">
       <FulfilmentChoice value={model} onChange={setModel} />
       <FormActions error={error} className="mt-4">
         <SaveButton state={state} disabled={!changed || !model} onClick={() => model && save({ fulfillmentModel: model })} data-fulfil-save="" />

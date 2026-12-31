@@ -108,6 +108,8 @@ interface ReturnRec {
   createdAt: string
   refundedCents: number
   reasonLabel?: string | null
+  /** ship_back, drop_off, or no_return_needed: the buyer keeps it and nothing comes back. */
+  method?: string
   items: { id: string; orderId: string; quantity: number; restock: boolean; restockedQuantity: number }[]
 }
 export interface PhysicalOrder {
@@ -1703,6 +1705,8 @@ function ReturnDialog({ order, onClose, onSubmit }: { order: PhysicalOrder; onCl
   const [method, setMethod] = React.useState("ship_back")
   const [note, setNote] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
+  /* One press, one return: a second tap while the first was on its way opened the return twice and emailed the buyer twice. */
+  const [saving, setSaving] = React.useState(false)
   const chosen = Object.values(qty).reduce((n, q) => n + q, 0)
   return (
     <Modal
@@ -1717,21 +1721,24 @@ function ReturnDialog({ order, onClose, onSubmit }: { order: PhysicalOrder; onCl
           <button
             type="button"
             className={BTN_PRIMARY}
-            disabled={chosen === 0}
-            onClick={async () =>
-              setError(
-                await onSubmit({
-                  items: Object.entries(qty)
-                    .map(([orderId, quantity]) => ({ orderId, quantity, restock: restock[orderId] !== false }))
-                    .filter((i) => i.quantity > 0),
-                  reason,
-                  method,
-                  note,
-                }),
-              )
-            }
+            disabled={chosen === 0 || saving}
+            data-return-submit=""
+            onClick={async () => {
+              if (saving) return
+              setSaving(true)
+              const e = await onSubmit({
+                items: Object.entries(qty)
+                  .map(([orderId, quantity]) => ({ orderId, quantity, restock: restock[orderId] !== false }))
+                  .filter((i) => i.quantity > 0),
+                reason,
+                method,
+                note,
+              })
+              setSaving(false)
+              setError(e)
+            }}
           >
-            {tt("Create return")}
+            {saving ? tt("Saving…") : tt("Create return")}
           </button>
         </>
       }
@@ -1828,6 +1835,13 @@ function ReturnBlock({
   const label: Record<string, string> = { requested: tt("Requested"), approved: tt("Approved"), rejected: tt("Declined"), in_transit: tt("On its way back"), received: tt("Received"), completed: tt("Closed"), cancelled: tt("Cancelled") }
   const reasons = useReasons("return")
   const small = "h-8 px-3 text-[12.5px]"
+  /*
+    "Keep it, no need to send" (no_return_needed): nothing comes back, so there is nothing to mark received. Once
+    approved it is refunded and closed as a received one is (orders-server moveReturn lets it close from
+    approved); it used to offer only "Mark received", so the seller had to say a parcel arrived to refund it.
+  */
+  const keep = r.method === "no_return_needed"
+  const settle = r.status === "received" || (keep && r.status === "approved")
   /* Approving or declining asks for the words the buyer's email carries: how to send it back, or why not. */
   const [answer, setAnswer] = React.useState<{ to: "approved" | "rejected"; note: string } | null>(null)
   return (
@@ -1896,18 +1910,18 @@ function ReturnBlock({
             </button>
           </>
         ) : null}
-        {r.status === "approved" || r.status === "in_transit" ? (
+        {(r.status === "approved" && !keep) || r.status === "in_transit" ? (
           <button type="button" className={cn(BTN_PRIMARY, small)} disabled={busy} onClick={() => onMove("received")}>
             {tt("Mark received")}
           </button>
         ) : null}
-        {r.status === "received" && canRefund && onRefund ? (
+        {settle && canRefund && onRefund ? (
           <button type="button" className={cn(BTN_PRIMARY, small)} disabled={busy} onClick={onRefund} data-return-refund="">
             {tt("Refund")}
           </button>
         ) : null}
-        {r.status === "received" ? (
-          <button type="button" className={cn(BTN_SECONDARY, small)} disabled={busy} onClick={() => onMove("completed")}>
+        {settle ? (
+          <button type="button" className={cn(BTN_SECONDARY, small)} disabled={busy} onClick={() => onMove("completed")} data-return-close="">
             {r.refundedCents > 0 ? tt("Close return") : tt("Close without refund")}
           </button>
         ) : null}
@@ -1924,6 +1938,7 @@ function ReturnBlock({
 function CancelDialog({ onClose, onSubmit }: { onClose: () => void; onSubmit: (reason: string) => Promise<string | null> }) {
   const [reason, setReason] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
+  const [saving, setSaving] = React.useState(false)
   return (
     <Modal
       open
@@ -1934,8 +1949,20 @@ function CancelDialog({ onClose, onSubmit }: { onClose: () => void; onSubmit: (r
           <button type="button" className={BTN_SECONDARY} onClick={onClose}>
             {tt("Keep order")}
           </button>
-          <button type="button" className={BTN_DANGER} onClick={async () => setError(await onSubmit(reason))}>
-            {tt("Cancel order")}
+          <button
+            type="button"
+            className={BTN_DANGER}
+            disabled={saving}
+            data-cancel-submit=""
+            onClick={async () => {
+              if (saving) return
+              setSaving(true)
+              const e = await onSubmit(reason)
+              setSaving(false)
+              setError(e)
+            }}
+          >
+            {saving ? tt("Saving…") : tt("Cancel order")}
           </button>
         </>
       }

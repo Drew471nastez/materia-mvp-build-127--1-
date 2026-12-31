@@ -144,7 +144,8 @@ console.log("\nThe page leads with the simple thing\n")
 {
   const ui = read("components/physical/shipping-settings.tsx")
   check("no rate yet: Quick setup; one that ships: the summary", /\{noRates && !skipped \? \(\s*<QuickSetup/.test(ui) && /\{usable \? <ShippingSummary/.test(ui))
-  check("everything else under All shipping settings, open for a store set up further", /aria-expanded=\{open\}/.test(ui) && /useState\(\(\) => !isSimpleSetup\(data\.profiles\) && !noRates\)/.test(ui))
+  /* Changed on purpose (round 37): a link that names a card inside (?section=packages) opens it too, so "Add the box you ship in" lands on the box. */
+  check("everything else under All shipping settings, open for a store set up further", /aria-expanded=\{open\}/.test(ui) && /useState\(\(\) => !!asked \|\| \(!isSimpleSetup\(data\.profiles\) && !noRates\)\)/.test(ui))
   check("prices start empty, Use this setup sends what was typed", /useState\(\{ price: "", min: "", max: "", freeOver: "" \}\)/.test(ui) && /useState\(\{ on: true, price: "", min: "", max: "" \}\)/.test(ui) && /"\/api\/physical\/shipping\/quick-setup"/.test(ui))
   check("the EU in one tap in the zone picker", /data-quick-eu/.test(ui) && /EU_COUNTRIES\.filter\(\(c\) => !otherCountries\.includes\(c\)\)/.test(ui))
   check("motion is opacity and transform only", /@keyframes shipping-all-in \{\s*from \{ opacity: 0; transform: translateY\(6px\); \}/.test(read("app/globals.css")))

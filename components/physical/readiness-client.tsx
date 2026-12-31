@@ -9,7 +9,7 @@
 import * as React from "react"
 import { AppLink } from "@/components/app/app-link"
 import { usePhysicalCommerceEnabled } from "@/components/platform/platform-settings-context"
-import type { PhysicalReadiness } from "@/lib/physical/readiness"
+import { shippingSectionAsked, type PhysicalReadiness, type ShippingSection } from "@/lib/physical/readiness"
 
 const KEEP_MS = 30_000
 let last: { at: number; data: PhysicalReadiness } | null = null
@@ -93,9 +93,12 @@ export function useReadinessFor(productId: string | null | undefined, version?: 
 export function ReadinessLink({ href, className, children, plain }: { href: string; className?: string; children: React.ReactNode; plain?: boolean }) {
   const onClick = (e: React.MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return
-    const m = /^\/app\/settings\?tab=([a-z_]+)$/.exec(href)
+    const m = /^\/app\/settings\?tab=([a-z_]+)(&section=[a-z_]+)?$/.exec(href)
     if (m && typeof window !== "undefined" && window.location.pathname.startsWith("/app/settings")) {
       e.preventDefault()
+      /* A card inside Shipping (Packages): kept for Shipping to take when it draws, and told to it if it is open already. */
+      const section = m[2] ? shippingSectionAsked(m[2]) : null
+      if (section) askShippingSection(section)
       window.dispatchEvent(new CustomEvent("storelib:settings-tab", { detail: m[1] }))
     }
   }
@@ -111,4 +114,20 @@ export function ReadinessLink({ href, className, children, plain }: { href: stri
       {children}
     </AppLink>
   )
+}
+
+/*
+  A SHIPPING CARD ASKED FOR FROM INSIDE SETTINGS. Settings reads its address only when it opens, and switching
+  section drops ?section=, so a "Add box" press in the readiness list hands the card over here: Shipping takes it
+  when it draws (takeShippingSection), or hears it at once when it is already open.
+*/
+let pendingSection: ShippingSection | null = null
+export function askShippingSection(section: ShippingSection): void {
+  pendingSection = section
+  window.dispatchEvent(new CustomEvent("storelib:shipping-section", { detail: section }))
+}
+export function takeShippingSection(): ShippingSection | null {
+  const s = pendingSection
+  pendingSection = null
+  return s
 }

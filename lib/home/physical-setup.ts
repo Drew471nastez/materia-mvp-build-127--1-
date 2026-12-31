@@ -1,4 +1,5 @@
 import { tt } from "@/lib/i18n/text"
+import { shippingSectionHref } from "@/lib/physical/readiness"
 /**
  * ===========================================================================
  *  SETTING UP TO SELL PHYSICAL PRODUCTS: THE STEPS, IN ORDER
@@ -28,6 +29,13 @@ export interface PhysicalSetupFacts {
   packages: number
   /** Whether a buyer can pay this store today (lib/payments/service). Null when it could not be read: then nothing is claimed either way. */
   paymentsReady?: boolean | null
+  /**
+   * The place orders ship from (the default location, else the first that fulfils orders), when it is the
+   * store's own and has no street, city or country yet: its name. The product editor makes that place the
+   * first time it opens, without an address, so "a location exists" alone ticked the step while labels, local
+   * delivery and return emails had no address to use. Null or absent when it has one, or a partner ships.
+   */
+  shipFromMissing?: string | null
 }
 
 export interface PhysicalStep {
@@ -41,10 +49,12 @@ export interface PhysicalStep {
 export function physicalSteps(f: PhysicalSetupFacts): PhysicalStep[] {
   return [
     { id: "fulfilment", label: tt("Choose how you fulfil orders"), line: tt("Yourself, a warehouse, print on demand, a supplier or a mix."), done: f.fulfilmentChosen, href: "/app/settings?tab=shipping" },
-    { id: "location", label: tt("Add where your stock is"), line: tt("Your home, a shop or a warehouse: where orders ship from."), done: f.locations > 0, href: "/app/settings?tab=locations" },
+    f.locations > 0 && f.shipFromMissing
+      ? { id: "location", label: tt("Add the address you ship from"), line: tt("{name} has no address yet. Labels and return emails need it.", { name: f.shipFromMissing }), done: false, href: "/app/settings?tab=locations" }
+      : { id: "location", label: tt("Add where your stock is"), line: tt("Your home, a shop or a warehouse: where orders ship from."), done: f.locations > 0, href: "/app/settings?tab=locations" },
     { id: "delivery", label: tt("Set how buyers get it"), line: f.rates === 0 && f.pickupLocations === 0 ? tt("A shipping rate for where you sell, or local pickup.") : tt("Shipping rates or local pickup are set."), done: f.rates > 0 || f.pickupLocations > 0, href: "/app/settings?tab=shipping" },
     { id: "product", label: tt("Add a physical product with stock"), line: f.physicalProducts > 0 && f.stockedProducts === 0 ? tt("Your product has no stock yet. Add some so buyers can order it.") : tt("Its photos, price, variants and how many you have."), done: f.stockedProducts > 0, href: f.physicalProducts > 0 ? "/app/inventory" : "/app/products/new?type=physical" },
-    { id: "package", label: tt("Add the box you ship in"), line: tt("Its size and weight make shipping by weight and labels right."), done: f.packages > 0, href: "/app/settings?tab=shipping" },
+    { id: "package", label: tt("Add the box you ship in"), line: tt("Its size and weight make shipping by weight and labels right."), done: f.packages > 0, href: shippingSectionHref("packages") },
   ]
 }
 
