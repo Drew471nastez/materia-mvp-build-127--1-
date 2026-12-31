@@ -119,7 +119,8 @@ async function main() {
     const p = b(JSON.stringify({ sub: "u1", aud: "authenticated", role: "authenticated", iss: `${URL_}/auth/v1`, exp: now + 3600, email: "a@example.test" }))
     const token = `${h}.${p}.${createHmac("sha256", SECRET).update(`${h}.${p}`).digest("base64url")}`
     const session = { access_token: token, refresh_token: "rt", token_type: "bearer", expires_in: 3600, expires_at: now + 3600, user: { id: "u1" } }
-    const cookies = [{ name: "sb-abcd-auth-token", value: "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url") }]
+    /* Changed on purpose (round 37): the `__Host-` name, as a browser holds it since the old name stopped being read (lib/supabase/host-session LEGACY_SESSION_CUTOFF_MS, 2026-12-29). */
+    const cookies = [{ name: "__Host-sb-abcd-auth-token", value: "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url") }]
     ;(globalThis as Record<string, unknown>).__PUSH_TEST_NEXT_HEADERS__ = {
       cookies: () => ({ getAll: () => cookies, get: (n: string) => cookies.find((c) => c.name === n), set() {} }),
       headers: () => new Headers({ host: "storelib.com" }),

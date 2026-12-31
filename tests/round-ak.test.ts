@@ -58,7 +58,8 @@ async function main() {
     const nav = code("components/app/sidebar-desktop-nav.tsx")
     check("a folded list is out of the Tab order", /inert=\{!open\}/.test(nav) && /inert=\{!open\}/.test(code("components/app/sidebar-mobile-nav.tsx")))
     /* Round Z7: the platform's bar is hidden and a thumb is drawn over the edge, so there is no column to keep and opening a group cannot narrow the rows. */
-    check("the nav's bar takes no width, so opening a group never narrows the rows", /\.sidebar-nav \{[\s\S]*?scrollbar-width: none/.test(src("app/globals.css")) && /pl-\[7px\] pr-\[7px\]/.test(nav) && /<SidebarScrollThumb target=\{navRef\} \/>/.test(nav))
+    /* Changed on purpose (round 37): the right padding is 14px, a fixed gutter for the slim thumb's 10px hit area (components/app/sidebar-scroll-thumb.tsx: "the thumb and its hit area never cover a row"). Still a constant gutter, so a group opening never narrows the rows. */
+    check("the nav's bar takes no width, so opening a group never narrows the rows", /\.sidebar-nav \{[\s\S]*?scrollbar-width: none/.test(src("app/globals.css")) && /pl-\[7px\] pr-\[14px\]/.test(nav) && /<SidebarScrollThumb target=\{navRef\} \/>/.test(nav))
     check("the bar fades in and out with the pointer", /\[data-nav-scroll-frame\]:hover > \[data-nav-thumb\]\[data-scrollable\]/.test(src("app/globals.css")) && /transition: opacity 420ms/.test(src("app/globals.css")))
   }
 

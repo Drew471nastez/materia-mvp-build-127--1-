@@ -50,7 +50,8 @@ const hs256 = (p: Record<string, unknown>, secret = SECRET) => {
 }
 const person = { id: "u1", aud: "authenticated", role: "authenticated", email: "a@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" }
 const claims = () => ({ sub: "u1", aud: "authenticated", role: "authenticated", iss: `${URL_}/auth/v1`, exp: now() + 3600, iat: now(), email: "a@example.test", session_id: "s1" })
-const COOKIE = "sb-abcd-auth-token"
+/* Changed on purpose (round 37): the `__Host-` name, as a browser holds it since the old name stopped being read (lib/supabase/host-session LEGACY_SESSION_CUTOFF_MS, 2026-12-29). */
+const COOKIE = "__Host-sb-abcd-auth-token"
 const cookieOf = (token: string) => "base64-" + Buffer.from(JSON.stringify({ access_token: token, refresh_token: "rt", token_type: "bearer", expires_in: 3600, expires_at: now() + 3600, user: person })).toString("base64url")
 const good = hs256(claims())
 const forged = hs256(claims(), "an-attacker-secret-of-enough-length-012345")

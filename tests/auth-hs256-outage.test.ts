@@ -51,6 +51,8 @@ function hs256(payload: Record<string, unknown>, secret = SECRET) {
 const person = { id: "u1", aud: "authenticated", role: "authenticated", email: "a@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" }
 const claims = (over: Record<string, unknown> = {}) => ({ sub: "u1", aud: "authenticated", role: "authenticated", iss: `${URL_}/auth/v1`, exp: now() + 3600, iat: now(), email: "a@example.test", session_id: "s1", ...over })
 const COOKIE = "sb-abcd-auth-token"
+/* Changed on purpose (round 37): the browser holds the session under `__Host-` since the old name stopped being read (lib/supabase/host-session LEGACY_SESSION_CUTOFF_MS, 2026-12-29). Supabase itself still sees COOKIE (proxyClient). */
+const held = (c: { name: string; value: string }) => (c.name === COOKIE ? { name: `__Host-${COOKIE}`, value: c.value } : c)
 function sessionCookie(token: string, expiresIn = 3600) {
   const session = { access_token: token, refresh_token: "rt", token_type: "bearer", expires_in: expiresIn, expires_at: now() + expiresIn, user: person }
   return { name: COOKIE, value: "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url") }
@@ -85,7 +87,7 @@ globalThis.fetch = standIn
 
 /* next/headers for lib/supabase/server: one request's cookies, and what was written to them. */
 function holdRequest(cookies: { name: string; value: string }[], written: string[] = []) {
-  const jar = new Map(cookies.map((c) => [c.name, c.value]))
+  const jar = new Map(cookies.map(held).map((c) => [c.name, c.value]))
   ;(globalThis as Record<string, unknown>).__PUSH_TEST_NEXT_HEADERS__ = {
     cookies: () => ({
       getAll: () => [...jar].map(([name, value]) => ({ name, value })),
@@ -243,11 +245,11 @@ async function main() {
       const res = (await proxy(new NextRequest(url, { headers }) as never)) as Response
       return { status: res.status, location: res.headers.get("location"), hits: [...auth.hits], took: Date.now() - t }
     }
-    const c = sessionCookie(good)
+    const c = held(sessionCookie(good))
     const signed = `${c.name}=${c.value}`
     const app = await ask("https://storelib.com/app/reviews", signed)
     check(`/app/reviews, a good token: through, not to /login, no Auth call (${app.took}ms)`, !(app.location ?? "").includes("/login") && !app.hits.includes("/auth/v1/user") && app.took < 1_000, app)
-    const f = sessionCookie(hs256(claims(), "an-attacker-secret-of-enough-length-012345"))
+    const f = held(sessionCookie(hs256(claims(), "an-attacker-secret-of-enough-length-012345")))
     auth.mode = "revoked"
     const forged = await ask("https://storelib.com/app/reviews", `${f.name}=${f.value}`)
     check("/app/reviews, a forged token: Auth asked, and its no sends to /login", (forged.location ?? "").includes("/login") && forged.hits.includes("/auth/v1/user"), forged)

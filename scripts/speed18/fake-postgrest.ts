@@ -424,5 +424,6 @@ export function signedInCookies(userId: string): Record<string, string> {
     refresh_token: "refresh-fixture",
     user: { id: userId, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" },
   }
-  return { "sb-fixture-auth-token": `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}` }
+  /* Changed on purpose (round 37): the `__Host-` name, as a browser holds it since the old name stopped being read (lib/supabase/host-session LEGACY_SESSION_CUTOFF_MS, 2026-12-29). */
+  return { "__Host-sb-fixture-auth-token": `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}` }
 }

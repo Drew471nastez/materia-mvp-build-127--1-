@@ -13,6 +13,7 @@ import {
   cookiePairs,
   HOST_PREFIX,
   isSessionCookieName,
+  LEGACY_SESSION_CUTOFF_MS,
   outgoingName,
   plantedExpiries,
   plantedPaths,
@@ -193,6 +194,13 @@ async function main() {
     g.location = loc
     const { browserSessionCookies } = await import("../lib/supabase/client")
 
+    /*
+      Changed on purpose (round 37): the move to __Host- ended at LEGACY_SESSION_CUTOFF_MS (2026-12-29, round AY), after
+      which a lone old name is expired and never read on HTTPS. This is the move itself, so its clock is a day before the
+      cutoff until the visitor's session sits under __Host-; what happens after the cutoff is checked below it.
+    */
+    const realNow = Date.now
+    Date.now = () => LEGACY_SESSION_CUTOFF_MS - 86_400_000
     /* The visitor's own old-name session (host-only), then a published site plants its owner's beside it. */
     write(`${KEY}=${stored("visitor")}; path=/; max-age=1000; samesite=lax; secure`, "storelib.com")
     write(`${KEY}=${stored("planter")}; domain=storelib.com; path=/app; max-age=1000`, "evil.storelib.com")
@@ -203,6 +211,7 @@ async function main() {
     check("the planted copies are gone from the jar, on every path", !jar.some((c) => c.domain === "storelib.com"))
     check("the visitor's session now sits under __Host- (secure, host-only, path /)", jar.some((c) => c.name === HOST && c.value === encodeURIComponent(stored("visitor")) && c.secure && c.domain === null && c.path === "/"))
     check("and the old name is gone", !jar.some((c) => c.name === KEY))
+    Date.now = realNow
 
     write(`${KEY}=${stored("planter")}; domain=storelib.com; path=/; max-age=1000`, "evil.storelib.com")
     write(`${HOST}=${stored("planter")}; path=/; secure; max-age=1000`, "evil.storelib.com")
@@ -214,6 +223,11 @@ async function main() {
     check("a renewal is written under __Host-", jar.find((c) => c.name === HOST)?.value === encodeURIComponent(stored("renewed")))
     browserSessionCookies.setAll([{ name: KEY, value: "", options: { path: "/", maxAge: 0, sameSite: "lax", secure: true } }])
     check("sign out removes the __Host- cookie", !jar.some((c) => c.name === HOST))
+
+    /* Changed on purpose (round 37): after the cutoff, a lone old-name session is not read and not moved, it is expired (round AY). */
+    write(`${KEY}=${stored("visitor")}; path=/; max-age=1000; samesite=lax; secure`, "storelib.com")
+    check("after the cutoff a lone old name is not shown to the browser client", shown(browserSessionCookies.getAll(), KEY).length === 0)
+    check("  nor moved to __Host-, and it is expired from the jar", !jar.some((c) => c.name === HOST) && !jar.some((c) => c.name === KEY))
 
     /* Local development: http://localhost cannot hold a __Host- cookie. */
     jar.length = 0

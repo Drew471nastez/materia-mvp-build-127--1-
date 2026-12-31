@@ -406,7 +406,8 @@ async function run() {
     for (const [mode, want] of [["503", 503], ["hang", 503], ["revoked", 401]] as const) {
       auth.state.mode = mode
       forgetSigningKeys()
-      const [read, refused] = await inRequest([cookie], ask)
+      /* Changed on purpose (round 37): the request's jar holds the session under `__Host-`, as a browser does since the old name stopped being read (lib/supabase/host-session LEGACY_SESSION_CUTOFF_MS, 2026-12-29). */
+      const [read, refused] = await inRequest([{ name: `__Host-${cookie.name}`, value: cookie.value }], ask)
       check(`a signed in request, Auth ${mode}: ${want === 503 ? "unavailable, and the route's 401 becomes 503 Try again" : "signed out, and the 401 stands"}`, read.data.user === null && read.unavailable === (want === 503) && refused.status === want, { unavailable: read.unavailable, status: refused.status })
     }
     auth.state.mode = "ok"

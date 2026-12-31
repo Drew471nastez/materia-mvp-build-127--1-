@@ -60,7 +60,8 @@ check("server markup: one heading, no eyebrow, no subheading, one CTA, region wi
   assert.ok(light.includes(`aria-label="${CREATORS_HEADING}"`))
   const t = text(light)
   for (const c of CREATORS) assert.ok(t.includes(c.kind) && t.includes(c.sells) && t.includes(c.name), c.kind)
-  assert.ok(/<a class="cc-cta" href="\/signup">Start selling for free/.test(light))
+  /* Changed on purpose (round 37): the CTA is next/link now (prefetch off), and the suite's next/link writes href before class; the same anchor, in either attribute order. */
+  assert.ok(/<a (?=[^>]*\bclass="cc-cta")(?=[^>]*\bhref="\/signup")[^>]*>Start selling for free/.test(light))
   /* Changed on purpose (wave 13): the eyebrow, the subheading, the rotating "Sell …" pill and "See creator shops" are gone. */
   assert.ok(!/story-eyebrow|For creators|cc-sub|mp-root|See creator shops|href="\/explore"/.test(light))
   assert.ok(light.includes('aria-roledescription="carousel"'))
