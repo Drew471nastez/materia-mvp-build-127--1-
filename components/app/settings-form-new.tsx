@@ -53,6 +53,7 @@ import { applyBusinessSession } from "@/lib/businesses/switch-client"
 import { displayEmail } from "@/lib/businesses/email-alias"
 import { countWord } from "@/lib/businesses/rules"
 import { usePhysicalSellerStatus } from "@/components/physical/use-physical-seller"
+import { usePhysicalCommerceEnabled } from "@/components/platform/platform-settings-context"
 import { peekGet, prefetchGet, readFresh, whenGets } from "@/components/physical/ui"
 import { inboxAddress } from "@/lib/seller-inbox"
 import { warmOverview } from "@/lib/payments/overview-cache"
@@ -523,9 +524,22 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
 
   /* A tab that no longer exists (an old ?tab=stores) is General. */
   const physicalStatus = usePhysicalSellerStatus()
-  const physicalCommerce = physicalStatus === true
+  const physicalPlatform = usePhysicalCommerceEnabled()
   const searchParams = useSearchParams()
   const addressTab = tabFromAddress(searchParams?.get("tab") ?? null, searchParams?.get("section") ?? null)
+  /*
+    ROUND 37: A LINK TO SHIPPING OPENS SHIPPING. A seller adding their first physical product is sent here by
+    "Set where you ship from" (components/physical/product-cards), the Home checklist and the readiness notices,
+    before the store has a physical product saved. Shipping and Locations were hidden until it had one, so the
+    link landed on Profile and there was nowhere to type the address. A link that names them opens them (while
+    physical selling is on for Storelib), and they stay in the list for as long as Settings is open.
+  */
+  const linkedCommerce = physicalPlatform && !!addressTab && COMMERCE_TABS.has(addressTab)
+  const [commerceAsked, setCommerceAsked] = useState(linkedCommerce)
+  useEffect(() => {
+    if (linkedCommerce) setCommerceAsked(true)
+  }, [linkedCommerce])
+  const physicalCommerce = physicalStatus === true || linkedCommerce || (physicalPlatform && commerceAsked)
   const allowed = (tab: string | null): tab is TabId =>
     !!tab && TAB_IDS.includes(tab as TabId) && (!COMMERCE_TABS.has(tab) || physicalCommerce) && (!teamActing || (TABS.find((x) => x.id === tab)?.group === "account" && !STORE_SIDE_ACCOUNT_TABS.includes(tab)) || teamTabs.includes(tab))
   const [activeTab, setActiveTab] = useState<TabId>(() => (allowed(addressTab) ? addressTab : TAB_IDS.includes(initialTab) && allowed(initialTab) ? initialTab : "general"))
@@ -898,8 +912,8 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
     const params = new URLSearchParams(window.location.search)
     const tab = params.get("tab") as TabId | null
     const stripeParam = params.get("stripe")
-    // Keep an existing seller's deep link intact until the store check answers.
-    if (tab && COMMERCE_TABS.has(tab) && physicalStatus === undefined) return
+    // Keep an existing seller's deep link intact until the store check answers (a link that names Shipping opens it without waiting, round 37).
+    if (tab && COMMERCE_TABS.has(tab) && physicalStatus === undefined && !physicalCommerce) return
 
     if (tab === "privacy" && window.location.hash === "#notifications") {
       /* An older email's "notification settings" link: they have a tab of their own now. */
@@ -935,7 +949,7 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
       url.searchParams.delete("stripe")
       window.history.replaceState(window.history.state, "", url.pathname)
     }
-  }, [loadStripeStatus, fetchDomains, physicalStatus])
+  }, [loadStripeStatus, fetchDomains, physicalStatus, physicalCommerce])
 
   const disconnectStripe = async () => {
     setStripeBusy("disconnect")
